@@ -74,6 +74,9 @@ export function useGoogleLogin() {
       } = {
         client_id: GOOGLE_CLIENT_ID,
         scope: "openid email profile",
+        // Không gộp quyền tài khoản đã cấp cho client khác cùng project (Ads,
+        // Merchant...): gộp vào thì Google hiện cảnh báo "chưa xác minh".
+        include_granted_scopes: false,
         ux_mode: "popup",
         prompt: "consent",
         callback: (response) => loginMutation.mutate(response.code),
