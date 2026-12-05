@@ -140,6 +140,26 @@ class ApiAllowlistTest(unittest.TestCase):
         self.assertFalse(self.allowed("/api/.env"))
 
 
+class EveryApiRouteAllowedTest(unittest.TestCase):
+    """deploy.yml ships live.py on its own, so a dropped INFRA line must fail here."""
+
+    def test_every_app_api_route_reaches_next(self):
+        import re
+
+        api = HERE.parents[1] / "app" / "api"
+        routes = ["/api/" + re.sub(r"\[[^/]+\]", "x", f.parent.relative_to(api).as_posix())
+                  for f in api.rglob("route.ts")]
+        self.assertTrue(routes)
+        allow = ApiAllowlistTest().allowed
+        self.assertEqual([r for r in routes if not allow(r)], [])
+
+    def test_site_files_and_app_prefixes_stay_open(self):
+        conf = live.render(set(live.STATIC))
+        for line in ('"~^/_next/" 1;', '"~^/admin(/|$)" 1;', '"/robots.txt" 1;', '"/sitemap.xml" 1;',
+                     '"~^/sitemap/(categories|pages|posts|products)\\.xml$" 1;', '"/" 1;', '"/login" 1;'):
+            self.assertIn(line, conf)
+
+
 class MarkdownTwinTest(unittest.TestCase):
     """`/x.md` must be looked up as `/x`: live pages get a live .md twin, dead ones stay 410."""
 

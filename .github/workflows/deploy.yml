@@ -44,6 +44,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # live.py sinh danh sách trang được mở ở nginx: hỏng thì không deploy.
+      - name: Test live.py
+        run: python3 -m unittest scripts/nginx-live/test_live.py
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
@@ -141,3 +145,11 @@ jobs:
             fi
             pm2 save
 
+      # Sau khi app đã restart: route mới trong live.py chỉ mở khi app đã có nó.
+      # Khoá SSH đã được ghi ở bước rsync.
+      - name: Update live.py on VPS
+        run: |
+          target=${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+          opts="-i $HOME/.ssh/id_rsa -o StrictHostKeyChecking=no"
+          scp $opts scripts/nginx-live/live.py "$target:/tmp/live.py.new"
+          ssh $opts "$target" 'bash -s -- /tmp/live.py.new' < scripts/nginx-live/install-live.sh

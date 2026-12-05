@@ -59,6 +59,7 @@ curl -sI https://dienmayelc.com.vn/duong-dan-cu | grep -i "^HTTP\|^location"
 | Giao diện admin | `modules/redirect/`, `app/(admin)/admin/(dashboard)/redirects/` |
 | Sinh map nginx | `scripts/nginx-live/live.py` (`--redirects-out`), test: `python3 -m unittest scripts/nginx-live/test_live.py` |
 | Nhập file cũ vào DB (đã chạy một lần) | `scripts/nginx-live/import_legacy_redirects.py` |
+| Đưa `live.py` lên server | tự động khi deploy (`scripts/nginx-live/install-live.sh`, bản trước giữ ở `live.py.prev`) |
 | Cài timer | `deploy/nginx/install-timer.sh` |
 
 Repo không còn nguồn chuyển hướng nào khác: `next.config.ts` và `shared/proxy.ts` không chuyển hướng. Chạy local (không có nginx) thì URL cũ không được chuyển.

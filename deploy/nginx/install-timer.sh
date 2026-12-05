@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Install the allowlist + redirect refresh timer on the VPS (runs live.py every 2 minutes).
+# Chỉ cần chạy khi cài mới hoặc đổi file unit: bản live.py mới do deploy.yml tự đưa lên.
 #   scp scripts/nginx-live/live.py vps-elc:/tmp/live.py
 #   ssh vps-elc 'bash -s' < deploy/nginx/install-timer.sh
 #
