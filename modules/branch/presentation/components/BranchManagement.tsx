@@ -204,7 +204,7 @@ export function BranchManagement() {
                         />
                         <FieldDescription className="flex items-center gap-2">
                           <ArrowSquareOut size={12} />
-                          /co-so-ha-tang/{field.value || "..."}
+                          /thong-tin/{field.value || "..."}
                         </FieldDescription>
                         <FieldError errors={[fieldState.error]} />
                       </Field>

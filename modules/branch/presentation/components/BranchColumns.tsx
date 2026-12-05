@@ -56,7 +56,7 @@ export const getBranchColumns = ({
     header: "URL",
     cell: ({ row }) => (
       <span>
-        /co-so-ha-tang/{row.original.slug}
+        /thong-tin/{row.original.slug}
       </span>
     ),
   },
