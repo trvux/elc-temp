@@ -55,7 +55,7 @@ curl -sI https://dienmayelc.com.vn/duong-dan-cu | grep -i "^HTTP\|^location"
 | Phần | Vị trí |
 |---|---|
 | Module Go (domain, use-case, API `/admin/redirects`) | repo `elc-go`, `internal/redirect/` |
-| Bảng và trigger | `internal/redirect/migrations/000001`, `000002` (chạy tự động khi deploy) |
+| Bảng và trigger | `internal/redirect/migrations/` `000001` đến `000004`; sổ URL `urls` và luật “đường dẫn nào sống” ở `000003`, `000004` (chạy tự động khi deploy) |
 | Giao diện admin | `modules/redirect/`, `app/(admin)/admin/(dashboard)/redirects/` |
 | Sinh map nginx | `scripts/nginx-live/live.py` (`--redirects-out`), test: `python3 -m unittest scripts/nginx-live/test_live.py` |
 | Nhập file cũ vào DB (đã chạy một lần) | `scripts/nginx-live/import_legacy_redirects.py` |

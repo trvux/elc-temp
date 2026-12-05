@@ -24,7 +24,7 @@ import { BASE_URL, SEOSchema, toJsonLdHtml } from "@/shared/lib/seo-schema";
 // Brand + contractor positioning only (RFC §2, §5): the homepage owns "Điện máy
 // ELC" and "nhà thầu thi công điều hòa & thông gió". Product intents ("máy lạnh",
 // "máy lạnh daikin 2hp") stay with /san-pham/*, services with /dich-vu/*.
-// Keyword Planner (seo-harness/data/home_ideas.json, 2026-11-21): brand terms are
+// Keyword Planner (2026-11-21): brand terms are
 // below the reporting floor ("điện máy elc" 0, "công ty elc" 40; bare "elc" is
 // polluted by a stock ticker), "nhà thầu cơ điện" 4.400 is M&E in general and
 // not ELC's scope, "thi công hệ thống thông gió" 210 and "hệ thống hvac là gì" 320
