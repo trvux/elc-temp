@@ -155,7 +155,12 @@ class EveryApiRouteAllowedTest(unittest.TestCase):
 
     def test_site_files_and_app_prefixes_stay_open(self):
         conf = live.render(set(live.STATIC))
-        for line in ('"~^/_next/" 1;', '"~^/admin(/|$)" 1;', '"/robots.txt" 1;', '"/sitemap.xml" 1;',
+        for line in ('"~^/(images|logo|brands|fonts)/" 1;', '"~^/\\.well-known/" 1;',
+                     '"~^/(opengraph|twitter)-image" 1;', '"/favicon.ico" 1;', '"/icon.svg" 1;',
+                     '"/apple-icon.svg" 1;', '"/llms.txt" 1;', '"/llms-full.txt" 1;',
+                     '"~^/[0-9a-f]{32}\\.txt$" 1;', '"/san-pham" 1;', '"/dich-vu" 1;', '"/du-an" 1;',
+                     '"/tin-tuc" 1;', '"/thong-tin" 1;', '"/form" 1;', '"/magic-link" 1;', '"/login/verify" 1;',
+                     '"~^/_next/" 1;', '"~^/admin(/|$)" 1;', '"/robots.txt" 1;', '"/sitemap.xml" 1;',
                      '"~^/sitemap/(categories|pages|posts|products)\\.xml$" 1;', '"/" 1;', '"/login" 1;'):
             self.assertIn(line, conf)
 

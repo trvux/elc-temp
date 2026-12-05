@@ -5,19 +5,32 @@ set -euo pipefail
 new=$1
 cur=${LIVE_DIR:-/opt/elc/nginx-live}/live.py
 
+# Chép ra file tạm rồi đổi tên: timer không bao giờ thấy file dở, đứt giữa chừng thì file cũ còn nguyên.
+put() {
+  cp -p "$1" "$2.tmp"
+  chmod 0755 "$2.tmp"
+  mv -f "$2.tmp" "$2"
+}
+
 changed=0
 if ! cmp -s "$new" "$cur"; then
-  cp -p "$cur" "$cur.prev"
-  install -m 0755 "$new" "$cur"
+  put "$cur" "$cur.prev"
+  put "$new" "$cur"
   changed=1
 fi
 rm -f "$new"
+
+# Timer đang chạy dở bằng bản cũ thì `start` chỉ nhập vào lượt đó: đợi nó xong (service giới hạn 120 giây).
+for _ in $(seq 130); do
+  [ "$(systemctl show -p ActiveState --value elc-nginx-live.service)" = activating ] || break
+  sleep 1
+done
 
 rc=0
 systemctl start elc-nginx-live.service || rc=$?
 journalctl -u elc-nginx-live -n 10 --no-pager || true
 if [ "$rc" != 0 ] && [ "$changed" = 1 ]; then
-  cp -p "$cur.prev" "$cur"
+  put "$cur.prev" "$cur"
   echo "live.py mới chạy lỗi, đã trả bản cũ" >&2
 fi
 exit "$rc"

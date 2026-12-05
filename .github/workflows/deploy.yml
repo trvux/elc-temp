@@ -11,6 +11,11 @@ on:
   # Lối thoát khi bị chốt chặn: chạy tay thì không kiểm PR. Xem CONTRIBUTING.md.
   workflow_dispatch:
 
+# Hai lần deploy sát nhau chạy lần lượt, khỏi giẫm file của nhau trên server.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 jobs:
   # Chốt chặn trước khi lên server: commit phải đến từ PR đã merge.
   # Lỗi build đã chặn deploy sẵn vì job deploy build trước khi rsync.

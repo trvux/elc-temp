@@ -16,6 +16,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - run: python3 -m unittest scripts/nginx-live/test_live.py
+
       - uses: oven-sh/setup-bun@v2
 
       - run: bun install --frozen-lockfile
