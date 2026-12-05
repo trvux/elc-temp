@@ -44,3 +44,13 @@ describe("TypeScript tests in the workflows", () => {
     }
   });
 });
+
+describe("routing comparison tests in the workflows", () => {
+  it("run in ci and before deploy", () => {
+    const step = "python3 -m unittest scripts/routing-compare/test_compare.py";
+    expect(read("ci.yml")).toContain(step);
+    const deploy = read("deploy.yml");
+    expect(deploy).toContain(step);
+    expect(deploy.indexOf(step)).toBeLessThan(deploy.indexOf("Deploy to VPS via Rsync"));
+  });
+});

@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - run: python3 -m unittest scripts/nginx-live/test_live.py
+      - run: python3 -m unittest scripts/routing-compare/test_compare.py
 
       - uses: oven-sh/setup-bun@v2
 

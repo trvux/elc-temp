@@ -1,0 +1,236 @@
+import contextlib, io, json, sys, tempfile, threading, unicodedata, unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import compare as c
+
+NFD = unicodedata.normalize("NFD", "/san-pham/loại")
+NFC = unicodedata.normalize("NFC", NFD)
+FACTS = c.Facts(ledger={"/cu", "/chet"}, stream={"/cu"}, aliases={"/about": "/gioi-thieu", "/about.md": "/gioi-thieu.md"},
+                static={"/san-pham"})
+NONE = (410, None)
+TO = (308, "/moi")
+
+
+def why(kind="stored", source="/cu", nginx=TO, router=TO, stored="/moi"):
+    return c.reason(kind, source, nginx, router, FACTS, stored)
+
+
+class Variants(unittest.TestCase):
+    def test_plain_source(self):
+        self.assertEqual(c.variants("/cu"), [("stored", "/cu"), ("slash", "/cu/"), ("md", "/cu.md")])
+
+    def test_nfd_source_also_asked_in_nfc(self):
+        kinds = dict(c.variants(NFD))
+        self.assertEqual(kinds["stored"], "/san-pham/loa%CC%A3i")
+        self.assertEqual(kinds["nfc"], "/san-pham/lo%E1%BA%A1i")
+
+    def test_markdown_source_gets_no_second_suffix_and_encoding_is_kept(self):
+        self.assertEqual([k for k, _ in c.variants("/about.md")], ["stored", "slash"])
+        self.assertEqual(c.variants("/a%20b")[0], ("stored", "/a%20b"))
+
+
+class Targets(unittest.TestCase):
+    def test_absolute_relative_and_encodings_are_one_target(self):
+        self.assertEqual(c.normal_target("https://dienmayelc.com.vn/lo%E1%BA%A1i?elc_cmp=r-1"), "/loại")
+        self.assertEqual(c.normal_target(NFD.replace("/san-pham", "")), "/loại")
+
+    def test_other_query_stays(self):
+        self.assertEqual(c.normal_target("/moi?k=1&elc_cmp=r-2"), "/moi?k=1")
+
+    def test_other_site_stays_absolute(self):
+        self.assertEqual(c.normal_target("https://x.vn/p"), "https://x.vn/p")
+
+
+class Decisions(unittest.TestCase):
+    def test_only_lines_of_this_run(self):
+        line = lambda target: json.dumps({"decision": 308, "target": target})
+        lines = [line("/moi?elc_cmp=run-1"), line("/khac?elc_cmp=old-1"), line("/khach"), "noise {broken",
+                 "0|elc-tem | " + line("/a?k=1&elc_cmp=run-2")]
+        self.assertEqual(c.decisions(lines, "run"), {"run-1": "/moi?elc_cmp=run-1", "run-2": "/a?k=1&elc_cmp=run-2"})
+
+
+class Reasons(unittest.TestCase):
+    def test_same_answer_matches(self):
+        self.assertIsNone(why())
+        self.assertIsNone(why(nginx=NONE, router=(200, None)))
+        self.assertIsNone(why(nginx=(308, "https://dienmayelc.com.vn/moi?elc_cmp=r-1"), router=(None, "/moi?elc_cmp=r-1")))
+
+    def test_each_named_reason(self):
+        self.assertEqual(why("md", nginx=NONE, router=(None, "/moi.md")), "markdown_twin")
+        self.assertEqual(why("nfc", NFD, nginx=NONE), "nfd_source")
+        self.assertEqual(why(source="/about", nginx=(308, "/gioi-thieu"), router=NONE), "alias_not_in_ledger")
+        self.assertEqual(why("md", "/about", nginx=(308, "/gioi-thieu.md"), router=NONE), "alias_not_in_ledger")
+        self.assertEqual(why(source="/san-pham", nginx=NONE), "static_collision")
+        self.assertEqual(why(source="/anh.jpg", router=NONE), "image_extension")
+
+    def test_markdown_twin_only_for_the_twin_of_the_stored_target(self):
+        twin = lambda stored, target: why("md", nginx=NONE, router=(None, target), stored=stored)
+        self.assertEqual(twin("/", "/index.md"), "markdown_twin")
+        self.assertEqual(twin("https://x.vn/p", "https://x.vn/p"), "markdown_twin")
+        self.assertEqual(twin("/d?k=1&elc_cmp=r-1", "/d?k=1&elc_cmp=r-3"), "markdown_twin")
+        self.assertEqual(twin("/moi", "/trang-sai"), "unexplained")
+        self.assertEqual(twin("/moi", "/moi"), "unexplained")
+        self.assertEqual(twin(None, "/moi.md"), "unexplained")
+        for status in (200, 404, 429):
+            self.assertEqual(why("md", nginx=(status, None), router=(None, "/moi.md")), "unexplained", status)
+
+    def test_alias_only_while_the_ledger_does_not_have_it(self):
+        silent = lambda facts, to: c.reason("stored", "/about", (308, to), NONE, facts, to)
+        self.assertEqual(silent(FACTS, "/bat-ky"), "unexplained")
+        for known in (FACTS._replace(ledger={"/about"}), FACTS._replace(stream={"/about"})):
+            self.assertEqual(silent(known, "/gioi-thieu"), "unexplained")
+
+    def test_nfd_source_only_towards_the_stored_target(self):
+        self.assertEqual(why("nfc", NFD, nginx=NONE, router=(None, "/sai")), "unexplained")
+
+    def test_anything_else_is_unexplained(self):
+        self.assertEqual(why(router=(None, "/khac")), "unexplained")
+        self.assertEqual(why(router=(None, "/moi?k=1")), "unexplained")
+        self.assertEqual(why(router=NONE), "unexplained")
+        self.assertEqual(why(source="/chet", router=NONE), "unexplained")
+        self.assertEqual(why(nginx=NONE), "unexplained")
+
+
+class OddSources(unittest.TestCase):
+    def test_counts_every_kind(self):
+        found = c.odd_sources(["/a%C3%A1", NFD, "/Hoa", "/a.PNG", "/san-pham", "/logo/x.txt", "/binh-thuong"],
+                              static_paths={"/san-pham"}, public_files={"/logo/x.txt"})
+        self.assertEqual(found, {"percent": ["/a%C3%A1"], "not_nfc": [NFD], "uppercase": ["/Hoa", "/a.PNG"],
+                                 "image_extension": ["/a.PNG"], "static_collision": ["/logo/x.txt", "/san-pham"]})
+
+    def test_static_paths_come_from_the_build_manifest(self):
+        manifest = {"/(public)/san-pham/page": "", "/(public)/san-pham/[slug]/page": "", "/page": "",
+                    "/sitemap.xml/route": "", "/(admin)/admin/(dashboard)/urls/page": ""}
+        self.assertEqual(c.static_paths(manifest), {"/", "/san-pham", "/sitemap.xml", "/admin/urls"})
+
+
+class Run(unittest.TestCase):
+    """main() against stand-ins for nginx, Next, elc-go and the pm2 log."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        self.log = self.dir / "out.log"
+        self.log.write_text("old line\n")
+        self.nginx = {"/cu": "/moi", "/cu/": "/moi"}
+        self.router = {"/cu": "/moi"}
+        self.broken = set()
+        (self.dir / ".next/server").mkdir(parents=True)
+        (self.dir / ".next/server/app-paths-manifest.json").write_text('{"/(public)/san-pham/page": ""}')
+        (self.dir / "public").mkdir()
+        (self.dir / "live.py").write_text("AGENT_ALIASES = {}\n")
+        (self.dir / "map.conf").write_text('map $uri $elc_redir {\n    default "";\n    "/cu" "/moi";\n    "/cu/" "/moi";\n}\n')
+        (self.dir / "sources.json").write_text('{"ledger": ["/cu"], "table": ["/cu"]}')
+
+    def serve(self, handle):
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                handle(self)
+
+            def log_message(self, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_address[1]}"
+
+    def answer(self, h, status, location=None):
+        h.send_response(status)
+        if location:
+            h.send_header("Location", location)
+        h.send_header("Content-Length", "0")
+        h.end_headers()
+
+    def run_compare(self, *extra):
+        def nginx(h):
+            path, _, query = h.path.partition("?")
+            if path in self.broken:
+                return self.answer(h, 502)
+            if path in self.nginx:
+                return self.answer(h, 308, f"https://dienmayelc.com.vn{self.nginx[path]}?{query}")
+            self.answer(h, 410)
+
+        def next_app(h):
+            path, _, query = h.path.partition("?")
+            if len(path) > 1 and path.endswith("/"):
+                return self.answer(h, 308, f"{path[:-1]}?{query}")
+            if path in self.router:
+                with self.log.open("a") as log:
+                    log.write(json.dumps({"decision": 308, "target": f"{self.router[path]}?{query}"}, separators=(",", ":")) + "\n")
+            self.answer(h, 404)
+
+        def stream(h):
+            body = 'event: table\ndata: {"version":"v1","redirects":[{"from":"/cu","to":"/moi"}]}\n\n'.encode()
+            h.send_response(200)
+            h.end_headers()
+            h.wfile.write(body)
+
+        argv = ["--nginx", self.serve(nginx), "--next", self.serve(next_app), "--stream", self.serve(stream),
+                "--log", str(self.log), "--map", str(self.dir / "map.conf"), "--build", str(self.dir),
+                "--live", str(self.dir / "live.py"), "--sources", str(self.dir / "sources.json"),
+                "--settle", "0.2", *extra]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = c.main(argv)
+        return code, out.getvalue()
+
+    def test_exits_0_when_every_difference_is_approved(self):
+        self.router["/cu.md"] = "/moi.md"
+        code, out = self.run_compare("--approved", "markdown_twin")
+        self.assertEqual(code, 0, out)
+        self.assertIn("markdown_twin", out)
+        self.assertIn("v1", out)
+
+    def test_a_wrong_markdown_target_is_not_approved(self):
+        self.router["/cu.md"] = "/trang-sai"
+        code, out = self.run_compare("--approved", "markdown_twin")
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r"unexplained\s+md\s+/cu\b")
+
+    def test_leaves_no_bytecode_next_to_live_py(self):
+        self.run_compare()
+        self.assertFalse((self.dir / "__pycache__").exists())
+
+    def test_exits_1_on_an_unexplained_difference(self):
+        self.router["/cu"] = "/sai"
+        code, out = self.run_compare()
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r"unexplained\s+stored\s+/cu\b")
+
+    def test_stops_when_the_router_logs_nothing(self):
+        self.router = {}
+        code, out = self.run_compare()
+        self.assertEqual(code, 2, out)
+        self.assertIn("router logs nothing", out)
+        self.assertNotIn("unexplained", out)
+
+    def test_reports_a_measuring_error_apart(self):
+        self.broken = {"/cu.md"}
+        code, out = self.run_compare()
+        self.assertEqual(code, 2, out)
+        self.assertRegex(out, r"error\s+md\s+/cu\b")
+
+    def test_does_not_call_a_cut_log_a_difference(self):
+        self.log.write_text("x" * 10000)
+        real = c.read_log
+        def cut(path, offset):
+            Path(path).write_text("")
+            return real(path, offset)
+        c.read_log = cut
+        self.addCleanup(setattr, c, "read_log", real)
+        code, out = self.run_compare()
+        self.assertEqual(code, 2, out)
+        self.assertIn("log", out)
+
+    def test_map_keys_are_sources(self):
+        text = 'map $uri $elc_redir {\n    default "";\n    "/a" "/b";\n    "/a/" "/b";\n    "/q\\"x" "/b";\n}\n'
+        self.assertEqual(c.map_sources(text), {"/a", '/q"x'})
+
+
+if __name__ == "__main__":
+    unittest.main()
