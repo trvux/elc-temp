@@ -7,13 +7,14 @@ import compare as c
 
 NFD = unicodedata.normalize("NFD", "/san-pham/loại")
 NFC = unicodedata.normalize("NFC", NFD)
-FACTS = c.Facts(ledger={"/cu", "/chet"}, stream={"/cu"}, aliases={"/about", "/about.md"}, static={"/san-pham"})
+FACTS = c.Facts(ledger={"/cu", "/chet"}, stream={"/cu"}, aliases={"/about": "/gioi-thieu", "/about.md": "/gioi-thieu.md"},
+                static={"/san-pham"})
 NONE = (410, None)
 TO = (308, "/moi")
 
 
-def why(kind="stored", source="/cu", nginx=TO, router=TO):
-    return c.reason(kind, source, nginx, router, FACTS)
+def why(kind="stored", source="/cu", nginx=TO, router=TO, stored="/moi"):
+    return c.reason(kind, source, nginx, router, FACTS, stored)
 
 
 class Variants(unittest.TestCase):
@@ -57,18 +58,38 @@ class Reasons(unittest.TestCase):
         self.assertIsNone(why(nginx=(308, "https://dienmayelc.com.vn/moi?elc_cmp=r-1"), router=(None, "/moi?elc_cmp=r-1")))
 
     def test_each_named_reason(self):
-        self.assertEqual(why("md", nginx=NONE), "markdown_twin")
+        self.assertEqual(why("md", nginx=NONE, router=(None, "/moi.md")), "markdown_twin")
         self.assertEqual(why("nfc", NFD, nginx=NONE), "nfd_source")
-        self.assertEqual(why(source="/about", router=NONE), "alias_not_in_ledger")
-        self.assertEqual(why("md", "/about", router=NONE), "alias_not_in_ledger")
+        self.assertEqual(why(source="/about", nginx=(308, "/gioi-thieu"), router=NONE), "alias_not_in_ledger")
+        self.assertEqual(why("md", "/about", nginx=(308, "/gioi-thieu.md"), router=NONE), "alias_not_in_ledger")
         self.assertEqual(why(source="/san-pham", nginx=NONE), "static_collision")
         self.assertEqual(why(source="/anh.jpg", router=NONE), "image_extension")
-        self.assertEqual(why(source="/chet", router=NONE), "not_flattened")
+
+    def test_markdown_twin_only_for_the_twin_of_the_stored_target(self):
+        twin = lambda stored, target: why("md", nginx=NONE, router=(None, target), stored=stored)
+        self.assertEqual(twin("/", "/index.md"), "markdown_twin")
+        self.assertEqual(twin("https://x.vn/p", "https://x.vn/p"), "markdown_twin")
+        self.assertEqual(twin("/d?k=1&elc_cmp=r-1", "/d?k=1&elc_cmp=r-3"), "markdown_twin")
+        self.assertEqual(twin("/moi", "/trang-sai"), "unexplained")
+        self.assertEqual(twin("/moi", "/moi"), "unexplained")
+        self.assertEqual(twin(None, "/moi.md"), "unexplained")
+        for status in (200, 404, 429):
+            self.assertEqual(why("md", nginx=(status, None), router=(None, "/moi.md")), "unexplained", status)
+
+    def test_alias_only_while_the_ledger_does_not_have_it(self):
+        silent = lambda facts, to: c.reason("stored", "/about", (308, to), NONE, facts, to)
+        self.assertEqual(silent(FACTS, "/bat-ky"), "unexplained")
+        for known in (FACTS._replace(ledger={"/about"}), FACTS._replace(stream={"/about"})):
+            self.assertEqual(silent(known, "/gioi-thieu"), "unexplained")
+
+    def test_nfd_source_only_towards_the_stored_target(self):
+        self.assertEqual(why("nfc", NFD, nginx=NONE, router=(None, "/sai")), "unexplained")
 
     def test_anything_else_is_unexplained(self):
         self.assertEqual(why(router=(None, "/khac")), "unexplained")
         self.assertEqual(why(router=(None, "/moi?k=1")), "unexplained")
         self.assertEqual(why(router=NONE), "unexplained")
+        self.assertEqual(why(source="/chet", router=NONE), "unexplained")
         self.assertEqual(why(nginx=NONE), "unexplained")
 
 
@@ -164,6 +185,16 @@ class Run(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("markdown_twin", out)
         self.assertIn("v1", out)
+
+    def test_a_wrong_markdown_target_is_not_approved(self):
+        self.router["/cu.md"] = "/trang-sai"
+        code, out = self.run_compare("--approved", "markdown_twin")
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r"unexplained\s+md\s+/cu\b")
+
+    def test_leaves_no_bytecode_next_to_live_py(self):
+        self.run_compare()
+        self.assertFalse((self.dir / "__pycache__").exists())
 
     def test_exits_1_on_an_unexplained_difference(self):
         self.router["/cu"] = "/sai"

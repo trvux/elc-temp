@@ -64,11 +64,11 @@ Exit 0: mọi chỗ lệch thuộc lý do đã duyệt. 1: còn lý do chưa duy
 
 nginx vẫn là bên quyết redirect; router của Next hiện chỉ ghi log. Nếu nó gây lỗi:
 
-- **Tắt ngay trên server:** thêm `"ROUTING": "off"` vào `env` trong `/var/www/elc-tem/ecosystem.config.js` (file chứa secret, đừng in ra), rồi `pm2 reload ecosystem.config.js --update-env`. Kiểm: `ss -tnp state established '( dport = :8090 )' | grep next-server` không còn dòng nào khi server rảnh.
-- **Bật lại:** đặt `"ROUTING": "on"` rồi reload. Xoá dòng là **không đủ**: pm2 giữ biến cũ qua các lần reload, kể cả deploy ghi lại file, nên `off` còn mãi tới khi đặt `on`.
+- **Tắt ngay trên server:** `cd /var/www/elc-tem`, thêm `"ROUTING": "off"` vào `env` trong `ecosystem.config.js` (file chứa secret, đừng in ra), rồi `pm2 reload ecosystem.config.js --update-env && pm2 save` (`save` để reboot không mất; file dump chứa secret, giữ quyền `600`). Kiểm: `ss -tnp state established '( dport = :8090 )' | grep next-server` không còn dòng nào khi server rảnh.
+- **Bật lại:** đặt `"ROUTING": "on"`, reload và `pm2 save`. Xoá dòng là **không đủ**: pm2 giữ biến cũ khi reload từ file không có nó, nên deploy (ghi lại file rồi reload) không tự bật lại. Chỉ khi reload lỗi, deploy mới `pm2 delete` rồi `start`, lúc đó biến mất.
 - **Quay lại hẳn:** revert PR của router.
 
-Đã thử trên production 2026-12-06. Mỗi lần reload (pm2 chạy một tiến trình, elc-temp#18) có khoảng 1 giây trả 502, bật hay tắt router đều vậy.
+Đã thử trên production 2026-12-06: tắt, bật qua reload, và reload từ file không có `ROUTING` (biến vẫn còn). Mỗi lần reload (pm2 chạy một tiến trình, elc-temp#18) có khoảng 1 giây trả 502, bật hay tắt router đều vậy.
 
 ## Mã nguồn
 

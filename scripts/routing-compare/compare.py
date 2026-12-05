@@ -16,7 +16,7 @@ MARK = "elc_cmp"
 IMAGE = re.compile(r"\.(svg|png|jpe?g|gif|webp)$", re.I)
 
 # ledger: redirect sources in the database; stream: sources elc-go sends to the router;
-# aliases: what live.py adds on its own; static: pages and files of the build.
+# aliases: what live.py adds on its own, source -> target; static: pages and files of the build.
 Facts = namedtuple("Facts", "ledger stream aliases static")
 
 
@@ -68,25 +68,35 @@ def decisions(lines, run_id):
     return found
 
 
-def reason(kind, source, nginx, router, facts):
-    """None when both decide the same, otherwise the name of why they differ.
-    nginx and router are (status, redirect target or None)."""
+def markdown_twin(target):
+    """Where the router sends `/x.md` when `/x` redirects to `target` (table.ts, twinTarget)."""
+    if urllib.parse.urlsplit(target).netloc or "?" in target or "#" in target:
+        return target
+    return "/index.md" if target == "/" else target + ".md"
+
+
+def reason(kind, source, nginx, router, facts, stored):
+    """None when both decide the same, otherwise the name of why they differ. nginx and router are
+    (status, redirect target or None); stored is nginx's target for the source as written.
+    A named reason fits one exact shape of difference, so approving it approves nothing else."""
     theirs, ours = (normal_target(t) if t else None for t in (nginx[1], router[1]))
     if theirs == ours:
         return None
+    base = normal_target(stored) if stored else None
     if theirs and not ours:
-        if source in facts.aliases or (kind == "md" and source + ".md" in facts.aliases):
+        alias = source + ".md" if kind == "md" else source
+        expected = facts.aliases.get(alias)
+        if (expected and theirs == normal_target(expected)
+                and not {source, alias} & (facts.ledger | facts.stream)):
             return "alias_not_in_ledger"
         if IMAGE.search(source):
             return "image_extension"
-        if source in facts.ledger and source not in facts.stream:
-            return "not_flattened"
     if ours and not theirs:
         if source in facts.static:
             return "static_collision"
-        if kind == "md" or source.endswith(".md"):
+        if base and kind == "md" and nginx[0] == 410 and ours == markdown_twin(base):
             return "markdown_twin"
-        if kind == "nfc":
+        if base and kind == "nfc" and ours == base:
             return "nfd_source"
     return "unexplained"
 
@@ -189,6 +199,7 @@ def read_log(path, offset):
 
 
 def load_live(path):
+    sys.dont_write_bytecode = True  # this script only reads the server
     spec = importlib.util.spec_from_file_location("live", path)
     live = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(live)
@@ -223,11 +234,11 @@ def measure(args):
         ledger = {p for p, in live.query("select path from urls where status = 'redirect'")}
         table = {p.rstrip("/") or "/" for p, in live.query("select from_path from redirects")}
     version, stream = stream_table(args.stream)
-    aliases = {a + suffix for a in live.AGENT_ALIASES for suffix in ("", ".md")}
+    aliases = {a + suffix: b + suffix for a, b in live.AGENT_ALIASES.items() for suffix in ("", ".md")}
     mapped = map_sources(Path(args.map).read_text())
     pages, files = build_files(args.build)
     facts = Facts(ledger=ledger, stream=stream, aliases=aliases, static=pages | files)
-    sources = sorted(ledger | table | stream | mapped | aliases)
+    sources = sorted(ledger | table | stream | mapped | set(aliases))
 
     run_id = uuid.uuid4().hex[:8]
     canary = next((s for s in sorted(stream) if s.isascii() and not s.endswith(".md")), None)
@@ -249,11 +260,13 @@ def measure(args):
     time.sleep(args.settle)
     logged = decisions(read_log(args.log, offset), run_id)
 
+    redirected = lambda status, location: location if 300 <= status < 400 else None
+    stored = {source: redirected(*theirs) for _, kind, source, theirs, _ in answers if kind == "stored"}
     differences = []
     for mark, kind, source, (status, location), router_status in answers:
-        nginx = (status, location if 300 <= status < 400 else None)
+        nginx = (status, redirected(status, location))
         router = (router_status, logged.get(mark))
-        why = reason(kind, source, nginx, router, facts)
+        why = reason(kind, source, nginx, router, facts, stored.get(source))
         if why:
             differences.append((why, kind, source, nginx, router))
     odd = odd_sources(sources, pages, files)
