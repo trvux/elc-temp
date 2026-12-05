@@ -1,0 +1,172 @@
+// @vitest-environment node
+import { createServer, type Server, type ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { startRoutingClient, type RoutingClient } from "../client";
+
+const frame = (version: string, from = "/a", to = "/b") =>
+  `event: table\ndata: ${JSON.stringify({ version, redirects: [{ from, to }] })}\n\n`;
+
+type Api = {
+  url: string;
+  requests: () => number;
+  send: (chunk: string | Buffer) => void;
+  down: () => Promise<void>;
+  up: () => Promise<void>;
+};
+
+const cleanups: (() => unknown)[] = [];
+afterEach(async () => {
+  for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
+});
+
+// A real server: `onRequest` decides what one connection gets.
+async function startApi(onRequest: (res: ServerResponse) => void): Promise<Api> {
+  let server: Server;
+  let port = 0;
+  let requests = 0;
+  const open = new Set<ServerResponse>();
+  const up = () =>
+    new Promise<void>((resolve) => {
+      server = createServer((_req, res) => {
+        requests++;
+        open.add(res);
+        res.on("close", () => open.delete(res));
+        onRequest(res);
+      }).listen(port, "127.0.0.1", () => {
+        port = (server.address() as AddressInfo).port;
+        resolve();
+      });
+    });
+  const down = () =>
+    new Promise<void>((resolve) => {
+      server.closeAllConnections();
+      server.close(() => resolve());
+    });
+  await up();
+  cleanups.push(down);
+  return {
+    url: `http://127.0.0.1:${port}/routing-stream`,
+    requests: () => requests,
+    send: (chunk) => open.forEach((res) => res.write(chunk)),
+    down,
+    up,
+  };
+}
+
+const stream = (first?: string) => (res: ServerResponse) => {
+  res.writeHead(200, { "content-type": "text/event-stream" });
+  res.flushHeaders();
+  if (first) res.write(first);
+};
+
+function client(url: string, extra: { firstTableTimeoutMs?: number; warn?: (m: string) => void } = {}): RoutingClient {
+  const c = startRoutingClient({ url, retryMs: 20, warn: () => {}, ...extra });
+  cleanups.push(() => c.stop());
+  return c;
+}
+
+const version = (c: RoutingClient, expected: string) =>
+  vi.waitFor(() => expect(c.table()?.version).toBe(expected), { timeout: 2000, interval: 5 });
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+describe("routing client", () => {
+  it("has no table before the first event", async () => {
+    const api = await startApi(stream());
+    expect(client(api.url).table()).toBeNull();
+  });
+
+  it("receives the table and replaces it on a new event", async () => {
+    const api = await startApi(stream(frame("v1")));
+    const c = client(api.url);
+    await version(c, "v1");
+    expect(c.table()?.redirects.get("/a")).toBe("/b");
+    api.send(frame("v2", "/a", "/c"));
+    await version(c, "v2");
+    expect(c.table()?.redirects.get("/a")).toBe("/c");
+    expect(api.requests()).toBe(1);
+  });
+
+  it("survives an event split across chunks, inside a multibyte character", async () => {
+    const api = await startApi(stream());
+    const c = client(api.url);
+    await vi.waitFor(() => expect(api.requests()).toBe(1));
+    const bytes = Buffer.from(frame("v1", "/a", "/má"));
+    const cut = bytes.indexOf(Buffer.from("á")) + 1;
+    api.send(bytes.subarray(0, cut));
+    await pause(30);
+    expect(c.table()).toBeNull();
+    api.send(bytes.subarray(cut));
+    await version(c, "v1");
+    expect(c.table()?.redirects.get("/a")).toBe("/má");
+  });
+
+  it("keeps the last table while the server is down, then reconnects", async () => {
+    let current = frame("v1");
+    const api = await startApi((res) => stream(current)(res));
+    const c = client(api.url);
+    await version(c, "v1");
+    await api.down();
+    await pause(80);
+    expect(c.table()?.version).toBe("v1");
+    current = frame("v2");
+    await api.up();
+    await version(c, "v2");
+  });
+
+  it("keeps the last table on a malformed event, and reconnects", async () => {
+    const warn = vi.fn();
+    const api = await startApi(stream(frame("v1")));
+    const c = client(api.url, { warn });
+    await version(c, "v1");
+    api.send("event: table\ndata: {broken\n\n");
+    await vi.waitFor(() => expect(api.requests()).toBeGreaterThan(1));
+    expect(c.table()?.version).toBe("v1");
+    expect(warn).toHaveBeenCalled();
+  });
+
+  it("retries on a non-200 status and warns once", async () => {
+    const warn = vi.fn();
+    const api = await startApi((res) => res.writeHead(404).end());
+    const c = client(api.url, { warn });
+    await vi.waitFor(() => expect(api.requests()).toBeGreaterThan(3));
+    expect(c.table()).toBeNull();
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it("warns again when the table comes back", async () => {
+    const warn = vi.fn();
+    let healthy = false;
+    const api = await startApi((res) => (healthy ? stream(frame("v1"))(res) : res.writeHead(500).end()));
+    const c = client(api.url, { warn });
+    await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
+    healthy = true;
+    await version(c, "v1");
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up on a server that never answers, and retries", async () => {
+    const api = await startApi(() => {});
+    client(api.url, { firstTableTimeoutMs: 40 });
+    await vi.waitFor(() => expect(api.requests()).toBeGreaterThan(2));
+  });
+
+  it("does not cut a quiet stream once it has a table", async () => {
+    const api = await startApi(stream(frame("v1")));
+    const c = client(api.url, { firstTableTimeoutMs: 40 });
+    await version(c, "v1");
+    await pause(150);
+    expect(api.requests()).toBe(1);
+  });
+
+  it("stops reconnecting after stop()", async () => {
+    const api = await startApi((res) => res.writeHead(500).end());
+    const c = client(api.url);
+    await vi.waitFor(() => expect(api.requests()).toBeGreaterThan(0));
+    c.stop();
+    await pause(40);
+    const seen = api.requests();
+    await pause(100);
+    expect(api.requests()).toBe(seen);
+  });
+});
