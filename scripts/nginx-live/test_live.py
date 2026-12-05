@@ -165,6 +165,36 @@ class EveryApiRouteAllowedTest(unittest.TestCase):
             self.assertIn(line, conf)
 
 
+class LedgerQueryTest(unittest.TestCase):
+    """The server mode reads only the URL ledger."""
+
+    def run_with(self, stdout, fn):
+        from unittest import mock
+
+        done = mock.Mock(returncode=0, stdout=stdout, stderr="")
+        with mock.patch.object(live.subprocess, "run", return_value=done) as run:
+            result = fn()
+        return result, run.call_args[0][0][-1]
+
+    def test_live_paths_come_from_the_ledger(self):
+        paths, command = self.run_with("/tin-tuc/a\n/gioi-thieu\n", live.paths_from_db)
+        self.assertEqual(paths, {"/tin-tuc/a", "/gioi-thieu"})
+        self.assertIn("from urls where status = 'live'", command)
+
+    def test_redirects_come_from_the_ledger(self):
+        rows, command = self.run_with("/cu,/moi\n", live.redirects_from_db)
+        self.assertEqual(rows, [("/cu", "/moi")])
+        self.assertIn("from urls where status = 'redirect'", command)
+
+    def test_failed_query_stops_the_run(self):
+        from unittest import mock
+
+        done = mock.Mock(returncode=1, stdout="", stderr="boom")
+        with mock.patch.object(live.subprocess, "run", return_value=done):
+            with self.assertRaises(SystemExit):
+                live.paths_from_db()
+
+
 class MarkdownTwinTest(unittest.TestCase):
     """`/x.md` must be looked up as `/x`: live pages get a live .md twin, dead ones stay 410."""
 

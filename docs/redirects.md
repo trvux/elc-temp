@@ -10,7 +10,7 @@ Admin /admin/redirects ----+
    đổi slug của bài, sản phẩm, dịch vụ... ---> trigger SQL tự thêm dòng (source = auto)
                            |
                            v
-                  bảng `redirects` (Postgres)
+                  bảng `redirects` -> sổ URL `urls` (Postgres)
                            |
         mỗi 2 phút: scripts/nginx-live/live.py (systemd timer trên VPS)
                            v
@@ -34,7 +34,7 @@ Hiệu lực sau tối đa 2 phút, không cần deploy. Mã trả về là **30
 
 - Chuỗi chuyển hướng được làm phẳng: A tới B, B tới C thì A tới C. Vòng lặp bị từ chối khi lưu.
 - Đổi slug rồi đổi ngược lại không tạo vòng lặp: dòng cũ bị xóa.
-- `live.py` bỏ qua (và ghi log) dòng có địa chỉ nguồn là **trang đang sống** (sẽ che mất trang), dòng có đích **không sống** (sẽ chuyển vào 410), và dòng bị vòng lặp.
+- Dòng có địa chỉ nguồn là **trang đang sống** không được áp dụng (sổ URL ghi trang đó là `live`). `live.py` bỏ qua (và ghi log) dòng có đích **không sống** (sẽ chuyển vào 410), và dòng bị vòng lặp.
 - Nếu DB trả 0 chuyển hướng trong khi file cũ có hơn 50 dòng, `live.py` giữ file cũ thay vì xóa sạch.
 - Ghi file, `nginx -t`, reload, kiểm tra trang chủ trả 200; sai thì khôi phục cả hai file.
 

@@ -4,9 +4,9 @@
 #   scp scripts/nginx-live/live.py vps-elc:/tmp/live.py
 #   ssh vps-elc 'bash -s' < deploy/nginx/install-timer.sh
 #
-# What it does each run: query the production DB for published slugs, rebuild
+# What it does each run: read the URL ledger (table `urls`), rebuild
 # /etc/nginx/conf.d/elc-live.conf AND the redirect map /etc/nginx/conf.d/elc-redirects.conf (from the
-# `redirects` table, managed in /admin/redirects), `nginx -t`, reload, canary-check the homepage.
+# ledger redirect rows, managed in /admin/redirects), `nginx -t`, reload, canary-check the homepage.
 # It refuses to apply a suspicious list (DB error, <300 urls, or <85% of the previous one)
 # and restores the old file if the canary fails. Logs: journalctl -u elc-nginx-live
 # Remove:  systemctl disable --now elc-nginx-live.timer && rm /etc/systemd/system/elc-nginx-live.*

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Build the nginx $elc_live allowlist (everything else -> 410 at nginx).
 
-Source of truth: production DB (slug of every non-deleted, published row).
+Source of truth with --db: the URL ledger, table `urls` (kept up to date by database triggers; the rule for
+"is this path live" lives there, elc-go internal/redirect/migrations). Live pages are status 'live',
+redirects are status 'redirect'. The --csv mode still derives paths from a dump of the content tables.
   VPS   : python3 live.py --db --out /etc/nginx/conf.d/elc-live.conf --reload
   local : python3 live.py --csv alltables.csv --out deploy/nginx/elc-live.conf
 
@@ -10,7 +12,7 @@ Safety (a bad allowlist = mass 410 of live pages, which Google acts on fast):
   - with --reload: write, `nginx -t`, only then reload; failure restores the old file
 
 Redirects (optional): with --redirects-out, the same run also rebuilds the $elc_redir map from the
-`redirects` table (managed in /admin/redirects, filled automatically when a slug changes), so a redirect
+ledger's `redirects` rows (managed in /admin/redirects, filled automatically when a slug changes), so a redirect
 saved in the admin is live within one timer tick, no deploy. A row is skipped (and logged) when its source
 is a live page (it would hide the page), its target is not live (it would redirect into a 410), or it loops.
 Chains are flattened to the final target. Both files are written, tested and reloaded together.
@@ -41,25 +43,17 @@ INFRA = [
 MIN_URLS, MIN_RATIO = 300, 0.85
 
 
-def sql():
-    parts = []
-    for t in PREFIX:
-        w = 'deleted_at is null'
-        if t in PUBLISHED:
-            w += ' and is_published is not false'
-        if t == 'products':
-            w += " and status = 'published'"
-        parts.append(f"select '{t}', slug from {t} where {w}")
-    return ' union all '.join(parts)
-
-
-def rows_from_db():
+def query(select):
     cmd = ['docker', 'exec', '-i', 'elc-postgres', 'sh', '-c',
-           'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -c "copy (%s) to stdout with csv"' % sql()]
+           'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -c "copy (%s) to stdout with csv"' % select]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
     if r.returncode:
         sys.exit('db query failed: ' + r.stderr.strip())
-    return [(a, b) for a, b in csv.reader(io.StringIO(r.stdout))]
+    return list(csv.reader(io.StringIO(r.stdout)))
+
+
+def paths_from_db():
+    return {p for p, in query("select path from urls where status = 'live'")}
 
 
 def rows_from_csv(p):
@@ -73,13 +67,7 @@ def esc(s):
 
 
 def redirects_from_db():
-    cmd = ['docker', 'exec', '-i', 'elc-postgres', 'sh', '-c',
-           'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -c '
-           '"copy (select from_path, to_path from redirects where is_active order by from_path) to stdout with csv"']
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
-    if r.returncode:
-        sys.exit('redirects query failed: ' + r.stderr.strip())
-    return [(a, b) for a, b in csv.reader(io.StringIO(r.stdout))]
+    return [(a, b) for a, b in query("select path, target from urls where status = 'redirect' order by path")]
 
 
 def redirects_from_csv(p):
@@ -182,8 +170,8 @@ def main():
     ap.add_argument('--redirects-csv', help='local mode: CSV with from_path,to_path columns')
     ap.add_argument('--reload', action='store_true')
     a = ap.parse_args()
-    rows = rows_from_db() if a.db else rows_from_csv(a.csv)
-    paths = set(STATIC) | {PREFIX[t] + s for t, s in rows if s}
+    found = paths_from_db() if a.db else {PREFIX[t] + s for t, s in rows_from_csv(a.csv) if s}
+    paths = set(STATIC) | found
     out = Path(a.out)
     old = out.read_text() if out.exists() else None
     prev = len(re.findall(r'^    "/[^"]*" 1;$', old, re.M)) // 2 if old else 0
