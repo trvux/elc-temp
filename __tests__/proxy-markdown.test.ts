@@ -5,6 +5,9 @@ const sharedProxy = vi.fn();
 vi.mock("@/shared/proxy", () => ({ proxy: (r: NextRequest) => sharedProxy(r) }));
 vi.mock("@/shared/lib/attribution-capture", () => ({ captureAttribution: vi.fn() }));
 
+const observeRoute = vi.fn();
+vi.mock("@/shared/lib/routing/observe", () => ({ observeRoute: (r: NextRequest) => observeRoute(r) }));
+
 import { proxy } from "@/proxy";
 
 function req(path: string, accept?: string, method = "GET") {
@@ -15,11 +18,19 @@ function req(path: string, accept?: string, method = "GET") {
 }
 
 beforeEach(() => {
+  observeRoute.mockReset();
   sharedProxy.mockReset();
   sharedProxy.mockImplementation(async () => NextResponse.next());
 });
 
 describe("proxy markdown negotiation", () => {
+  it("observes the request before rewriting, and not the internal /agent-md pass", async () => {
+    await proxy(req("/dich-vu/abc.md"));
+    await proxy(req("/agent-md/dich-vu/abc"));
+    expect(observeRoute).toHaveBeenCalledTimes(1);
+    expect(observeRoute.mock.calls[0][0].nextUrl.pathname).toBe("/dich-vu/abc.md");
+  });
+
   it("rewrites / to the markdown handler when Accept prefers markdown", async () => {
     const res = await proxy(req("/", "text/markdown"));
     // The rewrite target is always plain http: the Node server never speaks TLS itself.

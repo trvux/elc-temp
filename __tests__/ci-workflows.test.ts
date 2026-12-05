@@ -26,6 +26,15 @@ describe("TypeScript tests in the workflows", () => {
     expect(deploy.indexOf(TEST_STEP)).toBeLessThan(deploy.indexOf("Deploy to VPS via Rsync"));
   });
 
+  it("runs the standalone tests on the build, before it is shipped", () => {
+    for (const [name, next] of [["ci.yml", "bunx tsc"], ["deploy.yml", "Prepare standalone files"]]) {
+      const yaml = read(name);
+      const index = yaml.indexOf("run: bun run test:standalone");
+      expect(index, name).toBeGreaterThan(yaml.indexOf("bun run build"));
+      expect(index, name).toBeLessThan(yaml.indexOf(next));
+    }
+  });
+
   it("test steps cannot fail silently", () => {
     for (const name of ["ci.yml", "deploy.yml"]) {
       const yaml = read(name);

@@ -34,6 +34,7 @@ jobs:
       - run: bun run build
         env:
           GO_API_URL: http://localhost:8090
+      - run: bun run test:standalone
       - run: bunx tsc --noEmit
       # Non-blocking on purpose: the current codebase has ~36 pre-existing
       # lint errors (checked 2026-07-08, mostly react/no-unescaped-entities

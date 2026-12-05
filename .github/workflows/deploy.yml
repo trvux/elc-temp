@@ -91,6 +91,9 @@ jobs:
           # mismatch just as badly as having none at all.
           NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
 
+      # Chạy trên bản chép của bản build, chưa đụng tới server.
+      - run: bun run test:standalone
+
       - name: Prepare standalone files
         run: |
           cp -r public .next/standalone/

@@ -2,6 +2,7 @@ import { proxy as sharedProxy } from "@/shared/proxy";
 import { captureAttribution } from "@/shared/lib/attribution-capture";
 import { prefersMarkdown } from "@/shared/lib/agent-markdown/negotiate";
 import { resolveMarkdownRoute } from "@/shared/lib/agent-markdown/routes";
+import { observeRoute } from "@/shared/lib/routing/observe";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function proxy(request: NextRequest) {
@@ -10,6 +11,9 @@ export async function proxy(request: NextRequest) {
 
   // Internal Markdown handlers (reached via rewrite) skip redirect/session logic.
   if (pathname.startsWith("/agent-md/")) return NextResponse.next();
+
+  // Log-only: nginx still answers the redirects.
+  observeRoute(request);
 
   // `.md` suffix always serves Markdown; otherwise Accept negotiation decides.
   const markdownRoute = isRead ? resolveMarkdownRoute(pathname) : null;
