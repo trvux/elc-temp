@@ -20,6 +20,8 @@ export interface CreateEventInput {
 // One row of the staff report (GET /admin/search-terms).
 export interface SearchTerm {
   term: string;
+  // The listing page searched: a search only covers that page.
+  pagePath: string;
   searches: number;
   zeroResults: number;
   lastResults: number;

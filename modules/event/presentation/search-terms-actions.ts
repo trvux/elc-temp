@@ -7,6 +7,7 @@ const GO_API_URL = process.env.GO_API_URL;
 
 interface GoSearchTerm {
   term: string;
+  page_path: string;
   searches: number;
   zero_results: number;
   last_results: number;
@@ -26,6 +27,7 @@ export async function getSearchTermsAction(zeroOnly: boolean): Promise<{ data: S
     return {
       data: items.map((t) => ({
         term: t.term,
+        pagePath: t.page_path,
         searches: t.searches,
         zeroResults: t.zero_results,
         lastResults: t.last_results,
