@@ -26,7 +26,7 @@ Default-deny tại nginx. Chỉ URL trong allowlist mới được đi tiếp xu
 
 - `$elc_live`: 446 URL sống từ DB production (chưa xoá, đã publish) + route hạ tầng (whitelist cụ thể, không `/api/` mở).
 - `$elc_redir`: 308 chỉ cho URL cũ từng có impression trong GSC mà đích cuối còn sống (đã giải chain).
-- Tách 2 file: `elc-redirects.conf` (tĩnh, sinh khi deploy) và `elc-live.conf` (động, tự refresh từ DB trên VPS).
+- Tách 2 file: `elc-redirects.conf` và `elc-live.conf`, cả hai tự sinh từ DB trên VPS.
 
 ## Vòng review (rủi ro -> xử lý)
 
@@ -75,8 +75,7 @@ chỉ cần nhất quán. Dạng chuẩn của site (canonical, sitemap, GSC): `
 - Allowlist động: timer `elc-nginx-live` (2 phút) chạy `/opt/elc/nginx-live/live.py --db`; log `journalctl -u elc-nginx-live`.
   Từ chối áp dụng nếu DB lỗi, <300 URL hoặc <85% bản trước; canary trang chủ sau reload, lỗi thì khôi phục (đã test guard).
   Trang mới publish có thể 410 tối đa ~2 phút; 410 gắn `Cache-Control: no-store` nên không bị cache.
-- Redirect tĩnh (`elc-redirects.conf`, 605 cái, chỉ cây sản phẩm/dự án/chi nhánh có đích tương đương; mọi URL blog cũ, hub, mã lỗi = 410):
-  thêm redirect mới ở `next.config.ts` KHÔNG đủ, phải sinh lại bằng `scripts/nginx-live/redirects.py` rồi chạy `install.sh`.
+- Redirect: sinh từ bảng `redirects` mỗi lần timer chạy, thêm ở /admin/redirects (xem `docs/redirects.md`).
 - Thêm route cấp 1 mới trong Next: phải thêm vào `INFRA` trong `scripts/nginx-live/live.py`, nếu không sẽ bị 410.
 - Gỡ: `systemctl disable --now elc-nginx-live.timer`; rollback nginx: `cp /root/nginx-backup-*/site.orig ...`.
 

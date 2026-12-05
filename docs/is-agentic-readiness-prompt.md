@@ -95,13 +95,13 @@ Fix: Add `description` to the Organization JSON-LD entity.
 - `shared/lib/agent-markdown/` (negotiate, render, tests), `shared/lib/seo-schema.ts`
 - `shared/components/organisms/sections/project-bounce-cards.tsx`
 - `modules/catalog/presentation/lib/slim-product-card.ts` (mới) + test
-- `deploy/nginx/install.sh`, `elc-normalize.conf`, `elc-redirects.conf`, `scripts/nginx-live/redirects.py`
+- `deploy/nginx/install.sh`, `elc-normalize.conf` (redirect giờ sinh từ DB, xem `docs/redirects.md`)
 - Tests: `__tests__/proxy-markdown.test.ts`, `shared/lib/__tests__/seo-schema-organization.test.ts`
 
 ### Thứ tự deploy
 
 1. Deploy app (có route `/agent-md/*`).
-2. `scp` `elc-normalize.conf` + `elc-redirects.conf` lên VPS, chạy `install.sh` (nó cảnh báo nếu probe Markdown 410 không đạt).
+2. `scp` `elc-normalize.conf` + `elc-live.conf` lên VPS, chạy `install.sh` (nó cảnh báo nếu probe Markdown 410 không đạt).
 3. Chạy 3 lệnh curl ở mục 1 và 3, kiểm tra `Vary: Accept` có trên HTML trang chủ thật.
 4. Rescan trên is-agentic.com.
 
