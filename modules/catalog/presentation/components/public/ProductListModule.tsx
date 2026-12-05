@@ -150,7 +150,7 @@ async function getCachedListModuleData(entity: ResolvedEntity, sp: SearchParams)
     }
   }
 
-  const { data: products, totalCount, facets } = await getProductsAction({
+  const { data: products, totalCount, facets, error: listError } = await getProductsAction({
     categoryIds,
     brandIds,
     status: PRODUCT_STATUS.PUBLISHED,
@@ -413,6 +413,7 @@ async function getCachedListModuleData(entity: ResolvedEntity, sp: SearchParams)
   return {
     products,
     totalCount,
+    listFailed: Boolean(listError),
     facets,
     quickNavGroups,
     faqs,
@@ -455,6 +456,7 @@ export async function ProductListModule({
   const {
     products,
     totalCount,
+    listFailed,
     facets,
     quickNavGroups,
     faqs,
@@ -490,7 +492,8 @@ export async function ProductListModule({
 
   return (
     <main className="w-full bg-background min-h-screen public-catalog-page">
-      {searchedFor && <TrackSearch term={searchedFor} results={totalCount} />}
+      {/* A failed load also counts 0; that is not what the term found. */}
+      {searchedFor && !listFailed && <TrackSearch term={searchedFor} results={totalCount} />}
       <div className="w-full flex flex-col gap-6 p-4 md:p-6 lg:p-8 max-w-350 mx-auto">
         <Breadcrumbs
           items={[
