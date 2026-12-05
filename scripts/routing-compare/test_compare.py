@@ -1,4 +1,5 @@
-import json, sys, unicodedata, unittest
+import contextlib, io, json, sys, tempfile, threading, unicodedata, unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -82,6 +83,122 @@ class OddSources(unittest.TestCase):
         manifest = {"/(public)/san-pham/page": "", "/(public)/san-pham/[slug]/page": "", "/page": "",
                     "/sitemap.xml/route": "", "/(admin)/admin/(dashboard)/urls/page": ""}
         self.assertEqual(c.static_paths(manifest), {"/", "/san-pham", "/sitemap.xml", "/admin/urls"})
+
+
+class Run(unittest.TestCase):
+    """main() against stand-ins for nginx, Next, elc-go and the pm2 log."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        self.log = self.dir / "out.log"
+        self.log.write_text("old line\n")
+        self.nginx = {"/cu": "/moi", "/cu/": "/moi"}
+        self.router = {"/cu": "/moi"}
+        self.broken = set()
+        (self.dir / ".next/server").mkdir(parents=True)
+        (self.dir / ".next/server/app-paths-manifest.json").write_text('{"/(public)/san-pham/page": ""}')
+        (self.dir / "public").mkdir()
+        (self.dir / "live.py").write_text("AGENT_ALIASES = {}\n")
+        (self.dir / "map.conf").write_text('map $uri $elc_redir {\n    default "";\n    "/cu" "/moi";\n    "/cu/" "/moi";\n}\n')
+        (self.dir / "sources.json").write_text('{"ledger": ["/cu"], "table": ["/cu"]}')
+
+    def serve(self, handle):
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                handle(self)
+
+            def log_message(self, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_address[1]}"
+
+    def answer(self, h, status, location=None):
+        h.send_response(status)
+        if location:
+            h.send_header("Location", location)
+        h.send_header("Content-Length", "0")
+        h.end_headers()
+
+    def run_compare(self, *extra):
+        def nginx(h):
+            path, _, query = h.path.partition("?")
+            if path in self.broken:
+                return self.answer(h, 502)
+            if path in self.nginx:
+                return self.answer(h, 308, f"https://dienmayelc.com.vn{self.nginx[path]}?{query}")
+            self.answer(h, 410)
+
+        def next_app(h):
+            path, _, query = h.path.partition("?")
+            if len(path) > 1 and path.endswith("/"):
+                return self.answer(h, 308, f"{path[:-1]}?{query}")
+            if path in self.router:
+                with self.log.open("a") as log:
+                    log.write(json.dumps({"decision": 308, "target": f"{self.router[path]}?{query}"}, separators=(",", ":")) + "\n")
+            self.answer(h, 404)
+
+        def stream(h):
+            body = 'event: table\ndata: {"version":"v1","redirects":[{"from":"/cu","to":"/moi"}]}\n\n'.encode()
+            h.send_response(200)
+            h.end_headers()
+            h.wfile.write(body)
+
+        argv = ["--nginx", self.serve(nginx), "--next", self.serve(next_app), "--stream", self.serve(stream),
+                "--log", str(self.log), "--map", str(self.dir / "map.conf"), "--build", str(self.dir),
+                "--live", str(self.dir / "live.py"), "--sources", str(self.dir / "sources.json"),
+                "--settle", "0.2", *extra]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = c.main(argv)
+        return code, out.getvalue()
+
+    def test_exits_0_when_every_difference_is_approved(self):
+        self.router["/cu.md"] = "/moi.md"
+        code, out = self.run_compare("--approved", "markdown_twin")
+        self.assertEqual(code, 0, out)
+        self.assertIn("markdown_twin", out)
+        self.assertIn("v1", out)
+
+    def test_exits_1_on_an_unexplained_difference(self):
+        self.router["/cu"] = "/sai"
+        code, out = self.run_compare()
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r"unexplained\s+stored\s+/cu\b")
+
+    def test_stops_when_the_router_logs_nothing(self):
+        self.router = {}
+        code, out = self.run_compare()
+        self.assertEqual(code, 2, out)
+        self.assertIn("router logs nothing", out)
+        self.assertNotIn("unexplained", out)
+
+    def test_reports_a_measuring_error_apart(self):
+        self.broken = {"/cu.md"}
+        code, out = self.run_compare()
+        self.assertEqual(code, 2, out)
+        self.assertRegex(out, r"error\s+md\s+/cu\b")
+
+    def test_does_not_call_a_cut_log_a_difference(self):
+        self.log.write_text("x" * 10000)
+        real = c.read_log
+        def cut(path, offset):
+            Path(path).write_text("")
+            return real(path, offset)
+        c.read_log = cut
+        self.addCleanup(setattr, c, "read_log", real)
+        code, out = self.run_compare()
+        self.assertEqual(code, 2, out)
+        self.assertIn("log", out)
+
+    def test_map_keys_are_sources(self):
+        text = 'map $uri $elc_redir {\n    default "";\n    "/a" "/b";\n    "/a/" "/b";\n    "/q\\"x" "/b";\n}\n'
+        self.assertEqual(c.map_sources(text), {"/a", '/q"x'})
 
 
 if __name__ == "__main__":

@@ -50,6 +50,16 @@ ssh vps-elc 'grep -c "\" \"" /etc/nginx/conf.d/elc-redirects.conf'  # số dòng
 curl -sI https://dienmayelc.com.vn/duong-dan-cu | grep -i "^HTTP\|^location"
 ```
 
+## So router của Next với nginx
+
+Router trong Next mới chỉ ghi log (bước 0.2). Lệnh sau chạy trên server, chỉ đọc: gửi mọi nguồn redirect đã biết qua nginx và Next, in từng chỗ lệch kèm lý do. Chạy giờ vắng.
+
+```bash
+ssh vps-elc 'python3 -I - --approved <lý do,lý do>' < scripts/routing-compare/compare.py
+```
+
+Exit 0: mọi chỗ lệch thuộc lý do đã duyệt. 1: còn lý do chưa duyệt. 2: không đo được.
+
 ## Mã nguồn
 
 | Phần | Vị trí |

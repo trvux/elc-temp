@@ -53,6 +53,9 @@ jobs:
       - name: Test live.py
         run: python3 -m unittest scripts/nginx-live/test_live.py
 
+      - name: Test routing comparison
+        run: python3 -m unittest scripts/routing-compare/test_compare.py
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 

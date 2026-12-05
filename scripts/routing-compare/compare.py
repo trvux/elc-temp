@@ -5,8 +5,10 @@ Read-only. Runs on the server:
   ssh vps-elc 'python3 -I - [--approved name,name]' < scripts/routing-compare/compare.py
 Exit 0: every difference has an approved reason. 1: some are not approved. 2: could not measure.
 """
-import json, re, unicodedata, urllib.parse
+import argparse, collections, http.client, importlib.util, json, os, re, socket, ssl, sys, time, unicodedata
+import urllib.parse, urllib.request, uuid
 from collections import namedtuple
+from pathlib import Path
 
 SITE = "https://dienmayelc.com.vn"
 OWN_HOSTS = ("dienmayelc.com.vn", "www.dienmayelc.com.vn")
@@ -111,3 +113,191 @@ def odd_sources(sources, static_paths, public_files):
         "static_collision": lambda s: s in taken,
     }
     return {name: sorted(s for s in sources if test(s)) for name, test in kinds.items()}
+
+
+class MeasureError(Exception):
+    pass
+
+
+class LoopbackTLS(http.client.HTTPSConnection):
+    """nginx on this machine: the site's SNI (other names are refused), certificate not checked."""
+
+    def connect(self):
+        context = ssl._create_unverified_context()
+        sock = socket.create_connection((self.host, self.port), self.timeout)
+        self.sock = context.wrap_socket(sock, server_hostname=OWN_HOSTS[0])
+
+
+def request(base, path):
+    """(status, Location or None), without following."""
+    parts = urllib.parse.urlsplit(base)
+    cls = LoopbackTLS if parts.scheme == "https" else http.client.HTTPConnection
+    conn = cls(parts.hostname, parts.port, timeout=30)
+    try:
+        conn.request("GET", path, headers={"Host": OWN_HOSTS[0], "User-Agent": "elc-routing-compare"})
+        response = conn.getresponse()
+        response.read()
+        location = response.getheader("Location")
+        if location:  # header bytes arrive as latin-1
+            location = location.encode("latin-1").decode("utf-8", "replace")
+        status = response.status
+    except (OSError, http.client.HTTPException) as error:
+        raise MeasureError(f"{base}{path}: {error}") from error
+    finally:
+        conn.close()
+    if status >= 500:
+        raise MeasureError(f"{base}{path}: status {status}")
+    return status, location
+
+
+def ask(base, path):
+    """One request, following only the removal of a trailing slash (nginx and Next both do it first)."""
+    status, location = request(base, path)
+    bare, _, query = path.partition("?")
+    if location and bare.endswith("/"):
+        to = urllib.parse.urlsplit(location)
+        if urllib.parse.unquote(to.path) == urllib.parse.unquote(bare.rstrip("/")):
+            path = bare.rstrip("/") + ("?" + query if query else "")
+            status, location = request(base, path)
+    return status, location
+
+
+def stream_table(url):
+    try:
+        with urllib.request.urlopen(url, timeout=10) as response:
+            for line in response:
+                if line.startswith(b"data: "):
+                    table = json.loads(line[6:])
+                    return table["version"], {r["from"] for r in table["redirects"]}
+    except (OSError, ValueError) as error:
+        raise MeasureError(f"routing stream: {error}") from error
+    raise MeasureError("routing stream: no table")
+
+
+def map_sources(text):
+    keys = re.findall(r'^\s*"((?:[^"\\]|\\.)*)"\s+"', text, re.M)
+    return {re.sub(r"\\(.)", r"\1", key).rstrip("/") or "/" for key in keys}
+
+
+def read_log(path, offset):
+    """Lines written since `offset`; a shorter file means it was rotated or cut."""
+    if os.path.getsize(path) < offset:
+        raise MeasureError(f"log {path} was cut or rotated during the run")
+    with open(path, "rb") as log:
+        log.seek(offset)
+        return log.read().decode("utf-8", "replace").splitlines()
+
+
+def load_live(path):
+    spec = importlib.util.spec_from_file_location("live", path)
+    live = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(live)
+    return live
+
+
+def build_files(build):
+    manifest = json.loads(Path(build, ".next/server/app-paths-manifest.json").read_text())
+    public = Path(build, "public")
+    files = {"/" + f.relative_to(public).as_posix() for f in public.rglob("*") if f.is_file()}
+    return static_paths(manifest), files
+
+
+def check_router(args, source, run_id):
+    """Fails when a known redirect leaves no decision: router off, no table, or wrong log."""
+    offset = os.path.getsize(args.log)
+    mark = f"{run_id}-0"
+    request(args.next, f"{encode(source)}?{MARK}={mark}")
+    for _ in range(25):
+        if mark in decisions(read_log(args.log, offset), run_id):
+            return
+        time.sleep(0.2)
+    raise MeasureError(f"router logs nothing for {source}: is it off, without a table, or logging elsewhere?")
+
+
+def measure(args):
+    live = load_live(args.live)
+    if args.sources:
+        known = json.loads(Path(args.sources).read_text())
+        ledger, table = set(known["ledger"]), set(known["table"])
+    else:
+        ledger = {p for p, in live.query("select path from urls where status = 'redirect'")}
+        table = {p.rstrip("/") or "/" for p, in live.query("select from_path from redirects")}
+    version, stream = stream_table(args.stream)
+    aliases = {a + suffix for a in live.AGENT_ALIASES for suffix in ("", ".md")}
+    mapped = map_sources(Path(args.map).read_text())
+    pages, files = build_files(args.build)
+    facts = Facts(ledger=ledger, stream=stream, aliases=aliases, static=pages | files)
+    sources = sorted(ledger | table | stream | mapped | aliases)
+
+    run_id = uuid.uuid4().hex[:8]
+    canary = next((s for s in sorted(stream) if s.isascii() and not s.endswith(".md")), None)
+    if canary is None:
+        raise MeasureError("routing table has no redirect to test with")
+    check_router(args, canary, run_id)
+
+    offset = os.path.getsize(args.log)
+    answers, errors = [], []
+    for source in sources:
+        for kind, path in variants(source):
+            mark = f"{run_id}-{len(answers) + len(errors) + 1}"
+            try:
+                theirs = ask(args.nginx, f"{path}?{MARK}={mark}")
+                ours = ask(args.next, f"{path}?{MARK}={mark}")
+                answers.append((mark, kind, source, theirs, ours[0]))
+            except MeasureError as error:
+                errors.append((kind, source, str(error)))
+    time.sleep(args.settle)
+    logged = decisions(read_log(args.log, offset), run_id)
+
+    differences = []
+    for mark, kind, source, (status, location), router_status in answers:
+        nginx = (status, location if 300 <= status < 400 else None)
+        router = (router_status, logged.get(mark))
+        why = reason(kind, source, nginx, router, facts)
+        if why:
+            differences.append((why, kind, source, nginx, router))
+    odd = odd_sources(sources, pages, files)
+    return version, len(sources), len(answers) + len(errors), differences, errors, odd
+
+
+def shown(answer):
+    return f"{answer[0]} {normal_target(answer[1]) if answer[1] else '-'}"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--nginx", default="https://127.0.0.1")
+    ap.add_argument("--next", default="http://127.0.0.1:3000")
+    ap.add_argument("--stream", default="http://127.0.0.1:8090/routing-stream")
+    ap.add_argument("--log", default="/root/.pm2/logs/elc-tem-out.log")
+    ap.add_argument("--map", default="/etc/nginx/conf.d/elc-redirects.conf")
+    ap.add_argument("--build", default="/var/www/elc-tem")
+    ap.add_argument("--live", default="/opt/elc/nginx-live/live.py")
+    ap.add_argument("--sources", help="JSON file instead of the database: {ledger, table}")
+    ap.add_argument("--settle", type=float, default=2.0, help="seconds to wait for the log")
+    ap.add_argument("--approved", default="", help="reasons the owner has approved, comma separated")
+    args = ap.parse_args(argv)
+    try:
+        version, sources, requests, differences, errors, odd = measure(args)
+    except (MeasureError, OSError) as error:
+        print(f"could not measure: {error}")
+        return 2
+    approved = set(filter(None, args.approved.split(",")))
+    print(f"table version {version}, {sources} sources, {requests} requests")
+    for why, kind, source, nginx, router in differences:
+        print(f"{why:<20} {kind:<6} {source}  nginx: {shown(nginx)}  router: {shown((router[0], router[1]))}")
+    for kind, source, text in errors:
+        print(f"error {kind:<6} {source}  {text}")
+    print("\ndifferences by reason:")
+    for why, count in sorted(collections.Counter(d[0] for d in differences).items()):
+        print(f"  {why:<20} {count:>5}  {'approved' if why in approved else 'NOT APPROVED'}")
+    print("odd sources:")
+    for name, found in odd.items():
+        print(f"  {name:<20} {len(found):>5}  {' '.join(found[:10])}")
+    if errors:
+        return 2
+    return 1 if any(d[0] not in approved for d in differences) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
