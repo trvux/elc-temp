@@ -22,7 +22,7 @@ async function snapshot(app: App, url: string, headers?: Record<string, string>)
         : [name, value],
     );
   // A streamed page orders its inline data chunks differently from one request to the next.
-  const body = (await response.text()).replace(/<script>self\.__next_f\.push\(.*?<\/script>/gs, "");
+  const body = (await response.text()).replace(/<script>self\.__next_f\.push\([\s\S]*?<\/script>/g, "");
   return { status: response.status, headers: seen, body };
 }
 
