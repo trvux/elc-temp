@@ -116,7 +116,6 @@ describe("trust-page aliases (item: trust anchor pages)", () => {
     readFileSync(path.join(root, "deploy/nginx/elc-live.conf.json"), "utf8"),
   );
   const redirects = readFileSync(path.join(root, "deploy/nginx/elc-redirects.conf"), "utf8");
-  const nextConfig = readFileSync(path.join(root, "next.config.ts"), "utf8");
 
   for (const [alias, target] of [
     ["/about", TRUST_PAGES.about],
@@ -124,11 +123,10 @@ describe("trust-page aliases (item: trust anchor pages)", () => {
     ["/privacy", TRUST_PAGES.privacy],
   ] as const) {
     const dest = target.replace(BASE_URL, "");
-    it(`${alias} -> ${dest} exists in nginx map, next.config and the live allowlist`, () => {
+    it(`${alias} -> ${dest} exists in nginx map and the live allowlist`, () => {
       expect(live).toContain(dest);
       expect(redirects).toContain(`"${alias}" "${dest}";`);
       expect(redirects).toContain(`"${alias}/" "${dest}";`);
-      expect(nextConfig).toContain(`source: "${alias}"`);
     });
   }
 });

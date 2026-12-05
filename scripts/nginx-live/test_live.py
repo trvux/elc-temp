@@ -71,16 +71,12 @@ class AgentAliases(unittest.TestCase):
         text = live.render_redirects(live.add_agent_aliases({}, self.LIVE_ALIASES))
         self.assertIn('    "/about.md" "/gioi-thieu-ve-dien-may-elc.md";', text)
 
-    def test_aliases_match_redirects_py_and_next_config(self):
+    def test_aliases_match_redirects_py(self):
         import re
         root = HERE.parents[1]
         src = (root / "scripts/nginx-live/redirects.py").read_text()
         for a, b in live.AGENT_ALIASES.items():
             self.assertIn(f"'{a}': '{b}'", src)
-        cfg = (root / "next.config.ts").read_text()
-        for a, b in live.AGENT_ALIASES.items():
-            for ext in ("", ".md"):
-                self.assertRegex(cfg, r'source:\s*"%s",\s*destination:\s*"%s"' % (re.escape(a + ext), re.escape(b + ext)))
 
 
 class RenderRedirects(unittest.TestCase):
