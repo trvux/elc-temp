@@ -1,6 +1,6 @@
 # Chuyển hướng (redirect) 308
 
-**Status:** Đã triển khai 2026-11-06. Nguồn dữ liệu duy nhất là bảng `redirects` trong DB; quản lý ở **/admin/redirects**.
+**Status:** Đã triển khai 2026-11-06. Nguồn dữ liệu duy nhất là bảng `redirects` trong DB; quản lý ở **/admin/redirects**. `next.config.ts` không khai chuyển hướng: nginx trả 410 cho đường dẫn không sống trước khi tới Next.
 
 ## Cách hoạt động
 
