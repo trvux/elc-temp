@@ -152,7 +152,6 @@ export async function createBranchAction(input: CreateBranchInput) {
 
     const row = (await res.json()) as GoBranchResponse;
     revalidatePath("/admin/branches");
-    revalidatePath("/co-so-ha-tang");
     revalidatePath("/thong-tin");
     return { data: mapGoBranch(row), error: null };
   } catch (error) {
@@ -182,7 +181,6 @@ export async function updateBranchAction(input: UpdateBranchInput) {
 
     const row = (await res.json()) as GoBranchResponse;
     revalidatePath("/admin/branches");
-    revalidatePath("/co-so-ha-tang");
     revalidatePath("/thong-tin");
     return { data: mapGoBranch(row), error: null };
   } catch (error) {
@@ -206,7 +204,6 @@ export async function deleteBranchAction(id: string) {
     }
 
     revalidatePath("/admin/branches");
-    revalidatePath("/co-so-ha-tang");
     revalidatePath("/thong-tin");
     return { success: true, error: null };
   } catch (error) {
