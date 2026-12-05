@@ -46,6 +46,13 @@ export const SOURCE_LABEL: Record<RedirectSource, string> = {
 export type UrlStatus = "undecided" | "draft" | "gone" | "redirect" | "live";
 export type UrlDecision = "gone" | "undo";
 
+export type NoindexReason = "hidden" | "no_products";
+
+export const NOINDEX_LABEL: Record<NoindexReason, string> = {
+  hidden: "Đang ẩn",
+  no_products: "Chưa có sản phẩm",
+};
+
 export interface LedgerUrl {
   path: string;
   status: UrlStatus;
@@ -54,12 +61,14 @@ export interface LedgerUrl {
   entityTable: string;
   note: string;
   changedAt: string;
+  noindexReason?: NoindexReason; // live paths served noindex
 }
 
 export interface LedgerPage {
   items: LedgerUrl[];
   total: number;
   counts: Partial<Record<UrlStatus, number>>; // statuses with no rows are absent
+  noindex: number;
 }
 
 // Object order is the tab order: what still needs work comes first.

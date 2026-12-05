@@ -12,7 +12,7 @@ interface Entry {
 
 /**
  * One sitemap file, built from the Go API's URL ledger (GET /sitemap), which
- * also decides what is left out as noindex. Throws rather than serve a
+ * also leaves out what is served noindex. Throws rather than serve a
  * sitemap that is empty only because the API failed.
  */
 export async function sitemapResponse(group: SitemapGroup, fixedRoutes: string[] = []) {

@@ -1,7 +1,7 @@
 "use server";
 
 import { authHeaders } from "@/shared/lib/go-api";
-import type { LedgerPage, UrlDecision, UrlStatus } from "../domain/types";
+import type { LedgerPage, NoindexReason, UrlDecision, UrlStatus } from "../domain/types";
 
 const GO_API_URL = process.env.GO_API_URL;
 
@@ -13,6 +13,7 @@ interface GoUrl {
   entity_table: string;
   note: string;
   changed_at: string;
+  noindex_reason?: NoindexReason;
 }
 
 async function errorMessage(res: Response, fallback: string): Promise<string> {
@@ -27,22 +28,24 @@ async function errorMessage(res: Response, fallback: string): Promise<string> {
 export async function getUrlsAction(query: {
   q?: string;
   status?: UrlStatus;
+  noindex?: boolean;
   page?: number;
 }): Promise<{ data: LedgerPage; error: string | null }> {
-  const empty: LedgerPage = { items: [], total: 0, counts: {} };
+  const empty: LedgerPage = { items: [], total: 0, counts: {}, noindex: 0 };
   const fallback = "Không tải được danh sách đường dẫn";
   if (!GO_API_URL) return { data: empty, error: "GO_API_URL is not configured" };
   try {
     const params = new URLSearchParams();
     if (query.q) params.set("q", query.q);
     if (query.status) params.set("status", query.status);
+    if (query.noindex) params.set("noindex", "true");
     if (query.page) params.set("page", String(query.page));
     const res = await fetch(`${GO_API_URL}/admin/urls?${params}`, {
       headers: await authHeaders(),
       cache: "no-store",
     });
     if (!res.ok) return { data: empty, error: await errorMessage(res, fallback) };
-    const body = (await res.json()) as { items: GoUrl[]; total: number; counts: LedgerPage["counts"] };
+    const body = (await res.json()) as { items: GoUrl[]; total: number; counts: LedgerPage["counts"]; noindex: number };
     const items = body.items.map((u) => ({
       path: u.path,
       status: u.status,
@@ -51,8 +54,9 @@ export async function getUrlsAction(query: {
       entityTable: u.entity_table,
       note: u.note,
       changedAt: u.changed_at,
+      noindexReason: u.noindex_reason,
     }));
-    return { data: { items, total: body.total, counts: body.counts }, error: null };
+    return { data: { items, total: body.total, counts: body.counts, noindex: body.noindex }, error: null };
   } catch (error) {
     console.error("getUrlsAction error:", error);
     return { data: empty, error: fallback };

@@ -14,13 +14,14 @@ import { Field, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 
-import { ENTITY_LABEL, LedgerPage, LedgerUrl, URL_STATUS_LABEL, UrlDecision, UrlStatus } from "../../domain/types";
+import { ENTITY_LABEL, LedgerPage, LedgerUrl, NOINDEX_LABEL, URL_STATUS_LABEL, UrlDecision, UrlStatus } from "../../domain/types";
 import { createRedirectAction } from "../actions";
 import { decideUrlAction, getUrlsAction } from "../url-actions";
 
 const PAGE_SIZE = 50; // fixed by the API
 const STATUSES = Object.keys(URL_STATUS_LABEL) as UrlStatus[];
 
+type Tab = UrlStatus | "all" | "noindex";
 type Action = UrlDecision | "redirect";
 type Pending = { url: LedgerUrl; action: Action } | null;
 
@@ -48,7 +49,7 @@ export function UrlLedger() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [status, setStatus] = useState<UrlStatus | "all">("all");
+  const [status, setStatus] = useState<Tab>("all");
   const [page, setPage] = useState(0);
   const [pending, setPending] = useState<Pending>(null);
 
@@ -65,7 +66,8 @@ export function UrlLedger() {
     queryFn: async () => {
       const res = await getUrlsAction({
         q: debouncedSearch || undefined,
-        status: status === "all" ? undefined : status,
+        status: status === "all" || status === "noindex" ? undefined : status,
+        noindex: status === "noindex",
         page: page + 1,
       });
       if (res.error) throw new Error(res.error);
@@ -97,6 +99,11 @@ export function UrlLedger() {
             )}
           </div>
         ),
+      },
+      {
+        accessorKey: "noindexReason",
+        header: "Noindex",
+        cell: ({ row }) => (row.original.noindexReason ? NOINDEX_LABEL[row.original.noindexReason] : "-"),
       },
       {
         accessorKey: "target",
@@ -139,7 +146,7 @@ export function UrlLedger() {
     [],
   );
 
-  const selectStatus = (s: UrlStatus | "all") => {
+  const selectStatus = (s: Tab) => {
     setStatus(s);
     setPage(0);
   };
@@ -169,13 +176,17 @@ export function UrlLedger() {
         </p>
       )}
 
-      <Tabs value={status} onValueChange={(v) => selectStatus(v as UrlStatus | "all")}>
-        {/* Six tabs do not fit a phone; scroll the strip instead of the page. */}
+      <Tabs value={status} onValueChange={(v) => selectStatus(v as Tab)}>
+        {/* Seven tabs do not fit a phone; scroll the strip instead of the page. */}
         <div className="overflow-x-auto">
           <TabsList>
-            {(["all", ...STATUSES] as const).map((s) => (
+            {(["all", ...STATUSES, "noindex"] as const).map((s) => (
               <TabsTrigger key={s} value={s}>
-                {s === "all" ? `Tất cả ${all}` : `${URL_STATUS_LABEL[s]} ${counts[s] ?? 0}`}
+                {s === "all"
+                  ? `Tất cả ${all}`
+                  : s === "noindex"
+                    ? `Noindex ${data?.noindex ?? 0}`
+                    : `${URL_STATUS_LABEL[s]} ${counts[s] ?? 0}`}
               </TabsTrigger>
             ))}
           </TabsList>
