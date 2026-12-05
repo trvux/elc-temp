@@ -34,6 +34,10 @@ Dùng chung với `elc-go`; luật và bảng vùng nằm ở `CONTRIBUTING.md` 
 
 Không ghi chi tiết vào issue hay PR. Làm theo [SECURITY.md](SECURITY.md).
 
+## Chạy local
+
+`bun dev` chạy ở http://localhost:3100, cổng riêng của ELC để khỏi đụng project khác. Cổng bận thì lệnh báo lỗi chứ không tự nhảy cổng. Đổi cổng bằng `PORT=... bun dev`, nhưng đăng nhập Google chỉ chạy ở origin đã khai trong OAuth client (Google Cloud Console). Trong `.env.local` đặt `NEXT_PUBLIC_APP_URL=http://localhost:3100`.
+
 ## Code
 
 - Viết thẳng: ít tầng, không thêm abstraction khi chỉ có một chỗ dùng.

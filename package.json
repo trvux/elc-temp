@@ -10,7 +10,7 @@
     "prosemirror-transform": "^1.12.0"
   },
   "scripts": {
-    "dev": "NODE_OPTIONS='--no-deprecation' next dev",
+    "dev": "NODE_OPTIONS='--no-deprecation' next dev -p ${PORT:-3100}",
     "build": "NODE_OPTIONS='--no-deprecation --max-old-space-size=3072' next build",
     "start": "NODE_OPTIONS='--no-deprecation' next start",
     "lint": "eslint",
