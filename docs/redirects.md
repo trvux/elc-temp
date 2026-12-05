@@ -62,3 +62,24 @@ curl -sI https://dienmayelc.com.vn/duong-dan-cu | grep -i "^HTTP\|^location"
 | Cài timer | `deploy/nginx/install-timer.sh` |
 
 `scripts/nginx-live/redirects.py` và `shared/redirects-map.json` là nguồn cũ (sinh file tĩnh, cần chạy tay), không còn là nguồn sự thật.
+
+## Kiểm kê URL
+
+Một bảng cho mọi URL hệ thống biết (DB, bảng `redirects`, sitemap, `next.config.ts`, `redirects-map.json`, Search Console) và mã mỗi URL đang trả. Chỉ đọc; file kết quả để ngoài git.
+
+```bash
+python3 scripts/url-inventory/inventory.py run --out /tmp/truoc.csv   # khoảng 4 phút
+python3 scripts/url-inventory/inventory.py diff /tmp/truoc.csv /tmp/sau.csv
+```
+
+| Cờ | Nghĩa |
+|---|---|
+| `live-not-200` | Đã xuất bản nhưng không trả 200 |
+| `sitemap-not-200` | Có trong sitemap nhưng không trả 200 |
+| `undecided` | Đã xoá hoặc ẩn, chưa có redirect: cần quyết giữ 410 hay chuyển |
+| `redirect-to-not-200` | Chuyển hướng tới trang không trả 200 (gồm cả chuỗi hai bước) |
+| `code-rule-blocked` | Luật trong code có đích sống nhưng URL vẫn trả 410. Nhiều dòng là chủ ý bỏ, không phải lỗi |
+| `unknown-to-db` | Search Console có, DB và `redirects` không biết |
+| `probe-failed` | Không đo được, chạy lại |
+
+`--gsc file.json` nhận danh sách dòng Search Console nhóm theo trang.
