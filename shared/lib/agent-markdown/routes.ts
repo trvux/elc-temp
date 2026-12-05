@@ -1,8 +1,6 @@
 // Maps a public path to the internal /agent-md/* handler that renders its
 // Markdown twin. Pure so it can be unit-tested; proxy.ts only calls it.
 
-import redirectsMap from "@/shared/redirects-map.json";
-
 export const MARKDOWN_SECTIONS = ["san-pham", "dich-vu", "du-an", "tin-tuc"] as const;
 
 export interface MarkdownRoute {
@@ -29,28 +27,19 @@ export const RESERVED_FIRST_SEGMENTS: ReadonlySet<string> = new Set([
   "favicon.ico", "icon.svg", "apple-icon.svg", "opengraph-image", "twitter-image",
   // public/ folders
   "images", "logo", "brands", "fonts", ".well-known",
-  // English trust-anchor aliases (308 in next.config.ts + nginx); must redirect, not 404
+  // English trust-anchor aliases (308 in nginx); must redirect, not 404
   "about", "contact", "privacy",
   // `/index.md` is the home twin; `/index` itself is not a page
   "index",
 ]);
 
-// Legacy single-segment slugs redirected by shared/proxy.ts (redirects-map.json) and the other
-// single-segment next.config redirects: let them redirect instead of answering Markdown 404.
-const LEGACY_REDIRECT_SLUGS: ReadonlySet<string> = new Set(
-  Object.keys(redirectsMap as Record<string, string>)
-    .filter((k) => k.split("/").length === 2)
-    .map((k) => k.slice(1)),
-);
-
-/** True when `/<slug>` may be a CMS static page (not reserved, not a file, not a legacy redirect). */
+/** True when `/<slug>` may be a CMS static page (not reserved, not a file). */
 export function isCmsPageSlug(slug: string): boolean {
   return (
     slug.length > 0 &&
     !slug.includes(".") &&
     !slug.startsWith("_") &&
-    !RESERVED_FIRST_SEGMENTS.has(slug) &&
-    !LEGACY_REDIRECT_SLUGS.has(slug)
+    !RESERVED_FIRST_SEGMENTS.has(slug)
   );
 }
 

@@ -4,7 +4,7 @@
   python3 scripts/url-inventory/inventory.py run --out /tmp/urls.csv [--gsc gsc-pages.json]
   python3 scripts/url-inventory/inventory.py diff old.csv new.csv
 
-Reads the database over SSH (SELECT only), the sitemap, next.config.ts and shared/redirects-map.json,
+Reads the database over SSH (SELECT only), the sitemap,
 then sends HEAD requests. Writes nothing but the output file.
 """
 import argparse, csv, importlib.util, io, json, re, subprocess, sys, time
@@ -35,13 +35,13 @@ def clean(url):
     return to_path(url).rstrip("/") or "/"
 
 
-def collect(content, redirects, code_samples, sitemap, next_rules, map_rules, gsc):
+def collect(content, redirects, code_samples, sitemap, gsc):
     """content: (table, slug, deleted, unpublished); redirects: (from, to, active)."""
     known = {}
 
     def row(url):
         return known.setdefault(url, {"url": url, "db_status": "none", "entity": set(), "sources": set(),
-                                      "in_sitemap": False, "code_target": ""})
+                                      "in_sitemap": False})
 
     rank = {"none": 0, "redirect": 1, "deleted": 2, "unpublished": 3, "live": 4}
 
@@ -65,11 +65,6 @@ def collect(content, redirects, code_samples, sitemap, next_rules, map_rules, gs
         r = row(clean(url))
         r["in_sitemap"] = True
         r["sources"].add("sitemap")
-    for name, rules in (("next.config", next_rules), ("redirects-map", map_rules)):
-        for source, target in rules:
-            r = row(clean(source))
-            r["sources"].add(name)
-            r["code_target"] = r["code_target"] or clean(target)
     for url in gsc:
         row(clean(url))["sources"].add("gsc")
     for url in code_samples:  # kept verbatim: the trailing slash or upper case is the point
@@ -98,9 +93,6 @@ def classify(known, probe):
             flags.append("undecided")
         if code in ("301", "308") and not location.startswith("http") and get(clean(location))[0] != "200":
             flags.append("redirect-to-not-200")
-        target = r["code_target"]
-        if code == "410" and target and not target.startswith("http") and get(target)[0] == "200":
-            flags.append("code-rule-blocked")
         if status == "none" and "gsc" in r["sources"] and code != "200":
             flags.append("unknown-to-db")
         if code in ("ERR", "429") or code.startswith("5"):
@@ -199,19 +191,14 @@ def run(args):
     content = [(t, s, flag(d), flag(u)) for t, s, d, u in psql(args.ssh, content_query())]
     redirects = [(a, b, flag(on)) for a, b, on in
                  psql(args.ssh, "select from_path, to_path, is_active from redirects")]
-    config = (ROOT / "next.config.ts").read_text()
-    next_rules = [(a, b) for a, b in re.findall(r'source:\s*"([^"]+)",\s*destination:\s*"([^"]+)"', config)
-                  if ":" not in a and "*" not in a]
-    map_rules = [(a, b) for a, b in json.loads((ROOT / "shared/redirects-map.json").read_text()).items()
-                 if a != "/$" and not a.startswith("/cdn-cgi")]
     gsc = set()
     if args.gsc:  # Search Console "searchanalytics" rows grouped by page
         gsc = {to_path(r["keys"][0]) for r in json.loads(Path(args.gsc).read_text())}
         gsc = {p for p in gsc if p.startswith("/")}
-    known = collect(content, redirects, samples(content), sitemap_paths(), next_rules, map_rules, gsc)
+    known = collect(content, redirects, samples(content), sitemap_paths(), gsc)
 
-    # Probe sources and redirect/code targets up front so the slow part runs in parallel.
-    wanted = set(known) | {clean(r["code_target"]) for r in known.values() if r["code_target"]}
+    # Probe sources and redirect targets up front so the slow part runs in parallel.
+    wanted = set(known)
     wanted |= {clean(b) for _, b, _ in redirects}
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         probed = dict(zip(sorted(wanted), pool.map(head, sorted(wanted))))

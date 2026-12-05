@@ -1,5 +1,7 @@
 # RFC: Crawl budget cleanup - nginx 410 allowlist
 
+> Cập nhật: `next.config.ts`, `redirects-map.json` và `scripts/nginx-live/redirects.py` không còn chứa/sinh chuyển hướng. Cách làm hiện tại: `docs/redirects.md`.
+
 **Status:** Đã cài lên nginx production 2026-10-09 (allowlist 410 + chuẩn hoá URL). Timer refresh 2 phút đã chạy trên VPS. Còn mở: commit/deploy repo, theo dõi 2 tuần.
 
 ## Vấn đề

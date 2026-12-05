@@ -71,13 +71,6 @@ class AgentAliases(unittest.TestCase):
         text = live.render_redirects(live.add_agent_aliases({}, self.LIVE_ALIASES))
         self.assertIn('    "/about.md" "/gioi-thieu-ve-dien-may-elc.md";', text)
 
-    def test_aliases_match_redirects_py(self):
-        import re
-        root = HERE.parents[1]
-        src = (root / "scripts/nginx-live/redirects.py").read_text()
-        for a, b in live.AGENT_ALIASES.items():
-            self.assertIn(f"'{a}': '{b}'", src)
-
 
 class RenderRedirects(unittest.TestCase):
     def test_emits_both_slash_variants_in_nginx_map_syntax(self):

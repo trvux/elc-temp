@@ -7,9 +7,8 @@ inv = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(inv)
 
 
-def build(content=(), redirects=(), code=(), sitemap=(), next_rules=(), map_rules=(), gsc=(), probes=None):
-    known = inv.collect(list(content), list(redirects), list(code), set(sitemap),
-                        list(next_rules), list(map_rules), set(gsc))
+def build(content=(), redirects=(), code=(), sitemap=(), gsc=(), probes=None):
+    known = inv.collect(list(content), list(redirects), list(code), set(sitemap), set(gsc))
     probes = probes or {}
     return {r["url"]: r for r in inv.classify(known, lambda u: probes.get(u, ("410", "")))}
 
@@ -41,11 +40,6 @@ class Flags(unittest.TestCase):
     def test_removed_page_without_redirect_is_undecided(self):
         rows = build(content=[("news", "a", True, False)])
         self.assertIn("undecided", rows["/tin-tuc/a"]["flags"])
-
-    def test_code_rule_hidden_by_nginx(self):
-        rows = build(content=[("products", "moi", False, False)], next_rules=[("/san-pham/cu", "/san-pham/moi")],
-                     probes={"/san-pham/moi": ("200", "")})
-        self.assertIn("code-rule-blocked", rows["/san-pham/cu"]["flags"])
 
     def test_redirect_into_a_dead_page(self):
         rows = build(redirects=[("/cu", "/chet", True)], probes={"/cu": ("308", "/chet")})
