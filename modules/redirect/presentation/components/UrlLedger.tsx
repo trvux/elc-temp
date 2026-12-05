@@ -12,6 +12,7 @@ import { ButtonGroup } from "@/shared/components/ui/button-group";
 import { DataTable } from "@/shared/components/ui/data-table";
 import { Field, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 
 import { ENTITY_LABEL, LedgerPage, LedgerUrl, URL_STATUS_LABEL, UrlDecision, UrlStatus } from "../../domain/types";
 import { createRedirectAction } from "../actions";
@@ -160,13 +161,6 @@ export function UrlLedger() {
           placeholder="Tìm theo đường dẫn..."
           className="sm:max-w-sm"
         />
-        <ButtonGroup className="flex-wrap">
-          {(["all", ...STATUSES] as const).map((s) => (
-            <Button key={s} variant={status === s ? "default" : "outline"} onClick={() => selectStatus(s)}>
-              {s === "all" ? `Tất cả ${all}` : `${URL_STATUS_LABEL[s]} ${counts[s] ?? 0}`}
-            </Button>
-          ))}
-        </ButtonGroup>
       </div>
 
       {error && (
@@ -175,7 +169,21 @@ export function UrlLedger() {
         </p>
       )}
 
-      <DataTable columns={columns} data={data?.items ?? []} isLoading={isLoading} getRowId={(u) => u.path} hideSearch />
+      <Tabs value={status} onValueChange={(v) => selectStatus(v as UrlStatus | "all")}>
+        {/* Six tabs do not fit a phone; scroll the strip instead of the page. */}
+        <div className="overflow-x-auto">
+          <TabsList>
+            {(["all", ...STATUSES] as const).map((s) => (
+              <TabsTrigger key={s} value={s}>
+                {s === "all" ? `Tất cả ${all}` : `${URL_STATUS_LABEL[s]} ${counts[s] ?? 0}`}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+        <TabsContent value={status}>
+          <DataTable columns={columns} data={data?.items ?? []} isLoading={isLoading} getRowId={(u) => u.path} hideSearch />
+        </TabsContent>
+      </Tabs>
 
       <div className="flex items-center justify-between mt-4">
         <span className="type-body-sm text-muted-foreground">{total} đường dẫn</span>
