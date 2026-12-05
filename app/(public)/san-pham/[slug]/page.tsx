@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import { resolveProductPathFromDb, ResolvedEntity } from "@/modules/catalog/presentation/resolveProductPath";
 import { PRODUCT_STATUS, ProductWithRelations } from "@/modules/catalog/domain";
-import { getProductsAction } from "@/modules/catalog/presentation/actions";
-import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import { ProductDetailModule } from "@/modules/catalog/presentation/components/public/ProductDetailModule";
 import { ProductListModule } from "@/modules/catalog/presentation/components/public/ProductListModule";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 import { excerptFromRichText } from "@/shared/lib/rich-text";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
-import { unwrapActionResult } from "@/shared/lib/action-result";
+import { isNoindex } from "@/shared/lib/indexability";
 import { notFound } from "next/navigation";
 
 type Props = {
@@ -75,10 +73,6 @@ function metadataForEntity(entity: ResolvedEntity, slug: string): Metadata {
   // "Nhà thông minh" until this fix.
   const description = data.metaDescription || excerptFromRichText(data.content);
   const image = entity.type === "brand" ? entity.data.logoUrl : entity.data.imageUrl;
-  // Hidden category/group: kept reachable at its URL (e.g. linked from a
-  // product's breadcrumb) but not meant to be found/promoted via search —
-  // same intent as is_hidden already hiding it from listing sub-nav.
-  const isHidden = (entity.type === "category" || entity.type === "group") && entity.data.isHidden;
   // Tháng/năm hiện tại nhét vào title (freshness computed once, above —
   // 2026-09-28: giờ áp dụng luôn cho product, trước đây chỉ category/group/
   // brand/hp_page) — mô phỏng đúng pattern quan sát được trên
@@ -98,7 +92,6 @@ function metadataForEntity(entity: ResolvedEntity, slug: string): Metadata {
     title: `${title} - ${freshness}`,
     description,
     alternates,
-    ...(isHidden ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       type: "website",
       title,
@@ -107,47 +100,6 @@ function metadataForEntity(entity: ResolvedEntity, slug: string): Metadata {
       images: image ? [{ url: image }] : undefined,
     },
   };
-}
-
-// A brand/category/group with zero published products right now (e.g. a
-// brand admin added before stocking any of its products) is a thin, empty
-// results page that would otherwise still ship a full title/description —
-// happy to rank and draw a click, then show "Không tìm thấy sản phẩm nào."
-// Checked live (not an admin flag like category/group's isHidden, which
-// brand doesn't even have) so it self-corrects the moment products are
-// added, no admin toggle to remember.
-async function hasPublishedProducts(entity: ResolvedEntity): Promise<boolean> {
-  if (!entity || entity.type === "product") return true;
-
-  let categoryIds: string[] | undefined;
-  let brandIds: string[] | undefined;
-  let attributeTokens: Record<string, string[]> | undefined;
-
-  if (entity.type === "brand") {
-    brandIds = [entity.data.id];
-  } else if (entity.type === "category") {
-    categoryIds = [entity.data.id];
-  } else if (entity.type === "group") {
-    const allCategories = await getCategoriesAction().then(unwrapActionResult);
-    categoryIds = allCategories.filter((c) => c.groupId === entity.data.id && !c.isHidden).map((c) => c.id);
-    // An empty list would mean "no filter" below and match every product.
-    if (categoryIds.length === 0) return false;
-  } else if (entity.type === "hp_page") {
-    if (entity.data.attributeCode) {
-      attributeTokens = { [entity.data.attributeCode]: entity.data.attributeValues };
-    }
-    if (entity.data.categoryIds.length > 0) categoryIds = entity.data.categoryIds;
-    if (entity.data.brandIds.length > 0) brandIds = entity.data.brandIds;
-  }
-
-  const { totalCount } = await getProductsAction({
-    categoryIds,
-    brandIds,
-    attributeTokens,
-    status: PRODUCT_STATUS.PUBLISHED,
-    limit: 1,
-  });
-  return totalCount > 0;
 }
 
 // Filter/search/sort query params make this a distinct view of the same
@@ -171,7 +123,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const resolved = await resolveProductPathFromDb(slug);
   const metadata = metadataForEntity(resolved, slug);
 
-  if (resolved && resolved.type !== "product" && !(await hasPublishedProducts(resolved))) {
+  if (resolved && (await isNoindex(`/san-pham/${slug}`))) {
     return { ...metadata, robots: { index: false, follow: true } };
   }
 
