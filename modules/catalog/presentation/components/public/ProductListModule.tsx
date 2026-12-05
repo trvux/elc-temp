@@ -13,6 +13,8 @@ import { resolveProductDisplayPrice } from "@/modules/catalog/domain/price";
 import { ProductGrid } from "@/modules/catalog/presentation/components/ProductGrid";
 import { ProductFilterDialogButton } from "@/modules/catalog/presentation/components/public/ProductFilterDialogButton";
 import { ProductSearchBox } from "@/modules/catalog/presentation/components/public/ProductSearchBox";
+import { trackableSearch } from "@/modules/event/domain/search";
+import { TrackSearch } from "@/modules/event/presentation/components/TrackSearch";
 import { ProductSortSelect } from "@/modules/catalog/presentation/components/public/ProductSortSelect";
 import { ResolvedEntity } from "@/modules/catalog/presentation/resolveProductPath";
 import { MERCHANT_RETURN_POLICY, MERCHANT_SHIPPING_DETAILS } from "@/modules/catalog/presentation/components/public/ProductDetailModule";
@@ -466,6 +468,7 @@ export async function ProductListModule({
     currentYear,
     priceValidUntil,
   } = await getCachedListModuleData(entity, searchParams);
+  const searchedFor = trackableSearch(searchParams);
 
   // See PREVIEW_LIMIT's own comment — only group/brand pages get bounded,
   // and only when they actually exceed it (most brands/all categories
@@ -487,6 +490,7 @@ export async function ProductListModule({
 
   return (
     <main className="w-full bg-background min-h-screen public-catalog-page">
+      {searchedFor && <TrackSearch term={searchedFor} results={totalCount} />}
       <div className="w-full flex flex-col gap-6 p-4 md:p-6 lg:p-8 max-w-350 mx-auto">
         <Breadcrumbs
           items={[
