@@ -19,6 +19,7 @@ const routeLabels: Record<string, string> = {
   "/admin/contacts": "Liên hệ",
   "/admin/branches": "Chi nhánh",
   "/admin/account": "Tài khoản của tôi",
+  "/admin/urls": "Đường dẫn",
 };
 
 export default function AdminBreadcrumb() {

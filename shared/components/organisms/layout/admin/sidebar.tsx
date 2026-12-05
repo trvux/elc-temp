@@ -29,7 +29,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/shared/components/ui/sidebar";
-import { Medal, CaretUpDown, FileText, Kanban, Gauge, SignOut, MapPin, Package, Phone, ChatCircleText, ShieldCheck, GridFour, List, Stack, Briefcase, Newspaper, UsersThree, TagSimple, UserCircle, Sliders, Notepad, Star, Fan, ArrowsLeftRight } from "@phosphor-icons/react";
+import { Medal, CaretUpDown, FileText, Kanban, Gauge, SignOut, MapPin, Package, Phone, ChatCircleText, ShieldCheck, GridFour, List, Stack, Briefcase, Newspaper, UsersThree, TagSimple, UserCircle, Sliders, Notepad, Star, Fan, ArrowsLeftRight, LinkSimple } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -84,6 +84,7 @@ const navGroups: { label: string; items: NavItemDef[] }[] = [
     items: [
       { href: "/admin/branches", label: "Chi nhánh", icon: MapPin },
       { href: "/admin/redirects", label: "Chuyển hướng", icon: ArrowsLeftRight },
+      { href: "/admin/urls", label: "Đường dẫn", icon: LinkSimple },
     ],
   },
 ];
