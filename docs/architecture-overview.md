@@ -109,17 +109,13 @@ Frontend `elc-tem` được thiết kế theo mô hình Modular Monolith kết h
 - **`shared/`**: Tài nguyên dùng chung cho toàn bộ dự án:
   - `shared/components`: Hệ thống UI Components dựa trên Radix UI, Base UI, Tailwind CSS v4 và shadcn.
   - `shared/lib/go-api.ts`: Utilities hỗ trợ Server Actions gọi Backend Golang (`authHeaders`, `toSnakeCaseBody`, `getSlugRegistryEntry`).
-  - `shared/proxy.ts`: Middleware xử lý SEO redirects và session cookie.
+  - `shared/proxy.ts`: Middleware duy trì session cookie.
   - `shared/lib/auth`: Quản lý cookie xác thực (`ACCESS_TOKEN_COOKIE`, `REFRESH_TOKEN_COOKIE`).
   - `shared/lib/seo-schema.ts`: Tự động sinh JSON-LD Structured Data chuẩn Google SEO.
 
-### 3.2. Hệ thống SEO Redirect Engine (`shared/proxy.ts`)
+### 3.2. Chuyển hướng URL
 
-Hệ thống tích hợp bộ xử lý chuyển hướng URL tốc độ cao để đảm bảo SEO không bị đứt gãy khi di cư từ hệ thống WordPress cũ sang Next.js:
-
-1. **Static Map Lookup O(1)**: Đọc từ `redirects-map.json` chứa hơn 10.000 URL tĩnh cũ và redirect ngay lập tức với mã HTTP 308 Permanent Redirect.
-2. **Regex Prefix Fallback**: Xử lý các đường dẫn dạng `/category/`, `/product/`, `/danh-muc/`, `/dien-may/`, `/he-thong-cap-khi-tuoi/` và chuyển về cấu trúc chuẩn `/san-pham/{slug}` hoặc `/tin-tuc/{slug}`.
-3. **Session Keeper**: Tiếp tục chuyển tiếp tới `updateSession()` để duy trì trạng thái đăng nhập người dùng.
+Next không chuyển hướng. nginx trả 308 theo bảng `redirects` hoặc 410 trước khi request tới Next (xem `docs/redirects.md`). `shared/proxy.ts` chỉ duy trì phiên đăng nhập.
 
 ---
 

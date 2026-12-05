@@ -86,8 +86,7 @@ def redirects_from_csv(p):
     return [(r['from_path'], r['to_path']) for r in csv.DictReader(open(p))]
 
 
-# English trust-anchor aliases probed by AI agents. Kept in sync with
-# AGENT_ALIASES in redirects.py. Each one also gets a Markdown twin (/about.md -> /gioi-thieu...md).
+# English trust-anchor aliases probed by AI agents. Each one also gets a Markdown twin (/about.md -> /gioi-thieu...md).
 AGENT_ALIASES = {
     '/about': '/gioi-thieu-ve-dien-may-elc',
     '/contact': '/thong-tin',

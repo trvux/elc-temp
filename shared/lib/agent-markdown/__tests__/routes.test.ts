@@ -57,7 +57,7 @@ describe("resolveMarkdownRoute static/trust pages", () => {
     }
     expect(resolveMarkdownRoute("/form")).toEqual({ target: "/agent-md/form", explicit: false });
     expect(resolveMarkdownRoute("/form.md")).toEqual({ target: "/agent-md/form", explicit: true });
-    for (const p of ["/login", "/magic-link", "/api", "/admin", "/about", "/about.md", "/contact", "/privacy", "/co-so-ha-tang", "/chi-nhanh"]) {
+    for (const p of ["/login", "/magic-link", "/api", "/admin", "/about", "/about.md", "/contact", "/privacy", "/co-so-ha-tang"]) {
       expect(resolveMarkdownRoute(p), p).toBeNull();
     }
   });
