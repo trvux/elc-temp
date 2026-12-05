@@ -149,8 +149,8 @@ export function UrlLedger() {
       <div className="mb-8">
         <h1 className="type-title">Đường dẫn</h1>
         <p className="type-body-sm text-muted-foreground">
-          Mọi địa chỉ website từng có và trạng thái hiện tại. Quyết định gỡ 410 mới được ghi vào sổ, máy chủ web chưa
-          đọc sổ này.
+          Mọi địa chỉ website từng có và trạng thái hiện tại. Máy chủ web đọc sổ này; “Gỡ 410” chỉ ghi lại quyết định, vì địa chỉ không hoạt động và không
+          chuyển hướng vốn đã trả 410.
         </p>
       </div>
 

@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SITE = "https://dienmayelc.com.vn"
 FIELDS = ["url", "db_status", "entity", "code", "location", "in_sitemap", "sources", "flags"]
 
-# Same table -> URL prefix mapping nginx is built from, so the two cannot drift apart.
+# Table -> URL prefix mapping, shared with live.py's --csv mode. The server builds nginx from the `urls`
+# ledger (elc-go redirect migrations), so a new content type has to be added in both places.
 _spec = importlib.util.spec_from_file_location("live", ROOT / "scripts/nginx-live/live.py")
 live = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(live)

@@ -8,7 +8,7 @@
 // Every fact here comes from the about page (/thong-tin/gioi-thieu-ve-dien-may-elc),
 // the published 5-step process, or the live site structure. Nothing about price,
 // project duration or warranty length is stated, because the company has not
-// published a fixed figure for them (see seo-harness/FACTS_NEEDED.md).
+// published a fixed figure for them.
 
 export const COMPANY = {
   legalName: "Công ty Cổ phần Giải pháp Công nghệ Thương mại Dịch vụ ELC",
