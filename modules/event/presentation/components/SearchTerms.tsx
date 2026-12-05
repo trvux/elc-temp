@@ -12,6 +12,11 @@ import { getSearchTermsAction } from "../search-terms-actions";
 
 const columns: ColumnDef<SearchTerm>[] = [
   { accessorKey: "term", header: "Từ khoá", cell: ({ row }) => <span className="break-all">{row.original.term}</span> },
+  {
+    accessorKey: "pagePath",
+    header: "Tìm ở trang",
+    cell: ({ row }) => <span className="type-mono break-all">{row.original.pagePath || "-"}</span>,
+  },
   { accessorKey: "searches", header: "Số lần tìm" },
   { accessorKey: "zeroResults", header: "Lần ra 0" },
   { accessorKey: "lastResults", header: "Kết quả lần cuối" },
@@ -42,7 +47,7 @@ export function SearchTerms() {
       <div className="mb-8">
         <h1 className="type-title">Từ khoá tìm kiếm</h1>
         <p className="type-body-sm text-muted-foreground">
-          Khách gõ gì vào ô tìm sản phẩm trong 90 ngày qua, nhiều nhất 200 từ khoá. Số điện thoại và email không được lưu.
+          Khách gõ gì vào ô tìm sản phẩm trong 90 ngày qua, nhiều nhất 200 dòng. Ô tìm chỉ tìm trong trang đang xem, nên ra 0 ở trang này không có nghĩa là shop không bán. Số điện thoại và email không được lưu.
         </p>
       </div>
 
@@ -58,7 +63,7 @@ export function SearchTerms() {
           <TabsTrigger value="zero">Có lần ra 0 kết quả</TabsTrigger>
         </TabsList>
         <TabsContent value={tab}>
-          <DataTable columns={columns} data={data ?? []} isLoading={isLoading} getRowId={(t) => t.term} hideSearch />
+          <DataTable columns={columns} data={data ?? []} isLoading={isLoading} getRowId={(t) => `${t.term} ${t.pagePath}`} hideSearch />
         </TabsContent>
       </Tabs>
     </div>
