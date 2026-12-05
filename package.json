@@ -14,6 +14,7 @@
     "build": "NODE_OPTIONS='--no-deprecation --max-old-space-size=3072' next build",
     "start": "NODE_OPTIONS='--no-deprecation' next start",
     "lint": "eslint",
+    "test": "vitest run",
     "graph:circular": "madge --circular --extensions ts,tsx .",
     "graph:orphans": "madge --orphans --extensions ts,tsx .",
     "knip": "knip"

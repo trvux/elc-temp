@@ -43,7 +43,7 @@ Không ghi chi tiết vào issue hay PR. Làm theo [SECURITY.md](SECURITY.md).
 - Viết thẳng: ít tầng, không thêm abstraction khi chỉ có một chỗ dùng.
 - Comment giải thích *vì sao*, không kể lại code hay lịch sử sửa.
 - Docs sai vì thay đổi của mình thì sửa trong cùng PR.
-- Trước khi mở PR: `bun run build && bunx tsc --noEmit` (build trước: nó sinh `next-env.d.ts` mà `tsc` cần). `bun run lint` không được tăng số lỗi.
+- Trước khi mở PR: `bun run test && bun run build && bunx tsc --noEmit` (build trước: nó sinh `next-env.d.ts` mà `tsc` cần). `bun run lint` không được tăng số lỗi.
 
 ## Chặn đẩy thẳng `main`
 
