@@ -21,7 +21,9 @@ async function snapshot(app: App, url: string, headers?: Record<string, string>)
         ? [name, value.replace(/=[^;,]*/, "=<value>").replace(/Expires=[^;]+/gi, "Expires=<date>")]
         : [name, value],
     );
-  return { status: response.status, headers: seen, body: await response.text() };
+  // A streamed page orders its inline data chunks differently from one request to the next.
+  const body = (await response.text()).replace(/<script>self\.__next_f\.push\(.*?<\/script>/gs, "");
+  return { status: response.status, headers: seen, body };
 }
 
 describe("routing step 0.2 on the standalone build", () => {
