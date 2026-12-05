@@ -60,6 +60,16 @@ ssh vps-elc 'python3 -I - --approved <lý do,lý do>' < scripts/routing-compare/
 
 Exit 0: mọi chỗ lệch thuộc lý do đã duyệt. 1: còn lý do chưa duyệt. 2: không đo được.
 
+## Tắt router của Next
+
+nginx vẫn là bên quyết redirect; router của Next hiện chỉ ghi log. Nếu nó gây lỗi:
+
+- **Tắt ngay trên server:** thêm `"ROUTING": "off"` vào `env` trong `/var/www/elc-tem/ecosystem.config.js` (file chứa secret, đừng in ra), rồi `pm2 reload ecosystem.config.js --update-env`. Kiểm: `ss -tnp state established '( dport = :8090 )' | grep next-server` không còn dòng nào khi server rảnh.
+- **Bật lại:** đặt `"ROUTING": "on"` rồi reload. Xoá dòng là **không đủ**: pm2 giữ biến cũ qua các lần reload, kể cả deploy ghi lại file, nên `off` còn mãi tới khi đặt `on`.
+- **Quay lại hẳn:** revert PR của router.
+
+Đã thử trên production 2026-12-06. Mỗi lần reload (pm2 chạy một tiến trình, elc-temp#18) có khoảng 1 giây trả 502, bật hay tắt router đều vậy.
+
 ## Mã nguồn
 
 | Phần | Vị trí |
