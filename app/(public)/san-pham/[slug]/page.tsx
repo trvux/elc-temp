@@ -130,6 +130,8 @@ async function hasPublishedProducts(entity: ResolvedEntity): Promise<boolean> {
   } else if (entity.type === "group") {
     const allCategories = await getCategoriesAction().then(unwrapActionResult);
     categoryIds = allCategories.filter((c) => c.groupId === entity.data.id && !c.isHidden).map((c) => c.id);
+    // An empty list would mean "no filter" below and match every product.
+    if (categoryIds.length === 0) return false;
   } else if (entity.type === "hp_page") {
     if (entity.data.attributeCode) {
       attributeTokens = { [entity.data.attributeCode]: entity.data.attributeValues };
