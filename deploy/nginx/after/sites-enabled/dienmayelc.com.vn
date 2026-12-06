@@ -1,0 +1,77 @@
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    server_name dienmayelc.com.vn www.dienmayelc.com.vn;
+
+    # Uploads go through Next.js Server Actions (bodySizeLimit: 4mb in
+    # next.config.ts), then to elc-go's /uploads (maxUploadBytes: 10MB).
+    # nginx had no override here, so its own default of 1MB was silently
+    # rejecting (413) any real content image before the request ever
+    # reached the app. Set above both those ceilings so nginx is never the
+    # binding constraint. Found 2026-09-25: confirmed via curl (2MB POST ->
+    # 413, 100KB -> passed through) that this was happening at the proxy
+    # layer, unrelated to auth or app code.
+    client_max_body_size 10m;
+
+    # www -> apex và "/x/" -> "/x" trong một bước, dựng từ $request_uri thô (elc-normalize.conf)
+    if ($host = www.dienmayelc.com.vn) { return 301 https://dienmayelc.com.vn$elc_canonical_uri; }
+    if ($elc_slash_redirect) { return 301 https://dienmayelc.com.vn$elc_slash_redirect; }
+
+    # Customer drawings and photos: 15 MB each plus multipart overhead. Streamed, not buffered.
+    location = /api/inquiries/files {
+        client_max_body_size 17m;
+        proxy_request_buffering off;
+        proxy_pass http://localhost:3000;
+        proxy_buffering off;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+    }
+
+    location / {
+        # Mọi đường đi thẳng xuống Next: 308/410/404 do router của Next quyết (bảng `urls`), nginx chỉ proxy.
+        proxy_pass http://localhost:3000;
+        proxy_buffering off;
+        proxy_buffer_size          128k;
+        proxy_buffers              4 256k;
+        proxy_busy_buffers_size    256k;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    listen 443 ssl http2; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/dienmayelc.com.vn/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/dienmayelc.com.vn/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+}
+
+server {
+    return 301 https://dienmayelc.com.vn$elc_canonical_uri;
+
+    listen 80;
+    server_name dienmayelc.com.vn www.dienmayelc.com.vn;
+}
+
+# Catch-all: unknown Host/SNI never reaches Next
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    return 444;
+}
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    server_name _;
+    ssl_reject_handshake on;
+}
