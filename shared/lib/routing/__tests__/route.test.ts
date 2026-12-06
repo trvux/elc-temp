@@ -127,6 +127,33 @@ describe("routeRequest, log only", () => {
   });
 });
 
+describe("routeRequest, comparison marker", () => {
+  it("logs the elc_cmp marker of a request", () => {
+    routeRequest(request("/mat?elc_cmp=0a1b2c3d-17"));
+    routeRequest(request("/x.php?elc_cmp=0a1b2c3d-18"));
+    routeRequest(request("/cu?gclid=1&elc_cmp=0a1b2c3d-19"));
+    expect(lines().map((line: { mark?: string }) => line.mark)).toEqual(["0a1b2c3d-17", "0a1b2c3d-18", "0a1b2c3d-19"]);
+  });
+
+  it("ignores a marker that is not 8 hex digits, a dash and a number", () => {
+    for (const bad of ["", "x", "0A1B2C3D-1", "0a1b2c3d-", "0a1b2c3d-12345678", "0a1b2c3d-1%0A", "0a1b2c3d-1-2"]) {
+      routeRequest(request(`/mat?elc_cmp=${bad}`));
+    }
+    expect(lines().every((line: { mark?: string }) => !("mark" in line))).toBe(true);
+    expect(lines()).toHaveLength(7);
+  });
+
+  it("logs exactly the old JSON when there is no marker", () => {
+    routeRequest(request("/mat"));
+    expect(Object.keys(lines()[0])).toEqual(["time", "path", "decision", "version", "instance", "dryRun"]);
+  });
+
+  it("never throws because of a marker", () => {
+    expect(routeRequest(request("/mat?elc_cmp=%E0%A4%A&elc_cmp=0a1b2c3d-1"))).toBeNull();
+    expect(lines()).toHaveLength(1);
+  });
+});
+
 describe("routeRequest, ROUTING=off", () => {
   it("does nothing at all", () => {
     vi.stubEnv("ROUTING", "off");

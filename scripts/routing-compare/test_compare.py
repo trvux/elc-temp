@@ -1,4 +1,4 @@
-import contextlib, io, json, sys, tempfile, threading, unicodedata, unittest
+import contextlib, io, json, sys, tempfile, threading, time, unicodedata, unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -91,6 +91,185 @@ class Reasons(unittest.TestCase):
         self.assertEqual(why(router=NONE), "unexplained")
         self.assertEqual(why(source="/chet", router=NONE), "unexplained")
         self.assertEqual(why(nginx=NONE), "unexplained")
+
+
+LEDGER = {"/song": ("live", False), "/cu": ("redirect", False), "/mat": ("gone", False), "/nhap": ("draft", False),
+          "/nhap-giu": ("draft", True), "/huy": ("undecided", False)}
+JFACTS = FACTS._replace(ledger_status=LEDGER, static={"/san-pham", "/file.svg", "/robots.txt", "/admin"})
+R = lambda kind="pass", target=None: c.Router(kind, target)
+OK200 = (200, None)
+
+
+def judged(path, nginx, router=None, nxt=OK200, stored=None):
+    return c.judge(path, nginx, router or R(), nxt, JFACTS, stored)
+
+
+class Judge(unittest.TestCase):
+    def test_same_answer_matches(self):
+        self.assertIsNone(judged("/song", OK200))
+        self.assertIsNone(judged("/.well-known/x", (404, None), nxt=(404, None)))
+        self.assertIsNone(judged("/admin", (307, "/login"), nxt=(307, "/login")))
+        self.assertIsNone(judged("/mat", NONE, R("410")))
+
+    def test_a_live_page_is_never_changed_by_the_router(self):
+        for kind in ("308", "404", "410"):
+            self.assertEqual(judged("/song", OK200, R(kind, "/x" if kind == "308" else None)), "live_broken", kind)
+        self.assertEqual(judged("/song", OK200, nxt=(404, None)), "live_not_200")
+        self.assertEqual(judged("/song", OK200, nxt=(503, None)), "live_not_200")
+
+    def test_410_to_404_has_a_named_reason(self):
+        nxt = (404, None)
+        self.assertEqual(judged("/la", NONE, nxt=nxt), "no_row")
+        self.assertEqual(judged("/huy", NONE, nxt=nxt), "undecided")
+        self.assertEqual(judged("/nhap", NONE, nxt=nxt), "draft")
+        self.assertEqual(judged("/SAN-PHAM/x", NONE, nxt=nxt), "uppercase")
+        self.assertEqual(judged("/san-pham/Abc", NONE, nxt=nxt), "uppercase")
+        self.assertEqual(judged("/x.php", NONE, R("404"), nxt=nxt), "probe_pattern")
+
+    def test_uppercase_is_looked_for_in_the_decoded_path_and_as_nginx_does(self):
+        nxt = (404, None)
+        self.assertEqual(judged("/%C3%A1", NONE, nxt=nxt), "no_row")
+        self.assertEqual(judged("/a/Bcd", NONE, nxt=nxt), "no_row")
+        self.assertEqual(judged("/%41bc", NONE, nxt=nxt), "uppercase")
+
+    def test_markdown_twin_follows_its_page(self):
+        nxt = (404, None)
+        self.assertEqual(judged("/nhap.md", NONE, nxt=nxt), "draft")
+        self.assertEqual(judged("/huy.md", NONE, nxt=nxt), "undecided")
+        self.assertEqual(judged("/la.md", NONE, nxt=nxt), "no_row")
+        self.assertEqual(judged("/cu.md", NONE, R("308", "/moi.md"), nxt=nxt, stored="/moi"), "markdown_twin")
+
+    def test_rows_that_should_have_given_410_or_a_page_are_unexplained(self):
+        nxt = (404, None)
+        for path in ("/song", "/cu", "/mat", "/nhap-giu"):
+            self.assertEqual(judged(path, NONE, nxt=nxt), "unexplained", path)
+        self.assertEqual(judged("/la", NONE, nxt=OK200), "unexplained")
+
+    def test_code_routes_win_over_the_old_allowlist(self):
+        self.assertEqual(judged("/file.svg", NONE, nxt=OK200), "static_route")
+        self.assertEqual(judged("/san-pham/", NONE, nxt=OK200), "slash_variant")
+        self.assertEqual(judged("/robots.txt/", NONE, nxt=OK200), "slash_variant")
+        self.assertEqual(judged("/agent-md/gone", NONE, nxt=OK200), "agent_md_external")
+
+    def test_errors(self):
+        self.assertEqual(judged("/la", (500, None), nxt=(500, None)), "server_error")
+        self.assertEqual(judged("/la", (503, None), nxt=(503, None)), "server_error")
+        self.assertEqual(judged("/la", NONE, nxt=(500, None)), "server_error")
+        self.assertIsNone(judged("/mat", NONE, R("410"), nxt=(500, None)))
+        self.assertEqual(judged("/x", (400, None), nxt=(404, None)), "nginx_only")
+        self.assertEqual(judged("/x", (444, None), nxt=(404, None)), "nginx_only")
+        self.assertEqual(judged("/x", (403, None), nxt=OK200), "unexplained")
+
+    def test_redirects_go_to_the_0_3_rules(self):
+        self.assertIsNone(judged("/cu", TO, R("308", "/moi"), nxt=(404, None)))
+        self.assertEqual(judged("/cu", TO, R("308", "/khac"), nxt=(404, None)), "unexplained")
+        self.assertEqual(judged("/about", (308, "/gioi-thieu"), nxt=(404, None)), "alias_not_in_ledger")
+
+    def test_nothing_raises_on_odd_paths(self):
+        for path in ("/%E0%A4%A", "/" + "a" * 2100, "/%00", "/\u1ea1\u0301"):
+            self.assertIn(judged(path, NONE, nxt=(404, None)), ("no_row", "uppercase", "unexplained"), path)
+
+    def test_these_reasons_can_never_be_approved(self):
+        self.assertEqual(c.NEVER_APPROVED, {"live_broken", "live_not_200", "unexplained"})
+
+
+class Tail(unittest.TestCase):
+    def test_loses_no_line_and_waits_for_the_end_of_a_half_written_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "out.log"
+            log.write_text("old\n")
+            tail = c.LogTail(str(log))
+            with log.open("a") as out:
+                out.write("a\nb")
+            self.assertEqual(tail.read(), ["a"])
+            with log.open("a") as out:
+                out.write("\nc\n")
+            self.assertEqual(tail.read(), ["b", "c"])
+            self.assertEqual(tail.read(), [])
+
+    def test_a_file_that_shrinks_was_cut(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "out.log"
+            log.write_text("x" * 100 + "\n")
+            tail = c.LogTail(str(log))
+            log.write_text("")
+            with self.assertRaises(c.MeasureError):
+                tail.read()
+
+
+class RouteKey(unittest.TestCase):
+    """The same key as shared/lib/routing/table.ts gives (its tests are the model)."""
+
+    def test_every_spelling_of_a_path_is_one_key(self):
+        for path in ("/%C3%A1", "/%c3%a1", "/\u00e1", "/a\u0301", "/%C3%A1/", "/a%CC%81//"):
+            self.assertEqual(c.route_key(path), "/\u00e1", path)
+
+    def test_an_encoded_slash_stays(self):
+        self.assertEqual(c.route_key("/a%2fb"), "/a%2Fb")
+        self.assertNotEqual(c.route_key("/a%2fb"), c.route_key("/a/b"))
+
+    def test_a_broken_escape_is_kept_and_the_good_ones_around_it_are_decoded(self):
+        self.assertEqual(c.route_key("/%zz"), "/%zz")
+        self.assertEqual(c.route_key("/%C3%A1%zz"), "/\u00e1%zz")
+        self.assertEqual(c.route_key("/%FF%C3%A1"), "/%FF\u00e1")
+        self.assertEqual(c.route_key("/%E0%A4%A"), "/%E0%A4%A")
+
+    def test_root_and_trailing_slashes(self):
+        self.assertEqual(c.route_key("/"), "/")
+        self.assertEqual(c.route_key("/a//"), "/a")
+
+
+class Upper(unittest.TestCase):
+    def test_bytes_that_are_not_text_are_not_capitals(self):
+        for path in ("/%C3", "/x%FFa", "/%C3%A0"):
+            self.assertFalse(c.has_upper(path), path)
+        for path in ("/A", "/%41", "/san-pham/xA"):
+            self.assertTrue(c.has_upper(path), path)
+
+
+class DecisionsByMark(unittest.TestCase):
+    def test_any_decision_by_its_mark(self):
+        lines = [
+            json.dumps({"decision": 410, "path": "/a", "mark": "run-1"}),
+            json.dumps({"decision": 404, "path": "/b", "mark": "run-2"}),
+            json.dumps({"decision": 308, "path": "/c", "target": "/d?elc_cmp=run-3", "mark": "run-3"}),
+            json.dumps({"decision": "pass", "reason": "target-not-found", "wanted": "/z", "path": "/e", "mark": "run-4"}),
+            json.dumps({"decision": 410, "path": "/a", "mark": "old-1"}),
+            json.dumps({"decision": 410, "path": "/a"}),
+            "0|elc-tem | " + json.dumps({"decision": 410, "path": "/f", "mark": "run-5"}),
+            "noise {broken",
+        ]
+        got = c.decisions_by_mark(lines, "run")
+        self.assertEqual(got, {"run-1": R("410"), "run-2": R("404"), "run-3": R("308", "/d?elc_cmp=run-3"),
+                               "run-4": R("target-not-found", "/z"), "run-5": R("410")})
+
+
+ACCESS = [
+    '1.2.3.4 - - [22/Nov/2026:10:00:00 +0700] "GET /san-pham/may?x=1 HTTP/2.0" 200 5 "-" "Mozilla/5.0"',
+    '1.2.3.4 - - [22/Nov/2026:10:00:01 +0700] "HEAD /san-pham/may HTTP/2.0" 200 0 "-" "Googlebot"',
+    '1.2.3.4 - - [06/Dec/2026:10:00:01 +0700] "GET /m\\xC3\\xA1y HTTP/1.1" 410 5 "-" "curl/8"',
+    '1.2.3.4 - - [06/Dec/2026:10:00:02 +0700] "POST /x HTTP/1.1" 200 5 "-" "curl/8"',
+    '1.2.3.4 - - [06/Dec/2026:10:00:03 +0700] "GET http://evil.vn/x HTTP/1.1" 400 5 "-" "curl/8"',
+    '1.2.3.4 - - [06/Dec/2026:10:00:04 +0700] "GET /tool HTTP/1.1" 200 5 "-" "elc-routing-compare"',
+    '1.2.3.4 - - [06/Dec/2026:10:00:05 +0700] "\\x16\\x03\\x01" 400 0 "-" "-"',
+    "garbage",
+]
+
+
+class LogPaths(unittest.TestCase):
+    def test_counts_get_and_head_paths_without_query_or_our_tools(self):
+        paths, days = c.log_paths(ACCESS, ("elc-routing-compare",))
+        self.assertEqual(paths, {"/san-pham/may": 2, "/m%C3%A1y": 1})
+        self.assertEqual([d.isoformat() for d in days], ["2026-11-22", "2026-12-06"])
+
+    def test_no_usable_line_gives_no_range(self):
+        self.assertEqual(c.log_paths(["garbage"], ())[1], None)
+
+
+class InventoryPaths(unittest.TestCase):
+    def test_reads_the_url_column_and_leaves_other_sites_out(self):
+        text = "url,db_status\n/san-pham/may,live\nhttps://dienmayelc.com.vn/a?b=1,live\nhttps://x.vn/p,none\n,none\n"
+        self.assertEqual(c.inventory_paths(text), {"/san-pham/may", "/a"})
 
 
 class OddSources(unittest.TestCase):
@@ -230,6 +409,246 @@ class Run(unittest.TestCase):
     def test_map_keys_are_sources(self):
         text = 'map $uri $elc_redir {\n    default "";\n    "/a" "/b";\n    "/a/" "/b";\n    "/q\\"x" "/b";\n}\n'
         self.assertEqual(c.map_sources(text), {"/a", '/q"x'})
+
+
+class Sweep(unittest.TestCase):
+    """`compare.py sweep` against stand-ins for nginx, Next, elc-go, the pm2 logs and the nginx access log."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        self.logs = [self.dir / "out.log", self.dir / "out-1.log"]
+        for log in self.logs:
+            log.write_text("old line\n")
+        # path -> (status, Location) as nginx answers it; anything else is 410
+        self.nginx = {"/cu": (308, "/moi"), "/song": (200, None)}
+        # path -> (status, router decision kind or None, router target) as Next answers it
+        self.next = {"/cu": (404, "308", "/moi"), "/song": (200, None, None), "/wp-login.php": (404, "404", None)}
+        self.refuse = set()
+        self.hangup = set()
+        self.delay = {}
+        self.asked = {"nginx": [], "next": []}
+        (self.dir / ".next/server").mkdir(parents=True)
+        (self.dir / ".next/server/app-paths-manifest.json").write_text('{"/(public)/san-pham/page": ""}')
+        (self.dir / "public").mkdir()
+        (self.dir / "live.py").write_text("AGENT_ALIASES = {}\n")
+        (self.dir / "ledger.json").write_text(json.dumps({"/song": ["live", False], "/cu": ["redirect", False]}))
+        self.inventory = ["/cu", "/song", "/la"]
+        self.days = ("20/Nov/2026", "06/Dec/2026")
+
+    def serve(self, handle):
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                handle(self)
+
+            def log_message(self, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_address[1]}"
+
+    def answer(self, h, status, location=None):
+        h.send_response(status)
+        if location:
+            h.send_header("Location", location)
+        h.send_header("Content-Length", "0")
+        h.end_headers()
+
+    def run_sweep(self, *extra, access=None):
+        def nginx(h):
+            path, _, query = h.path.partition("?")
+            self.asked["nginx"].append((path, h.headers.get("Accept")))
+            if path in self.refuse:
+                return self.answer(h, 502)
+            if path in self.hangup:
+                h.close_connection = True
+                return h.connection.close()
+            status, location = self.nginx.get(path, (410, None))
+            self.answer(h, status, location and f"https://dienmayelc.com.vn{location}?{query}")
+
+        def next_app(h):
+            path, _, query = h.path.partition("?")
+            self.asked["next"].append((path, h.headers.get("Accept")))
+            time.sleep(self.delay.get(path, 0))
+            status, kind, target = self.next.get(path, (404, None, None))
+            if kind:
+                mark = query.split("elc_cmp=")[-1]
+                entry = {"decision": int(kind), "path": path, "mark": mark}
+                if kind == "308":
+                    entry["target"] = f"{target}?{query}"
+                line = json.dumps(entry, separators=(",", ":")) + "\n"
+                log = self.logs[sum(map(ord, path)) % len(self.logs)]
+                with log.open("a") as out:
+                    out.write(line)
+            self.answer(h, status)
+
+        def stream(h):
+            body = 'event: table\ndata: {"version":"v1","redirects":[{"from":"/cu","to":"/moi"}]}\n\n'.encode()
+            h.send_response(200)
+            h.end_headers()
+            h.wfile.write(body)
+
+        (self.dir / "urls.csv").write_text("url,db_status\n" + "".join(f"{u},live\n" for u in self.inventory))
+        lines = [f'1.2.3.4 - - [{day}:10:00:00 +0700] "GET /song HTTP/2.0" 200 5 "-" "Mozilla/5.0"' for day in self.days]
+        (self.dir / "access.log").write_text("\n".join(access or lines) + "\n")
+        argv = ["sweep", "--nginx", self.serve(nginx), "--next", self.serve(next_app), "--stream", self.serve(stream),
+                "--router-logs", str(self.dir / "out*.log"), "--access-logs", str(self.dir / "access.log"),
+                "--inventory", str(self.dir / "urls.csv"), "--ledger-json", str(self.dir / "ledger.json"),
+                "--build", str(self.dir), "--live", str(self.dir / "live.py"), "--settle", "0.2", "--pause", "0", *extra]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = c.main(argv)
+        return code, out.getvalue()
+
+    def test_exits_0_when_every_difference_is_approved(self):
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(code, 0, out)
+        self.assertRegex(out, r"no_row\s+2\s+approved")
+        self.assertIn("2026-11-20", out)
+
+    def test_a_difference_that_is_not_approved_exits_1(self):
+        code, out = self.run_sweep()
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r"no_row\s+2\s+NOT APPROVED")
+
+    def test_exits_1_on_live_broken_even_if_its_name_is_approved(self):
+        self.next["/song"] = (200, "410", None)
+        code, out = self.run_sweep("--approved", "no_row,live_broken")
+        self.assertEqual(code, 1, out)
+        self.assertIn("live_broken", out)
+
+    def test_stops_when_a_control_request_leaves_no_log_line(self):
+        del self.next["/wp-login.php"]
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(code, 2, out)
+        self.assertIn("control", out)
+
+    def test_stops_when_the_router_logs_nothing(self):
+        self.next = {}
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(code, 2, out)
+        self.assertNotIn("no_row", out)
+
+    def test_fails_when_a_log_is_rotated_mid_run(self):
+        real = c.read_chunk
+        def cut(path, offset):
+            Path(path).write_text("")
+            return real(path, offset)
+        c.read_chunk = cut
+        self.addCleanup(setattr, c, "read_chunk", real)
+        for log in self.logs:
+            log.write_text("x" * 10000)
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(code, 2, out)
+        self.assertIn("rotated", out)
+
+    def test_reads_every_router_log_file(self):
+        paths = ["/mat", "/hai", "/ba", "/bon"]
+        self.inventory = ["/cu", "/song"] + paths
+        for path in paths:
+            self.next[path] = (404, "410", None)
+        self.assertEqual({sum(map(ord, p)) % 2 for p in paths}, {0, 1})
+        # nothing is approved: a 410 that was logged in the other file would show up as no_row
+        code, out = self.run_sweep()
+        self.assertEqual(code, 0, out)
+
+    def test_ignores_a_real_visitor_line_without_the_mark(self):
+        for log in self.logs:
+            with log.open("a") as out:
+                out.write(json.dumps({"decision": 410, "path": "/la"}) + "\n")
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(code, 0, out)
+
+    def test_asks_both_accepts_for_every_path(self):
+        self.run_sweep("--approved", "no_row")
+        for who in ("nginx", "next"):
+            for path in ("/cu", "/song", "/la"):
+                accepts = {a for p, a in self.asked[who] if p == path}
+                self.assertEqual(accepts, {"*/*", "text/markdown"}, (who, path))
+
+    def test_limit_stops_after_n_paths(self):
+        self.inventory = [f"/p{i}" for i in range(6)]
+        code, out = self.run_sweep("--approved", "no_row", "--limit", "2")
+        self.assertIn("4 answers", out)
+
+    def test_a_path_with_non_ascii_characters_does_not_kill_the_run(self):
+        self.inventory.append("/m\u00e1y")
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(code, 0, out)
+        self.assertIn("/m%C3%A1y", {p for p, _ in self.asked["nginx"]})
+
+    def test_a_5xx_is_a_result_not_an_abort(self):
+        self.inventory.append("/hong")
+        self.next["/hong"] = (500, None, None)
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r"server_error\s+2\s+NOT APPROVED")
+        code, out = self.run_sweep("--approved", "no_row,server_error")
+        self.assertEqual(code, 0, out)
+
+    def test_the_breaker_stops_after_n_failures_in_a_row(self):
+        self.inventory = [f"/p{i}" for i in range(10)]
+        self.refuse = {f"/p{i}" for i in range(10)}
+        code, out = self.run_sweep("--approved", "no_row", "--breaker", "3", "--workers", "1")
+        self.assertEqual(code, 2, out)
+        self.assertIn("breaker", out)
+        self.assertLess(len(self.asked["nginx"]), 20)
+
+    def test_a_hang_up_by_nginx_is_a_measuring_error_not_a_reason(self):
+        self.inventory.append("/cut")
+        self.hangup = {"/cut"}
+        code, out = self.run_sweep("--approved", "no_row,nginx_only")
+        self.assertIn("could not measure", out)
+        self.assertNotIn("nginx_only", out)
+
+    def test_both_failing_is_not_a_match(self):
+        self.inventory.append("/boom")
+        self.nginx["/boom"] = (200, None)
+        self.next["/boom"] = (500, None, None)
+        code, out = self.run_sweep("--approved", "no_row,server_error")
+        self.assertEqual(code, 1, out)
+        self.assertIn("live_not_200", out)
+
+    def test_an_unexpected_error_exits_2_not_1(self):
+        (self.dir / "live.py").write_text("import sys\nAGENT_ALIASES = {}\ndef query(sql):\n    sys.exit('db query failed')\n")
+        (self.dir / "ledger.json").unlink()
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(code, 2, out)
+        self.assertIn("could not measure", out)
+
+    def test_a_path_that_cannot_be_judged_is_reported_and_does_not_kill_the_run(self):
+        real = c.judge
+        def broken(path, *rest):
+            if path == "/la":
+                raise ValueError("bad target")
+            return real(path, *rest)
+        c.judge = broken
+        self.addCleanup(setattr, c, "judge", real)
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertIn("could not measure", out)
+        self.assertIn("/la", out)
+
+    def test_a_slow_next_stops_the_run(self):
+        self.inventory = [f"/p{i}" for i in range(4)]
+        self.delay = {f"/p{i}": 0.3 for i in range(4)}
+        code, out = self.run_sweep("--approved", "no_row", "--slow", "0.1", "--batch", "2", "--workers", "1")
+        self.assertEqual(code, 2, out)
+        self.assertIn("slow", out)
+
+    def test_pauses_between_batches(self):
+        self.inventory = [f"/p{i}" for i in range(4)]
+        started = time.monotonic()
+        self.run_sweep("--approved", "no_row", "--batch", "2", "--pause", "0.4")
+        self.assertGreaterEqual(time.monotonic() - started, 0.8)
+
+    def test_exits_2_when_the_nginx_log_is_shorter_than_7_days(self):
+        code, out = self.run_sweep("--approved", "no_row", access=['1.2.3.4 - - [06/Dec/2026:10:00:00 +0700] "GET /song HTTP/2.0" 200 5 "-" "x"'])
+        self.assertEqual(code, 2, out)
+        self.assertIn("days", out)
 
 
 if __name__ == "__main__":
