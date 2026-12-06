@@ -42,7 +42,8 @@ async function getCachedService(slug: string) {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const service = await getCachedService(slug);
-  if (!service) return {};
+  // A service that is not published has no page (the Markdown twin and the routing table say the same).
+  if (!service || !service.isPublished) return {};
 
   const title = service.metaTitle || `${service.title} | Điện máy ELC`;
   const description = service.metaDescription || service.description || undefined;
@@ -75,7 +76,7 @@ export default async function ServiceSlugPage({ params }: PageProps) {
   const { slug } = await params;
 
   const service = await getCachedService(slug);
-  if (!service) notFound();
+  if (!service || !service.isPublished) notFound();
 
   return <ServiceDetailModule service={service} />;
 }
