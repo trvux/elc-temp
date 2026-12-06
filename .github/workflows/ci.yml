@@ -22,6 +22,8 @@ jobs:
 
       - run: python3 -m unittest scripts/nginx-live/test_live.py
       - run: python3 -m unittest scripts/routing-compare/test_compare.py
+      - run: python3 -m unittest scripts/deploy/test_write_ecosystem.py
+      - run: python3 -m unittest scripts/nginx-live/test_install_live.py
 
       - uses: oven-sh/setup-bun@v2
 
