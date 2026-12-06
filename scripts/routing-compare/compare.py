@@ -5,7 +5,7 @@ Read-only. Runs on the server:
   ssh vps-elc 'python3 -I - [--approved name,name]' < scripts/routing-compare/compare.py
 Exit 0: every difference has an approved reason. 1: some are not approved. 2: could not measure.
 """
-import argparse, collections, http.client, importlib.util, json, os, re, socket, ssl, sys, time, unicodedata
+import argparse, collections, csv, datetime, http.client, importlib.util, io, json, os, re, socket, ssl, sys, time, unicodedata
 import urllib.parse, urllib.request, uuid
 from collections import namedtuple
 from pathlib import Path
@@ -17,7 +17,12 @@ IMAGE = re.compile(r"\.(svg|png|jpe?g|gif|webp)$", re.I)
 
 # ledger: redirect sources in the database; stream: sources elc-go sends to the router;
 # aliases: what live.py adds on its own, source -> target; static: pages and files of the build.
-Facts = namedtuple("Facts", "ledger stream aliases static")
+# ledger_status: route key -> (status, keep_gone) of every row of `urls`; only the sweep needs it.
+Facts = namedtuple("Facts", "ledger stream aliases static ledger_status", defaults=({},))
+# What the router decided for one request: kind is pass, 308, 410, 404 or target-not-found.
+Router = namedtuple("Router", "kind target")
+# Reasons that name a real fault: no run with one of them can succeed.
+NEVER_APPROVED = {"live_broken", "live_not_200", "unexplained"}
 
 
 def nfc(text):
@@ -98,6 +103,135 @@ def reason(kind, source, nginx, router, facts, stored):
             return "markdown_twin"
         if base and kind == "nfc" and ours == base:
             return "nfd_source"
+    return "unexplained"
+
+
+def decisions_by_mark(lines, run_id):
+    """Every decision the router logged for the requests of this run: mark -> Router."""
+    found = {}
+    for line in lines:
+        start = line.find('{"')
+        if start < 0:
+            continue
+        try:
+            entry = json.loads(line[start:])
+            mark = entry["mark"]
+            decision = entry["decision"]
+        except (ValueError, KeyError, TypeError):
+            continue
+        if not isinstance(mark, str) or not mark.startswith(run_id + "-"):
+            continue
+        if decision == "pass":
+            found[mark] = Router(entry.get("reason", "pass"), entry.get("wanted"))
+        else:
+            found[mark] = Router(str(decision), entry.get("target"))
+    return found
+
+
+ACCESS_LINE = re.compile(r'\[(\d+/\w+/\d+)[^\]]*\] "(?:GET|HEAD) (\S+)[^"]*" \d{3} \S+ "[^"]*" "([^"]*)"')
+
+
+def log_paths(lines, own_agents):
+    """Paths of the GET and HEAD requests in an nginx access log, query dropped, tools of ours left out:
+    (Counter of percent-encoded paths, (first day, last day) or None)."""
+    paths, days = collections.Counter(), []
+    for line in lines:
+        match = ACCESS_LINE.search(line)
+        if not match:
+            continue
+        day, target, agent = match.groups()
+        if not target.startswith("/") or any(own in agent for own in own_agents):
+            continue
+        try:
+            days.append(datetime.datetime.strptime(day, "%d/%b/%Y").date())
+        except ValueError:
+            continue
+        # nginx writes a byte it will not print as \xHH.
+        paths[re.sub(r"\\x([0-9A-Fa-f]{2})", r"%\1", target.split("?")[0])] += 1
+    return paths, ((min(days), max(days)) if days else None)
+
+
+def inventory_paths(csv_text):
+    """Decoded paths of the site's own URLs in the output of scripts/url-inventory."""
+    found = set()
+    for row in csv.DictReader(io.StringIO(csv_text)):
+        parts = urllib.parse.urlsplit((row.get("url") or "").strip())
+        if (parts.netloc and parts.netloc not in OWN_HOSTS) or not parts.path.startswith("/"):
+            continue
+        found.add(parts.path)
+    return found
+
+
+def route_key(path):
+    """The router's key for a path (shared/lib/routing/table.ts): decoded except %2F, NFC, no trailing slash."""
+    pieces = re.split(r"(%2[fF])", path)
+    try:
+        key = "".join("%2F" if p.upper() == "%2F" else urllib.parse.unquote(p, errors="strict") for p in pieces)
+    except UnicodeDecodeError:
+        key = path
+    return nfc(key).rstrip("/") or "/"
+
+
+def page_key(key):
+    """`/x.md` is the Markdown twin of `/x`."""
+    if key.endswith(".md") and key != "/.md":
+        base = key[:-3]
+        return "/" if base == "/index" else base
+    return key
+
+
+def has_upper(path):
+    """nginx's $elc_upper (elc-normalize.conf), tried on the decoded path as nginx's $uri is."""
+    try:
+        decoded = urllib.parse.unquote(path, errors="strict")
+    except UnicodeDecodeError:
+        decoded = path
+    return bool(re.match(r"/[^/]*[A-Z]", decoded) or re.match(r"/(san-pham|tin-tuc|du-an|dich-vu|thong-tin)/.*[A-Z]", decoded))
+
+
+def judge(path, nginx, router, next_resp, facts, stored):
+    """None when nginx and the router (with Next behind it) answer alike, otherwise the name of why not.
+    nginx and next_resp are (status, Location or None); router is a Router; stored is nginx's redirect
+    target for the page of a Markdown twin."""
+    key = route_key(path)
+    base = page_key(key)
+    status, next_status = nginx[0], next_resp[0]
+    if status == 200:
+        if router.kind in ("308", "404", "410"):
+            return "live_broken"
+        return None if next_status == 200 else "live_not_200"
+    if router.kind == "410":
+        return None if status == 410 else "unexplained"
+    same = next_status == status and normal_target(next_resp[1] or "") == normal_target(nginx[1] or "")
+    if router.kind != "308" and same:
+        return None
+    if 300 <= status < 400 or router.kind == "308":
+        kind = "md" if key.endswith(".md") else "stored"
+        return reason(kind, path, nginx, (next_status, router.target if router.kind == "308" else None), facts, stored)
+    if router.kind == "404":
+        return "probe_pattern" if status == 410 else "unexplained"
+    if next_status >= 500:
+        return "server_error"
+    if status == 410:
+        if next_status == 404 and has_upper(path):
+            return "uppercase"
+        if path.endswith("/") and path != "/" and next_status != 404:
+            return "slash_variant"
+        if (key in facts.static or base in facts.static) and next_status != 404:
+            return "static_route"
+        if path.startswith("/agent-md/"):
+            return "agent_md_external"
+        if next_status == 404:
+            row = facts.ledger_status.get(key) or facts.ledger_status.get(base)
+            if row is None:
+                return "no_row"
+            if row[0] == "undecided":
+                return "undecided"
+            if row == ("draft", False):
+                return "draft"
+        return "unexplained"
+    if status in (400, 403, 405, 444) and not 200 <= next_status < 300:
+        return "nginx_only"
     return "unexplained"
 
 

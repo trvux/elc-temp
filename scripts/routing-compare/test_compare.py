@@ -93,6 +93,129 @@ class Reasons(unittest.TestCase):
         self.assertEqual(why(nginx=NONE), "unexplained")
 
 
+LEDGER = {"/song": ("live", False), "/cu": ("redirect", False), "/mat": ("gone", False), "/nhap": ("draft", False),
+          "/nhap-giu": ("draft", True), "/huy": ("undecided", False)}
+JFACTS = FACTS._replace(ledger_status=LEDGER, static={"/san-pham", "/file.svg", "/robots.txt", "/admin"})
+R = lambda kind="pass", target=None: c.Router(kind, target)
+OK200 = (200, None)
+
+
+def judged(path, nginx, router=None, nxt=OK200, stored=None):
+    return c.judge(path, nginx, router or R(), nxt, JFACTS, stored)
+
+
+class Judge(unittest.TestCase):
+    def test_same_answer_matches(self):
+        self.assertIsNone(judged("/song", OK200))
+        self.assertIsNone(judged("/.well-known/x", (404, None), nxt=(404, None)))
+        self.assertIsNone(judged("/admin", (307, "/login"), nxt=(307, "/login")))
+        self.assertIsNone(judged("/mat", NONE, R("410")))
+
+    def test_a_live_page_is_never_changed_by_the_router(self):
+        for kind in ("308", "404", "410"):
+            self.assertEqual(judged("/song", OK200, R(kind, "/x" if kind == "308" else None)), "live_broken", kind)
+        self.assertEqual(judged("/song", OK200, nxt=(404, None)), "live_not_200")
+        self.assertEqual(judged("/song", OK200, nxt=(503, None)), "live_not_200")
+
+    def test_410_to_404_has_a_named_reason(self):
+        nxt = (404, None)
+        self.assertEqual(judged("/la", NONE, nxt=nxt), "no_row")
+        self.assertEqual(judged("/huy", NONE, nxt=nxt), "undecided")
+        self.assertEqual(judged("/nhap", NONE, nxt=nxt), "draft")
+        self.assertEqual(judged("/SAN-PHAM/x", NONE, nxt=nxt), "uppercase")
+        self.assertEqual(judged("/san-pham/Abc", NONE, nxt=nxt), "uppercase")
+        self.assertEqual(judged("/x.php", NONE, R("404"), nxt=nxt), "probe_pattern")
+
+    def test_uppercase_is_looked_for_in_the_decoded_path_and_as_nginx_does(self):
+        nxt = (404, None)
+        self.assertEqual(judged("/%C3%A1", NONE, nxt=nxt), "no_row")
+        self.assertEqual(judged("/a/Bcd", NONE, nxt=nxt), "no_row")
+        self.assertEqual(judged("/%41bc", NONE, nxt=nxt), "uppercase")
+
+    def test_markdown_twin_follows_its_page(self):
+        nxt = (404, None)
+        self.assertEqual(judged("/nhap.md", NONE, nxt=nxt), "draft")
+        self.assertEqual(judged("/huy.md", NONE, nxt=nxt), "undecided")
+        self.assertEqual(judged("/la.md", NONE, nxt=nxt), "no_row")
+        self.assertEqual(judged("/cu.md", NONE, R("308", "/moi.md"), nxt=nxt, stored="/moi"), "markdown_twin")
+
+    def test_rows_that_should_have_given_410_or_a_page_are_unexplained(self):
+        nxt = (404, None)
+        for path in ("/song", "/cu", "/mat", "/nhap-giu"):
+            self.assertEqual(judged(path, NONE, nxt=nxt), "unexplained", path)
+        self.assertEqual(judged("/la", NONE, nxt=OK200), "unexplained")
+
+    def test_code_routes_win_over_the_old_allowlist(self):
+        self.assertEqual(judged("/file.svg", NONE, nxt=OK200), "static_route")
+        self.assertEqual(judged("/san-pham/", NONE, nxt=OK200), "slash_variant")
+        self.assertEqual(judged("/robots.txt/", NONE, nxt=OK200), "slash_variant")
+        self.assertEqual(judged("/agent-md/gone", NONE, nxt=OK200), "agent_md_external")
+
+    def test_errors(self):
+        self.assertEqual(judged("/la", NONE, nxt=(500, None)), "server_error")
+        self.assertIsNone(judged("/mat", NONE, R("410"), nxt=(500, None)))
+        self.assertEqual(judged("/x", (400, None), nxt=(404, None)), "nginx_only")
+        self.assertEqual(judged("/x", (444, None), nxt=(404, None)), "nginx_only")
+        self.assertEqual(judged("/x", (403, None), nxt=OK200), "unexplained")
+
+    def test_redirects_go_to_the_0_3_rules(self):
+        self.assertIsNone(judged("/cu", TO, R("308", "/moi"), nxt=(404, None)))
+        self.assertEqual(judged("/cu", TO, R("308", "/khac"), nxt=(404, None)), "unexplained")
+        self.assertEqual(judged("/about", (308, "/gioi-thieu"), nxt=(404, None)), "alias_not_in_ledger")
+
+    def test_nothing_raises_on_odd_paths(self):
+        for path in ("/%E0%A4%A", "/" + "a" * 2100, "/%00", "/\u1ea1\u0301"):
+            self.assertIn(judged(path, NONE, nxt=(404, None)), ("no_row", "uppercase", "unexplained"), path)
+
+    def test_these_reasons_can_never_be_approved(self):
+        self.assertEqual(c.NEVER_APPROVED, {"live_broken", "live_not_200", "unexplained"})
+
+
+class DecisionsByMark(unittest.TestCase):
+    def test_any_decision_by_its_mark(self):
+        lines = [
+            json.dumps({"decision": 410, "path": "/a", "mark": "run-1"}),
+            json.dumps({"decision": 404, "path": "/b", "mark": "run-2"}),
+            json.dumps({"decision": 308, "path": "/c", "target": "/d?elc_cmp=run-3", "mark": "run-3"}),
+            json.dumps({"decision": "pass", "reason": "target-not-found", "wanted": "/z", "path": "/e", "mark": "run-4"}),
+            json.dumps({"decision": 410, "path": "/a", "mark": "old-1"}),
+            json.dumps({"decision": 410, "path": "/a"}),
+            "0|elc-tem | " + json.dumps({"decision": 410, "path": "/f", "mark": "run-5"}),
+            "noise {broken",
+        ]
+        got = c.decisions_by_mark(lines, "run")
+        self.assertEqual(got, {"run-1": R("410"), "run-2": R("404"), "run-3": R("308", "/d?elc_cmp=run-3"),
+                               "run-4": R("target-not-found", "/z"), "run-5": R("410")})
+
+
+ACCESS = [
+    '1.2.3.4 - - [22/Nov/2026:10:00:00 +0700] "GET /san-pham/may?x=1 HTTP/2.0" 200 5 "-" "Mozilla/5.0"',
+    '1.2.3.4 - - [22/Nov/2026:10:00:01 +0700] "HEAD /san-pham/may HTTP/2.0" 200 0 "-" "Googlebot"',
+    '1.2.3.4 - - [06/Dec/2026:10:00:01 +0700] "GET /m\\xC3\\xA1y HTTP/1.1" 410 5 "-" "curl/8"',
+    '1.2.3.4 - - [06/Dec/2026:10:00:02 +0700] "POST /x HTTP/1.1" 200 5 "-" "curl/8"',
+    '1.2.3.4 - - [06/Dec/2026:10:00:03 +0700] "GET http://evil.vn/x HTTP/1.1" 400 5 "-" "curl/8"',
+    '1.2.3.4 - - [06/Dec/2026:10:00:04 +0700] "GET /tool HTTP/1.1" 200 5 "-" "elc-routing-compare"',
+    '1.2.3.4 - - [06/Dec/2026:10:00:05 +0700] "\\x16\\x03\\x01" 400 0 "-" "-"',
+    "garbage",
+]
+
+
+class LogPaths(unittest.TestCase):
+    def test_counts_get_and_head_paths_without_query_or_our_tools(self):
+        paths, days = c.log_paths(ACCESS, ("elc-routing-compare",))
+        self.assertEqual(paths, {"/san-pham/may": 2, "/m%C3%A1y": 1})
+        self.assertEqual([d.isoformat() for d in days], ["2026-11-22", "2026-12-06"])
+
+    def test_no_usable_line_gives_no_range(self):
+        self.assertEqual(c.log_paths(["garbage"], ())[1], None)
+
+
+class InventoryPaths(unittest.TestCase):
+    def test_reads_the_url_column_and_leaves_other_sites_out(self):
+        text = "url,db_status\n/san-pham/may,live\nhttps://dienmayelc.com.vn/a?b=1,live\nhttps://x.vn/p,none\n,none\n"
+        self.assertEqual(c.inventory_paths(text), {"/san-pham/may", "/a"})
+
+
 class OddSources(unittest.TestCase):
     def test_counts_every_kind(self):
         found = c.odd_sources(["/a%C3%A1", NFD, "/Hoa", "/a.PNG", "/san-pham", "/logo/x.txt", "/binh-thuong"],
