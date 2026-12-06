@@ -6,7 +6,9 @@ Read-only. Runs on the server, like compare.py:
 Every URL below comes from the table of `urls` (first `table` event of the routing stream) or from the list of
 static pages of the build (static-routes.txt). The only paths written here are the few "special" ones (robots.txt,
 sitemap.xml, llms*.txt, a well-known sample), the three aliases of the issue, and a made-up path that is in no table.
-Exit 0: no line differs. 1: some line is LỆCH. 2: could not read the table.
+Exit 0: no line differs. 1: some line is LỆCH. 2: could not read the table. 3: no line differs but the matrix
+is thin (WARN: a group of the table missing, most keys masked, no static list), unless --allow-thin.
+Load: about 40 to a few hundred requests (3 workers, 10 s limit each).
 """
 import argparse, http.client, json, re, socket, ssl, sys, unicodedata, urllib.parse, urllib.request
 from collections import namedtuple
@@ -47,8 +49,20 @@ def nfc(text):
     return unicodedata.normalize("NFC", text)
 
 
+def _decode_run(run):
+    try:
+        return urllib.parse.unquote(run, errors="strict")
+    except UnicodeDecodeError:
+        return run  # bytes that are not text stay as written
+
+
 def key_of(path):
-    return nfc(path).rstrip("/") or "/"
+    """The router's key (shared/lib/routing/table.ts routeKey): %XX decoded except %2F, NFC, no trailing slash."""
+    def segment(text):
+        parts = re.split(r"(%2[fF])", text)
+        return "".join("%2F" if p.upper() == "%2F" else re.sub(r"(?:%[0-9a-fA-F]{2})+", lambda m: _decode_run(m.group()), p)
+                       for p in parts)
+    return nfc("/".join(segment(x) for x in path.split("/"))).rstrip("/") or "/"
 
 
 def encode(path):
@@ -61,7 +75,9 @@ def prefix_of(key):
 
 
 def with_query(target, query):
-    return target + ("&" if "?" in target else "?") + query
+    """The query goes before the `#`, as withQuery in table.ts."""
+    head, hash_, frag = target.partition("#")
+    return head + ("&" if "?" in head else "?") + query + hash_ + frag
 
 
 # ---- what is expected, by stage -------------------------------------------------------------------------------
@@ -133,10 +149,23 @@ def masked(table, static):
     for key, to in table.redirects.items():
         if key in out or re.match(r"https?://", to, re.I):
             continue
-        page = key_of(to.split("?")[0].split("#")[0])
+        page = key_of(re.split(r"[?#]", to, maxsplit=1)[0])
         page = page[:-3] if page.endswith(".md") and page != "/.md" else page
         if page not in table.live and not has(page):
             out[key] = "đích không có (router cho đi tiếp)"
+    return out
+
+
+def thin(table, static, cases, static_read):
+    """Reasons a pass would mean little: a group of the table not asked, most keys masked, no static list."""
+    asked = {c.group for c in cases}
+    out = [f"không có dòng nào của nhóm {g} trong ma trận" for g in ("redirect", "gone", "live") if g not in asked]
+    total = len(set(table.redirects) | set(table.gone) | set(table.live))
+    hidden = len(masked(table, static))
+    if total and hidden * 2 > total:
+        out.append(f"{hidden}/{total} khoá bị che, không đưa vào ma trận")
+    if not static_read:
+        out.append("không đọc được static-routes.txt (không có dòng trang tĩnh)")
     return out
 
 
@@ -183,8 +212,10 @@ def build_cases(table, static, stage, markdown=True, special=None, per_group=3, 
         if alias in skip:
             continue
         to = table.redirects.get(alias)
-        e = redirect(to if to else MISSING_ROW, stage)
-        e["next"] = e["next"] and Expect(308, to if to else MISSING_ROW, "public300")
+        label = to or (f"({alias} nằm trong live, không phải redirect)" if alias in table.live else
+                       f"({alias} nằm trong gone, không phải redirect)" if alias in table.gone else MISSING_ROW)
+        e = redirect(label, stage)
+        e["next"] = e["next"] and Expect(308, label, "public300")
         add("alias", alias, e)
 
     page = next((k for k in keys["live"] if k != "/"), None)
@@ -346,6 +377,8 @@ def main(argv=None):
                     help="static pages asked (0 to 200); 2xx and 3xx both count as right for them")
     ap.add_argument("--static-skip", action="append", default=[], metavar="PREFIX",
                     help="do not ask static pages that start with PREFIX (login, nginx-blocked routes)")
+    ap.add_argument("--allow-thin", action="store_true",
+                    help="exit 0 even when the matrix is thin (a group missing, most keys masked, no static list)")
     ap.add_argument("--workers", type=int, default=WORKERS, help="parallel requests (1 to 6)")
     args = ap.parse_args(argv)
     if not (1 <= args.per_group <= 20 and 0 <= args.static_limit <= 200 and 1 <= args.workers <= 6):
@@ -364,16 +397,20 @@ def main(argv=None):
     except SystemExit as error:
         print(error, file=sys.stderr)
         return 2
-    static = []
+    static, static_read = [], False
     path = Path(args.static_routes)
     if path.is_file():
         static = path.read_text().split("\n")
+        static_read = True
     else:
         print(f"note: {path} not found: no static page rows")
     for key, why in sorted(masked(table, static).items()):
         print(f"note: {key} không đưa vào ma trận ({why})")
     cases = build_cases(table, static, args.stage, args.markdown, special, args.per_group,
                         args.static_limit, tuple(args.static_skip))
+    warnings = thin(table, static, cases, static_read)
+    for w in warnings:
+        print(f"WARN: {w}")
     bases = {"nginx": args.nginx, "next": args.next}
     jobs = [(c, role) for c in cases for role in ("nginx", "next") if c.expect[role] is not None]
 
@@ -391,7 +428,12 @@ def main(argv=None):
         bad += bool(problem)
         print(f"{case.group:9} {role:5} {case.path} | mong đợi {exp} | thực tế {act} | {'LỆCH ' + problem if problem else 'KHỚP'}")
     print(f"{bad} LỆCH / {len(jobs)} dòng (stage {args.stage})")
-    return 1 if bad else 0
+    if bad:
+        return 1
+    if warnings and not args.allow_thin:
+        print("WARN: ma trận mỏng, không tính là đạt (exit 3); dùng --allow-thin nếu chủ ý")
+        return 3
+    return 0
 
 
 if __name__ == "__main__":

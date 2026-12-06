@@ -1,4 +1,4 @@
-import contextlib, io, json, sys, tempfile, threading, unittest
+import unicodedata, contextlib, io, json, sys, tempfile, threading, unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -154,6 +154,49 @@ class Masked(unittest.TestCase):
         self.assertIn("2xx/3xx", m.judge(m.Expect(m.ANY), m.Answer(404, None, None), True))
 
 
+class Thin(unittest.TestCase):
+    def warns(self, table, static):
+        return m.thin(table, static, m.build_cases(table, static, "after"), True)
+
+    def test_full_table_is_not_thin(self):
+        self.assertEqual(self.warns(TABLE, STATIC), [])
+
+    def test_missing_groups_are_named(self):
+        t = m.Table(TABLE.redirects, TABLE.live, set())
+        self.assertTrue(any("gone" in w for w in self.warns(t, STATIC)))
+        t = m.Table({}, TABLE.live, TABLE.gone)
+        self.assertTrue(any("redirect" in w for w in self.warns(t, STATIC)))
+
+    def test_more_than_half_masked_is_thin(self):
+        t = m.Table({"/a": "/nowhere", "/b": "/nowhere", "/c": "/nowhere"}, {"/moi"}, {"/g"})
+        self.assertTrue(any("che" in w or "mask" in w for w in self.warns(t, [])))
+
+    def test_unreadable_static_list_is_thin(self):
+        self.assertTrue(any("static" in w for w in m.thin(TABLE, [], m.build_cases(TABLE, [], "after"), False)))
+
+
+class Keys(unittest.TestCase):
+    def test_key_decodes_percent_and_normalises_like_routekey(self):
+        self.assertEqual(m.key_of("/s%E1%BA%A3n/"), "/sản")
+        self.assertEqual(m.key_of("/a%2Fb"), "/a%2Fb")
+        self.assertEqual(m.key_of("/lo%CC%A3i"), unicodedata.normalize("NFC", "/lo\u0323i"))
+
+    def test_encoded_target_is_found_in_live(self):
+        t = m.Table({"/a": "/s%E1%BA%A3n"}, {"/sản"}, set())
+        self.assertNotIn("/a", m.masked(t, []))
+
+    def test_query_goes_before_the_hash(self):
+        self.assertEqual(m.with_query("/p#x", "k=1"), "/p?k=1#x")
+        self.assertEqual(m.with_query("/p?a=1#x", "k=1"), "/p?a=1&k=1#x")
+
+    def test_alias_that_is_live_or_gone_says_so(self):
+        t = m.Table({}, {"/about", "/moi"}, {"/contact"})
+        got = {c.path: c.expect["nginx"].location for c in find(cases(table=t), "alias")}
+        self.assertIn("live", got["/about"])
+        self.assertIn("gone", got["/contact"])
+        self.assertIn("không có dòng", got["/privacy"])
+
+
 class Compare(unittest.TestCase):
     def test_location_is_compared_as_the_site_would(self):
         self.assertTrue(m.same_location("https://dienmayelc.com.vn/tin-tuc/m%E1%BB%9Bi?a=1", "/tin-tuc/mới?a=1"))
@@ -294,7 +337,7 @@ class Run(unittest.TestCase):
             h.end_headers()
             h.wfile.write(b'event: table\ndata: {"version":"v1","redirects":[],"live":[],"gone":[]}\n\n')
         (self.dir / "static-routes.txt").unlink()
-        code, out = self.run_main("after", stream=empty)
+        code, out = self.run_main("after", stream=empty, extra=["--allow-thin"])
         lines = [l for l in out.splitlines() if "| LỆCH" in l]
         self.assertEqual(code, 1)
         self.assertTrue(lines and all(l.startswith("alias") for l in lines), out)
@@ -304,6 +347,13 @@ class Run(unittest.TestCase):
         m.build_cases = lambda *a, **k: []
         try:
             code, out = self.run_main("after")
+        finally:
+            m.build_cases = original
+        self.assertEqual(code, 3)  # nothing was asked: a thin matrix is not a pass
+        self.assertIn("WARN", out)
+        m.build_cases = lambda *a, **k: []
+        try:
+            code, out = self.run_main("after", extra=["--allow-thin"])
         finally:
             m.build_cases = original
         self.assertEqual(code, 0)
