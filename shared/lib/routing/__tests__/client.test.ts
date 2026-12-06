@@ -13,6 +13,7 @@ const frame = (version: string, from = "/a", to = "/b") =>
 type Api = {
   url: string;
   requests: () => number;
+  urls: () => string[];
   send: (chunk: string | Buffer) => void;
   down: () => Promise<void>;
   up: () => Promise<void>;
@@ -28,11 +29,13 @@ async function startApi(onRequest: (res: ServerResponse) => void): Promise<Api> 
   let server: Server;
   let port = 0;
   let requests = 0;
+  const urls: string[] = [];
   const open = new Set<ServerResponse>();
   const up = () =>
     new Promise<void>((resolve) => {
-      server = createServer((_req, res) => {
+      server = createServer((req, res) => {
         requests++;
+        urls.push(req.url ?? "");
         open.add(res);
         res.on("close", () => open.delete(res));
         onRequest(res);
@@ -51,6 +54,7 @@ async function startApi(onRequest: (res: ServerResponse) => void): Promise<Api> 
   return {
     url: `http://127.0.0.1:${port}/routing-stream`,
     requests: () => requests,
+    urls: () => urls,
     send: (chunk) => open.forEach((res) => res.write(chunk)),
     down,
     up,
@@ -115,6 +119,48 @@ describe("routing client", () => {
     current = frame("v2");
     await api.up();
     await version(c, "v2");
+  });
+
+  it("connects without have when it holds nothing", async () => {
+    const api = await startApi(stream());
+    client(api.url);
+    await vi.waitFor(() => expect(api.urls()).toEqual(["/routing-stream"]), { timeout: 2000, interval: 5 });
+  });
+
+  it("connects with have set to the version it holds", async () => {
+    let current = frame("v1");
+    const api = await startApi((res) => stream(current)(res));
+    const c = client(api.url);
+    await version(c, "v1");
+    await api.down();
+    current = frame("v2");
+    await api.up();
+    await version(c, "v2");
+    expect(api.urls()).toEqual(["/routing-stream", "/routing-stream?have=v1"]);
+  });
+
+  it("keeps sending the old version after a rejected table", async () => {
+    let current = frame("v1");
+    const api = await startApi((res) => stream(current)(res));
+    const c = client(api.url);
+    await version(c, "v1");
+    current = "event: table\ndata: {oops\n\n";
+    api.send(current);
+    await vi.waitFor(() => expect(api.urls().length).toBeGreaterThanOrEqual(2), { timeout: 2000, interval: 5 });
+    expect(api.urls()[1]).toBe("/routing-stream?have=v1");
+    expect(c.table()?.version).toBe("v1");
+  });
+
+  it("sends have from the saved table, before the server has said anything", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "routing-have-"));
+    cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
+    const file = path.join(dir, "table.json");
+    const saved = client((await startApi(stream(frame("v7")))).url, { snapshot: file });
+    await version(saved, "v7");
+    await vi.waitFor(() => expect(readFileSync(file, "utf8")).toContain("v7"), { timeout: 2000, interval: 5 });
+    const silent = await startApi(stream());
+    client(silent.url, { snapshot: file });
+    await vi.waitFor(() => expect(silent.urls()).toEqual(["/routing-stream?have=v7"]), { timeout: 2000, interval: 5 });
   });
 
   it("keeps the last table on a malformed event, and reconnects", async () => {

@@ -117,7 +117,10 @@ export function startRoutingClient({
     }
 
     try {
-      request = (url.startsWith("https:") ? httpsGet : httpGet)(url, { agent: false });
+      // Tell elc-go which table this process holds, so it can say so when a web app falls behind.
+      const target = new URL(url);
+      if (current) target.searchParams.set("have", current.version);
+      request = (url.startsWith("https:") ? httpsGet : httpGet)(target, { agent: false });
     } catch (error) {
       // Not from inside connect(): the caller must have the client before anything is reported.
       queueMicrotask(() => fail((error as Error).message));
