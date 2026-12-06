@@ -336,6 +336,32 @@ describe("waiting for the message", () => {
     expect(text()).toContain("Đã gắn với Zalo: Vũ");
   });
 
+  it("shows an error and Chờ lại when the action itself rejects, with no unhandled rejection", async () => {
+    const unhandled = vi.fn();
+    process.on("unhandledRejection", unhandled);
+    actions.checkZaloLinkAction.mockRejectedValueOnce(new Error("network down"));
+    await render();
+    await click("Lấy mã");
+    await settle(60_000);
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain("Không kết nối được");
+    expect(button("Chờ lại")).toBeDefined();
+    expect(text()).not.toContain("Đang chờ tin nhắn");
+    expect(actions.checkZaloLinkAction).toHaveBeenCalledTimes(1);
+    process.off("unhandledRejection", unhandled);
+    expect(unhandled).not.toHaveBeenCalled();
+  });
+
+  it("hides Chờ lại while the cancel is running", async () => {
+    actions.checkZaloLinkAction.mockResolvedValueOnce(fail(502, "Zalo đang báo lỗi"));
+    actions.getZaloLinkStatusAction.mockReturnValue(pending());
+    await render();
+    await click("Lấy mã");
+    await settle(1_000);
+    expect(button("Chờ lại")).toBeDefined();
+    await click("Huỷ");
+    expect(button("Chờ lại")).toBeUndefined();
+  });
+
   it("keeps waiting while the tab is hidden for a short while (the admin is in Zalo)", async () => {
     actions.checkZaloLinkAction.mockResolvedValue(unlinked);
     await render();

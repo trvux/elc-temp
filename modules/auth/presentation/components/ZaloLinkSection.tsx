@@ -146,7 +146,14 @@ export default function ZaloLinkSection({
           return;
         }
         const started = Date.now();
-        const res = await checkZaloLinkAction();
+        let res: Awaited<ReturnType<typeof checkZaloLinkAction>>;
+        try {
+          res = await checkZaloLinkAction();
+        } catch {
+          // The call itself failed (network cut, a deploy changed the action, a proxy dropped it).
+          if (loop.current !== id) return;
+          return fail({ error: "Không kết nối được máy chủ, bấm Chờ lại.", status: 0 });
+        }
         if (loop.current !== id) return;
         if (res.error !== null) return fail(res);
         if (res.data.linked) {
@@ -299,7 +306,7 @@ export default function ZaloLinkSection({
                   Lấy mã mới
                 </Button>
               ) : null}
-              {!expired && !waiting ? (
+              {!expired && !waiting && busy !== "unlink" ? (
                 <Button onClick={waitForMessage} disabled={busy !== null}>
                   Chờ lại
                 </Button>
