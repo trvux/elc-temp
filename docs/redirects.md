@@ -128,15 +128,18 @@ Giá trị: `<quyết định>;<luật>;v=<phiên bản bảng>`, một dòng AS
 | `308;redirect;v=…` | redirect trong bảng |
 | `410;gone;v=…` | dòng `gone` (hoặc `draft` còn `keep_gone`; header không phân biệt hai loại này) |
 | `404;probe;v=…` | mẫu dò quét (`.php`, `.env`, `/.git/`, `wp-`) |
-| `404;agent-md;v=-` | `/agent-md/*` gọi từ ngoài (không đọc bảng nên `v=-`) |
+| `404;hidden;v=-` | đường nội bộ bị che khỏi bên ngoài (không đọc bảng nên `v=-`) |
+| `400;bad-encoding;v=…` | đường dẫn mã hoá hỏng (`/%E0%A4%A`): Proxy trả 400 trước khi tới Next |
 | `pass;static;v=…` | trang tĩnh của `app/` hoặc file `public/`: đi tiếp |
 | `pass;live;v=…` | dòng `live`: đi tiếp |
 | `pass;unknown;v=…` | không có trong bảng: đi tiếp, Next trả 404 nếu không có trang |
 | `pass;target-not-found;v=…` | có redirect nhưng đích không trả lời: đi tiếp, không 308 |
 
-- Chỉ có ở **`ROUTING=enforce`**. Ở `on` (chỉ ghi log) phản hồi của khách không đổi một byte; `tests/standalone` so từng header với `ROUTING=off`.
-- Header `pass;…` đi trên phản hồi của trang (kể cả 404 của Next). Không có header khi router không quyết gì: `ROUTING=off`, chưa có bảng, không đọc được bản build. Nếu một lớp cache trả lại trang thì header là của lần Next trả trang đó, có thể mang phiên bản bảng cũ.
-- Log: mỗi quyết định không phải "cho đi tiếp" có một dòng JSON trên stdout (pm2), thêm trường `rule` (`redirect`, `gone`, `probe`, `target-not-found`) cùng `decision`, `version`, `instance`; `dryRun:false` ở `enforce`. Số dòng không đổi so với trước: không thêm dòng cho đường đi tiếp. `/agent-md/*` bị chặn chỉ có header, chưa có dòng log.
+- Chỉ có ở **`ROUTING=enforce`**. Ở `on` (chỉ ghi log) phản hồi của khách không đổi một byte; `tests/standalone` so từng header, cookie và body với `ROUTING=off` (cả với đường đi tiếp ở `enforce`, trừ chính `x-elc-route`).
+- Header `pass;…` đi trên **mọi phản hồi của Next** mà router cho đi tiếp: trang, API, 404 của Next, redirect đăng nhập 307 của `/admin`, POST, Server Action, RSC. Matcher của Proxy chỉ loại `_next/`, `images/`, `logo/`, `brands/`, `fonts/`, `api/inquiries/files`; các đường đó không có header.
+- **Không có header** khi router không quyết gì: `ROUTING` là `off` hoặc `on`, chưa có bảng, không đọc được bản build, thiếu `GO_API_URL`, request có `x-elc-internal-md` (Markdown handler tự gọi chính nó), `/agent-md/*` gọi nội bộ (từ `localhost`), hoặc router gặp lỗi (khối `catch`, cho đi tiếp). Gắn header lỗi thì phản hồi vẫn đi tiếp không có header.
+- Nếu một lớp cache (Cloudflare) trả lại phản hồi thì header là của lần Next trả phản hồi đó, có thể mang phiên bản bảng cũ.
+- Log: mỗi quyết định không phải "cho đi tiếp" có một dòng JSON trên stdout (pm2), thêm trường `rule` (`redirect`, `gone`, `probe`, `target-not-found`) cùng `decision`, `version`, `instance`; `dryRun:false` ở `enforce`. Số dòng không đổi so với trước: không thêm dòng cho đường đi tiếp. Đường nội bộ bị che (`404;hidden`) chỉ có header, chưa có dòng log.
 - **Chưa làm** (#67 còn mở): trang `/admin/routing`, ô kiểm URL, 20 đường 410 nhiều nhất, bộ đếm theo phút.
 
 ## Cổng deploy: trang tĩnh bị mất

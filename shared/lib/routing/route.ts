@@ -25,6 +25,9 @@ const versionToken = (version: string) => version.replace(/[^A-Za-z0-9._-]/g, ""
 /** `x-elc-route`: `<decision>;<rule>;v=<table version>`. One line of ASCII, never the path or the query. */
 const noteOf = (verdict: Verdict, version: string) => `${verdict.decision};${ruleOf(verdict)};v=${versionToken(version)}`;
 
+/** The note of a request the router let through, for a path Proxy then answers 400: the table version stays. */
+export const badEncoding = (note: string) => `400;bad-encoding;${note.slice(note.lastIndexOf(";") + 1)}`;
+
 function log(path: string, verdict: Verdict, version: string, dryRun: boolean, markParam: string | null) {
   if (verdict.decision === "pass" && verdict.reason !== "target-not-found") return;
   const detail =
@@ -99,7 +102,7 @@ export function routeWithNote(request: NextRequest): Routed {
     if (pathname.startsWith("/agent-md/")) {
       if (!enforce || isOwnCall(request.headers.get("host"))) return NOTHING;
       return {
-        response: new NextResponse("404 Not Found", { status: 404, headers: { ...NO_STORE, [ROUTE_HEADER]: "404;agent-md;v=-" } }),
+        response: new NextResponse("404 Not Found", { status: 404, headers: { ...NO_STORE, [ROUTE_HEADER]: "404;hidden;v=-" } }),
         note: null,
       };
     }

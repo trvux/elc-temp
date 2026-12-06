@@ -21,10 +21,10 @@ const ROWS: Rows = {
 const moved = (target: string): Rows => ({ ...ROWS, redirects: [["/cu", target]] });
 
 // Everything a visitor sees, without what differs between any two requests.
-async function snapshot(app: App, url: string, headers?: Record<string, string>) {
+async function snapshot(app: App, url: string, headers?: Record<string, string>, ignore: string[] = []) {
   const response = await app.get(url, headers);
   const seen = [...response.headers]
-    .filter(([name]) => name !== "date")
+    .filter(([name]) => name !== "date" && !ignore.includes(name))
     // The two apps listen on different ports.
     .map(([name, value]) => [name, value.replace(/localhost:\d+/g, "localhost:<port>")])
     .map(([name, value]) =>
@@ -340,10 +340,42 @@ describe("routing, ROUTING=enforce", () => {
       expect([response.status, response.headers.get("x-elc-route")], url).toEqual([status, note]);
     }
     const external = await app.raw("/agent-md/gone", { host: "dienmayelc.com.vn" });
-    expect([external.status, external.headers["x-elc-route"]]).toEqual([404, "404;agent-md;v=-"]);
+    expect([external.status, external.headers["x-elc-route"]]).toEqual([404, "404;hidden;v=-"]);
     // The header is the whole of what a visitor learns: no path, no query.
     const moved = await app.get("/cu?gclid=1&email=a@b.vn");
     expect(moved.headers.get("x-elc-route")).not.toMatch(/gclid|email|cu/);
+  });
+
+  it("tells a path that cannot be decoded apart from an unknown one", async () => {
+    const response = await app.get("/%E0%A4%A?x=1");
+    expect([response.status, response.headers.get("x-elc-route")]).toEqual([400, "400;bad-encoding;v=v1"]);
+  });
+
+  it("changes nothing but x-elc-route on what it lets through", async () => {
+    const requests: [string, Record<string, string>?][] = [
+      ["/robots.txt"],
+      ["/robots.txt?gclid=1"],
+      ["/form.md"],
+      ["/form.md?gclid=1"],
+      ["/form", { accept: "text/markdown" }],
+      ["/admin"],
+      ["/khong-co/trang"],
+      ["/khong-co/trang?gclid=1"],
+      ["/file.svg?gclid=1"],
+      ["/%E0%A4%A"],
+    ];
+    for (const [url, headers] of requests) {
+      // Whole response: status, Vary, Cache-Control, cookies, body.
+      await snapshot(app, url, headers);
+      await snapshot(off, url, headers);
+      const enforced = await snapshot(app, url, headers, ["x-elc-route"]);
+      expect(enforced, url).toEqual(await snapshot(off, url, headers));
+    }
+    // The snapshot is not empty: a tracked click still sets its cookie, and the markdown twin still varies on Accept.
+    const tracked = await snapshot(app, "/robots.txt?gclid=1", undefined, ["x-elc-route"]);
+    expect(tracked.headers.map(([name]) => name)).toContain("set-cookie");
+    const twin = await snapshot(app, "/form.md", undefined, ["x-elc-route"]);
+    expect(twin.headers.find(([name]) => name === "vary")?.[1]).toContain("Accept");
   });
 
   it("writes the same decision to the log, with dryRun false and the rule", async () => {

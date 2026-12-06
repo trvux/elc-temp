@@ -2,7 +2,7 @@ import { proxy as sharedProxy } from "@/shared/proxy";
 import { captureAttribution } from "@/shared/lib/attribution-capture";
 import { prefersMarkdown } from "@/shared/lib/agent-markdown/negotiate";
 import { resolveMarkdownRoute } from "@/shared/lib/agent-markdown/routes";
-import { ROUTE_HEADER, routeWithNote } from "@/shared/lib/routing/route";
+import { ROUTE_HEADER, badEncoding, routeWithNote } from "@/shared/lib/routing/route";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Files: the router looks at them (a row must never hide one), nothing after it does.
@@ -21,13 +21,18 @@ export async function proxy(request: NextRequest) {
   // Log only unless ROUTING=enforce: nginx still answers the redirects and the 410s.
   const { response: routed, note } = routeWithNote(request);
   if (routed) return routed;
-  const response = await afterRouter(request);
-  // Let through under enforce: the page, or Next's own 404, says what the router decided.
-  if (note) response.headers.set(ROUTE_HEADER, note);
+  const response = await afterRouter(request, note);
+  // Let through under enforce: whatever Next answers (page, API, 404, login redirect) says what the router decided.
+  // The header is only a label: if it cannot be set, the answer goes on without it.
+  try {
+    if (note && !response.headers.has(ROUTE_HEADER)) response.headers.set(ROUTE_HEADER, note);
+  } catch (error) {
+    console.error("[routing] cannot set x-elc-route:", error);
+  }
   return response;
 }
 
-async function afterRouter(request: NextRequest): Promise<NextResponse> {
+async function afterRouter(request: NextRequest, note: string | null): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
   const isRead = request.method === "GET" || request.method === "HEAD";
 
@@ -36,7 +41,11 @@ async function afterRouter(request: NextRequest): Promise<NextResponse> {
   if (!decodes(pathname)) {
     return new NextResponse("400 Bad Request: the path is not valid percent-encoded UTF-8", {
       status: 400,
-      headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" },
+      headers: {
+        "Cache-Control": "no-store",
+        "Content-Type": "text/plain; charset=utf-8",
+        ...(note ? { [ROUTE_HEADER]: badEncoding(note) } : {}),
+      },
     });
   }
 

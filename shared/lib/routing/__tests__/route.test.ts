@@ -12,7 +12,7 @@ vi.mock("../static-routes", async (original) => ({
   loadStaticRoutes: (root: string) => loadStaticRoutes(root),
 }));
 
-import { routeRequest, routeWithNote } from "../route";
+import { badEncoding, routeRequest, routeWithNote } from "../route";
 
 const parsed = parseTable(
   JSON.stringify({
@@ -222,7 +222,7 @@ describe("x-elc-route, ROUTING=enforce", () => {
 
   it("names the hidden /agent-md without a table version", () => {
     const response = routeRequest(request("/agent-md/gone", { host: "dienmayelc.com.vn" }))!;
-    expect([response.status, response.headers.get("x-elc-route")]).toEqual([404, "404;agent-md;v=-"]);
+    expect([response.status, response.headers.get("x-elc-route")]).toEqual([404, "404;hidden;v=-"]);
   });
 
   it("never carries the query, the path or anything of the visitor", () => {
@@ -250,6 +250,11 @@ describe("x-elc-route, ROUTING=enforce", () => {
     expect(note("/co-san")).toBe("pass;static;v=v1");
     expect(note("/la")).toBe("pass;unknown;v=v1");
     expect(note("/hong")).toBe("pass;target-not-found;v=v1");
+  });
+
+  it("rewords a note for a path that cannot be decoded, keeping the table version", () => {
+    expect(badEncoding("pass;unknown;v=abc123")).toBe("400;bad-encoding;v=abc123");
+    expect(badEncoding("pass;live;v=-")).toBe("400;bad-encoding;v=-");
   });
 
   it("gives no separate note for an answer of its own: the header is already on it", () => {
