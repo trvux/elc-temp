@@ -101,10 +101,10 @@ describe("routing, log only, on the standalone build", () => {
     for (const url of ["/khong-co%2Fnay/x", "/khong-co%252Fnay/x", "/khong%2Dco/x"]) {
       expect((await app.get(url)).status, url).toBe(404);
     }
-    // A NUL byte decodes fine, so it is no 400 here; it must still never be a 500 (nginx answers 400 first in production).
-    for (const url of ["/%00", "/%00.env.live", "/san-pham/a%00b"]) {
-      const { status } = await app.get(url);
-      expect(status, url).toBeLessThan(500);
+    // A NUL byte decodes fine but Go refuses it (the [slug] page then gave a 500): answer 400 here, as nginx does.
+    for (const url of ["/%00", "/a%00b", "/x/%00", "/%00.env.live", "/san-pham/%00x"]) {
+      expect((await app.get(url)).status, url).toBe(400);
+      expect((await off.get(url)).status, url).toBe(400);
     }
     // No page answers here without the real API, so only "not a 400" can be said.
     expect((await app.get("/san-pham/m%C3%A1y")).status).not.toBe(400);

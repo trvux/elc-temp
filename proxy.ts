@@ -10,8 +10,8 @@ const FILE = /^\/favicon\.ico|\.(?:svg|png|jpg|jpeg|gif|webp)$/;
 
 function decodes(pathname: string) {
   try {
-    decodeURIComponent(pathname);
-    return true;
+    // A NUL byte decodes fine, but Go refuses it as a slug and the [slug] page answers 500.
+    return !decodeURIComponent(pathname).includes("\0");
   } catch {
     return false;
   }
