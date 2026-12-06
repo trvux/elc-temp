@@ -1,40 +1,12 @@
 // Applies the router's decision to one request. Log only unless ROUTING=enforce (step 1.5).
 import { MARKDOWN_HEADERS, buildGoneMarkdown } from "@/shared/lib/agent-markdown/render";
 import { NextResponse, type NextRequest } from "next/server";
-import { startRoutingClient, type RoutingClient } from "./client";
-import { decide, shadowed, type Verdict } from "./decide";
-import { loadStaticRoutes, type StaticRoutes } from "./static-routes";
-
-// One client and one reading of the build per process, kept on globalThis so they outlive module
-// reloads. Next advises against shared state in Proxy; ADR 0001 accepts it and tests/standalone
-// holds it on the real build.
-const holder = globalThis as { __elcRouting?: RoutingClient; __elcStatics?: { value: StaticRoutes | null } };
+import { decide, type Verdict } from "./decide";
+import { ensureRoutingClient, statics } from "./start";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 const GONE_HTML =
   '<!doctype html><html lang="vi"><meta charset="utf-8"><title>410 Gone</title><h1>410 Gone</h1><p>Trang này không còn nữa. <a href="/">Về trang chủ</a></p></html>';
-
-const some = (keys: string[]) => `${keys.slice(0, 20).join(" ")}${keys.length > 20 ? ` and ${keys.length - 20} more` : ""}`;
-
-function statics(): StaticRoutes | null {
-  if (!holder.__elcStatics) {
-    holder.__elcStatics = { value: loadStaticRoutes(process.cwd()) };
-    if (!holder.__elcStatics.value) console.warn("[routing] cannot read the build: deciding nothing");
-  }
-  return holder.__elcStatics.value;
-}
-
-function client(api: string, build: StaticRoutes): RoutingClient {
-  return (holder.__elcRouting ??= startRoutingClient({
-    url: `${api.replace(/\/+$/, "")}/routing-stream`,
-    snapshot: process.env.ROUTING_SNAPSHOT || undefined,
-    onTable(table, conflicts) {
-      const hidden = shadowed(table, build);
-      if (conflicts.length) console.warn(`[routing] version ${table.version}: keys in more than one list: ${some(conflicts)}`);
-      if (hidden.length) console.warn(`[routing] version ${table.version}: rows hidden by a static route: ${some(hidden)}`);
-    },
-  }));
-}
 
 // Next reaches itself under the name it listens on; nginx always sends the site's own Host.
 const isOwnCall = (host: string | null) => /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host ?? "");
@@ -107,7 +79,7 @@ export function routeRequest(request: NextRequest): NextResponse | null {
     if (!api || request.headers.has("x-elc-internal-md")) return null;
     const build = statics();
     if (!build) return null;
-    const table = client(api, build).table();
+    const table = ensureRoutingClient()?.table();
     if (!table) return null;
     const verdict = decide(table, build, pathname, search, request.headers.get("accept"));
     log(pathname, verdict, table.version, !enforce, request.nextUrl.searchParams.get("elc_cmp"));

@@ -38,7 +38,7 @@ export function loadStaticRoutes(root: string, publicDir = path.join(root, "publ
     const manifest: Record<string, string> = JSON.parse(
       readFileSync(path.join(root, ".next/app-path-routes-manifest.json"), "utf8"),
     );
-    const files = readdirSync(publicDir, { recursive: true, encoding: "utf8" })
+    const files = readdirSync(/*turbopackIgnore: true*/ publicDir, { recursive: true, encoding: "utf8" })
       .filter((name) => statSync(path.join(publicDir, name)).isFile())
       .map((name) => `/${name.split(path.sep).join("/")}`);
     const routes = Object.values(manifest);
