@@ -355,5 +355,192 @@ class Run(unittest.TestCase):
         self.assertEqual(c.map_sources(text), {"/a", '/q"x'})
 
 
+class Sweep(unittest.TestCase):
+    """`compare.py sweep` against stand-ins for nginx, Next, elc-go, the pm2 logs and the nginx access log."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        self.logs = [self.dir / "out.log", self.dir / "out-1.log"]
+        for log in self.logs:
+            log.write_text("old line\n")
+        # path -> (status, Location) as nginx answers it; anything else is 410
+        self.nginx = {"/cu": (308, "/moi"), "/song": (200, None)}
+        # path -> (status, router decision kind or None, router target) as Next answers it
+        self.next = {"/cu": (404, "308", "/moi"), "/song": (200, None, None), "/wp-login.php": (404, "404", None)}
+        self.refuse = set()
+        self.asked = {"nginx": [], "next": []}
+        (self.dir / ".next/server").mkdir(parents=True)
+        (self.dir / ".next/server/app-paths-manifest.json").write_text('{"/(public)/san-pham/page": ""}')
+        (self.dir / "public").mkdir()
+        (self.dir / "live.py").write_text("AGENT_ALIASES = {}\n")
+        (self.dir / "ledger.json").write_text(json.dumps({"/song": ["live", False], "/cu": ["redirect", False]}))
+        self.inventory = ["/cu", "/song", "/la"]
+        self.days = ("20/Nov/2026", "06/Dec/2026")
+
+    def serve(self, handle):
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                handle(self)
+
+            def log_message(self, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_address[1]}"
+
+    def answer(self, h, status, location=None):
+        h.send_response(status)
+        if location:
+            h.send_header("Location", location)
+        h.send_header("Content-Length", "0")
+        h.end_headers()
+
+    def run_sweep(self, *extra, access=None):
+        def nginx(h):
+            path, _, query = h.path.partition("?")
+            self.asked["nginx"].append((path, h.headers.get("Accept")))
+            if path in self.refuse:
+                return self.answer(h, 502)
+            status, location = self.nginx.get(path, (410, None))
+            self.answer(h, status, location and f"https://dienmayelc.com.vn{location}?{query}")
+
+        def next_app(h):
+            path, _, query = h.path.partition("?")
+            self.asked["next"].append((path, h.headers.get("Accept")))
+            status, kind, target = self.next.get(path, (404, None, None))
+            if kind:
+                mark = query.split("elc_cmp=")[-1]
+                entry = {"decision": int(kind), "path": path, "mark": mark}
+                if kind == "308":
+                    entry["target"] = f"{target}?{query}"
+                line = json.dumps(entry, separators=(",", ":")) + "\n"
+                log = self.logs[sum(map(ord, path)) % len(self.logs)]
+                with log.open("a") as out:
+                    out.write(line)
+            self.answer(h, status)
+
+        def stream(h):
+            body = 'event: table\ndata: {"version":"v1","redirects":[{"from":"/cu","to":"/moi"}]}\n\n'.encode()
+            h.send_response(200)
+            h.end_headers()
+            h.wfile.write(body)
+
+        (self.dir / "urls.csv").write_text("url,db_status\n" + "".join(f"{u},live\n" for u in self.inventory))
+        lines = [f'1.2.3.4 - - [{day}:10:00:00 +0700] "GET /song HTTP/2.0" 200 5 "-" "Mozilla/5.0"' for day in self.days]
+        (self.dir / "access.log").write_text("\n".join(access or lines) + "\n")
+        argv = ["sweep", "--nginx", self.serve(nginx), "--next", self.serve(next_app), "--stream", self.serve(stream),
+                "--router-logs", str(self.dir / "out*.log"), "--access-logs", str(self.dir / "access.log"),
+                "--inventory", str(self.dir / "urls.csv"), "--ledger-json", str(self.dir / "ledger.json"),
+                "--build", str(self.dir), "--live", str(self.dir / "live.py"), "--settle", "0.2", *extra]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = c.main(argv)
+        return code, out.getvalue()
+
+    def test_exits_0_when_every_difference_is_approved(self):
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(code, 0, out)
+        self.assertRegex(out, r"no_row\s+2\s+approved")
+        self.assertIn("2026-11-20", out)
+
+    def test_a_difference_that_is_not_approved_exits_1(self):
+        code, out = self.run_sweep()
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r"no_row\s+2\s+NOT APPROVED")
+
+    def test_exits_1_on_live_broken_even_if_its_name_is_approved(self):
+        self.next["/song"] = (200, "410", None)
+        code, out = self.run_sweep("--approved", "no_row,live_broken")
+        self.assertEqual(code, 1, out)
+        self.assertIn("live_broken", out)
+
+    def test_stops_when_a_control_request_leaves_no_log_line(self):
+        del self.next["/wp-login.php"]
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(code, 2, out)
+        self.assertIn("control", out)
+
+    def test_stops_when_the_router_logs_nothing(self):
+        self.next = {}
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(code, 2, out)
+        self.assertNotIn("no_row", out)
+
+    def test_fails_when_a_log_is_rotated_mid_run(self):
+        real = c.read_log
+        def cut(path, offset):
+            Path(path).write_text("")
+            return real(path, offset)
+        c.read_log = cut
+        self.addCleanup(setattr, c, "read_log", real)
+        for log in self.logs:
+            log.write_text("x" * 10000)
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(code, 2, out)
+        self.assertIn("rotated", out)
+
+    def test_reads_every_router_log_file(self):
+        paths = ["/mat", "/hai", "/ba", "/bon"]
+        self.inventory = ["/cu", "/song"] + paths
+        for path in paths:
+            self.next[path] = (404, "410", None)
+        self.assertEqual({sum(map(ord, p)) % 2 for p in paths}, {0, 1})
+        # nothing is approved: a 410 that was logged in the other file would show up as no_row
+        code, out = self.run_sweep()
+        self.assertEqual(code, 0, out)
+
+    def test_ignores_a_real_visitor_line_without_the_mark(self):
+        for log in self.logs:
+            with log.open("a") as out:
+                out.write(json.dumps({"decision": 410, "path": "/la"}) + "\n")
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(code, 0, out)
+
+    def test_asks_both_accepts_for_every_path(self):
+        self.run_sweep("--approved", "no_row")
+        for who in ("nginx", "next"):
+            for path in ("/cu", "/song", "/la"):
+                accepts = {a for p, a in self.asked[who] if p == path}
+                self.assertEqual(accepts, {"*/*", "text/markdown"}, (who, path))
+
+    def test_limit_stops_after_n_paths(self):
+        self.inventory = [f"/p{i}" for i in range(6)]
+        code, out = self.run_sweep("--approved", "no_row", "--limit", "2")
+        self.assertIn("4 answers", out)
+
+    def test_a_path_with_non_ascii_characters_does_not_kill_the_run(self):
+        self.inventory.append("/m\u00e1y")
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(code, 0, out)
+        self.assertIn("/m%C3%A1y", {p for p, _ in self.asked["nginx"]})
+
+    def test_a_5xx_is_a_result_not_an_abort(self):
+        self.inventory.append("/hong")
+        self.next["/hong"] = (500, None, None)
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r"server_error\s+2\s+NOT APPROVED")
+        code, out = self.run_sweep("--approved", "no_row,server_error")
+        self.assertEqual(code, 0, out)
+
+    def test_the_breaker_stops_after_n_failures_in_a_row(self):
+        self.inventory = [f"/p{i}" for i in range(10)]
+        self.refuse = {f"/p{i}" for i in range(10)}
+        code, out = self.run_sweep("--approved", "no_row", "--breaker", "3", "--workers", "1")
+        self.assertEqual(code, 2, out)
+        self.assertIn("breaker", out)
+        self.assertLess(len(self.asked["nginx"]), 20)
+
+    def test_exits_2_when_the_nginx_log_is_shorter_than_7_days(self):
+        code, out = self.run_sweep("--approved", "no_row", access=['1.2.3.4 - - [06/Dec/2026:10:00:00 +0700] "GET /song HTTP/2.0" 200 5 "-" "x"'])
+        self.assertEqual(code, 2, out)
+        self.assertIn("days", out)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -6,7 +6,8 @@ Read-only. Runs on the server:
 Exit 0: every difference has an approved reason. 1: some are not approved. 2: could not measure.
 """
 import argparse, collections, csv, datetime, http.client, importlib.util, io, json, os, re, socket, ssl, sys, time, unicodedata
-import urllib.parse, urllib.request, uuid
+import threading, urllib.parse, urllib.request, uuid
+from concurrent.futures import ThreadPoolExecutor
 from collections import namedtuple
 from pathlib import Path
 
@@ -272,37 +273,42 @@ class LoopbackTLS(http.client.HTTPSConnection):
         self.sock = context.wrap_socket(sock, server_hostname=OWN_HOSTS[0])
 
 
-def request(base, path):
-    """(status, Location or None), without following."""
+def request(base, path, accept="*/*", strict=True, closed=None):
+    """(status, Location or None), without following. Not strict: a 5xx is an answer. `closed` is the
+    status to report when the server hangs up without one (nginx does that with 444)."""
     parts = urllib.parse.urlsplit(base)
     cls = LoopbackTLS if parts.scheme == "https" else http.client.HTTPConnection
     conn = cls(parts.hostname, parts.port, timeout=30)
     try:
-        conn.request("GET", path, headers={"Host": OWN_HOSTS[0], "User-Agent": "elc-routing-compare"})
+        conn.request("GET", path, headers={"Host": OWN_HOSTS[0], "User-Agent": "elc-routing-compare", "Accept": accept})
         response = conn.getresponse()
         response.read()
         location = response.getheader("Location")
         if location:  # header bytes arrive as latin-1
             location = location.encode("latin-1").decode("utf-8", "replace")
         status = response.status
-    except (OSError, http.client.HTTPException) as error:
+    except http.client.RemoteDisconnected as error:
+        if closed is None:
+            raise MeasureError(f"{base}{path}: {error}") from error
+        return closed, None
+    except (OSError, http.client.HTTPException, ValueError) as error:
         raise MeasureError(f"{base}{path}: {error}") from error
     finally:
         conn.close()
-    if status >= 500:
+    if strict and status >= 500:
         raise MeasureError(f"{base}{path}: status {status}")
     return status, location
 
 
-def ask(base, path):
+def ask(base, path, accept="*/*", strict=True, closed=None):
     """One request, following only the removal of a trailing slash (nginx and Next both do it first)."""
-    status, location = request(base, path)
+    status, location = request(base, path, accept, strict, closed)
     bare, _, query = path.partition("?")
     if location and bare.endswith("/"):
         to = urllib.parse.urlsplit(location)
         if urllib.parse.unquote(to.path) == urllib.parse.unquote(bare.rstrip("/")):
             path = bare.rstrip("/") + ("?" + query if query else "")
-            status, location = request(base, path)
+            status, location = request(base, path, accept, strict, closed)
     return status, location
 
 
@@ -411,7 +417,215 @@ def shown(answer):
     return f"{answer[0]} {normal_target(answer[1]) if answer[1] else '-'}"
 
 
+OWN_AGENTS = ("elc-routing-compare", "url-inventory", "elc-markdown-audit", "url-check")
+ACCEPTS = ("*/*", "text/markdown")
+
+
+class LogTail:
+    """New lines of every file matching a pattern. A file that shrinks was cut or rotated."""
+
+    def __init__(self, pattern):
+        self.pattern, self.offsets = pattern, {}
+        for path in self.files():
+            self.offsets[path] = os.path.getsize(path)
+
+    def files(self):
+        import glob
+        return sorted(glob.glob(self.pattern))
+
+    def read(self):
+        lines = []
+        for path in self.files():
+            lines += read_log(path, self.offsets.get(path, 0))
+            self.offsets[path] = os.path.getsize(path)
+        return lines
+
+
+def open_text(path):
+    import gzip
+    return gzip.open(path, "rt", errors="replace") if path.endswith(".gz") else open(path, errors="replace")
+
+
+def read_access_logs(pattern):
+    import glob
+    paths, days, requests = collections.Counter(), [], 0
+    for path in sorted(glob.glob(pattern)):
+        with open_text(path) as log:
+            found, span = log_paths(log, OWN_AGENTS)
+        paths += found
+        requests += sum(found.values())
+        days += list(span or ())
+    return paths, ((min(days), max(days)) if days else None), requests
+
+
+def load_ledger(args, live):
+    if args.ledger_json:
+        rows = json.loads(Path(args.ledger_json).read_text())
+        return {route_key(p): (status, bool(keep)) for p, (status, keep) in rows.items()}
+    return {route_key(p): (status, keep == "t") for p, status, keep in
+            live.query("select path, status, keep_gone from urls")}
+
+
+def sweep_measure(args):
+    live = load_live(args.live)
+    ledger_status = load_ledger(args, live)
+    version, stream = stream_table(args.stream)
+    aliases = {a + suffix: b + suffix for a, b in live.AGENT_ALIASES.items() for suffix in ("", ".md")}
+    pages, files = build_files(args.build)
+    ledger = {p for p, (status, _) in ledger_status.items() if status == "redirect"}
+    facts = Facts(ledger=ledger, stream=stream, aliases=aliases, static=pages | files, ledger_status=ledger_status)
+
+    in_log, span, log_requests = read_access_logs(args.access_logs)
+    if span is None or (span[1] - span[0]).days + 1 < args.min_days:
+        have = 0 if span is None else (span[1] - span[0]).days + 1
+        raise MeasureError(f"the nginx access log covers {have} days, fewer than the {args.min_days} the check needs")
+    from_inventory = {encode(p) for p in inventory_paths(Path(args.inventory).read_text())} if args.inventory else set()
+    from_ledger = {encode(p) for p in ledger_status}
+    paths = sorted(set(in_log) | from_inventory | from_ledger)
+    if args.limit and len(paths) > args.limit:
+        paths = paths[:: max(1, len(paths) // args.limit)][: args.limit]
+
+    canary = next((s for s in sorted(stream) if s.isascii() and not s.endswith(".md")), None)
+    if canary is None:
+        raise MeasureError("routing table has no redirect to test with")
+    controls = [(encode(canary), "308"), ("/wp-login.php", "404")]
+
+    run_id = uuid.uuid4().hex[:8]
+    tail = LogTail(args.router_logs)
+    decided, results, errors = {}, [], []
+    counter = [0]
+    lock = threading.Lock()
+    state = {"failures": 0, "tripped": False}
+
+    def mark():
+        with lock:
+            counter[0] += 1
+            return f"{run_id}-{counter[0]}"
+
+    def measure_one(path, accept):
+        if state["tripped"]:
+            return
+        tag = mark()
+        key = f"{path}?{MARK}={tag}"
+        try:
+            nginx = ask(args.nginx, key, accept, strict=False, closed=444)
+            nxt = ask(args.next, key, accept, strict=False)
+            stored = None
+            if page_key(route_key(path)) != route_key(path) and nginx[0] == 410:
+                stored = ask(args.nginx, encode(page_key(route_key(path))), strict=False, closed=444)[1]
+        except MeasureError as error:
+            with lock:
+                errors.append((accept, path, str(error)))
+                state["failures"] += 1
+                state["tripped"] = state["failures"] >= args.breaker
+            return
+        # A fault is a connection that fails, or nginx or Next failing for a path nginx serves.
+        failing = nginx[0] >= 500 or (nxt[0] >= 500 and nginx[0] == 200)
+        with lock:
+            state["failures"] = state["failures"] + 1 if failing else 0
+            state["tripped"] = state["failures"] >= args.breaker
+            results.append((tag, accept, path, nginx, nxt, stored))
+
+    def settle(wanted):
+        """Read the router logs until every wanted mark is there, or the wait is over."""
+        for _ in range(max(1, int(args.settle / 0.2)) * 5):
+            decided.update(decisions_by_mark(tail.read(), run_id))
+            if all(m in decided for m in wanted):
+                return True
+            time.sleep(0.2)
+        return False
+
+    batch = max(1, args.batch)
+    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 4))) as pool:
+        for start in range(0, len(paths), batch):
+            chunk = [(p, a) for p in paths[start:start + batch] for a in ACCEPTS]
+            list(pool.map(lambda item: measure_one(*item), chunk))
+            if state["tripped"]:
+                raise MeasureError(f"breaker: {state['failures']} failures in a row, stopped after {len(results)} answers")
+            tags = []
+            for control, _kind in controls:
+                tag = mark()
+                tags.append(tag)
+                try:
+                    request(args.next, f"{control}?{MARK}={tag}", strict=False)
+                except MeasureError as error:
+                    raise MeasureError(f"control request failed: {error}") from error
+            if not settle(tags):
+                raise MeasureError("router did not log its control requests: is it off, without a table, or logging elsewhere?")
+            wrong = [(c_, k) for (c_, k), t in zip(controls, tags) if decided[t].kind != k]
+            if wrong:
+                raise MeasureError(f"router decided differently for its control requests: {wrong}")
+        time.sleep(args.settle)
+        decided.update(decisions_by_mark(tail.read(), run_id))
+
+    differences = []
+    for tag, accept, path, nginx, nxt, stored in results:
+        router = decided.get(tag, Router("pass", None))
+        why = judge(path, nginx, router, nxt, facts, stored)
+        if why:
+            differences.append((why, accept, path, nginx, nxt, router))
+    return version, span, log_requests, (len(in_log), len(from_inventory), len(from_ledger), len(paths)), results, differences, errors
+
+
+def sweep(argv):
+    ap = argparse.ArgumentParser(prog="compare.py sweep", description="Every known URL through nginx and the router.")
+    ap.add_argument("--nginx", default="https://127.0.0.1")
+    ap.add_argument("--next", default="http://127.0.0.1:3000")
+    ap.add_argument("--stream", default="http://127.0.0.1:8090/routing-stream")
+    ap.add_argument("--router-logs", default="/root/.pm2/logs/elc-tem-out*.log")
+    ap.add_argument("--access-logs", default="/var/log/nginx/access.log*")
+    ap.add_argument("--inventory", help="output of scripts/url-inventory (csv)")
+    ap.add_argument("--ledger-json", help="JSON {path: [status, keep_gone]} instead of the database")
+    ap.add_argument("--build", default="/var/www/elc-tem")
+    ap.add_argument("--live", default="/opt/elc/nginx-live/live.py")
+    ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--limit", type=int, default=0, help="measure only about this many paths")
+    ap.add_argument("--batch", type=int, default=200)
+    ap.add_argument("--breaker", type=int, default=20, help="stop after this many failures in a row")
+    ap.add_argument("--max-errors", type=int, default=25, help="paths that could not be measured before the run fails")
+    ap.add_argument("--min-days", type=int, default=7)
+    ap.add_argument("--settle", type=float, default=2.0, help="seconds to wait for the router logs")
+    ap.add_argument("--approved", default="", help="reasons the owner has approved, comma separated")
+    args = ap.parse_args(argv)
+    try:
+        version, span, log_requests, counts, results, differences, errors = sweep_measure(args)
+    except (MeasureError, OSError) as error:
+        print(f"could not measure: {error}")
+        return 2
+    approved = set(filter(None, args.approved.split(","))) - NEVER_APPROVED
+    print(f"table version {version}")
+    print(f"nginx access log: {span[0]} to {span[1]} ({(span[1] - span[0]).days + 1} days), {log_requests} GET/HEAD requests")
+    print(f"paths: {counts[0]} from the log, {counts[1]} from the inventory, {counts[2]} from urls, {counts[3]} in all; "
+          f"{len(results)} answers ({', '.join(ACCEPTS)})")
+    shown_per_reason = collections.defaultdict(int)
+    for why, accept, path, nginx, nxt, router in differences:
+        shown_per_reason[why] += 1
+        if shown_per_reason[why] <= 5:
+            print(f"{why:<20} {accept:<14} {path}  nginx: {nginx[0]}  next: {nxt[0]}  router: {router.kind}")
+    print("\ndifferences by reason:")
+    for why, count in sorted(collections.Counter(d[0] for d in differences).items()):
+        print(f"  {why:<20} {count:>6}  {'approved' if why in approved else 'NOT APPROVED'}")
+    live200 = [r for r in results if r[3][0] == 200]
+    redirected = [r for r in results if 300 <= r[3][0] < 400]
+    gone = [r for r in results if r[3][0] == 410]
+    bad = collections.Counter(d[0] for d in differences)
+    print(f"\nnginx 200: {len(live200)} answers, changed by the router: {bad['live_broken'] + bad['live_not_200']}")
+    print(f"nginx 3xx: {len(redirected)} answers, router differs: {sum(1 for d in differences if 300 <= d[3][0] < 400)}")
+    print(f"nginx 410: {len(gone)} answers, without an approved or named reason: {bad['unexplained']}")
+    if errors:
+        print(f"\ncould not measure {len(errors)} requests, for example:")
+        for accept, path, text in errors[:5]:
+            print(f"  {accept} {path}  {text}")
+    if len(errors) > args.max_errors:
+        print(f"more than {args.max_errors} requests could not be measured")
+        return 2
+    return 1 if any(d[0] in NEVER_APPROVED or d[0] not in approved for d in differences) else 0
+
+
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "sweep":
+        return sweep(argv[1:])
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--nginx", default="https://127.0.0.1")
     ap.add_argument("--next", default="http://127.0.0.1:3000")

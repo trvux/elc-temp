@@ -60,6 +60,33 @@ ssh vps-elc 'python3 -I - --approved <lý do,lý do>' < scripts/routing-compare/
 
 Exit 0: mọi chỗ lệch thuộc lý do đã duyệt. 1: còn lý do chưa duyệt. 2: không đo được.
 
+### Quét mọi URL (`sweep`)
+
+Gọi từng đường dẫn qua nginx rồi qua Next, hai kiểu `Accept` (`*/*`, `text/markdown`), đọc quyết định của router trong log pm2 theo mã `elc_cmp`. Nguồn đường dẫn: file kiểm kê (`scripts/url-inventory`), bảng `urls`, access log nginx (cần log phủ ít nhất 7 ngày). Chỉ đọc; chạy khi vắng khách, tối đa 4 luồng.
+
+```bash
+python3 scripts/url-inventory/inventory.py run --out /tmp/urls.csv
+scp /tmp/urls.csv vps-elc:/tmp/urls.csv
+ssh vps-elc 'python3 -I - sweep --inventory /tmp/urls.csv --approved <lý do,lý do>' < scripts/routing-compare/compare.py
+ssh vps-elc 'rm /tmp/urls.csv'
+```
+
+`--limit 200` chạy thử. Exit 0: mọi chỗ lệch thuộc lý do đã duyệt. 1: còn lý do chưa duyệt, hoặc có `live_broken`, `live_not_200`, `unexplained` (ba lý do này không duyệt được). 2: không đo được (log nginx ngắn, log pm2 bị xoay, router không ghi dòng đối chứng, nginx hay Next hỏng liên tiếp).
+
+| Lý do | Nghĩa |
+|---|---|
+| `no_row` | nginx 410, router cho đi tiếp, Next 404: đường dẫn không có dòng nào trong `urls` |
+| `undecided`, `draft` | như trên, dòng `undecided`, hoặc `draft` không `keep_gone` |
+| `uppercase` | nginx 410 vì có chữ hoa; router không phân biệt, Next trả 404 |
+| `probe_pattern` | router trả 404 ngắn cho mẫu dò quét (`.php`, `.env`, `/.git/`, `wp-`) |
+| `static_route`, `slash_variant` | route của code (file `public/`, trang tĩnh) hoặc dạng `/x/`, nginx 410 nhưng Next mở được |
+| `agent_md_external` | `/agent-md/*` gọi từ ngoài: ở chế độ chỉ ghi log vẫn đi tiếp, ở `enforce` sẽ 404 |
+| `markdown_twin`, `alias_not_in_ledger`, `nfd_source`... | như bước 0.3 |
+| `nginx_only` | nginx trả 400, 403, 405, 444 trước khi tới Next |
+| `server_error` | Next trả 5xx (ví dụ đường dẫn mã hoá hỏng, elc-temp#80) |
+| `live_broken` | nginx 200 mà router sẽ 308, 404 hoặc 410 |
+| `live_not_200` | nginx 200 mà Next không trả 200 |
+
 ## Router của Next: chế độ, bản lưu, cách tắt
 
 nginx vẫn là bên quyết redirect và 410; router của Next hiện chỉ ghi log.
