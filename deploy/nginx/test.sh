@@ -2,6 +2,7 @@
 # Thử cấu hình nginx "sau routing 1.5" (và bản hiện tại để so) trong Docker, không đụng server.
 #   deploy/nginx/test.sh          # cấu hình MỚI (after/)
 #   deploy/nginx/test.sh before   # cấu hình HIỆN TẠI (before/ + bảng giả thay phần live.py sinh)
+#   deploy/nginx/test.sh limit    # cấu hình MỚI + dự phòng tải after/optional/elc-limit.conf
 # Cần: docker, curl. Image nginx:1.24 (cùng 1.24.0 với server Ubuntu; đổi bằng NGINX_IMAGE=...).
 # Dựng nginx với cấu hình thật + Next giả ở localhost:3000 (test/test.d/fixtures.conf), chứng chỉ tự ký tạo lúc chạy.
 # Cổng máy dev: HTTP_PORT (18080), HTTPS_PORT (18443). Thoát 0 khi mọi dòng đạt.
@@ -18,8 +19,9 @@ trap 'docker rm -f "$NAME" >/dev/null 2>&1; rm -rf "$WORK"' EXIT
 
 case $MODE in
 after) CONF=("$HERE/after/conf.d/elc-normalize.conf"); SITE=$HERE/after/sites-enabled/$D ;;
+limit) CONF=("$HERE/after/conf.d/elc-normalize.conf" "$HERE/after/optional/elc-limit.conf"); SITE=$HERE/after/sites-enabled/$D ;;
 before) CONF=("$HERE/elc-normalize.conf" "$HERE/test/before-generated.conf"); SITE=$HERE/before/$D ;;
-*) echo "dùng: test.sh [after|before]" >&2; exit 2 ;;
+*) echo "dùng: test.sh [after|before|limit]" >&2; exit 2 ;;
 esac
 
 mkdir -p "$WORK/conf.d" "$WORK/sites-enabled" "$WORK/le/live/$D"
@@ -56,6 +58,17 @@ hdr() { grep -i "^$1:" "$WORK/h" | head -1 | cut -d' ' -f2- | tr -d '\r'; }
 S=https://$D:$HTTPS_PORT; W=https://www.$D:$HTTPS_PORT; P=http://$D:$HTTP_PORT; PW=http://www.$D:$HTTP_PORT
 A=https://$D
 
+if [ "$MODE" = limit ]; then
+  echo "== dự phòng tải: limit_req theo IP, /_next/ miễn"
+  req "$S/x"; ck "một request thường qua" "200" "$CODE"
+  burst() { seq 80 | xargs -P 20 -I{} curl -sk -o /dev/null -w '%{http_code}\n' "${R[@]}" "$S$1{}" | sort | uniq -c | tr -s ' ' | tr '\n' ';'; }
+  r=$(burst /p); case $r in *" 429"*) ok "80 request dồn dập: có 429 ($r)" ;; *) bad "80 request dồn dập" "có 429" "$r" ;; esac
+  sleep 4
+  r=$(burst /_next/static/a); case $r in *" 429"*) bad "/_next/ không bị đếm" "không có 429" "$r" ;; *) ok "80 request dồn dập vào /_next/: không 429 ($r)" ;; esac
+  req -H 'CF-Connecting-IP: 203.0.113.50' "$S/x"; ck "IP khác (qua realip) không bị chung hạn mức" "200" "$CODE"
+  [ "$FAIL" = 0 ] && echo "TẤT CẢ ĐẠT ($PASS)" || { echo "$FAIL LỆCH / $((PASS+FAIL))"; exit 1; }
+  exit 0
+fi
 if [ "$MODE" = before ]; then
   echo "== cấu hình hiện tại (chỉ để so)"
   req "$S/khong-co-trang"; ck "đường lạ: 410 ở nginx" "410" "$CODE"
