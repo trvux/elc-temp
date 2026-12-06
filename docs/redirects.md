@@ -52,7 +52,7 @@ curl -sI https://dienmayelc.com.vn/duong-dan-cu | grep -i "^HTTP\|^location"
 
 ## So router của Next với nginx
 
-Router trong Next mới chỉ ghi log (bước 0.2). Lệnh sau chạy trên server, chỉ đọc: gửi mọi nguồn redirect đã biết qua nginx và Next, in từng chỗ lệch kèm lý do. Chạy giờ vắng.
+Router trong Next mới chỉ ghi log. Lệnh sau chạy trên server, chỉ đọc: gửi mọi nguồn redirect đã biết qua nginx và Next, in từng chỗ lệch kèm lý do. Chạy giờ vắng.
 
 ```bash
 ssh vps-elc 'python3 -I - --approved <lý do,lý do>' < scripts/routing-compare/compare.py
@@ -60,13 +60,23 @@ ssh vps-elc 'python3 -I - --approved <lý do,lý do>' < scripts/routing-compare/
 
 Exit 0: mọi chỗ lệch thuộc lý do đã duyệt. 1: còn lý do chưa duyệt. 2: không đo được.
 
-## Tắt router của Next
+## Router của Next: chế độ, bản lưu, cách tắt
 
-nginx vẫn là bên quyết redirect; router của Next hiện chỉ ghi log. Nếu nó gây lỗi:
+nginx vẫn là bên quyết redirect và 410; router của Next hiện chỉ ghi log.
+
+| `ROUTING` | Router làm gì |
+|---|---|
+| `off` | không làm gì, không mở kết nối |
+| `enforce` | trả 308, 410, 404 dò quét và chặn `/agent-md/*` gọi từ ngoài. **Chưa đặt trên server trước bước 1.5** |
+| không đặt, hoặc giá trị khác (server đang là `on`) | chỉ ghi log quyết định |
+
+Bảng nhận được lưu ở `~/.elc-routing/table.json` của user deploy (env `ROUTING_SNAPSHOT`), để Next khởi động lại khi API chết vẫn có bảng. Muốn bỏ bản lưu: xoá file rồi `pm2 reload`; API còn sống thì file được ghi lại ngay.
+
+Nếu router gây lỗi:
 
 - **Tắt ngay trên server:** `cd /var/www/elc-tem`, thêm `"ROUTING": "off"` vào `env` trong `ecosystem.config.js` (file chứa secret, đừng in ra), rồi `pm2 reload ecosystem.config.js --update-env && pm2 save` (`save` để reboot không mất; file dump chứa secret, giữ quyền `600`). Kiểm: `ss -tnp state established '( dport = :8090 )' | grep next-server` không còn dòng nào khi server rảnh.
 - **Bật lại:** đặt `"ROUTING": "on"`, reload và `pm2 save`. Xoá dòng là **không đủ**: pm2 giữ biến cũ khi reload từ file không có nó, nên deploy (ghi lại file rồi reload) không tự bật lại. Chỉ khi reload lỗi, deploy mới `pm2 delete` rồi `start`, lúc đó biến mất.
-- **Quay lại hẳn:** revert PR của router.
+- **Quay lại hẳn:** revert PR của router. Matcher của Proxy vẫn chạy khi tắt, nên lỗi do matcher chỉ hết khi revert.
 
 Đã thử trên production 2026-12-06: tắt, bật qua reload, và reload từ file không có `ROUTING` (biến vẫn còn). Mỗi lần reload (pm2 chạy một tiến trình, elc-temp#18) có khoảng 1 giây trả 502, bật hay tắt router đều vậy.
 

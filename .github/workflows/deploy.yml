@@ -97,6 +97,14 @@ jobs:
       # Chạy trên bản chép của bản build, chưa đụng tới server.
       - run: bun run test:standalone
 
+      # PR sau so danh sách này để biết trang tĩnh nào bị mất (ci.yml).
+      - run: bun scripts/static-routes.ts list > static-routes.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: static-routes
+          path: static-routes.txt
+
       - name: Prepare standalone files
         run: |
           cp -r public .next/standalone/
@@ -135,9 +143,11 @@ jobs:
             # gay loi "Failed to find Server Action" y het nhu khong set gi ca.
             # Next ghi khoa Server Actions vao manifest nay luc build.
             chmod 600 .next/server/server-reference-manifest.json || exit 1
+            # Ban luu bang dinh tuyen, ngoai thu muc rsync --delete.
+            mkdir -p ~/.elc-routing && chmod 700 ~/.elc-routing
             # File chua secret: khoa quyen truoc khi ghi.
             touch ecosystem.config.js && chmod 600 ecosystem.config.js
-            python3 -c 'import os,json; cfg={"apps":[{"name":"elc-tem","script":"server.js","instances":2,"exec_mode":"cluster","listen_timeout":10000,"kill_timeout":5000,"env":{"PORT":"3000","HOSTNAME":"127.0.0.1","NODE_ENV":"production","GOOGLE_SERVICE_ACCOUNT_JSON":os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON",""),"GO_API_URL":"http://localhost:8090","NEXT_SERVER_ACTIONS_ENCRYPTION_KEY":os.environ.get("NEXT_SERVER_ACTIONS_ENCRYPTION_KEY","")}}]}; open("ecosystem.config.js","w").write("module.exports = "+json.dumps(cfg)+";\n")'
+            python3 -c 'import os,json; cfg={"apps":[{"name":"elc-tem","script":"server.js","instances":2,"exec_mode":"cluster","listen_timeout":10000,"kill_timeout":5000,"env":{"PORT":"3000","HOSTNAME":"127.0.0.1","NODE_ENV":"production","GOOGLE_SERVICE_ACCOUNT_JSON":os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON",""),"GO_API_URL":"http://localhost:8090","ROUTING_SNAPSHOT":os.path.expanduser("~/.elc-routing/table.json"),"NEXT_SERVER_ACTIONS_ENCRYPTION_KEY":os.environ.get("NEXT_SERVER_ACTIONS_ENCRYPTION_KEY","")}}]}; open("ecosystem.config.js","w").write("module.exports = "+json.dumps(cfg)+";\n")'
             # Doi Go API san sang truoc khi start Next.js (chi can thiet cho lan
             # deploy dau tien / VPS moi khoi dong lai tu dau, khi chua co PM2 process
             # nao dang chay ca)
