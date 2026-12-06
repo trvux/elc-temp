@@ -1,0 +1,275 @@
+import contextlib, io, json, sys, tempfile, threading, unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import quote, unquote
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import matrix as m
+
+TABLE = m.Table(
+    redirects={"/cu": "/moi", "/tin-tuc/cũ": "/tin-tuc/mới", "/about": "/gioi-thieu", "/contact": "/lien-he",
+               "/privacy": "/chinh-sach"},
+    live={"/san-pham/a", "/tin-tuc/b", "/gioi-thieu"},
+    gone={"/san-pham/het", "/tin-tuc/mất"},
+)
+STATIC = ["/", "/gioi-thieu", "/san-pham/[slug]", "/logo.png", "/robots.txt"]
+
+
+def cases(stage="after", table=TABLE, static=STATIC, markdown=True):
+    return m.build_cases(table, static, stage, markdown=markdown, special=m.DEFAULT_SPECIAL)
+
+
+def find(cs, group, path=None):
+    return [c for c in cs if c.group == group and (path is None or c.path == path)]
+
+
+class Expect(unittest.TestCase):
+    def test_redirect_is_308_to_target_from_the_table(self):
+        c = find(cases(), "redirect", "/cu")[0]
+        self.assertEqual(c.expect["nginx"].status, 308)
+        self.assertEqual(c.expect["next"].location, "/moi")
+        self.assertEqual(c.expect["next"].cache, "public300")
+
+    def test_nginx_stage_lets_nginx_decide_and_does_not_judge_next(self):
+        c = find(cases("nginx"), "redirect", "/cu")[0]
+        self.assertEqual(c.expect["nginx"].status, 308)
+        self.assertIsNone(c.expect["next"])
+
+    def test_dead_url_is_410_before_and_404_after(self):
+        before = find(cases("nginx"), "no_row")[0]
+        enforce = find(cases("enforce"), "no_row")[0]
+        after = find(cases("after"), "no_row")[0]
+        self.assertEqual(before.expect["nginx"].status, 410)
+        self.assertEqual((enforce.expect["nginx"].status, enforce.expect["next"].status), (410, 404))
+        self.assertEqual((after.expect["nginx"].status, after.expect["next"].status), (404, 404))
+        self.assertEqual(after.expect["next"].cache, "short")
+
+    def test_uppercase_follows_the_same_stages(self):
+        self.assertEqual(find(cases("nginx"), "uppercase")[0].expect["nginx"].status, 410)
+        self.assertEqual(find(cases("after"), "uppercase")[0].expect["nginx"].status, 404)
+
+    def test_markdown_on_a_dead_url_is_404_through_nginx_at_enforce_only(self):
+        self.assertEqual(find(cases("nginx"), "md_gone")[0].expect["nginx"].status, 410)
+        enforce = find(cases("enforce"), "md_gone")[0]
+        self.assertEqual((enforce.expect["nginx"].status, enforce.expect["next"].status), (404, 410))
+        self.assertEqual(find(cases("after"), "md_gone")[0].expect["nginx"].status, 410)
+
+    def test_markdown_group_can_be_switched_off(self):
+        groups = {c.group for c in cases(markdown=False)}
+        self.assertNotIn("md_gone", groups)
+        self.assertNotIn("md_live", groups)
+
+    def test_gone_is_410_no_store(self):
+        c = find(cases("enforce"), "gone", "/san-pham/het")[0]
+        self.assertEqual(c.expect["next"].status, 410)
+        self.assertEqual(c.expect["next"].cache, "no-store")
+
+    def test_trailing_slash_is_301_in_nginx_and_308_in_next(self):
+        c = find(cases(), "slash")[0]
+        self.assertEqual((c.expect["nginx"].status, c.expect["next"].status), (301, 308))
+        self.assertEqual(c.expect["nginx"].location, c.path.rstrip("/"))
+
+    def test_query_is_kept_on_a_redirect(self):
+        c = find(cases(), "query")[0]
+        self.assertTrue(c.path.endswith("?k=1"))
+        self.assertTrue(c.expect["next"].location.endswith("?k=1"))
+
+
+class Sources(unittest.TestCase):
+    def test_every_urls_comes_from_the_table_or_the_static_list(self):
+        other = m.Table(redirects={"/khac": "/dich"}, live={"/muc/x"}, gone={"/muc/y"})
+        paths = {c.path for c in cases(table=other, static=["/trang-tinh"])}
+        self.assertTrue({"/khac", "/muc/x", "/muc/y", "/trang-tinh"} <= paths)
+        self.assertFalse(paths & {"/cu", "/san-pham/a", "/gioi-thieu"} - {"/gioi-thieu"})
+
+    def test_each_prefix_is_sampled(self):
+        live = {c.path for c in find(cases(), "live")}
+        self.assertTrue({"/san-pham/a", "/tin-tuc/b"} <= live)
+
+    def test_parametrised_static_routes_are_not_requested(self):
+        self.assertFalse([c for c in cases() if "[" in c.path])
+        self.assertTrue(find(cases(), "static", "/"))
+
+    def test_images_come_from_the_static_list(self):
+        self.assertTrue(find(cases(), "image", "/logo.png"))
+
+    def test_vietnamese_paths_are_asked_percent_encoded(self):
+        vi = find(cases(), "vi")
+        self.assertTrue(vi)
+        self.assertTrue(all(c.path.isascii() for c in vi))
+        self.assertIn(quote("/tin-tuc/cũ"), {c.path for c in vi})
+
+    def test_aliases_expect_the_table_target_and_flag_a_missing_row(self):
+        got = {c.path: c.expect["nginx"].location for c in find(cases(), "alias")}
+        self.assertEqual(got, {"/about": "/gioi-thieu", "/contact": "/lien-he", "/privacy": "/chinh-sach"})
+        thin = m.Table(redirects={}, live=set(), gone=set())
+        missing = find(cases(table=thin), "alias", "/about")[0]
+        self.assertNotEqual(missing.expect["nginx"].location, "/gioi-thieu")
+
+    def test_special_paths_are_covered(self):
+        paths = {c.path for c in find(cases(), "special")}
+        for want in ("/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt"):
+            self.assertIn(want, paths)
+        self.assertTrue(any(p.startswith("/.well-known/") for p in paths))
+
+
+class Compare(unittest.TestCase):
+    def test_location_is_compared_as_the_site_would(self):
+        self.assertTrue(m.same_location("https://dienmayelc.com.vn/tin-tuc/m%E1%BB%9Bi?a=1", "/tin-tuc/mới?a=1"))
+        self.assertFalse(m.same_location("/x", "/y"))
+        self.assertFalse(m.same_location(None, "/y"))
+
+    def test_cache_rules(self):
+        self.assertTrue(m.cache_ok("public300", "public, max-age=300"))
+        self.assertFalse(m.cache_ok("public300", "max-age=300"))
+        self.assertTrue(m.cache_ok("no-store", "no-store"))
+        self.assertFalse(m.cache_ok("no-store", None))
+        self.assertTrue(m.cache_ok("short", None))
+        self.assertTrue(m.cache_ok("short", "no-store"))
+        self.assertFalse(m.cache_ok("short", "public, max-age=14400"))
+        self.assertFalse(m.cache_ok("short", "public, s-maxage=3600"))
+
+    def test_cache_is_not_judged_before_enforce_or_on_nginx_before_after(self):
+        self.assertFalse(m.checks_cache("nginx", "next"))
+        self.assertFalse(m.checks_cache("enforce", "nginx"))
+        self.assertTrue(m.checks_cache("enforce", "next"))
+        self.assertTrue(m.checks_cache("after", "nginx"))
+
+    def test_judge_reports_status_location_and_cache(self):
+        e = m.Expect(308, "/moi", "public300")
+        self.assertEqual(m.judge(e, m.Answer(308, "/moi", "public, max-age=300"), True), "")
+        self.assertIn("308", m.judge(e, m.Answer(200, None, None), True))
+        self.assertIn("Location", m.judge(e, m.Answer(308, "/sai", "public, max-age=300"), True))
+        self.assertIn("Cache-Control", m.judge(e, m.Answer(308, "/moi", None), True))
+        self.assertEqual(m.judge(e, m.Answer(308, "/moi", None), False), "")
+
+
+def fake(role, stage):
+    """A server that answers as the real one should: an independent model of the three stages."""
+    nginx = role == "nginx"
+    table = TABLE
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            raw = self.path
+            path, _, query = raw.partition("?")
+            q = "?" + query if query else ""
+            key = unquote(path)
+            md = "text/markdown" in self.headers.get("Accept", "")
+            if key != "/" and key.endswith("/"):
+                return self.send(301 if nginx else 308, {"Location": key.rstrip("/") + q})
+            if key in table.redirects and (nginx or stage != "nginx"):
+                return self.send(308, {"Location": quote(table.redirects[key]) + q, "Cache-Control": "public, max-age=300"})
+            if key in table.gone and (nginx or stage != "nginx"):
+                return self.send(404 if nginx and stage == "enforce" and md else 410, {"Cache-Control": "no-store"})
+            if key.endswith(".md"):
+                key = key[:-3]
+            if key in table.live or key in ("/", "/gioi-thieu", "/logo.png", "/robots.txt", "/sitemap.xml",
+                                            "/llms.txt", "/llms-full.txt", "/.well-known/security.txt"):
+                return self.send(200, {})
+            if nginx and stage != "after":
+                return self.send(410, {})
+            self.send(404, {"Cache-Control": "no-store"})
+
+        def send(self, status, headers):
+            self.send_response(status)
+            for k, v in headers.items():
+                self.send_header(k, v)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+    return H
+
+
+class Run(unittest.TestCase):
+    def setUp(self):
+        self.servers = []
+        self.dir = Path(tempfile.mkdtemp())
+        (self.dir / "static-routes.txt").write_text("\n".join(STATIC) + "\n")
+
+    def tearDown(self):
+        for s in self.servers:
+            s.shutdown()
+
+    def serve(self, handler):
+        s = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=s.serve_forever, daemon=True).start()
+        self.servers.append(s)
+        return f"http://127.0.0.1:{s.server_address[1]}"
+
+    def stream(self, h):
+        body = ("event: table\ndata: " + json.dumps({
+            "version": "v1",
+            "redirects": [{"from": k, "to": v} for k, v in TABLE.redirects.items()],
+            "live": sorted(TABLE.live), "gone": sorted(TABLE.gone)}) + "\n\n").encode()
+        h.send_response(200)
+        h.end_headers()
+        h.wfile.write(body)
+
+    def run_main(self, stage, nginx=None, next_app=None, stream=None, extra=()):
+        class S(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+            do_GET = lambda h: (stream or self.stream)(h)
+        argv = ["--stage", stage, "--nginx", self.serve(nginx or fake("nginx", stage)),
+                "--next", self.serve(next_app or fake("next", stage)), "--stream", self.serve(S),
+                "--static-routes", str(self.dir / "static-routes.txt"), *extra]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = m.main(argv)
+        return code, out.getvalue()
+
+    def test_every_stage_matches_a_server_that_behaves(self):
+        for stage in ("nginx", "enforce", "after"):
+            with self.subTest(stage=stage):
+                code, out = self.run_main(stage)
+                self.assertEqual(code, 0, out)
+                self.assertIn("KHỚP", out)
+                self.assertNotIn("| LỆCH", out)
+                self.assertIn("0 LỆCH /", out)
+
+    def test_lines_show_url_expected_and_actual(self):
+        _, out = self.run_main("after")
+        line = next(l for l in out.splitlines() if "/cu" in l and "next" in l)
+        self.assertIn("308", line)
+        self.assertIn("/moi", line)
+
+    def test_a_wrong_answer_is_a_mismatch_and_exit_1(self):
+        class Wrong(fake("next", "after")):
+            def do_GET(self):
+                if self.path.startswith("/san-pham/het"):
+                    return self.send(200, {})
+                super().do_GET()
+        code, out = self.run_main("after", next_app=Wrong)
+        self.assertEqual(code, 1)
+        self.assertIn("| LỆCH", out)
+
+    def test_stage_mismatch_is_caught(self):
+        code, out = self.run_main("after", nginx=fake("nginx", "nginx"))
+        self.assertEqual(code, 1)
+
+    def test_unreadable_table_is_exit_2(self):
+        def broken(h):
+            h.send_response(500)
+            h.end_headers()
+        code, _ = self.run_main("after", stream=broken)
+        self.assertEqual(code, 2)
+
+    def test_markdown_can_be_switched_off(self):
+        _, out = self.run_main("after", extra=["--no-markdown"])
+        self.assertNotIn("md_", out)
+
+    def test_help_names_the_stage_differences(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
+            m.main(["-h"])
+        text = out.getvalue()
+        for word in ("nginx", "enforce", "after", "410", "404"):
+            self.assertIn(word, text)
+
+
+if __name__ == "__main__":
+    unittest.main()
