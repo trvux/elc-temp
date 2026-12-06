@@ -1,4 +1,4 @@
-import contextlib, io, json, sys, tempfile, threading, unicodedata, unittest
+import contextlib, io, json, sys, tempfile, threading, time, unicodedata, unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -152,6 +152,8 @@ class Judge(unittest.TestCase):
         self.assertEqual(judged("/agent-md/gone", NONE, nxt=OK200), "agent_md_external")
 
     def test_errors(self):
+        self.assertEqual(judged("/la", (500, None), nxt=(500, None)), "server_error")
+        self.assertEqual(judged("/la", (503, None), nxt=(503, None)), "server_error")
         self.assertEqual(judged("/la", NONE, nxt=(500, None)), "server_error")
         self.assertIsNone(judged("/mat", NONE, R("410"), nxt=(500, None)))
         self.assertEqual(judged("/x", (400, None), nxt=(404, None)), "nginx_only")
@@ -169,6 +171,38 @@ class Judge(unittest.TestCase):
 
     def test_these_reasons_can_never_be_approved(self):
         self.assertEqual(c.NEVER_APPROVED, {"live_broken", "live_not_200", "unexplained"})
+
+
+class Tail(unittest.TestCase):
+    def test_loses_no_line_and_waits_for_the_end_of_a_half_written_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "out.log"
+            log.write_text("old\n")
+            tail = c.LogTail(str(log))
+            with log.open("a") as out:
+                out.write("a\nb")
+            self.assertEqual(tail.read(), ["a"])
+            with log.open("a") as out:
+                out.write("\nc\n")
+            self.assertEqual(tail.read(), ["b", "c"])
+            self.assertEqual(tail.read(), [])
+
+    def test_a_file_that_shrinks_was_cut(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "out.log"
+            log.write_text("x" * 100 + "\n")
+            tail = c.LogTail(str(log))
+            log.write_text("")
+            with self.assertRaises(c.MeasureError):
+                tail.read()
+
+
+class Upper(unittest.TestCase):
+    def test_bytes_that_are_not_text_are_not_capitals(self):
+        for path in ("/%C3", "/x%FFa", "/%C3%A0"):
+            self.assertFalse(c.has_upper(path), path)
+        for path in ("/A", "/%41", "/san-pham/xA"):
+            self.assertTrue(c.has_upper(path), path)
 
 
 class DecisionsByMark(unittest.TestCase):
@@ -370,6 +404,8 @@ class Sweep(unittest.TestCase):
         # path -> (status, router decision kind or None, router target) as Next answers it
         self.next = {"/cu": (404, "308", "/moi"), "/song": (200, None, None), "/wp-login.php": (404, "404", None)}
         self.refuse = set()
+        self.hangup = set()
+        self.delay = {}
         self.asked = {"nginx": [], "next": []}
         (self.dir / ".next/server").mkdir(parents=True)
         (self.dir / ".next/server/app-paths-manifest.json").write_text('{"/(public)/san-pham/page": ""}')
@@ -406,12 +442,16 @@ class Sweep(unittest.TestCase):
             self.asked["nginx"].append((path, h.headers.get("Accept")))
             if path in self.refuse:
                 return self.answer(h, 502)
+            if path in self.hangup:
+                h.close_connection = True
+                return h.connection.close()
             status, location = self.nginx.get(path, (410, None))
             self.answer(h, status, location and f"https://dienmayelc.com.vn{location}?{query}")
 
         def next_app(h):
             path, _, query = h.path.partition("?")
             self.asked["next"].append((path, h.headers.get("Accept")))
+            time.sleep(self.delay.get(path, 0))
             status, kind, target = self.next.get(path, (404, None, None))
             if kind:
                 mark = query.split("elc_cmp=")[-1]
@@ -436,7 +476,7 @@ class Sweep(unittest.TestCase):
         argv = ["sweep", "--nginx", self.serve(nginx), "--next", self.serve(next_app), "--stream", self.serve(stream),
                 "--router-logs", str(self.dir / "out*.log"), "--access-logs", str(self.dir / "access.log"),
                 "--inventory", str(self.dir / "urls.csv"), "--ledger-json", str(self.dir / "ledger.json"),
-                "--build", str(self.dir), "--live", str(self.dir / "live.py"), "--settle", "0.2", *extra]
+                "--build", str(self.dir), "--live", str(self.dir / "live.py"), "--settle", "0.2", "--pause", "0", *extra]
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = c.main(argv)
@@ -472,12 +512,12 @@ class Sweep(unittest.TestCase):
         self.assertNotIn("no_row", out)
 
     def test_fails_when_a_log_is_rotated_mid_run(self):
-        real = c.read_log
+        real = c.read_chunk
         def cut(path, offset):
             Path(path).write_text("")
             return real(path, offset)
-        c.read_log = cut
-        self.addCleanup(setattr, c, "read_log", real)
+        c.read_chunk = cut
+        self.addCleanup(setattr, c, "read_chunk", real)
         for log in self.logs:
             log.write_text("x" * 10000)
         code, out = self.run_sweep("--approved", "no_row")
@@ -535,6 +575,53 @@ class Sweep(unittest.TestCase):
         self.assertEqual(code, 2, out)
         self.assertIn("breaker", out)
         self.assertLess(len(self.asked["nginx"]), 20)
+
+    def test_a_hang_up_by_nginx_is_a_measuring_error_not_a_reason(self):
+        self.inventory.append("/cut")
+        self.hangup = {"/cut"}
+        code, out = self.run_sweep("--approved", "no_row,nginx_only")
+        self.assertIn("could not measure", out)
+        self.assertNotIn("nginx_only", out)
+
+    def test_both_failing_is_not_a_match(self):
+        self.inventory.append("/boom")
+        self.nginx["/boom"] = (200, None)
+        self.next["/boom"] = (500, None, None)
+        code, out = self.run_sweep("--approved", "no_row,server_error")
+        self.assertEqual(code, 1, out)
+        self.assertIn("live_not_200", out)
+
+    def test_an_unexpected_error_exits_2_not_1(self):
+        (self.dir / "live.py").write_text("import sys\nAGENT_ALIASES = {}\ndef query(sql):\n    sys.exit('db query failed')\n")
+        (self.dir / "ledger.json").unlink()
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(code, 2, out)
+        self.assertIn("could not measure", out)
+
+    def test_a_path_that_cannot_be_judged_is_reported_and_does_not_kill_the_run(self):
+        real = c.judge
+        def broken(path, *rest):
+            if path == "/la":
+                raise ValueError("bad target")
+            return real(path, *rest)
+        c.judge = broken
+        self.addCleanup(setattr, c, "judge", real)
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertIn("could not measure", out)
+        self.assertIn("/la", out)
+
+    def test_a_slow_next_stops_the_run(self):
+        self.inventory = [f"/p{i}" for i in range(4)]
+        self.delay = {f"/p{i}": 0.3 for i in range(4)}
+        code, out = self.run_sweep("--approved", "no_row", "--slow", "0.1", "--batch", "2", "--workers", "1")
+        self.assertEqual(code, 2, out)
+        self.assertIn("slow", out)
+
+    def test_pauses_between_batches(self):
+        self.inventory = [f"/p{i}" for i in range(4)]
+        started = time.monotonic()
+        self.run_sweep("--approved", "no_row", "--batch", "2", "--pause", "0.4")
+        self.assertGreaterEqual(time.monotonic() - started, 0.8)
 
     def test_exits_2_when_the_nginx_log_is_shorter_than_7_days(self):
         code, out = self.run_sweep("--approved", "no_row", access=['1.2.3.4 - - [06/Dec/2026:10:00:00 +0700] "GET /song HTTP/2.0" 200 5 "-" "x"'])

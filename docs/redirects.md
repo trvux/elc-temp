@@ -71,7 +71,7 @@ ssh vps-elc 'python3 -I - sweep --inventory /tmp/urls.csv --approved <lý do,lý
 ssh vps-elc 'rm /tmp/urls.csv'
 ```
 
-`--limit 200` chạy thử. Exit 0: mọi chỗ lệch thuộc lý do đã duyệt. 1: còn lý do chưa duyệt, hoặc có `live_broken`, `live_not_200`, `unexplained` (ba lý do này không duyệt được). 2: không đo được (log nginx ngắn, log pm2 bị xoay, router không ghi dòng đối chứng, nginx hay Next hỏng liên tiếp).
+`--limit 200` chạy thử. `--pause` (mặc định 1 giây) nghỉ giữa các lô 200 đường dẫn; `--slow` (mặc định 2 giây) dừng khi Next trả lời chậm (trung vị của lô); `--breaker` dừng khi lỗi liên tiếp. Exit 0: mọi chỗ lệch thuộc lý do đã duyệt. 1: còn lý do chưa duyệt, hoặc có `live_broken`, `live_not_200`, `unexplained` (ba lý do này không duyệt được). 2: không đo được (log nginx ngắn, log pm2 bị xoay, router không ghi dòng đối chứng, nginx hay Next hỏng hoặc chậm, lỗi bất ngờ, hoặc hơn `--max-errors` request không đo được; các request lỗi lẻ vẫn được in).
 
 | Lý do | Nghĩa |
 |---|---|
@@ -79,9 +79,9 @@ ssh vps-elc 'rm /tmp/urls.csv'
 | `undecided`, `draft` | như trên, dòng `undecided`, hoặc `draft` không `keep_gone` |
 | `uppercase` | nginx 410 vì có chữ hoa; router không phân biệt, Next trả 404 |
 | `probe_pattern` | router trả 404 ngắn cho mẫu dò quét (`.php`, `.env`, `/.git/`, `wp-`) |
-| `static_route`, `slash_variant` | route của code (file `public/`, trang tĩnh) hoặc dạng `/x/`, nginx 410 nhưng Next mở được |
+| `static_route`, `slash_variant` | route của code (file `public/`, trang tĩnh, kể cả `/api/*`, `/admin/*`) hoặc dạng `/x/`, nginx 410 nhưng Next mở được. Hai nhóm này rộng: duyệt tên là duyệt cả nhóm, nên xem ví dụ in ra |
 | `agent_md_external` | `/agent-md/*` gọi từ ngoài: ở chế độ chỉ ghi log vẫn đi tiếp, ở `enforce` sẽ 404 |
-| `markdown_twin`, `alias_not_in_ledger`, `nfd_source`... | như bước 0.3 |
+| `markdown_twin`, `alias_not_in_ledger`, `static_collision`, `image_extension` | như bước 0.3 (nguồn NFD còn lệch thì ra `unexplained`) |
 | `nginx_only` | nginx trả 400, 403, 405, 444 trước khi tới Next |
 | `server_error` | Next trả 5xx (ví dụ đường dẫn mã hoá hỏng, elc-temp#80) |
 | `live_broken` | nginx 200 mà router sẽ 308, 404 hoặc 410 |

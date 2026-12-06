@@ -6,7 +6,7 @@ Read-only. Runs on the server:
 Exit 0: every difference has an approved reason. 1: some are not approved. 2: could not measure.
 """
 import argparse, collections, csv, datetime, http.client, importlib.util, io, json, os, re, socket, ssl, sys, time, unicodedata
-import threading, urllib.parse, urllib.request, uuid
+import statistics, threading, urllib.parse, urllib.request, uuid
 from concurrent.futures import ThreadPoolExecutor
 from collections import namedtuple
 from pathlib import Path
@@ -183,10 +183,7 @@ def page_key(key):
 
 def has_upper(path):
     """nginx's $elc_upper (elc-normalize.conf), tried on the decoded path as nginx's $uri is."""
-    try:
-        decoded = urllib.parse.unquote(path, errors="strict")
-    except UnicodeDecodeError:
-        decoded = path
+    decoded = urllib.parse.unquote(path)  # bytes that are not text become U+FFFD, never a capital
     return bool(re.match(r"/[^/]*[A-Z]", decoded) or re.match(r"/(san-pham|tin-tuc|du-an|dich-vu|thong-tin)/.*[A-Z]", decoded))
 
 
@@ -204,7 +201,7 @@ def judge(path, nginx, router, next_resp, facts, stored):
     if router.kind == "410":
         return None if status == 410 else "unexplained"
     same = next_status == status and normal_target(next_resp[1] or "") == normal_target(nginx[1] or "")
-    if router.kind != "308" and same:
+    if router.kind != "308" and same and next_status < 500:
         return None
     if 300 <= status < 400 or router.kind == "308":
         kind = "md" if key.endswith(".md") else "stored"
@@ -421,8 +418,20 @@ OWN_AGENTS = ("elc-routing-compare", "url-inventory", "elc-markdown-audit", "url
 ACCEPTS = ("*/*", "text/markdown")
 
 
+def read_chunk(path, offset):
+    """(complete lines written since `offset`, the offset after them). A last line that is still being
+    written stays for the next read. A shorter file than `offset` was cut or rotated."""
+    if os.path.getsize(path) < offset:
+        raise MeasureError(f"log {path} was cut or rotated during the run")
+    with open(path, "rb") as log:
+        log.seek(offset)
+        data = log.read()
+    end = data.rfind(b"\n") + 1
+    return data[:end].decode("utf-8", "replace").splitlines(), offset + end
+
+
 class LogTail:
-    """New lines of every file matching a pattern. A file that shrinks was cut or rotated."""
+    """New complete lines of every file matching a pattern."""
 
     def __init__(self, pattern):
         self.pattern, self.offsets = pattern, {}
@@ -436,8 +445,8 @@ class LogTail:
     def read(self):
         lines = []
         for path in self.files():
-            lines += read_log(path, self.offsets.get(path, 0))
-            self.offsets[path] = os.path.getsize(path)
+            found, self.offsets[path] = read_chunk(path, self.offsets.get(path, 0))
+            lines += found
         return lines
 
 
@@ -496,6 +505,7 @@ def sweep_measure(args):
     counter = [0]
     lock = threading.Lock()
     state = {"failures": 0, "tripped": False}
+    latencies = []
 
     def mark():
         with lock:
@@ -508,11 +518,14 @@ def sweep_measure(args):
         tag = mark()
         key = f"{path}?{MARK}={tag}"
         try:
-            nginx = ask(args.nginx, key, accept, strict=False, closed=444)
+            nginx = ask(args.nginx, key, accept, strict=False)
+            began = time.monotonic()
             nxt = ask(args.next, key, accept, strict=False)
+            with lock:
+                latencies.append(time.monotonic() - began)
             stored = None
             if page_key(route_key(path)) != route_key(path) and nginx[0] == 410:
-                stored = ask(args.nginx, encode(page_key(route_key(path))), strict=False, closed=444)[1]
+                stored = ask(args.nginx, encode(page_key(route_key(path))), strict=False)[1]
         except MeasureError as error:
             with lock:
                 errors.append((accept, path, str(error)))
@@ -542,6 +555,10 @@ def sweep_measure(args):
             list(pool.map(lambda item: measure_one(*item), chunk))
             if state["tripped"]:
                 raise MeasureError(f"breaker: {state['failures']} failures in a row, stopped after {len(results)} answers")
+            if latencies and statistics.median(latencies) > args.slow:
+                raise MeasureError(f"Next is slow (median {statistics.median(latencies):.2f}s a request, limit {args.slow}s): "
+                                   f"stopped after {len(results)} answers")
+            latencies.clear()
             tags = []
             for control, _kind in controls:
                 tag = mark()
@@ -555,13 +572,18 @@ def sweep_measure(args):
             wrong = [(c_, k) for (c_, k), t in zip(controls, tags) if decided[t].kind != k]
             if wrong:
                 raise MeasureError(f"router decided differently for its control requests: {wrong}")
+            time.sleep(args.pause)
         time.sleep(args.settle)
         decided.update(decisions_by_mark(tail.read(), run_id))
 
     differences = []
     for tag, accept, path, nginx, nxt, stored in results:
         router = decided.get(tag, Router("pass", None))
-        why = judge(path, nginx, router, nxt, facts, stored)
+        try:
+            why = judge(path, nginx, router, nxt, facts, stored)
+        except Exception as error:  # one odd path must not cost the whole run
+            errors.append((accept, path, f"cannot judge: {error!r}"))
+            continue
         if why:
             differences.append((why, accept, path, nginx, nxt, router))
     return version, span, log_requests, (len(in_log), len(from_inventory), len(from_ledger), len(paths)), results, differences, errors
@@ -582,6 +604,8 @@ def sweep(argv):
     ap.add_argument("--limit", type=int, default=0, help="measure only about this many paths")
     ap.add_argument("--batch", type=int, default=200)
     ap.add_argument("--breaker", type=int, default=20, help="stop after this many failures in a row")
+    ap.add_argument("--slow", type=float, default=2.0, help="stop when the median answer of Next in a batch takes longer (seconds)")
+    ap.add_argument("--pause", type=float, default=1.0, help="seconds to rest between batches")
     ap.add_argument("--max-errors", type=int, default=25, help="paths that could not be measured before the run fails")
     ap.add_argument("--min-days", type=int, default=7)
     ap.add_argument("--settle", type=float, default=2.0, help="seconds to wait for the router logs")
@@ -591,6 +615,9 @@ def sweep(argv):
         version, span, log_requests, counts, results, differences, errors = sweep_measure(args)
     except (MeasureError, OSError) as error:
         print(f"could not measure: {error}")
+        return 2
+    except (Exception, SystemExit) as error:  # live.query exits on a database error
+        print(f"could not measure: {error!r}")
         return 2
     approved = set(filter(None, args.approved.split(","))) - NEVER_APPROVED
     print(f"table version {version}")
