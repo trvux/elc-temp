@@ -113,6 +113,32 @@ Nếu router gây lỗi:
 
 Đã thử trên production 2026-12-06: tắt, bật qua reload, và reload từ file không có `ROUTING` (biến vẫn còn). Mỗi lần reload (pm2 chạy một tiến trình, elc-temp#18) có khoảng 1 giây trả 502, bật hay tắt router đều vậy.
 
+## Kiểm soát: header `x-elc-route` và log (elc-temp#67, lát nhỏ nhất)
+
+Mỗi quyết định của router giải thích được bằng `curl -I`, không cần đọc file nginx.
+
+```bash
+curl -sI https://dienmayelc.com.vn/duong-dan-cu | grep -i "^HTTP\|^location\|^x-elc-route"
+```
+
+Giá trị: `<quyết định>;<luật>;v=<phiên bản bảng>`, một dòng ASCII, **không có đường dẫn hay query**. Phiên bản là 12 ký tự hex elc-go gửi; giá trị lạ bị lọc và cắt còn 12 ký tự.
+
+| Header | Nghĩa |
+|---|---|
+| `308;redirect;v=…` | redirect trong bảng |
+| `410;gone;v=…` | dòng `gone` (hoặc `draft` còn `keep_gone`; header không phân biệt hai loại này) |
+| `404;probe;v=…` | mẫu dò quét (`.php`, `.env`, `/.git/`, `wp-`) |
+| `404;agent-md;v=-` | `/agent-md/*` gọi từ ngoài (không đọc bảng nên `v=-`) |
+| `pass;static;v=…` | trang tĩnh của `app/` hoặc file `public/`: đi tiếp |
+| `pass;live;v=…` | dòng `live`: đi tiếp |
+| `pass;unknown;v=…` | không có trong bảng: đi tiếp, Next trả 404 nếu không có trang |
+| `pass;target-not-found;v=…` | có redirect nhưng đích không trả lời: đi tiếp, không 308 |
+
+- Chỉ có ở **`ROUTING=enforce`**. Ở `on` (chỉ ghi log) phản hồi của khách không đổi một byte; `tests/standalone` so từng header với `ROUTING=off`.
+- Header `pass;…` đi trên phản hồi của trang (kể cả 404 của Next). Không có header khi router không quyết gì: `ROUTING=off`, chưa có bảng, không đọc được bản build. Nếu một lớp cache trả lại trang thì header là của lần Next trả trang đó, có thể mang phiên bản bảng cũ.
+- Log: mỗi quyết định không phải "cho đi tiếp" có một dòng JSON trên stdout (pm2), thêm trường `rule` (`redirect`, `gone`, `probe`, `target-not-found`) cùng `decision`, `version`, `instance`; `dryRun:false` ở `enforce`. Số dòng không đổi so với trước: không thêm dòng cho đường đi tiếp. `/agent-md/*` bị chặn chỉ có header, chưa có dòng log.
+- **Chưa làm** (#67 còn mở): trang `/admin/routing`, ô kiểm URL, 20 đường 410 nhiều nhất, bộ đếm theo phút.
+
 ## Cổng deploy: trang tĩnh bị mất
 
 Mỗi lần deploy, trước `rsync`, `scripts/deploy/gate.sh` so danh sách trang tĩnh của bản build (`static-routes.ts`) với artifact `static-routes` của lần deploy thành công trước. Trang mất mà đường dẫn chưa nằm trong `redirects`, `gone` hay `live` của bảng thì deploy dừng, in tên trang: thêm redirect (hoặc dòng `gone`) trong admin rồi chạy lại. Route có tham số (`[id]`) chỉ được nêu tên, không chặn. File trong `public/` (ảnh, font, pdf...) bị xoá hay đổi tên chỉ in `asset removed`, không chặn.

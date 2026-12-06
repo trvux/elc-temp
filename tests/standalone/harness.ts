@@ -54,6 +54,7 @@ export type Decision = {
   time: string;
   path: string;
   decision: number | "pass";
+  rule?: string;
   target?: string;
   version: string;
   instance: string;

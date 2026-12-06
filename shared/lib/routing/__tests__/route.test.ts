@@ -12,7 +12,7 @@ vi.mock("../static-routes", async (original) => ({
   loadStaticRoutes: (root: string) => loadStaticRoutes(root),
 }));
 
-import { routeRequest } from "../route";
+import { routeRequest, routeWithNote } from "../route";
 
 const parsed = parseTable(
   JSON.stringify({
@@ -55,10 +55,17 @@ describe("routeRequest, log only", () => {
       return rest;
     });
     const common = { version: "v1", instance: `1:${process.pid}`, dryRun: true };
-    expect(moved).toEqual({ path: "/cu", decision: 308, target: "/moi?gclid=1", ...common });
-    expect(gone).toEqual({ path: "/mat", decision: 410, ...common });
-    expect(probe).toEqual({ path: "/x.php", decision: 404, ...common });
-    expect(lost).toEqual({ path: "/hong", decision: "pass", reason: "target-not-found", wanted: "/khong-co", ...common });
+    expect(moved).toEqual({ path: "/cu", decision: 308, rule: "redirect", target: "/moi?gclid=1", ...common });
+    expect(gone).toEqual({ path: "/mat", decision: 410, rule: "gone", ...common });
+    expect(probe).toEqual({ path: "/x.php", decision: 404, rule: "probe", ...common });
+    expect(lost).toEqual({
+      path: "/hong",
+      decision: "pass",
+      rule: "target-not-found",
+      reason: "target-not-found",
+      wanted: "/khong-co",
+      ...common,
+    });
   });
 
   it("logs nothing for a path it lets through", () => {
@@ -145,7 +152,7 @@ describe("routeRequest, comparison marker", () => {
 
   it("logs exactly the old JSON when there is no marker", () => {
     routeRequest(request("/mat"));
-    expect(Object.keys(lines()[0])).toEqual(["time", "path", "decision", "version", "instance", "dryRun"]);
+    expect(Object.keys(lines()[0])).toEqual(["time", "path", "decision", "rule", "version", "instance", "dryRun"]);
   });
 
   it("never throws because of a marker", () => {
@@ -171,7 +178,7 @@ describe("routeRequest, ROUTING=enforce", () => {
     expect(response.status).toBe(308);
     expect(response.headers.get("location")).toBe("http://localhost/moi?gclid=1");
     expect(response.headers.get("cache-control")).toBe("public, max-age=300");
-    expect(lines()[0].dryRun).toBe(false);
+    expect(lines()[0]).toMatchObject({ decision: 308, rule: "redirect", dryRun: false });
   });
 
   it("answers 410 in HTML or Markdown, never cached", async () => {
@@ -196,5 +203,81 @@ describe("routeRequest, ROUTING=enforce", () => {
     for (const host of ["localhost:3000", "127.0.0.1:3000", "[::1]:3000"]) {
       expect(routeRequest(request("/agent-md/gone", { host })), host).toBeNull();
     }
+  });
+});
+
+const note = (url: string, headers: Record<string, string> = {}) => routeWithNote(request(url, headers)).note;
+
+describe("x-elc-route, ROUTING=enforce", () => {
+  beforeEach(() => vi.stubEnv("ROUTING", "enforce"));
+
+  it("tells the decision, the rule and the table on every answer of the router", async () => {
+    const header = (response: Response | null) => response?.headers.get("x-elc-route");
+    expect(header(routeRequest(request("/cu")))).toBe("308;redirect;v=v1");
+    expect(header(routeRequest(request("/mat")))).toBe("410;gone;v=v1");
+    expect(header(routeRequest(request("/mat.md")))).toBe("410;gone;v=v1");
+    expect(header(routeRequest(request("/mat", { accept: "text/markdown" })))).toBe("410;gone;v=v1");
+    expect(header(routeRequest(request("/x.php")))).toBe("404;probe;v=v1");
+  });
+
+  it("names the hidden /agent-md without a table version", () => {
+    const response = routeRequest(request("/agent-md/gone", { host: "dienmayelc.com.vn" }))!;
+    expect([response.status, response.headers.get("x-elc-route")]).toEqual([404, "404;agent-md;v=-"]);
+  });
+
+  it("never carries the query, the path or anything of the visitor", () => {
+    for (const url of ["/cu?gclid=1&email=a@b.vn", "/x.php?token=abc", "/mat?q=%E0%A4%A"]) {
+      expect(routeRequest(request(url))!.headers.get("x-elc-route"), url).toMatch(/^\d{3};[a-z-]+;v=v1$/);
+    }
+  });
+
+  it("keeps the value short, one line of ASCII, whatever the version holds", () => {
+    const long = parseTable(
+      JSON.stringify({ version: "0123456789abcdefghij", redirects: [{ from: "/cu", to: "/moi" }], live: ["/moi"], gone: [] }),
+    ) as { table: RoutingTable };
+    startRoutingClient.mockReturnValue({ table: () => long.table, stop() {} });
+    expect(routeRequest(request("/cu"))!.headers.get("x-elc-route")).toBe("308;redirect;v=0123456789ab");
+    const odd = parseTable(
+      JSON.stringify({ version: "a\r\nb é;c", redirects: [{ from: "/cu", to: "/moi" }], live: ["/moi"], gone: [] }),
+    ) as { table: RoutingTable };
+    startRoutingClient.mockReturnValue({ table: () => odd.table, stop() {} });
+    delete (globalThis as { __elcRouting?: unknown }).__elcRouting;
+    expect(routeRequest(request("/cu"))!.headers.get("x-elc-route")).toBe("308;redirect;v=abc");
+  });
+
+  it("gives a note for a request it lets through, so the page can say why", () => {
+    expect(note("/moi")).toBe("pass;live;v=v1");
+    expect(note("/co-san")).toBe("pass;static;v=v1");
+    expect(note("/la")).toBe("pass;unknown;v=v1");
+    expect(note("/hong")).toBe("pass;target-not-found;v=v1");
+  });
+
+  it("gives no separate note for an answer of its own: the header is already on it", () => {
+    const { response, note } = routeWithNote(request("/cu"));
+    expect([response?.status, note]).toEqual([308, null]);
+  });
+
+  it("gives no note when it decides nothing", () => {
+    expect(note("/moi", { "x-elc-internal-md": "1" })).toBeNull();
+    expect(note("/agent-md/gone", { host: "localhost:3000" })).toBeNull();
+    startRoutingClient.mockReturnValue({ table: () => null, stop() {} });
+    expect(note("/moi")).toBeNull();
+  });
+});
+
+describe("x-elc-route, log only", () => {
+  it("adds no header and no note, so a visitor sees nothing new", () => {
+    for (const mode of ["", "on"]) {
+      vi.stubEnv("ROUTING", mode);
+      for (const url of ["/cu", "/mat", "/x.php", "/moi", "/la", "/hong"]) {
+        const { response, note } = routeWithNote(request(url));
+        expect([response, note], `${mode} ${url}`).toEqual([null, null]);
+      }
+    }
+  });
+
+  it("gives no note with ROUTING=off", () => {
+    vi.stubEnv("ROUTING", "off");
+    expect(note("/moi")).toBeNull();
   });
 });

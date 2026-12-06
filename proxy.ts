@@ -2,7 +2,7 @@ import { proxy as sharedProxy } from "@/shared/proxy";
 import { captureAttribution } from "@/shared/lib/attribution-capture";
 import { prefersMarkdown } from "@/shared/lib/agent-markdown/negotiate";
 import { resolveMarkdownRoute } from "@/shared/lib/agent-markdown/routes";
-import { routeRequest } from "@/shared/lib/routing/route";
+import { ROUTE_HEADER, routeWithNote } from "@/shared/lib/routing/route";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Files: the router looks at them (a row must never hide one), nothing after it does.
@@ -18,12 +18,18 @@ function decodes(pathname: string) {
 }
 
 export async function proxy(request: NextRequest) {
+  // Log only unless ROUTING=enforce: nginx still answers the redirects and the 410s.
+  const { response: routed, note } = routeWithNote(request);
+  if (routed) return routed;
+  const response = await afterRouter(request);
+  // Let through under enforce: the page, or Next's own 404, says what the router decided.
+  if (note) response.headers.set(ROUTE_HEADER, note);
+  return response;
+}
+
+async function afterRouter(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
   const isRead = request.method === "GET" || request.method === "HEAD";
-
-  // Log only unless ROUTING=enforce: nginx still answers the redirects and the 410s.
-  const routed = routeRequest(request);
-  if (routed) return routed;
 
   // A path like /%E0%A4%A cannot be decoded. Next answers it with a 500 (elc-temp#80): it picks 400,
   // then finds no page to render a 400 with in an App Router build. Answer it here, as nginx does.
