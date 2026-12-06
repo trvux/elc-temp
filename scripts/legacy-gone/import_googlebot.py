@@ -14,7 +14,7 @@ transaction each, committed only when the row count is the expected one.
 Exit 0: done. 1: failed (nothing committed). 2: stopped, a check could not pass. 3: a threshold needs the owner.
 """
 import argparse, collections, datetime as dt, hashlib, http.client, ipaddress, json, os, re, subprocess, sys
-import unicodedata, urllib.parse, urllib.request, zlib
+import shlex, unicodedata, urllib.parse, urllib.request, zlib
 from functools import lru_cache
 from pathlib import Path
 
@@ -474,12 +474,17 @@ def verify(env, out_dir, run):
 
 # --- the real server ---
 
+def psql_command(database):
+    """The shell command run inside the container; the database is the container's own unless one is named."""
+    name = shlex.quote(database) if database else '"$POSTGRES_DB"'
+    return f'psql -U "$POSTGRES_USER" -d {name} -v ON_ERROR_STOP=1 -At -q'
+
+
 class PsqlTx:
     """One psql session inside `docker exec`; BEGIN is sent at once, nothing is kept unless commit() runs."""
 
-    def __init__(self, container):
-        self.proc = subprocess.Popen(["docker", "exec", "-i", container, "sh", "-c",
-                                      'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -At -q'],
+    def __init__(self, container, database=None):
+        self.proc = subprocess.Popen(["docker", "exec", "-i", container, "sh", "-c", psql_command(database)],
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         self.n = 0
         self.execute("BEGIN")
@@ -519,31 +524,32 @@ class PsqlTx:
         except OSError:
             pass
         self.proc.wait(timeout=30)
+        for pipe in (self.proc.stdout, self.proc.stderr):
+            pipe.close()
 
 
 class PsqlDb:
-    def __init__(self, container):
-        self.container = container
+    def __init__(self, container, database=None):
+        self.container, self.database = container, database
 
     def query(self, sql):
         import csv, io
         script = f"set default_transaction_read_only = on;\ncopy ({sql}) to stdout with csv;\n"
-        r = subprocess.run(["docker", "exec", "-i", self.container, "sh", "-c",
-                            'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -At -q'],
+        r = subprocess.run(["docker", "exec", "-i", self.container, "sh", "-c", psql_command(self.database)],
                            input=script, capture_output=True, text=True, timeout=120)
         if r.returncode:
             raise DbError(r.stderr.strip())
         return [row for row in csv.reader(io.StringIO(r.stdout)) if row]
 
     def transaction(self):
-        return PsqlTx(self.container)
+        return PsqlTx(self.container, self.database)
 
 
 class RealEnv:
     def __init__(self, args):
         self.args = args
         self.now = dt.datetime.now(dt.timezone.utc)
-        self.db = PsqlDb(args.container)
+        self.db = PsqlDb(args.container, args.database)
 
     def log_lines(self):
         import glob, gzip
@@ -601,6 +607,7 @@ def main(argv=None):
     ap.add_argument("--site", default="http://127.0.0.1:3000")
     ap.add_argument("--host", default="dienmayelc.com.vn")
     ap.add_argument("--container", default="elc-postgres")
+    ap.add_argument("--database", help="database name; default is the container's $POSTGRES_DB")
     ap.add_argument("--approved-stops", default="", help="thresholds the owner approved: total, content_prefix, client_ok")
     ap.add_argument("--allow-missing", action="store_true", help="--rollback: commit although some rows are no longer `gone`")
     args = ap.parse_args(argv)
