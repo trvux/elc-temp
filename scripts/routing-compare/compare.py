@@ -163,14 +163,34 @@ def inventory_paths(csv_text):
     return found
 
 
+def decode_run(run):
+    """A run of %XX: decoded as UTF-8 where it is, and every byte that is not part of a character stays as written."""
+    try:
+        return urllib.parse.unquote(run, errors="strict")
+    except UnicodeDecodeError:
+        pass
+    out, i = "", 0
+    while i < len(run):
+        for length in (3, 6, 9, 12):  # one UTF-8 character is one to four bytes
+            try:
+                out += urllib.parse.unquote(run[i:i + length], errors="strict")
+                i += length
+                break
+            except UnicodeDecodeError:
+                continue
+        else:
+            out += run[i:i + 3]
+            i += 3
+    return out
+
+
 def route_key(path):
     """The router's key for a path (shared/lib/routing/table.ts): decoded except %2F, NFC, no trailing slash."""
-    pieces = re.split(r"(%2[fF])", path)
-    try:
-        key = "".join("%2F" if p.upper() == "%2F" else urllib.parse.unquote(p, errors="strict") for p in pieces)
-    except UnicodeDecodeError:
-        key = path
-    return nfc(key).rstrip("/") or "/"
+    def segment(text):
+        parts = re.split(r"(%2[fF])", text)
+        return "".join("%2F" if p.upper() == "%2F" else re.sub(r"(?:%[0-9a-fA-F]{2})+", lambda m: decode_run(m.group()), p)
+                       for p in parts)
+    return nfc("/".join(segment(s) for s in path.split("/"))).rstrip("/") or "/"
 
 
 def page_key(key):

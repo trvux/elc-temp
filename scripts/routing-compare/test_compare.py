@@ -197,6 +197,28 @@ class Tail(unittest.TestCase):
                 tail.read()
 
 
+class RouteKey(unittest.TestCase):
+    """The same key as shared/lib/routing/table.ts gives (its tests are the model)."""
+
+    def test_every_spelling_of_a_path_is_one_key(self):
+        for path in ("/%C3%A1", "/%c3%a1", "/\u00e1", "/a\u0301", "/%C3%A1/", "/a%CC%81//"):
+            self.assertEqual(c.route_key(path), "/\u00e1", path)
+
+    def test_an_encoded_slash_stays(self):
+        self.assertEqual(c.route_key("/a%2fb"), "/a%2Fb")
+        self.assertNotEqual(c.route_key("/a%2fb"), c.route_key("/a/b"))
+
+    def test_a_broken_escape_is_kept_and_the_good_ones_around_it_are_decoded(self):
+        self.assertEqual(c.route_key("/%zz"), "/%zz")
+        self.assertEqual(c.route_key("/%C3%A1%zz"), "/\u00e1%zz")
+        self.assertEqual(c.route_key("/%FF%C3%A1"), "/%FF\u00e1")
+        self.assertEqual(c.route_key("/%E0%A4%A"), "/%E0%A4%A")
+
+    def test_root_and_trailing_slashes(self):
+        self.assertEqual(c.route_key("/"), "/")
+        self.assertEqual(c.route_key("/a//"), "/a")
+
+
 class Upper(unittest.TestCase):
     def test_bytes_that_are_not_text_are_not_capitals(self):
         for path in ("/%C3", "/x%FFa", "/%C3%A0"):
