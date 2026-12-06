@@ -27,7 +27,13 @@ import { Separator } from "@/shared/components/ui/separator";
 import { convertToWebP } from "@/shared/lib/image";
 import { uploadImageFile } from "@/shared/lib/upload-image";
 
-export default function AccountForm({ user }: { user: AuthUser }) {
+export default function AccountForm({
+  user,
+  children,
+}: {
+  user: AuthUser;
+  children?: React.ReactNode;
+}) {
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -160,6 +166,8 @@ export default function AccountForm({ user }: { user: AuthUser }) {
           </form>
         </CardContent>
       </Card>
+
+      {children}
     </div>
   );
 }
