@@ -88,10 +88,20 @@ describe("routing, log only, on the standalone build", () => {
       expect((await app.get(url)).status, url).toBe(400);
       expect((await off.get(url)).status, url).toBe(400);
     }
+    // The 400 says what is wrong and is never cached.
+    const bad = await app.get("/%E0%A4%A");
+    expect(bad.headers.get("cache-control")).toBe("no-store");
+    expect(bad.headers.get("content-type")).toContain("text/plain");
+    expect(await bad.text()).toContain("not valid percent-encoded");
     // Valid encodings still reach the router and the pages.
     const valid = await app.logged("/m%C3%A1y-cu");
     expect(valid[0]?.target).toBe("/may-moi");
     expect((await app.get("/m%C3%A1y-cu")).status).toBe(404);
+    // An encoded slash or percent sign decodes fine, so no route matches it: a plain 404.
+    for (const url of ["/khong-co%2Fnay/x", "/khong-co%252Fnay/x", "/khong%2Dco/x"]) {
+      expect((await app.get(url)).status, url).toBe(404);
+    }
+    // No page answers here without the real API, so only "not a 400" can be said.
     expect((await app.get("/san-pham/m%C3%A1y")).status).not.toBe(400);
   });
 
