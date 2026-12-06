@@ -39,6 +39,13 @@ describe("judge: a removed static page needs a redirect, a gone row or live cont
     expect(verdict.missing).toEqual(["/mat-roi"]);
   });
 
+  it("still checks a removed .xml, .txt, .json or .md path: those can be pages or route handlers", () => {
+    const gone = ["/sitemap.xml", "/llms.txt", "/api/x.json", "/a.md"];
+    const verdict = judge(gone, table());
+    expect(verdict.assets).toEqual([]);
+    expect(verdict.missing).toEqual(gone);
+  });
+
   it("does not block on a removed dynamic route: a table row cannot cover it", () => {
     const verdict = judge(["/api/x/[id]", "/mat-roi"], table());
     expect(verdict.dynamic).toEqual(["/api/x/[id]"]);
