@@ -83,6 +83,18 @@ describe("routing, log only, on the standalone build", () => {
     expect(app.running()).toBe(true);
   });
 
+  it("answers a path it cannot decode with a 400, router or not (elc-temp#80)", async () => {
+    for (const url of ["/%E0%A4%A", "/%zz", "/%E0%A4%A/x", "/san-pham/%E0%A4%A"]) {
+      expect((await app.get(url)).status, url).toBe(400);
+      expect((await off.get(url)).status, url).toBe(400);
+    }
+    // Valid encodings still reach the router and the pages.
+    const valid = await app.logged("/m%C3%A1y-cu");
+    expect(valid[0]?.target).toBe("/may-moi");
+    expect((await app.get("/m%C3%A1y-cu")).status).toBe(404);
+    expect((await app.get("/san-pham/m%C3%A1y")).status).not.toBe(400);
+  });
+
   it("writes one line for a Markdown request, although Proxy runs again after the rewrite", async () => {
     const lines = await app.logged("/cu.md");
     expect(lines.map((line) => line.target)).toEqual(["/moi.md"]);
