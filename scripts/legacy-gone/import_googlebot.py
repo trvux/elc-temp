@@ -424,7 +424,7 @@ def apply(env, out_dir, run):
         if sorted(result.accepted) != data["keys"]:
             now_keys, then = set(result.accepted), set(data["keys"])
             raise Stop(f"the list changed since the dry-run: {len(now_keys - then)} new, {len(then - now_keys)} gone; run --dry-run again")
-    except Stop as stop:
+    except (Stop, ValueError) as stop:
         print(f"STOP: {stop}")
         return 2
     keys, note = data["keys"], NOTE + run

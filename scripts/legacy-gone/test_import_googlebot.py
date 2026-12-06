@@ -628,7 +628,7 @@ class Verify(unittest.TestCase):
             code = g.verify(env, out, next(out.glob("*.json")).stem)
         self.assertEqual(code, 1)
         self.assertEqual(asked, ["/a", "/b", "/c"])
-        self.assertIn("/b 404", buf.getvalue())
+        self.assertIn("'/b' 404", buf.getvalue())
 
 
 if __name__ == "__main__":
