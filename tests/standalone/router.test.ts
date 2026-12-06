@@ -101,6 +101,11 @@ describe("routing, log only, on the standalone build", () => {
     for (const url of ["/khong-co%2Fnay/x", "/khong-co%252Fnay/x", "/khong%2Dco/x"]) {
       expect((await app.get(url)).status, url).toBe(404);
     }
+    // A NUL byte decodes fine, so it is no 400 here; it must still never be a 500 (nginx answers 400 first in production).
+    for (const url of ["/%00", "/%00.env.live", "/san-pham/a%00b"]) {
+      const { status } = await app.get(url);
+      expect(status, url).toBeLessThan(500);
+    }
     // No page answers here without the real API, so only "not a 400" can be said.
     expect((await app.get("/san-pham/m%C3%A1y")).status).not.toBe(400);
   });
