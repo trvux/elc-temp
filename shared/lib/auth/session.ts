@@ -23,7 +23,8 @@ export async function updateSession(request: NextRequest) {
   // /magic-link — see modules/auth), so there's no "public admin path"
   // allowlist to maintain here anymore: this gate only ever needs to guard
   // /admin/* itself.
-  if (!pathname.startsWith("/admin")) {
+  // `/admin` and what is under it, not every path that starts with those letters (`/admin-sdk.json`).
+  if (pathname !== "/admin" && !pathname.startsWith("/admin/")) {
     return NextResponse.next({ request });
   }
 
