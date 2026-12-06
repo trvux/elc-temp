@@ -289,3 +289,23 @@ describe("routing client: snapshot", () => {
     expect(warn).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("routing client: a rejected table while already failing", () => {
+  it("still says why, once for the same reason", async () => {
+    const warn = vi.fn();
+    const bad = 'event: table\ndata: {"version":"bad"}\n\n';
+    let healthy = true;
+    const api = await startApi((res) => stream(healthy ? frame("v1") : bad)(res));
+    const c = client(api.url, { warn });
+    await version(c, "v1");
+    healthy = false;
+    await api.down();
+    await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
+    await api.up();
+    await vi.waitFor(() => expect(api.requests()).toBeGreaterThan(5));
+    const reasons = warn.mock.calls.map(([message]) => message).filter((m) => m.includes("rejected"));
+    expect(reasons).toHaveLength(1);
+    expect(reasons[0]).toContain("missing or wrong");
+    expect(c.table()?.version).toBe("v1");
+  });
+});

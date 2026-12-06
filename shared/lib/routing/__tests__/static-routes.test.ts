@@ -47,13 +47,12 @@ describe("buildStaticRoutes", () => {
 describe("loadStaticRoutes", () => {
   const made: string[] = [];
   afterEach(() => made.splice(0).forEach((dir) => rmSync(dir, { recursive: true, force: true })));
-  const build = ({ manifest = true, publicDir = true } = {}) => {
+  const MANIFEST = '{"/(public)/page":"/","/(public)/du-an/page":"/du-an"}';
+  const build = ({ manifest = MANIFEST as string | null, publicDir = true } = {}) => {
     const root = mkdtempSync(path.join(tmpdir(), "elc-static-"));
     made.push(root);
     mkdirSync(path.join(root, ".next"));
-    if (manifest) {
-      writeFileSync(path.join(root, ".next/app-path-routes-manifest.json"), '{"/(public)/du-an/page":"/du-an"}');
-    }
+    if (manifest !== null) writeFileSync(path.join(root, ".next/app-path-routes-manifest.json"), manifest);
     if (publicDir) {
       mkdirSync(path.join(root, "public/brands"), { recursive: true });
       writeFileSync(path.join(root, "public/brands/lg.svg"), "x");
@@ -63,12 +62,16 @@ describe("loadStaticRoutes", () => {
 
   it("reads the build's manifest and public files", () => {
     const statics = loadStaticRoutes(build())!;
-    expect(statics.list).toEqual(["/brands/lg.svg", "/du-an"]);
+    expect(statics.list).toEqual(["/", "/brands/lg.svg", "/du-an"]);
     expect(statics.has("/brands")).toBe(false);
   });
 
+  it("is null when the manifest reads but does not even list the home page", () => {
+    for (const manifest of ["{}", "[]", '{"version":1}']) expect(loadStaticRoutes(build({ manifest })), manifest).toBeNull();
+  });
+
   it("is null when the manifest or the public folder cannot be read", () => {
-    expect(loadStaticRoutes(build({ manifest: false }))).toBeNull();
+    expect(loadStaticRoutes(build({ manifest: null }))).toBeNull();
     expect(loadStaticRoutes(build({ publicDir: false }))).toBeNull();
   });
 });

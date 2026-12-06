@@ -41,7 +41,9 @@ export function loadStaticRoutes(root: string, publicDir = path.join(root, "publ
     const files = readdirSync(publicDir, { recursive: true, encoding: "utf8" })
       .filter((name) => statSync(path.join(publicDir, name)).isFile())
       .map((name) => `/${name.split(path.sep).join("/")}`);
-    return buildStaticRoutes(Object.values(manifest), files);
+    const routes = Object.values(manifest);
+    // Every build has the home page: without it this is not the manifest we know.
+    return routes.includes("/") ? buildStaticRoutes(routes, files) : null;
   } catch {
     return null;
   }

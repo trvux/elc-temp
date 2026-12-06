@@ -33,6 +33,7 @@ export function startRoutingClient({
   let current: RoutingTable | null = null;
   let failing = false;
   let unsaved = false;
+  let rejected: string | null = null;
   let stopped = false;
   let disconnect = () => {};
 
@@ -101,7 +102,14 @@ export function startRoutingClient({
       const data = lines.filter((line) => line.startsWith("data:")).map((line) => line.slice(5));
       const json = data.join("\n");
       const error = accept(json);
-      if (error) return fail(`rejected table: ${error}`);
+      if (error) {
+        // Said even while already failing: after elc-go restarts is when a bad table shows up.
+        if (error !== rejected) warn(`routing table rejected (${error}); keeping the last table`);
+        rejected = error;
+        failing = true;
+        return fail("rejected table");
+      }
+      rejected = null;
       keep(json);
       clearTimeout(deadline);
       if (failing) warn(`routing table stream is back, version ${current?.version}`);

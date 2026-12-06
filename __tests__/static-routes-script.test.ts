@@ -17,20 +17,20 @@ beforeEach(() => {
   mkdirSync(path.join(root, ".next/standalone/.next"), { recursive: true });
   mkdirSync(path.join(root, "public"));
   writeFileSync(path.join(root, "public/key.txt"), "x");
-  build(["/du-an", "/form", "/san-pham/[slug]"]);
+  build(["/", "/du-an", "/form", "/san-pham/[slug]"]);
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 describe("scripts/static-routes", () => {
   it("lists the static pages of the build, one a line", () => {
-    expect(report(["list"], root)).toBe("/du-an\n/form\n/key.txt\n");
+    expect(report(["list"], root)).toBe("/\n/du-an\n/form\n/key.txt\n");
   });
 
   it("names only the pages the old list had and this build lost", () => {
     const old = path.join(root, "old.txt");
     writeFileSync(old, report(["list"], root));
     expect(report(["diff", old], root)).toBe("");
-    build(["/du-an", "/moi"]);
+    build(["/", "/du-an", "/moi"]);
     expect(report(["diff", old], root)).toBe("/form\n");
   });
 
