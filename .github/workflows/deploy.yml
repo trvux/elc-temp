@@ -56,6 +56,12 @@ jobs:
       - name: Test routing comparison
         run: python3 -m unittest scripts/routing-compare/test_compare.py
 
+      # Hai bước này quyết ROUTING, số instance và việc đụng timer nginx: hỏng thì không deploy.
+      - name: Test deploy scripts
+        run: |
+          python3 -m unittest scripts/deploy/test_write_ecosystem.py
+          python3 -m unittest scripts/nginx-live/test_install_live.py
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
@@ -109,6 +115,14 @@ jobs:
         run: |
           cp -r public .next/standalone/
           cp -r .next/static .next/standalone/.next/
+          # rsync đưa nó lên server để bước restart sinh ecosystem.config.js.
+          cp scripts/deploy/write-ecosystem.py .next/standalone/
+
+      # Biến sai thì dừng ở đây, trước khi rsync: server chưa bị đụng tới.
+      - name: Check ROUTING
+        env:
+          ROUTING: ${{ vars.ROUTING }}
+        run: python3 -I scripts/deploy/write-ecosystem.py --check
 
       - name: Deploy to VPS via Rsync
         run: |
@@ -125,19 +139,19 @@ jobs:
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
+          # Biến Actions `ROUTING` (off|on|enforce), không đặt thì `on`. Đổi chế độ: đổi biến rồi chạy lại deploy.
+          ROUTING: ${{ vars.ROUTING }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          envs: GOOGLE_SERVICE_ACCOUNT_JSON,NEXT_SERVER_ACTIONS_ENCRYPTION_KEY
+          envs: GOOGLE_SERVICE_ACCOUNT_JSON,NEXT_SERVER_ACTIONS_ENCRYPTION_KEY,ROUTING
           script: |
             cd /var/www/elc-tem
-            # Ghi runtime env vars vao ecosystem.config.js (nam trong thu muc project)
-            # instances:2 + exec_mode:cluster la dieu kien de "pm2 reload" dat duoc
-            # zero-downtime that su -- PM2 khoi dong worker moi, cho no listen xong
-            # roi moi tat worker cu, luon co it nhat 1 worker phuc vu request. Ca 2
-            # worker dung chung .next/cache tren dia (Next.js build-cache, khong
-            # phai data cache -- app da force-dynamic toan bo, khong con ISR/data cache).
+            # Ghi runtime env vars vao ecosystem.config.js (write-ecosystem.py, di kem ban build).
+            # Dung 1 instance, fork: dung nhu pm2 tren server dang chay. Cluster 2 de quyet
+            # rieng sau buoc 1.5, khi co so do tai. ROUTING lay tu bien Actions, luon nam
+            # trong file nen nhanh `pm2 delete && pm2 start` ben duoi cung giu no.
             # NEXT_SERVER_ACTIONS_ENCRYPTION_KEY phai giong het gia tri dung luc
             # build (xem buoc "Build project") -- key lech giua build va runtime
             # gay loi "Failed to find Server Action" y het nhu khong set gi ca.
@@ -145,9 +159,7 @@ jobs:
             chmod 600 .next/server/server-reference-manifest.json || exit 1
             # Ban luu bang dinh tuyen, ngoai thu muc rsync --delete.
             mkdir -p ~/.elc-routing && chmod 700 ~/.elc-routing
-            # File chua secret: khoa quyen truoc khi ghi.
-            touch ecosystem.config.js && chmod 600 ecosystem.config.js
-            python3 -c 'import os,json; cfg={"apps":[{"name":"elc-tem","script":"server.js","instances":2,"exec_mode":"cluster","listen_timeout":10000,"kill_timeout":5000,"env":{"PORT":"3000","HOSTNAME":"127.0.0.1","NODE_ENV":"production","GOOGLE_SERVICE_ACCOUNT_JSON":os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON",""),"GO_API_URL":"http://localhost:8090","ROUTING_SNAPSHOT":os.path.expanduser("~/.elc-routing/table.json"),"NEXT_SERVER_ACTIONS_ENCRYPTION_KEY":os.environ.get("NEXT_SERVER_ACTIONS_ENCRYPTION_KEY","")}}]}; open("ecosystem.config.js","w").write("module.exports = "+json.dumps(cfg)+";\n")'
+            python3 -I write-ecosystem.py || exit 1
             # Doi Go API san sang truoc khi start Next.js (chi can thiet cho lan
             # deploy dau tien / VPS moi khoi dong lai tu dau, khi chua co PM2 process
             # nao dang chay ca)
@@ -160,12 +172,9 @@ jobs:
               echo "  attempt $i/30..."
               sleep 2
             done
-            # Deploy dau tien (chua co process) thi start; cac lan sau dung reload
-            # de rolling-restart tung worker mot -- khong bao gio ca 2 worker cung
-            # down cung luc (zero-downtime that su, khong chi la restart nhanh).
-            # Rieng lan chuyen tu fork-mode (cu) sang cluster-mode (moi) thi reload
-            # co the khong ap dung duoc thay doi exec_mode -- fallback delete+start
-            # cho DUY NHAT lan chuyen doi nay, cac lan sau se luon reload duoc.
+            # Deploy dau tien (chua co process) thi start; cac lan sau dung reload.
+            # Fork 1 instance: reload la restart, co khoang 1 giay 502 (elc-temp#18).
+            # Reload loi thi delete+start tu chinh file vua ghi, nen van mang ROUTING.
             if pm2 describe elc-tem > /dev/null 2>&1; then
               pm2 reload ecosystem.config.js --update-env || (pm2 delete elc-tem && pm2 start ecosystem.config.js)
             else

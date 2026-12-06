@@ -96,15 +96,17 @@ nginx vẫn là bên quyết redirect và 410; router của Next hiện chỉ gh
 | `ROUTING` | Router làm gì |
 |---|---|
 | `off` | không làm gì, không mở kết nối |
+| `on` | chỉ ghi log quyết định (server đang chạy chế độ này) |
 | `enforce` | trả 308, 410, 404 dò quét và chặn `/agent-md/*` gọi từ ngoài. **Chưa đặt trên server trước bước 1.5** |
-| không đặt, hoặc giá trị khác (server đang là `on`) | chỉ ghi log quyết định |
+
+Chế độ nằm ở **biến Actions `ROUTING`** của repo (`off`, `on` hoặc `enforce`; giá trị khác thì deploy dừng trước `rsync`). Không đặt biến thì deploy ghi `on`, đúng trạng thái hiện tại; deploy không bao giờ tự bật `enforce`. Mỗi lần deploy ghi lại `ecosystem.config.js` từ biến này (`scripts/deploy/write-ecosystem.py`), kể cả nhánh `pm2 delete && pm2 start` khi reload lỗi, nên deploy không đổi chế độ mà không ai đặt. Cũng từ file đó: một tiến trình, fork, như server đang chạy (cluster 2 quyết riêng sau 1.5).
 
 Bảng nhận được lưu ở `~/.elc-routing/table.json` của user deploy (env `ROUTING_SNAPSHOT`), để Next khởi động lại khi API chết vẫn có bảng. Muốn bỏ bản lưu: xoá file rồi `pm2 reload`; API còn sống thì file được ghi lại ngay.
 
 Nếu router gây lỗi:
 
-- **Tắt ngay trên server:** `cd /var/www/elc-tem`, thêm `"ROUTING": "off"` vào `env` trong `ecosystem.config.js` (file chứa secret, đừng in ra), rồi `pm2 reload ecosystem.config.js --update-env && pm2 save` (`save` để reboot không mất; file dump chứa secret, giữ quyền `600`). Kiểm: `ss -tnp state established '( dport = :8090 )' | grep next-server` không còn dòng nào khi server rảnh.
-- **Bật lại:** đặt `"ROUTING": "on"`, reload và `pm2 save`. Xoá dòng là **không đủ**: pm2 giữ biến cũ khi reload từ file không có nó, nên deploy (ghi lại file rồi reload) không tự bật lại. Chỉ khi reload lỗi, deploy mới `pm2 delete` rồi `start`, lúc đó biến mất.
+- **Tắt, bật, đổi chế độ (cách chính, không cần PR):** `gh variable set ROUTING --body off -R trvux/elc-temp` (hoặc `on`, `enforce`), rồi chạy lại deploy: Actions, Deploy to VPS, Run workflow trên `main`. Chạy lại là build, `rsync` và reload (khoảng 1 giây 502). Kiểm: `ss -tnp state established '( dport = :8090 )' | grep next-server` không còn dòng nào khi `off` và server rảnh.
+- **Tắt ngay trên server, không đợi build:** `cd /var/www/elc-tem`, sửa `"ROUTING"` trong `env` của `ecosystem.config.js` (file chứa secret, đừng in ra), rồi `pm2 reload ecosystem.config.js --update-env && pm2 save` (`save` để reboot không mất; file dump chứa secret, giữ quyền `600`). **Lần deploy kế tiếp ghi đè** bằng giá trị của biến Actions: đặt biến cho khớp, không thì router đổi chế độ lúc deploy.
 - **Quay lại hẳn:** revert PR của router. Matcher của Proxy vẫn chạy khi tắt, nên lỗi do matcher chỉ hết khi revert.
 
 Đã thử trên production 2026-12-06: tắt, bật qua reload, và reload từ file không có `ROUTING` (biến vẫn còn). Mỗi lần reload (pm2 chạy một tiến trình, elc-temp#18) có khoảng 1 giây trả 502, bật hay tắt router đều vậy.
@@ -118,7 +120,7 @@ Nếu router gây lỗi:
 | Giao diện admin | `modules/redirect/`, `app/(admin)/admin/(dashboard)/redirects/` |
 | Sinh map nginx | `scripts/nginx-live/live.py` (`--redirects-out`), test: `python3 -m unittest scripts/nginx-live/test_live.py` |
 | Nhập file cũ vào DB (đã chạy một lần) | `scripts/nginx-live/import_legacy_redirects.py` |
-| Đưa `live.py` lên server | tự động khi deploy (`scripts/nginx-live/install-live.sh`, bản trước giữ ở `live.py.prev`) |
+| Đưa `live.py` lên server | tự động khi deploy (`scripts/nginx-live/install-live.sh`, bản trước giữ ở `live.py.prev`). Timer `elc-nginx-live.timer` đã tắt hoặc mask thì deploy chỉ đặt file, không chạy service |
 | Cài timer | `deploy/nginx/install-timer.sh` |
 
 Repo không còn nguồn chuyển hướng nào khác: `next.config.ts` và `shared/proxy.ts` không chuyển hướng. Chạy local (không có nginx) thì URL cũ không được chuyển.

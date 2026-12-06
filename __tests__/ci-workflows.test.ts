@@ -77,7 +77,9 @@ describe("static pages a pull request removes", () => {
 describe("the saved routing table", () => {
   it("lives in the deploy user's home, expanded before pm2 reads it", () => {
     const deploy = read("deploy.yml");
-    expect(deploy).toContain('"ROUTING_SNAPSHOT":os.path.expanduser("~/.elc-routing/table.json")');
+    const ecosystem = readFileSync(path.resolve(__dirname, "../scripts/deploy/write-ecosystem.py"), "utf8");
+    expect(ecosystem).toContain('"ROUTING_SNAPSHOT": os.path.join(home, ".elc-routing/table.json")');
+    expect(ecosystem).toContain("os.path.expanduser");
     expect(deploy).toContain("mkdir -p ~/.elc-routing && chmod 700 ~/.elc-routing");
   });
 });

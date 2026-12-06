@@ -40,7 +40,7 @@ Không ghi chi tiết vào issue hay PR. Làm theo [SECURITY.md](SECURITY.md).
 
 ## Code
 
-- Router chỉ ghi log (bước 0.2): Next lấy bảng redirect từ `GO_API_URL/routing-stream`. Tắt bằng `ROUTING=off`.
+- Router chỉ ghi log (bước 0.2): Next lấy bảng redirect từ `GO_API_URL/routing-stream`. Chế độ (`off`, `on`, `enforce`) là biến Actions `ROUTING`, deploy ghi vào server; cách đổi ở `docs/redirects.md`.
 
 - Viết thẳng: ít tầng, không thêm abstraction khi chỉ có một chỗ dùng.
 - Comment giải thích *vì sao*, không kể lại code hay lịch sử sửa.
