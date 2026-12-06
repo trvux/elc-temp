@@ -10,6 +10,11 @@ on:
       - "docs/**"
   # Lối thoát khi bị chốt chặn: chạy tay thì không kiểm PR. Xem CONTRIBUTING.md.
   workflow_dispatch:
+    inputs:
+      skip_gate:
+        description: "Bỏ qua cổng trang tĩnh (chỉ khi cổng báo không đọc được bảng và đã tự kiểm tay không mất trang nào)"
+        type: boolean
+        default: false
 
 # Hai lần deploy sát nhau chạy lần lượt, khỏi giẫm file của nhau trên server.
 concurrency:
@@ -46,6 +51,10 @@ jobs:
   deploy:
     needs: verify
     runs-on: ubuntu-latest
+    # actions: read, để cổng tải danh sách trang tĩnh của lần deploy thành công trước.
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v7
 
@@ -124,11 +133,30 @@ jobs:
           ROUTING: ${{ vars.ROUTING }}
         run: python3 -I scripts/deploy/write-ecosystem.py --check
 
+      # Khoá SSH dùng cho cổng, rsync, và bước live.py. Mọi bước dùng khoá cùng nằm sau bước này.
+      - name: Set up SSH key
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_rsa
+
+      # Trang tĩnh bị mất mà bảng `urls` chưa có redirect, gone hay nội dung sống cho đường dẫn đó thì
+      # dừng ở đây, trước rsync. Chỉ đọc bảng qua phiên SSH, không thêm secret. Xem scripts/deploy/gate.sh.
+      - name: Gate on removed static pages
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_gate) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SSH_TARGET: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+        run: bash scripts/deploy/gate.sh
+
+      - name: Record a skipped gate
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_gate }}
+        run: echo "::warning::Bỏ qua cổng trang tĩnh (skip_gate). Người chạy $GITHUB_ACTOR."
+
       - name: Deploy to VPS via Rsync
         run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
           # App khong con dung "use cache"/ISR nua (moi trang la force-dynamic) nen
           # .next/cache khong con chua data that -- exclude nay chi con y nghia
           # giu build-cache cua Next.js tren VPS, khong anh huong tinh dung dan.
@@ -185,7 +213,7 @@ jobs:
             chmod 700 ~/.pm2 && chmod 600 ~/.pm2/dump.pm2*
 
       # Sau khi app đã restart: route mới trong live.py chỉ mở khi app đã có nó.
-      # Khoá SSH đã được ghi ở bước rsync.
+      # Khoá SSH đã được ghi ở bước "Set up SSH key".
       - name: Update live.py on VPS
         run: |
           target=${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}

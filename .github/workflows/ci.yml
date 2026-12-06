@@ -43,22 +43,16 @@ jobs:
           GO_API_URL: http://localhost:8090
       - run: bun run test:standalone
 
-      # Only says which static pages this pull request removes; deploy does not stop on it yet.
+      # Same rule as the deploy gate, as a report: it never blocks. A pull request does not get the deploy
+      # SSH key (it runs the PR's own code), so the routing table is not read here; the deploy gate reads it.
       - name: Static pages removed compared with main
         if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          run=$(gh run list -R "$GITHUB_REPOSITORY" --workflow deploy.yml --branch main \
-            --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-          if [ -z "$run" ] || ! gh run download "$run" -R "$GITHUB_REPOSITORY" -n static-routes -D /tmp/main-routes; then
-            echo "No page list from main's last deploy: nothing to compare with." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          removed=$(bun scripts/static-routes.ts diff /tmp/main-routes/static-routes.txt)
           {
             echo "### Static pages removed compared with main"
-            echo "${removed:-none}"
+            bash scripts/deploy/gate.sh --report 2>&1
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - run: bunx tsc --noEmit
       # Non-blocking on purpose: the current codebase has ~36 pre-existing
