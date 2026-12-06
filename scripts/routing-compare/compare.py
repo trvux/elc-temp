@@ -233,6 +233,8 @@ def judge(path, nginx, router, next_resp, facts, stored):
     if status == 410:
         if next_status == 404 and has_upper(path):
             return "uppercase"
+        if "//" in path.split("?")[0] and 300 <= next_status < 400:
+            return "double_slash"  # Next squeezes repeated slashes with a 308 before the router sees the path
         if path.endswith("/") and path != "/" and next_status != 404:
             return "slash_variant"
         if (key in facts.static or base in facts.static) and next_status != 404:

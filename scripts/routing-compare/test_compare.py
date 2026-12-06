@@ -145,6 +145,13 @@ class Judge(unittest.TestCase):
             self.assertEqual(judged(path, NONE, nxt=nxt), "unexplained", path)
         self.assertEqual(judged("/la", NONE, nxt=OK200), "unexplained")
 
+    def test_next_squeezes_repeated_slashes_before_the_router_sees_the_path(self):
+        self.assertEqual(judged("//wp-includes/l10n/", NONE, nxt=(308, "/wp-includes/l10n/")), "double_slash")
+        self.assertEqual(judged("//2018/x.xml", NONE, nxt=(308, "/2018/x.xml")), "double_slash")
+        self.assertEqual(judged("/a/b.jpg%20w,%20https://x.vn/c.jpg", NONE, nxt=(308, "/a/b.jpg%20w,%20https:/x.vn/c.jpg")), "double_slash")
+        # a double slash that Next does not redirect is nothing special
+        self.assertEqual(judged("//la", NONE, nxt=(404, None)), "no_row")
+
     def test_code_routes_win_over_the_old_allowlist(self):
         self.assertEqual(judged("/file.svg", NONE, nxt=OK200), "static_route")
         self.assertEqual(judged("/san-pham/", NONE, nxt=OK200), "slash_variant")
