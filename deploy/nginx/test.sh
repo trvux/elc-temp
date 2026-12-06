@@ -15,7 +15,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 NAME=elc-nginx-test-$$
 WORK=$(mktemp -d)
 D=dienmayelc.com.vn
-trap 'docker rm -f "$NAME" >/dev/null 2>&1; rm -rf "$WORK"' EXIT
+# $WORK/le có file của root (tạo trong container): xoá bằng container rồi mới rm thường.
+trap 'docker rm -f "$NAME" >/dev/null 2>&1; docker run --rm -v "$WORK:/w" "$IMAGE" sh -c "rm -rf /w/*" >/dev/null 2>&1; rm -rf "$WORK"' EXIT
 
 case $MODE in
 after) CONF=("$HERE/after/conf.d/elc-normalize.conf"); SITE=$HERE/after/sites-enabled/$D ;;
@@ -59,12 +60,15 @@ S=https://$D:$HTTPS_PORT; W=https://www.$D:$HTTPS_PORT; P=http://$D:$HTTP_PORT; 
 A=https://$D
 
 if [ "$MODE" = limit ]; then
-  echo "== dự phòng tải: limit_req theo IP, /_next/ miễn"
+  echo "== dự phòng tải: limit_req theo IP, /_next/ /images/ /logo/ /brands/ /fonts/ miễn"
   req "$S/x"; ck "một request thường qua" "200" "$CODE"
   burst() { seq 80 | xargs -P 20 -I{} curl -sk -o /dev/null -w '%{http_code}\n' "${R[@]}" "$S$1{}" | sort | uniq -c | tr -s ' ' | tr '\n' ';'; }
   r=$(burst /p); case $r in *" 429"*) ok "80 request dồn dập: có 429 ($r)" ;; *) bad "80 request dồn dập" "có 429" "$r" ;; esac
   sleep 4
-  r=$(burst /_next/static/a); case $r in *" 429"*) bad "/_next/ không bị đếm" "không có 429" "$r" ;; *) ok "80 request dồn dập vào /_next/: không 429 ($r)" ;; esac
+  for pre in /_next/static/a /images/a /logo/a /brands/a /fonts/a; do
+    r=$(burst $pre); case $r in *" 429"*) bad "$pre không bị đếm" "không có 429" "$r" ;; *) ok "80 request dồn dập vào $pre: không 429 ($r)" ;; esac
+    sleep 4
+  done
   req -H 'CF-Connecting-IP: 203.0.113.50' "$S/x"; ck "IP khác (qua realip) không bị chung hạn mức" "200" "$CODE"
   [ "$FAIL" = 0 ] && echo "TẤT CẢ ĐẠT ($PASS)" || { echo "$FAIL LỆCH / $((PASS+FAIL))"; exit 1; }
   exit 0
