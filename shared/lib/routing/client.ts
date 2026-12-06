@@ -50,8 +50,9 @@ export function startRoutingClient({
       const lines = block.split(/\r?\n/);
       if (!lines.includes("event: table")) return;
       const data = lines.filter((line) => line.startsWith("data:")).map((line) => line.slice(5));
-      const table = parseTable(data.join("\n"));
-      if (!table) return fail("malformed table");
+      const parsed = parseTable(data.join("\n"));
+      if ("error" in parsed) return fail(`rejected table: ${parsed.error}`);
+      const { table } = parsed;
       current = table;
       clearTimeout(deadline);
       if (failing) warn(`routing table stream is back, version ${table.version}`);

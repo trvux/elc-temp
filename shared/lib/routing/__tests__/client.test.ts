@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { startRoutingClient, type RoutingClient } from "../client";
 
 const frame = (version: string, from = "/a", to = "/b") =>
-  `event: table\ndata: ${JSON.stringify({ version, redirects: [{ from, to }] })}\n\n`;
+  `event: table\ndata: ${JSON.stringify({ version, redirects: [{ from, to }], live: [], gone: [] })}\n\n`;
 
 type Api = {
   url: string;

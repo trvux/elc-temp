@@ -2,13 +2,18 @@
 import { describe, expect, it } from "vitest";
 import { matchRedirect, parseTable, routeKey, type RoutingTable } from "../table";
 
-const table = (...rows: [string, string][]): RoutingTable => {
-  const parsed = parseTable(
-    JSON.stringify({ version: "v1", redirects: rows.map(([from, to]) => ({ from, to })) }),
-  );
-  if (!parsed) throw new Error("bad test table");
-  return parsed;
+type Rows = { redirects?: [string, string][]; live?: string[]; gone?: string[] };
+
+const json = ({ redirects = [], live = [], gone = [] }: Rows) =>
+  JSON.stringify({ version: "v1", redirects: redirects.map(([from, to]) => ({ from, to })), live, gone });
+
+const parsed = (rows: Rows) => {
+  const result = parseTable(json(rows));
+  if ("error" in result) throw new Error(result.error);
+  return result;
 };
+
+const table = (...redirects: [string, string][]): RoutingTable => parsed({ redirects }).table;
 
 describe("routeKey", () => {
   it("gives every encoding of a path one key", () => {
@@ -38,27 +43,75 @@ describe("routeKey", () => {
 });
 
 describe("parseTable", () => {
-  it("rejects anything that is not a routing table", () => {
-    for (const bad of [
-      "not json",
-      '"x"',
-      "null",
-      "{}",
-      '{"version":1,"redirects":[]}',
-      '{"version":"v"}',
-      '{"version":"v","redirects":[{"from":"/a"}]}',
-      '{"version":"v","redirects":[null]}',
-    ]) {
-      expect(parseTable(bad), bad).toBeNull();
+  const full = { version: "v", redirects: [], live: [], gone: [] };
+
+  it("rejects broken JSON", () => {
+    for (const bad of ["not json", "{", '"x"', "null"]) expect(parseTable(bad), bad).toHaveProperty("error");
+  });
+
+  it("rejects a table missing version, redirects, live or gone", () => {
+    for (const field of ["version", "redirects", "live", "gone"]) {
+      expect(parseTable(JSON.stringify({ ...full, [field]: undefined })), field).toHaveProperty("error");
+    }
+    expect(parseTable(JSON.stringify({ ...full, version: 1 }))).toHaveProperty("error");
+  });
+
+  it("rejects a row of the wrong type", () => {
+    for (const bad of [{ live: [1] }, { gone: [null] }, { redirects: [{ from: "/a" }] }, { redirects: [null] }]) {
+      expect(parseTable(JSON.stringify({ ...full, ...bad })), JSON.stringify(bad)).toHaveProperty("error");
     }
   });
 
   it("accepts an empty table", () => {
-    expect(parseTable('{"version":"v","redirects":[]}')?.redirects.size).toBe(0);
+    expect(parsed({}).table.redirects.size).toBe(0);
   });
 
-  it("keeps the first of two rows with one key", () => {
-    expect(table(["/á", "/first"], ["/á", "/second"]).redirects.get("/á")).toBe("/first");
+  it("rejects one redirect key with two targets", () => {
+    const result = parseTable(json({ redirects: [["/\u00e1", "/b"], ["/a\u0301", "/c"]] }));
+    expect(result).toHaveProperty("error");
+    expect((result as { error: string }).error).toContain("/\u00e1");
+  });
+
+  it("accepts one when two spellings share a target", () => {
+    const { table, conflicts } = parsed({
+      redirects: [["/\u00e1", "/m\u00e1y?k=1"], ["/a\u0301", "/m%C3%A1y/?k=1"]],
+    });
+    expect(table.redirects.size).toBe(1);
+    expect(conflicts).toEqual([]);
+  });
+
+  it("compares external targets as written", () => {
+    expect(parseTable(json({ redirects: [["/a", "https://x.vn/p"], ["/a/", "https://x.vn/p/"]] }))).toHaveProperty(
+      "error",
+    );
+  });
+
+  it("accepts a key listed twice in live or in gone", () => {
+    const { table, conflicts } = parsed({ live: ["/\u00e1", "/a\u0301"], gone: ["/g", "/g/"] });
+    expect([...table.live]).toEqual(["/\u00e1"]);
+    expect([...table.gone]).toEqual(["/g"]);
+    expect(conflicts).toEqual([]);
+  });
+
+  it("lets live beat redirect beat gone, and reports the key", () => {
+    const { table, conflicts } = parsed({
+      live: ["/lr", "/lg"],
+      redirects: [["/lr", "/x"], ["/rg", "/x"]],
+      gone: ["/lg", "/rg"],
+    });
+    expect([...table.live].sort()).toEqual(["/lg", "/lr"]);
+    expect([...table.redirects.keys()]).toEqual(["/rg"]);
+    expect(table.gone.size).toBe(0);
+    expect(conflicts.sort()).toEqual(["/lg", "/lr", "/rg"]);
+  });
+
+  it("ignores the redirects of a live key even when their targets differ", () => {
+    expect(parsed({ live: ["/a"], redirects: [["/a", "/b"], ["/a/", "/c"]] }).conflicts).toEqual(["/a"]);
+  });
+
+  it("keeps case", () => {
+    const { table } = parsed({ live: ["/A"], gone: ["/a"] });
+    expect([table.live.has("/A"), table.gone.has("/a")]).toEqual([true, true]);
   });
 });
 

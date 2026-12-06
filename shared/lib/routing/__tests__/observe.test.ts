@@ -8,7 +8,8 @@ vi.mock("../client", () => ({ startRoutingClient: (o: unknown) => startRoutingCl
 
 import { observeRoute } from "../observe";
 
-const table = parseTable('{"version":"v1","redirects":[{"from":"/cu","to":"/moi"}]}');
+const parsed = parseTable('{"version":"v1","redirects":[{"from":"/cu","to":"/moi"}],"live":[],"gone":[]}');
+const table = "table" in parsed ? parsed.table : null;
 const request = (path: string) => new NextRequest(`http://localhost${path}`);
 let log: ReturnType<typeof vi.spyOn>;
 
