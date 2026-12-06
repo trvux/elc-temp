@@ -34,7 +34,7 @@ async function call<T>(
   method: "GET" | "POST" | "DELETE",
   path: string,
   timeoutMs: number,
-  parse: (body: unknown) => T,
+  parse: (body: unknown) => T | null,
 ): Promise<ZaloResult<T>> {
   const base = process.env.GO_API_URL;
   if (!base) {
@@ -53,7 +53,12 @@ async function call<T>(
       return { data: null, error: messageFor(res.status), status: res.status };
     }
     const body = res.status === 204 ? null : await res.json();
-    return { data: parse(body), error: null, status: res.status };
+    const data = parse(body);
+    if (data === null) {
+      console.warn(`[zalo] ${method} ${path}: unexpected answer`);
+      return { data: null, error: "Máy chủ trả về dữ liệu không hợp lệ, hãy thử lại sau.", status: 502 };
+    }
+    return { data, error: null, status: res.status };
   } catch (error) {
     console.warn(`[zalo] ${method} ${path} failed:`, error instanceof Error ? error.name : "unknown");
     return { data: null, error: "Không kết nối được máy chủ, hãy thử lại sau.", status: 0 };
@@ -67,8 +72,10 @@ function parseStatus(body: unknown): ZaloLinkStatus {
 
 export async function createZaloLinkCodeAction(): Promise<ZaloResult<ZaloLinkCode>> {
   return call("POST", "/admin/zalo/link", DEFAULT_TIMEOUT_MS, (body) => {
-    const b = body as { code: string; expires_at: string; bot_url?: string };
-    return { code: b.code, expiresAt: b.expires_at, botUrl: b.bot_url ?? null };
+    const b = (body ?? {}) as { code?: unknown; expires_at?: unknown; bot_url?: unknown };
+    const expiresInMs = typeof b.expires_at === "string" ? Date.parse(b.expires_at) - Date.now() : NaN;
+    if (typeof b.code !== "string" || b.code === "" || !Number.isFinite(expiresInMs)) return null;
+    return { code: b.code, expiresInMs, botUrl: typeof b.bot_url === "string" ? b.bot_url : null };
   });
 }
 

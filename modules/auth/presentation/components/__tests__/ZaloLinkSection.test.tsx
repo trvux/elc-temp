@@ -20,7 +20,7 @@ const unlinked: ZaloResult<ZaloLinkStatus> = { data: { linked: false, displayNam
 const linked: ZaloResult<ZaloLinkStatus> = { data: { linked: true, displayName: "Vũ" }, error: null, status: 200 };
 const fail = (status: number, error: string) => ({ data: null, error, status });
 const codeOk = (botUrl: string | null = "https://zalo.me/elcbot") => ({
-  data: { code: "ELC-ABCD1234", expiresAt: "2026-12-07T10:10:00Z", botUrl },
+  data: { code: "ELC-ABCD1234", expiresInMs: 600_000, botUrl },
   error: null,
   status: 200,
 });
@@ -96,10 +96,39 @@ describe("before any click", () => {
     expect(button("Lấy mã")).toBeUndefined();
   });
 
-  it("shows another load error but still lets the admin try", async () => {
+  it("does not say 'not linked' when the status could not be read, and lets the admin retry", async () => {
     await render({ initialStatus: fail(0, "Không kết nối được máy chủ") });
     expect(text()).toContain("Không kết nối được máy chủ");
+    expect(text()).toContain("Không biết");
+    expect(text()).not.toContain("Chưa gắn Zalo");
+    expect(button("Lấy mã")).toBeUndefined();
+    actions.getZaloLinkStatusAction.mockResolvedValue(linked);
+    await click("Thử lại");
+    expect(actions.getZaloLinkStatusAction).toHaveBeenCalledTimes(1);
+    expect(text()).toContain("Đã gắn với Zalo: Vũ");
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it.each([401, 500, 502])("treats a failed first read (%i) as unknown too", async (status) => {
+    await render({ initialStatus: fail(status, "lỗi") });
+    expect(text()).not.toContain("Chưa gắn Zalo");
+    expect(button("Thử lại")).toBeDefined();
+  });
+
+  it("goes to 'not linked' when a retry finds no link", async () => {
+    await render({ initialStatus: fail(500, "lỗi") });
+    actions.getZaloLinkStatusAction.mockResolvedValue(unlinked);
+    await click("Thử lại");
+    expect(text()).toContain("Chưa gắn Zalo");
     expect(button("Lấy mã")).toBeDefined();
+  });
+
+  it("keeps the error and the retry button when the retry fails", async () => {
+    await render({ initialStatus: fail(500, "lỗi một") });
+    actions.getZaloLinkStatusAction.mockResolvedValue(fail(502, "Zalo đang báo lỗi"));
+    await click("Thử lại");
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain("Zalo đang báo lỗi");
+    expect(button("Thử lại")).toBeDefined();
   });
 });
 
@@ -112,6 +141,7 @@ describe("getting a code", () => {
     expect(text()).toContain("10:00");
     const link = container.querySelector("a") as HTMLAnchorElement;
     expect(link.href).toBe("https://zalo.me/elcbot");
+    expect(text()).not.toContain("Mở bot Zalo: Mở bot Zalo");
     expect(link.rel).toContain("noopener");
     expect(link.target).toBe("_blank");
   });
@@ -130,6 +160,24 @@ describe("getting a code", () => {
     expect(text()).toContain("Mã đã hết hạn");
     expect(button("Kiểm tra")?.disabled).toBe(true);
     expect(button("Lấy mã mới")).toBeDefined();
+  });
+
+  it("counts from when the code arrived, not from the server's clock", async () => {
+    // Go says the code lives 10 min; this machine's clock being off must not change that.
+    actions.createZaloLinkCodeAction.mockResolvedValue(codeOk());
+    await render();
+    await click("Lấy mã");
+    expect(text()).toContain("10:00");
+  });
+
+  it("stops the timer once the code expired", async () => {
+    actions.createZaloLinkCodeAction.mockResolvedValue(codeOk());
+    await render();
+    await click("Lấy mã");
+    await act(async () => {
+      vi.advanceTimersByTime(11 * 60_000);
+    });
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("does not make a link out of a bot_url that is not a zalo.me address", async () => {
@@ -234,6 +282,7 @@ describe("checking", () => {
 describe("cancelling", () => {
   it("voids a waiting code and goes back to the start", async () => {
     actions.createZaloLinkCodeAction.mockResolvedValue(codeOk());
+    actions.getZaloLinkStatusAction.mockResolvedValue(unlinked);
     actions.unlinkZaloAction.mockResolvedValue(unlinked);
     await render();
     await click("Lấy mã");
@@ -241,6 +290,29 @@ describe("cancelling", () => {
     expect(actions.unlinkZaloAction).toHaveBeenCalledTimes(1);
     expect(text()).not.toContain("ELC-ABCD1234");
     expect(button("Lấy mã")).toBeDefined();
+  });
+
+  it("two tabs: if the link already exists, cancelling the code must not remove it", async () => {
+    // This tab still says "not linked"; another tab linked the admin in the meantime.
+    actions.createZaloLinkCodeAction.mockResolvedValue(codeOk());
+    actions.getZaloLinkStatusAction.mockResolvedValue(linked);
+    await render();
+    await click("Lấy mã");
+    await click("Huỷ");
+    expect(actions.unlinkZaloAction).not.toHaveBeenCalled();
+    expect(text()).toContain("Đã gắn với Zalo: Vũ");
+    expect(text()).not.toContain("ELC-ABCD1234");
+  });
+
+  it("does not remove anything when it cannot tell whether a link exists", async () => {
+    actions.createZaloLinkCodeAction.mockResolvedValue(codeOk());
+    actions.getZaloLinkStatusAction.mockResolvedValue(fail(502, "Zalo đang báo lỗi"));
+    await render();
+    await click("Lấy mã");
+    await click("Huỷ");
+    expect(actions.unlinkZaloAction).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain("Zalo đang báo lỗi");
+    expect(text()).toContain("ELC-ABCD1234");
   });
 
   it("removes an existing link", async () => {

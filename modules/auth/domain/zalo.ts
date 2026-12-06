@@ -3,7 +3,8 @@
 // storage, or log line.
 export interface ZaloLinkCode {
   code: string;
-  expiresAt: string;
+  /** Time the code has left when Go answered; count down from receipt, not from a clock. */
+  expiresInMs: number;
   /** Link that opens the bot; null when Go has no ZALO_BOT_USERNAME. */
   botUrl: string | null;
 }

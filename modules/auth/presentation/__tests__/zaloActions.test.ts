@@ -24,6 +24,7 @@ beforeEach(() => {
   vi.stubEnv("GO_API_URL", "http://go.test");
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
@@ -31,12 +32,14 @@ afterEach(() => {
 
 describe("createZaloLinkCodeAction", () => {
   it("POSTs /admin/zalo/link with the user's token and maps the JSON", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-07T10:00:00Z") });
     fetchMock.mockResolvedValue(
       json(200, { code: "ELC-ABCD1234", expires_at: "2026-12-07T10:10:00Z", bot_url: "https://zalo.me/elcbot" }),
     );
     const res = await createZaloLinkCodeAction();
     expect(res).toEqual({
-      data: { code: "ELC-ABCD1234", expiresAt: "2026-12-07T10:10:00Z", botUrl: "https://zalo.me/elcbot" },
+      // How long the code lives, so the page counts down by its own clock, not by a skewed one.
+      data: { code: "ELC-ABCD1234", expiresInMs: 600_000, botUrl: "https://zalo.me/elcbot" },
       error: null,
       status: 200,
     });
@@ -51,6 +54,17 @@ describe("createZaloLinkCodeAction", () => {
     fetchMock.mockResolvedValue(json(200, { code: "ELC-ABCD1234", expires_at: "2026-12-07T10:10:00Z" }));
     const res = await createZaloLinkCodeAction();
     expect(res.data?.botUrl).toBeNull();
+  });
+
+  it.each([
+    ["no code", { expires_at: "2026-12-07T10:10:00Z" }],
+    ["a code that is not text", { code: 12345, expires_at: "2026-12-07T10:10:00Z" }],
+    ["no usable expiry", { code: "ELC-ABCD1234", expires_at: "later" }],
+  ])("refuses an answer with %s instead of showing garbage", async (_name, body) => {
+    fetchMock.mockResolvedValue(json(200, body));
+    const res = await createZaloLinkCodeAction();
+    expect(res.data).toBeNull();
+    expect(res.error).toContain("không hợp lệ");
   });
 
   it("never writes the code to the log", async () => {

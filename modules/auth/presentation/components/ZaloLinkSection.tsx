@@ -22,6 +22,7 @@ import {
 import {
   checkZaloLinkAction,
   createZaloLinkCodeAction,
+  getZaloLinkStatusAction,
   unlinkZaloAction,
 } from "../zaloActions";
 
@@ -36,7 +37,7 @@ function formatRemaining(ms: number): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
-type Busy = "code" | "check" | "unlink" | null;
+type Busy = "code" | "check" | "unlink" | "retry" | null;
 
 /**
  * "Nhận cảnh báo Zalo" on the account page. The code lives in this component's
@@ -56,19 +57,24 @@ export default function ZaloLinkSection({
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(initialStatus.error);
   const [notice, setNotice] = useState<string | null>(null);
+  // The code's last moment on this machine's clock: when it arrived plus what Go said it has left.
+  const [deadline, setDeadline] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
   // 503 means elc-go has no Zalo bot configured: nothing here can work.
   const [configured, setConfigured] = useState(initialStatus.status !== 503);
 
-  const expiresAt = code ? new Date(code.expiresAt).getTime() : null;
-  const remaining = expiresAt === null ? null : expiresAt - now;
+  const remaining = deadline === null ? null : deadline - now;
   const expired = remaining !== null && remaining <= 0;
 
   useEffect(() => {
-    if (expiresAt === null || expiresAt <= Date.now()) return;
-    const id = setInterval(() => setNow(Date.now()), 1000);
+    if (deadline === null || deadline <= Date.now()) return;
+    const id = setInterval(() => {
+      const t = Date.now();
+      setNow(t);
+      if (t >= deadline) clearInterval(id);
+    }, 1000);
     return () => clearInterval(id);
-  }, [expiresAt]);
+  }, [deadline]);
 
   if (!canReceiveZaloAlerts(role)) return null;
 
@@ -84,7 +90,9 @@ export default function ZaloLinkSection({
     const res = await createZaloLinkCodeAction();
     setBusy(null);
     if (res.error !== null) return fail(res);
-    setNow(Date.now());
+    const t = Date.now();
+    setNow(t);
+    setDeadline(t + res.data.expiresInMs);
     setCode(res.data);
   }
 
@@ -103,10 +111,36 @@ export default function ZaloLinkSection({
     }
   }
 
+  async function retryStatus() {
+    setBusy("retry");
+    setError(null);
+    const res = await getZaloLinkStatusAction();
+    setBusy(null);
+    if (res.error !== null) return fail(res);
+    setStatus(res.data);
+  }
+
+  // Go has no route that removes only a waiting code: DELETE /admin/zalo/me removes the link too.
+  // This page may be stale (another tab may have linked the admin), so look first and never
+  // delete a link that is there.
   async function cancel() {
     setBusy("unlink");
     setError(null);
     setNotice(null);
+    if (code) {
+      const current = await getZaloLinkStatusAction();
+      if (current.error !== null) {
+        setBusy(null);
+        return fail(current);
+      }
+      if (current.data.linked) {
+        setBusy(null);
+        setStatus(current.data);
+        setCode(null);
+        setNotice("Zalo của bạn đã được gắn từ trước, nên giữ nguyên liên kết.");
+        return;
+      }
+    }
     const res = await unlinkZaloAction();
     setBusy(null);
     if (res.error !== null) return fail(res);
@@ -133,8 +167,18 @@ export default function ZaloLinkSection({
           </p>
         )}
 
-        {!configured ? null : linked ? (
+        {!configured ? null : status === null ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="type-body-sm text-muted-foreground">
+              Không biết Zalo của bạn đã gắn chưa.
+            </p>
+            <Button variant="outline" onClick={retryStatus} disabled={busy !== null}>
+              {busy === "retry" ? "Đang thử lại..." : "Thử lại"}
+            </Button>
+          </div>
+        ) : linked ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {notice && <p className="type-body-sm text-muted-foreground">{notice}</p>}
             <p className="type-body">
               Đã gắn với Zalo{status?.displayName ? `: ${status.displayName}` : ""}
             </p>
@@ -148,7 +192,6 @@ export default function ZaloLinkSection({
               <li>
                 {botUrl ? (
                   <>
-                    Mở bot Zalo:{" "}
                     <a
                       href={botUrl}
                       target="_blank"
@@ -156,7 +199,8 @@ export default function ZaloLinkSection({
                       className="text-primary underline underline-offset-4"
                     >
                       Mở bot Zalo
-                    </a>
+                    </a>{" "}
+                    trên Zalo.
                   </>
                 ) : (
                   "Mở bot Zalo của ELC."
