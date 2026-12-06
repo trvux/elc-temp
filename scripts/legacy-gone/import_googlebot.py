@@ -14,7 +14,7 @@ transaction each, committed only when the row count is the expected one.
 Exit 0: done. 1: failed (nothing committed). 2: stopped, a check could not pass. 3: a threshold needs the owner.
 """
 import argparse, collections, datetime as dt, hashlib, http.client, ipaddress, json, os, re, subprocess, sys
-import unicodedata, urllib.parse, urllib.request
+import unicodedata, urllib.parse, urllib.request, zlib
 from functools import lru_cache
 from pathlib import Path
 
@@ -23,7 +23,8 @@ CLOUDFLARE_URLS = ("https://www.cloudflare.com/ips-v4", "https://www.cloudflare.
 OWN_AGENTS = ("elc-routing-compare", "url-inventory", "elc-markdown-audit", "url-check")
 NOTE = "legacy-googlebot-410 "
 RUN_ID = re.compile(r"^\d{8}T\d{6}Z-[0-9a-f]{8}$")
-MIN_DAYS, WINDOW_DAYS, MAX_CLOUDFLARE = 13, 14, 0.01
+MIN_DAYS, WINDOW_DAYS, MAX_CLOUDFLARE, MAX_LOG_AGE_DAYS = 13, 14, 0.01, 1
+MIN_CLOUDFLARE_V4, MIN_CLOUDFLARE_V6, MAX_SITEMAP_FILES = 10, 5, 20
 MAX_RANGES_AGE_DAYS, MIN_RANGES = 30, 100
 MAX_TOTAL, MAX_CONTENT, MAX_CLIENT_OK = 100, 20, 20
 MAX_FILE_AGE = dt.timedelta(hours=24)
@@ -110,7 +111,8 @@ def is_probe(key):
     path = key.lower()
     if path.startswith("/.well-known/"):
         return False
-    return bool(re.search(r"\.(php|env)$", path)) or "/.git/" in path or path.startswith("/wp-") or bool(SCAN.search(key))
+    return (bool(re.search(r"\.(php|env)$", path)) or "/.git/" in path or path.startswith("/wp-")
+            or bool(re.search(r"(^|/)\.", path)) or bool(SCAN.search(key)))
 
 
 # --- preconditions ---
@@ -133,6 +135,12 @@ def parse_networks(text):
     return [ipaddress.ip_network(line.strip()) for line in text.splitlines() if line.strip()]
 
 
+def check_cloudflare(nets):
+    v4, v6 = sum(n.version == 4 for n in nets), sum(n.version == 6 for n in nets)
+    if v4 < MIN_CLOUDFLARE_V4 or v6 < MIN_CLOUDFLARE_V6:
+        raise Stop(f"Cloudflare IP list has {v4} IPv4 and {v6} IPv6 ranges, fewer than {MIN_CLOUDFLARE_V4} and {MIN_CLOUDFLARE_V6}")
+
+
 def matcher(nets):
     @lru_cache(maxsize=None)
     def inside(ip):
@@ -149,7 +157,8 @@ def load(what, thunk):
         return thunk()
     except Stop:
         raise
-    except (OSError, ValueError, KeyError, DbError, SystemExit) as error:
+    except (OSError, ValueError, KeyError, EOFError, zlib.error, http.client.HTTPException, subprocess.SubprocessError,
+            DbError, SystemExit) as error:
         raise Stop(f"cannot read {what}: {error}") from error
 
 
@@ -157,8 +166,10 @@ def sitemap_keys(env):
     keys, queue, seen = set(), ["/sitemap.xml"], set()
     while queue:
         path = queue.pop()
-        if path in seen or len(seen) > 20:
+        if path in seen:
             continue
+        if len(seen) >= MAX_SITEMAP_FILES:
+            raise OSError(f"the sitemap index lists more than {MAX_SITEMAP_FILES} files")
         seen.add(path)
         status, body = env.http_get(path)
         if status != 200:
@@ -193,21 +204,25 @@ def check_invariant(accepted, urls, content, sitemap, targets):
 def analyze(env):
     now = env.now
     nets, created = parse_ranges(load("Google IP ranges", lambda: env.fetch_text(RANGES_URL)), now)
-    cloudflare = parse_networks(load("Cloudflare IP ranges", lambda: "\n".join(env.fetch_text(u) for u in CLOUDFLARE_URLS)))
+    cloudflare = load("Cloudflare IP ranges", lambda: parse_networks("\n".join(env.fetch_text(u) for u in CLOUDFLARE_URLS)))
+    check_cloudflare(cloudflare)
     is_google, is_cloudflare = matcher(nets), matcher(cloudflare)
 
     hits = [h for h in map(parse_log_line, env.log_lines()) if h]
     if not hits:
         raise Stop("nginx access log has no readable line")
     last = max(h.day for h in hits)
+    if last < now.date() - dt.timedelta(days=MAX_LOG_AGE_DAYS):
+        raise Stop(f"the newest line of the nginx access log is from {last}, too old (today {now.date()}): is logging off or rotation stuck?")
     first = last - dt.timedelta(days=WINDOW_DAYS - 1)
     hits = [h for h in hits if h.day >= first]
     days = sorted({h.day for h in hits})
     if len(days) < MIN_DAYS:
         raise Stop(f"nginx access log covers {len(days)} days in the last {WINDOW_DAYS}, fewer than {MIN_DAYS}")
-    total, behind = collections.Counter(h.day for h in hits), collections.Counter(h.day for h in hits if is_cloudflare(h.ip))
+    counted = [h for h in hits if h.ip != "127.0.0.1" and h.ip != "::1" and not any(a in h.agent for a in OWN_AGENTS)]
+    total, behind = collections.Counter(h.day for h in counted), collections.Counter(h.day for h in counted if is_cloudflare(h.ip))
     for day in days:
-        if behind[day] / total[day] > MAX_CLOUDFLARE:
+        if total[day] and behind[day] / total[day] > MAX_CLOUDFLARE:
             raise Stop(f"{day}: {behind[day]} of {total[day]} lines carry a Cloudflare IP (real IP not restored)")
 
     rows = load("table urls", lambda: env.db.query("select path, status, coalesce(target, '') from urls"))
@@ -285,7 +300,7 @@ def analyze(env):
     if len(result.groups["client_2xx_3xx"]) > MAX_CLIENT_OK:
         result.stops.append(("client_ok", f"{len(result.groups['client_2xx_3xx'])} paths served 2xx/3xx to some client, more than {MAX_CLIENT_OK}"))
     result.stats = {"days": len(days), "first_day": str(days[0]), "last_day": str(days[-1]), "log_lines": len(hits),
-                    "max_cloudflare_ratio": round(max(behind[d] / total[d] for d in days), 5),
+                    "max_cloudflare_ratio": round(max((behind[d] / total[d] for d in days if total[d]), default=0), 5),
                     "ranges": len(nets), "ranges_created": created.isoformat(), "google_hits": google_hits,
                     "google_paths": len(google), "accepted": len(result.accepted), "content_prefix": len(in_content)}
     return result
@@ -316,7 +331,7 @@ def report(result):
         print(f"{name:24s} {len(keys)}")
         for key in shown:
             tags = result.accepted.get(key, "") if name == "nap" else ""
-            print(f"    {key}" + (f"  [{tags}]" if tags else ""))
+            print(f"    {key!r}" + (f"  [{tags}]" if tags else ""))
         if len(shown) < len(keys):
             print(f"    ... {len(keys) - len(shown)} more")
     print(f"under a content prefix: {s['content_prefix']}")
@@ -357,6 +372,9 @@ def read_run(out_dir, run):
         data = json.loads(path.read_text())
     except (OSError, ValueError) as error:
         raise Stop(f"cannot read {path}: {error}") from error
+    if not isinstance(data, dict) or not isinstance(data.get("keys"), list) or not isinstance(data.get("created_at"), str) \
+            or not isinstance(data.get("approved_stops"), list):
+        raise Stop(f"{path} lacks keys, created_at or approved_stops")
     if data.get("run") != run or data.get("list_hash") != list_hash(data.get("keys", [])) or run.split("-")[1] != data["list_hash"]:
         raise Stop(f"{path} does not match its own run id or list hash")
     return data
@@ -378,14 +396,18 @@ def finish(tx, expected, got, label, allow_missing=False):
         tx.rollback()
         print(f"ROLLBACK: {label} {len(got)} rows, file has {len(expected)}")
         for key in extra:
-            print(f"    not in file: {key}")
+            print(f"    not in file: {key!r}")
         for key in missing:
-            print(f"    missing: {key}")
+            print(f"    missing: {key!r}")
         return 1
-    tx.commit()
+    try:
+        tx.commit()
+    except (DbError, OSError) as error:
+        print(f"COMMIT FAILED ({error}): state unknown, check the table before anything else")
+        return 1
     print(f"COMMIT: {label} {len(got)} rows" + (f", {len(missing)} left as they were" if missing else ""))
     for key in missing:
-        print(f"    left: {key}")
+        print(f"    left: {key!r}")
     return 0
 
 
@@ -443,7 +465,7 @@ def verify(env, out_dir, run):
     for key in data["keys"]:
         status = env.http_status(key)
         if status != 410:
-            bad.append(f"{key} {status}")
+            bad.append(f"{key!r} {status}")
     print(f"410: {len(data['keys']) - len(bad)}/{len(data['keys'])}")
     for line in bad:
         print(f"    {line}")
@@ -461,6 +483,7 @@ class PsqlTx:
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         self.n = 0
         self.execute("BEGIN")
+        self.execute("SET LOCAL lock_timeout = '5s'")
 
     def execute(self, sql):
         self.n += 1
@@ -583,15 +606,16 @@ def main(argv=None):
     args = ap.parse_args(argv)
     env, out = RealEnv(args), Path(args.out_dir)
     try:
-        if args.apply:
+        if args.apply is not None:
             return apply(env, out, args.apply)
-        if args.rollback:
+        if args.rollback is not None:
             return rollback(env, out, args.rollback, args.allow_missing)
-        if args.verify:
+        if args.verify is not None:
             return verify(env, out, args.verify)
         return dry_run(env, out, {s for s in args.approved_stops.split(",") if s})
-    except (Stop, DbError, OSError) as error:
-        print(f"STOP: {error}")
+    except (Stop, DbError, OSError, ValueError, KeyError, EOFError, zlib.error, http.client.HTTPException,
+            subprocess.SubprocessError) as error:
+        print(f"STOP: {error!r}" if not isinstance(error, Stop) else f"STOP: {error}")
         return 2
 
 

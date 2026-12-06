@@ -33,8 +33,8 @@ def days_of_logs(days=14, extra=()):
 def make_env(logs=None, urls=(), content=(), sitemap=("/", "/san-pham/a"), static=("/", "/san-pham"),
              public=("/robots.txt",), ranges=None, now=NOW, statuses=None, tx_rows=None):
     logs = days_of_logs() if logs is None else logs
-    cf = {"https://www.cloudflare.com/ips-v4": "173.245.48.0/20\n103.21.244.0/22\n",
-          "https://www.cloudflare.com/ips-v6": "2400:cb00::/32\n"}
+    cf = {"https://www.cloudflare.com/ips-v4": "173.245.48.0/20\n103.21.244.0/22\n" + "".join(f"198.41.{i}.0/24\n" for i in range(10)),
+          "https://www.cloudflare.com/ips-v6": "2400:cb00::/32\n" + "".join(f"2606:4700:{i}::/48\n" for i in range(5))}
     texts = {g.RANGES_URL: ranges or ranges_json(), **cf}
 
     def fetch_text(url):
@@ -159,6 +159,51 @@ class Preconditions(unittest.TestCase):
         logs = days_of_logs() + [line(HUMAN, "/", 200, day=7) for _ in range(200)] + [line(CLOUDFLARE, "/a", 200, day=7)]
         g.analyze(make_env(logs=logs))
 
+    def test_empty_cloudflare_list_stops(self):
+        env = make_env()
+        fetch = env.fetch_text
+        env.fetch_text = lambda url: "" if "cloudflare" in url else fetch(url)
+        with self.assertRaisesRegex(g.Stop, "Cloudflare"):
+            g.analyze(env)
+
+    def test_short_cloudflare_v6_list_stops(self):
+        env = make_env()
+        fetch = env.fetch_text
+        env.fetch_text = lambda url: "2400:cb00::/32\n" if url.endswith("ips-v6") else fetch(url)
+        with self.assertRaisesRegex(g.Stop, "Cloudflare"):
+            g.analyze(env)
+
+    def test_stale_log_stops(self):
+        logs = [line(HUMAN, "/", 200, day=7 - 25 - i) for i in range(14)]
+        with self.assertRaisesRegex(g.Stop, "old"):
+            g.analyze(make_env(logs=logs))
+
+    def test_log_ending_yesterday_passes(self):
+        logs = [line(HUMAN, "/", 200, day=6 - i) for i in range(14)]
+        g.analyze(make_env(logs=logs))
+
+    def test_local_and_own_tool_lines_are_not_in_the_cloudflare_denominator(self):
+        # 150 local lines + 150 own-tool lines would hide 3 Cloudflare lines out of ~304 (1%) if they counted
+        logs = days_of_logs() + [line("127.0.0.1", "/", 200) for _ in range(150)] \
+            + [line(HUMAN, "/", 200, agent="elc-routing-compare") for _ in range(150)] \
+            + [line(CLOUDFLARE, "/a", 200) for _ in range(3)]
+        with self.assertRaisesRegex(g.Stop, "Cloudflare"):
+            g.analyze(make_env(logs=logs))
+
+    def test_sitemap_over_20_files_stops(self):
+        env = make_env()
+        index = "".join(f"<loc>https://x/sitemap/{i}.xml</loc>" for i in range(30))
+        env.http_get = lambda path: (200, index if path == "/sitemap.xml" else "<loc>https://x/a</loc>")
+        with self.assertRaisesRegex(g.Stop, "sitemap"):
+            g.analyze(env)
+
+    def test_sitemap_index_is_followed(self):
+        env = make_env(logs=days_of_logs(extra=google_410("/in-child", "/ok")))
+        env.http_get = lambda path: (200, "<loc>https://x/sitemap/p.xml</loc>") if path == "/sitemap.xml" else (
+            (200, "<loc>https://x/in-child</loc>") if path == "/sitemap/p.xml" else (404, ""))
+        result = g.analyze(env)
+        self.assertEqual(sorted(result.accepted), ["/ok"])
+
     def test_cannot_read_table_stops(self):
         env = make_env()
         env.db.query = lambda sql: (_ for _ in ()).throw(g.DbError("down"))
@@ -224,6 +269,15 @@ class Rules(unittest.TestCase):
         result, _ = run_analysis(google_410(*paths))
         self.assertEqual(result.accepted, {})
         self.assertEqual(len(result.groups["do_quet"]), len(paths))
+
+    def test_dot_segment_is_a_probe(self):
+        result, _ = run_analysis(google_410("/a/.hidden", "/.x"))
+        self.assertEqual(result.accepted, {})
+
+    def test_ipv6_googlebot_counts(self):
+        ip6 = "2001:4860:4801:10::1"
+        result, _ = run_analysis([line(ip6, "/v6", 410, agent=BOT_UA)])
+        self.assertEqual(sorted(result.accepted), ["/v6"])
 
     def test_well_known_is_not_a_probe(self):
         result, _ = run_analysis(google_410("/.well-known/x"))
@@ -400,15 +454,54 @@ class Apply(unittest.TestCase):
         self.assertEqual(env.db.tx.sql, [])
         self.assertIn("24", text)
 
-    def test_tampered_list_refused(self):
+    def test_file_with_wrong_hash_refused(self):
         env, out, run = self.prepared(rows=lambda sql: ["/a", "/b"])
         path = out / f"{run}.json"
         data = json.loads(path.read_text())
         data["keys"].append("/zzz")
         path.write_text(json.dumps(data))
+        code, text = self.apply(env, out, run)
+        self.assertEqual(code, 2)
+        self.assertIn("hash", text)
+        self.assertEqual(env.db.tx.sql, [])
+
+    def test_forged_file_with_recomputed_hash_refused_by_reanalysis(self):
+        env, out, run = self.prepared(rows=lambda sql: ["/a", "/b", "/zzz"])
+        data = json.loads((out / f"{run}.json").read_text())
+        keys = sorted(data["keys"] + ["/zzz"])
+        data.update(keys=keys, list_hash=g.list_hash(keys))
+        forged = g.make_run(NOW, keys)
+        data["run"] = forged
+        (out / f"{forged}.json").write_text(json.dumps(data))
+        code, text = self.apply(env, out, forged)
+        self.assertEqual(code, 2)
+        self.assertIn("changed", text)
+        self.assertEqual(env.db.tx.sql, [])
+
+    def test_file_without_created_at_refused(self):
+        env, out, run = self.prepared(rows=lambda sql: ["/a", "/b"])
+        path = out / f"{run}.json"
+        data = json.loads(path.read_text())
+        del data["created_at"]
+        path.write_text(json.dumps(data))
         code, _ = self.apply(env, out, run)
         self.assertEqual(code, 2)
-        self.assertEqual(env.db.tx.sql, [])
+
+    def test_empty_run_id_is_not_a_dry_run(self):
+        out = tempfile.mkdtemp()
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = g.main(["--apply", "", "--out-dir", out])
+        self.assertEqual(code, 2)
+
+    def test_commit_failure_says_state_unknown(self):
+        env, out, run = self.prepared(rows=lambda sql: ["/a", "/b"])
+        def bad_commit():
+            raise g.DbError("connection lost")
+        env.db.tx.commit = bad_commit
+        code, text = self.apply(env, out, run)
+        self.assertEqual(code, 1)
+        self.assertIn("unknown", text)
 
     def test_table_changed_since_dry_run_refused(self):
         env, out, run = self.prepared(rows=lambda sql: ["/a", "/b"])
@@ -475,6 +568,36 @@ class Rollback(unittest.TestCase):
         code, _ = self.rollback(env, out, run, allow_missing=True)
         self.assertEqual(code, 1)
         self.assertEqual(env.db.tx.calls, ["rollback"])
+
+
+class Printing(unittest.TestCase):
+    def test_keys_are_printed_with_repr(self):
+        env = make_env(logs=days_of_logs(extra=google_410("/a%0Ab")))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            g.dry_run(env, Path(tempfile.mkdtemp()), approved=set())
+        self.assertNotIn("/a\nb", buf.getvalue())
+        self.assertIn("'/a\\nb'", buf.getvalue())
+
+
+class Failures(unittest.TestCase):
+    def test_broken_gz_in_main_is_a_stop_not_a_traceback(self):
+        out = tempfile.mkdtemp()
+        logdir = tempfile.mkdtemp()
+        Path(logdir, "access.log.1.gz").write_bytes(b"not gzip")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = g.main(["--access-logs", logdir + "/access.log*", "--out-dir", out, "--container", "no-such"])
+        self.assertEqual(code, 2)
+        self.assertIn("STOP", buf.getvalue())
+
+    def test_unexpected_errors_in_analyze_become_stop(self):
+        import http.client, subprocess
+        for error in (http.client.IncompleteRead(b""), subprocess.TimeoutExpired("x", 1), EOFError(), KeyError("k")):
+            env = make_env()
+            env.http_get = lambda path, e=error: (_ for _ in ()).throw(e)
+            with self.assertRaises(g.Stop):
+                g.analyze(env)
 
 
 class Verify(unittest.TestCase):
