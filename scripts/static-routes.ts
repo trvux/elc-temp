@@ -1,4 +1,5 @@
-// The static pages of a build, for CI to say which ones a pull request removes (ADR 0003, point 5).
+// The static pages of a build, for the deploy gate and CI to say which ones a pull request removes (ADR 0003, point 5).
+// Whether a removed page is covered by the routing table: scripts/deploy-gate.ts.
 //   bun scripts/static-routes.ts list
 //   bun scripts/static-routes.ts diff <list of the deployed build>
 import { readFileSync } from "node:fs";

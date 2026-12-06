@@ -1,0 +1,50 @@
+name: Deploy gate dry run
+
+# Chạy tay trên một branch để thử cổng của deploy: build branch đó, so trang tĩnh với lần deploy thành công
+# trước của main, đọc bảng định tuyến qua SSH (chỉ đọc). KHÔNG rsync, KHÔNG reload, KHÔNG đụng pm2 hay nginx.
+# Thử: branch cố ý xoá một trang tĩnh, kỳ vọng bước "Gate" đỏ và nêu tên trang.
+# Workflow phải có trên main thì mới chạy tay được; branch thử cũng phải có file này.
+#   gh workflow run deploy-gate-dryrun.yml -R trvux/elc-temp --ref <branch>
+on:
+  workflow_dispatch:
+
+# Không dùng nhóm `deploy`: thử cổng không được xếp hàng với deploy thật.
+concurrency:
+  group: deploy-gate-dryrun
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+
+      - run: bun install --frozen-lockfile
+
+      # Cùng biến môi trường với bước build của deploy.yml: trang tĩnh lúc build gọi được Go API.
+      - name: Build project
+        run: bun run build
+        env:
+          NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GO_API_URL: ${{ secrets.GO_API_URL }}
+          NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
+
+      - name: Set up SSH key
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_rsa
+
+      - name: Gate on removed static pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SSH_TARGET: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+        run: bash scripts/deploy/gate.sh

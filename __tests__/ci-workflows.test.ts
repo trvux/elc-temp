@@ -66,8 +66,7 @@ describe("static pages a pull request removes", () => {
   it("are printed by ci against main's last deploy", () => {
     const ci = read("ci.yml");
     expect(ci).toContain("actions: read");
-    expect(ci).toMatch(/gh run download .*-n static-routes/);
-    const diff = ci.indexOf("bun scripts/static-routes.ts diff");
+    const diff = ci.indexOf("scripts/deploy/gate.sh --report");
     expect(diff).toBeGreaterThan(ci.indexOf("bun run build"));
     expect(ci).toContain("$GITHUB_STEP_SUMMARY");
     expect(ci).toContain("if: github.event_name == 'pull_request'");
@@ -81,5 +80,50 @@ describe("the saved routing table", () => {
     expect(ecosystem).toContain('"ROUTING_SNAPSHOT": os.path.join(home, ".elc-routing/table.json")');
     expect(ecosystem).toContain("os.path.expanduser");
     expect(deploy).toContain("mkdir -p ~/.elc-routing && chmod 700 ~/.elc-routing");
+  });
+});
+
+describe("the deploy gate", () => {
+  const deploy = read("deploy.yml");
+  const dryrun = read("deploy-gate-dryrun.yml");
+
+  it("stops deploy before the key is used to copy files, after the build and the page list", () => {
+    const gate = deploy.indexOf("bash scripts/deploy/gate.sh");
+    expect(gate).toBeGreaterThan(deploy.indexOf("bun run build"));
+    expect(gate).toBeGreaterThan(deploy.indexOf("static-routes.ts list"));
+    expect(gate).toBeGreaterThan(deploy.indexOf("- name: Set up SSH key"));
+    expect(gate).toBeLessThan(deploy.indexOf("- name: Deploy to VPS via Rsync"));
+  });
+
+  it("can only be skipped by hand, and says so", () => {
+    expect(deploy).toContain("skip_gate:");
+    expect(deploy).toContain("if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_gate) }}");
+    expect(deploy).toContain("::warning::");
+    expect(deploy).toContain("skip_reason:");
+    const require = deploy.indexOf("- name: Require a reason to skip the gate");
+    expect(require).toBeGreaterThan(-1);
+    expect(require).toBeLessThan(deploy.indexOf("bun run build"));
+  });
+
+  it("lets the deploy job read the earlier deploy's artifact", () => {
+    const job = deploy.slice(deploy.indexOf("  deploy:\n"));
+    expect(job.slice(0, job.indexOf("steps:"))).toContain("actions: read");
+  });
+
+  it("is a manual workflow that builds and checks but never ships", () => {
+    expect(dryrun).toMatch(/on:\s+workflow_dispatch:\s+\n/);
+    expect(dryrun).toContain("bash scripts/deploy/gate.sh");
+    expect(dryrun).toContain("bun run build");
+    const code = dryrun.split("\n").filter((line) => !line.trim().startsWith("#")).join("\n");
+    for (const shipping of ["rsync", "pm2", "appleboy", "scp ", "systemctl", "group: deploy\n"]) {
+      expect(code, shipping).not.toContain(shipping);
+    }
+  });
+
+  it("ci reports with the same script and does not hold the deploy SSH key", () => {
+    const ci = read("ci.yml");
+    expect(ci).toContain("bash scripts/deploy/gate.sh --report");
+    expect(ci).not.toContain("VPS_SSH_KEY");
+    expect(ci).not.toContain("SSH_TARGET");
   });
 });
