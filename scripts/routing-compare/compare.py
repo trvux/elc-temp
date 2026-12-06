@@ -208,9 +208,12 @@ def has_upper(path):
 
 
 def same_place(path, *targets):
-    """Every target is the path with repeated slashes squeezed, trailing slash or not."""
-    squeezed = re.sub(r"/{2,}", "/", path.split("?")[0]).rstrip("/")
-    return all(t and normal_target(t).split("?")[0].rstrip("/") == squeezed for t in targets)
+    """Every target is the path with repeated slashes squeezed, trailing slash or not, same query."""
+    def spelled(p):
+        bare, mark, query = p.partition("?")
+        return bare.rstrip("/") + mark + query
+    squeezed = spelled(normal_target(re.sub(r"/{2,}", "/", path.split("?")[0]) + path[len(path.split("?")[0]):]))
+    return all(t and spelled(normal_target(t)) == squeezed for t in targets)
 
 
 def judge(path, nginx, router, next_resp, facts, stored):
@@ -229,7 +232,7 @@ def judge(path, nginx, router, next_resp, facts, stored):
     same = next_status == status and normal_target(next_resp[1] or "") == normal_target(nginx[1] or "")
     if router.kind != "308" and same and next_status < 500:
         return None
-    if (router.kind not in ("308", "404", "410") and "//" in path.split("?")[0] and 300 <= status < 400 and 300 <= next_status < 400
+    if (router.kind == "pass" and path.startswith("//") and 300 <= status < 400 and 300 <= next_status < 400
             and same_place(path, nginx[1], next_resp[1])):
         return "double_slash"  # nginx drops the trailing slash first, Next squeezes the slashes first
     if 300 <= status < 400 or router.kind == "308":
