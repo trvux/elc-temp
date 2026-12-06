@@ -285,7 +285,7 @@ export default function ZaloLinkSection({
                   "Mở bot Zalo của ELC."
                 )}
               </li>
-              <li>Nhắn đúng mã dưới đây cho bot. Trang này tự nhận ra, không cần bấm gì thêm.</li>
+              <li>Bấm Follow rồi nhắn đúng mã dưới đây cho bot. Trang này tự nhận ra, không cần bấm gì thêm.</li>
             </ol>
             <p className="rounded-lg bg-muted px-4 py-3 text-center font-mono text-2xl tracking-wider select-all">
               {code.code}
