@@ -9,10 +9,10 @@ import matrix as m
 TABLE = m.Table(
     redirects={"/cu": "/moi", "/tin-tuc/cũ": "/tin-tuc/mới", "/about": "/gioi-thieu", "/contact": "/lien-he",
                "/privacy": "/chinh-sach"},
-    live={"/san-pham/a", "/tin-tuc/b", "/gioi-thieu"},
+    live={"/", "/san-pham/a", "/tin-tuc/b", "/gioi-thieu", "/moi", "/tin-tuc/mới", "/lien-he", "/chinh-sach"},
     gone={"/san-pham/het", "/tin-tuc/mất"},
 )
-STATIC = ["/", "/gioi-thieu", "/san-pham/[slug]", "/logo.png", "/robots.txt"]
+STATIC = ["/dich-vu", "/san-pham/[slug]", "/logo.png", "/robots.txt"]
 
 
 def cases(stage="after", table=TABLE, static=STATIC, markdown=True):
@@ -77,7 +77,7 @@ class Expect(unittest.TestCase):
 
 class Sources(unittest.TestCase):
     def test_every_urls_comes_from_the_table_or_the_static_list(self):
-        other = m.Table(redirects={"/khac": "/dich"}, live={"/muc/x"}, gone={"/muc/y"})
+        other = m.Table(redirects={"/khac": "/dich"}, live={"/muc/x", "/dich"}, gone={"/muc/y"})
         paths = {c.path for c in cases(table=other, static=["/trang-tinh"])}
         self.assertTrue({"/khac", "/muc/x", "/muc/y", "/trang-tinh"} <= paths)
         self.assertFalse(paths & {"/cu", "/san-pham/a", "/gioi-thieu"} - {"/gioi-thieu"})
@@ -88,7 +88,7 @@ class Sources(unittest.TestCase):
 
     def test_parametrised_static_routes_are_not_requested(self):
         self.assertFalse([c for c in cases() if "[" in c.path])
-        self.assertTrue(find(cases(), "static", "/"))
+        self.assertTrue(find(cases(), "static", "/dich-vu"))
 
     def test_images_come_from_the_static_list(self):
         self.assertTrue(find(cases(), "image", "/logo.png"))
@@ -111,6 +111,47 @@ class Sources(unittest.TestCase):
         for want in ("/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt"):
             self.assertIn(want, paths)
         self.assertTrue(any(p.startswith("/.well-known/") for p in paths))
+
+
+class Masked(unittest.TestCase):
+    def test_root_in_live_does_not_make_slash_or_md_rows_for_root(self):
+        cs = cases(table=m.Table({}, {"/", "/trang"}, set()), static=[])
+        self.assertEqual(find(cs, "slash")[0].path, "/trang/")
+        self.assertEqual(find(cs, "md_live")[0].path, "/trang.md")
+        self.assertFalse([c for c in cs if c.path in ("//", "/.md")])
+
+    def test_only_root_in_live_makes_no_slash_row(self):
+        cs = cases(table=m.Table({}, {"/"}, set()), static=[])
+        self.assertFalse(find(cs, "slash") or find(cs, "md_live"))
+
+    def test_a_key_hidden_by_a_static_route_is_left_out_and_named(self):
+        t = m.Table({"/dich-vu": "/moi", "/x": "/moi"}, {"/moi"}, {"/kt/1/ct"})
+        paths = {c.path for c in cases(table=t, static=["/dich-vu", "/kt/[id]/ct"]) if c.group in ("redirect", "gone")}
+        self.assertNotIn("/dich-vu", paths)
+        self.assertNotIn("/kt/1/ct", paths)  # a pattern of the build hides it too
+        self.assertIn("/x", paths)
+        self.assertIn("/dich-vu", m.masked(t, ["/dich-vu"]))
+
+    def test_a_key_in_two_lists_is_left_out(self):
+        t = m.Table({"/hai": "/moi"}, {"/hai", "/moi"}, set())
+        self.assertNotIn("/hai", {c.path for c in cases(table=t, static=[])})
+        self.assertIn("hai", " ".join(m.masked(t, [])))
+
+    def test_redirect_to_a_dead_target_is_named_not_expected_as_308(self):
+        t = m.Table({"/cu": "/khong-co", "/ngoai": "https://x.vn/p", "/ok": "/moi?x=1"}, {"/moi"}, set())
+        self.assertIn("đích", m.masked(t, [])["/cu"])
+        paths = {c.path for c in cases(table=t, static=[]) if c.group == "redirect"}
+        self.assertEqual(paths, {"/ngoai", "/ok"})
+
+    def test_static_rows_are_limited_and_skippable_and_take_any_2xx_3xx(self):
+        many = [f"/t{i}" for i in range(50)] + ["/dang-nhap", "/dang-nhap/x"]
+        cs = m.build_cases(TABLE, many, "after", static_limit=5, static_skip=("/dang-nhap",))
+        rows = find(cs, "static")
+        self.assertEqual(len(rows), 5)
+        self.assertFalse([c for c in cs if c.path.startswith("/dang-nhap")])
+        self.assertEqual(rows[0].expect["next"].status, m.ANY)
+        self.assertEqual(m.judge(m.Expect(m.ANY), m.Answer(307, "/login", None), True), "")
+        self.assertIn("2xx/3xx", m.judge(m.Expect(m.ANY), m.Answer(404, None, None), True))
 
 
 class Compare(unittest.TestCase):
@@ -167,7 +208,7 @@ def fake(role, stage):
                 return self.send(404 if nginx and stage == "enforce" and md else 410, {"Cache-Control": "no-store"})
             if key.endswith(".md"):
                 key = key[:-3]
-            if key in table.live or key in ("/", "/gioi-thieu", "/logo.png", "/robots.txt", "/sitemap.xml",
+            if key in table.live or key in ("/", "/dich-vu", "/gioi-thieu", "/logo.png", "/robots.txt", "/sitemap.xml",
                                             "/llms.txt", "/llms-full.txt", "/.well-known/security.txt"):
                 return self.send(200, {})
             if nginx and stage != "after":
@@ -246,6 +287,41 @@ class Run(unittest.TestCase):
         code, out = self.run_main("after", next_app=Wrong)
         self.assertEqual(code, 1)
         self.assertIn("| LỆCH", out)
+
+    def test_empty_table_flags_the_missing_alias_rows_and_nothing_else(self):
+        def empty(h):
+            h.send_response(200)
+            h.end_headers()
+            h.wfile.write(b'event: table\ndata: {"version":"v1","redirects":[],"live":[],"gone":[]}\n\n')
+        (self.dir / "static-routes.txt").unlink()
+        code, out = self.run_main("after", stream=empty)
+        lines = [l for l in out.splitlines() if "| LỆCH" in l]
+        self.assertEqual(code, 1)
+        self.assertTrue(lines and all(l.startswith("alias") for l in lines), out)
+
+    def test_no_rows_at_all_is_exit_0(self):
+        original = m.build_cases
+        m.build_cases = lambda *a, **k: []
+        try:
+            code, out = self.run_main("after")
+        finally:
+            m.build_cases = original
+        self.assertEqual(code, 0)
+        self.assertIn("0 LỆCH / 0", out)
+
+    def test_other_events_are_not_the_table(self):
+        def other(h):
+            h.send_response(200)
+            h.end_headers()
+            h.wfile.write(b'event: ping\ndata: {"version":"v1","redirects":[],"live":[],"gone":[]}\n\n')
+        code, _ = self.run_main("after", stream=other)
+        self.assertEqual(code, 2)
+
+    def test_bad_special_and_bad_limits_exit_without_traceback(self):
+        for extra in (["--special", "robots.txt"], ["--special", "/x=abc"], ["--per-group", "9999"], ["--workers", "0"]):
+            with self.subTest(extra=extra), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
+                m.main(["--stage", "after", *extra])
+            self.assertEqual(e.exception.code, 2)
 
     def test_stage_mismatch_is_caught(self):
         code, out = self.run_main("after", nginx=fake("nginx", "nginx"))

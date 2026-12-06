@@ -27,6 +27,7 @@ MISSING_ROW = "(không có dòng trong bảng)"
 Table = namedtuple("Table", "redirects live gone")
 Expect = namedtuple("Expect", "status location cache", defaults=(None, None))
 Answer = namedtuple("Answer", "status location cache")
+ANY = -1  # 2xx or 3xx: a static page may redirect (login, language) without being wrong
 Case = namedtuple("Case", "group path accept expect")
 
 STAGES = {
@@ -92,6 +93,53 @@ def markdown_gone(stage):
             "next": Expect(410, None, "no-store")}
 
 
+def static_matcher(static):
+    """(exact paths, patterns) of the static list; `[x]` is one segment, `[...x]` the rest (as static-routes.ts)."""
+    exact, patterns = set(), []
+    for line in static:
+        path = line.strip()
+        if not path.startswith("/"):
+            continue
+        if re.match(r"^(/[^/\[]+)?/\[slug\]$", path):
+            continue  # content routes render rows of `urls`: the table decides those (static-routes.ts)
+        if "[" not in path:
+            exact.add(key_of(path))
+            continue
+        out = []
+        for seg in path.split("/")[1:]:
+            if re.match(r"^\[\[\.\.\..+\]\]$", seg):
+                out.append("(?:/.*)?")
+            elif re.match(r"^\[\.\.\..+\]$", seg):
+                out.append("/.+")
+            elif re.match(r"^\[.+\]$", seg):
+                out.append("/[^/]+")
+            else:
+                out.append("/" + re.escape(seg))
+        patterns.append(re.compile("^" + "".join(out) + "$"))
+    return exact, patterns
+
+
+def masked(table, static):
+    """Keys the router answers differently from what their row says (decide.ts): a static route comes first,
+    a key in more than one list keeps one row only, a redirect to nowhere passes. Returns {key: why}."""
+    exact, patterns = static_matcher(static)
+    has = lambda key: key in exact or any(p.match(key) for p in patterns)
+    out = {}
+    for key in set(table.redirects) | set(table.gone) | set(table.live):
+        if has(key) or (key.endswith(".md") and has(key[:-3])):
+            out[key] = "che bởi trang tĩnh"
+        elif sum(key in group for group in (table.redirects, table.gone, table.live)) > 1:
+            out[key] = "nằm trong nhiều danh sách"
+    for key, to in table.redirects.items():
+        if key in out or re.match(r"https?://", to, re.I):
+            continue
+        page = key_of(to.split("?")[0].split("#")[0])
+        page = page[:-3] if page.endswith(".md") and page != "/.md" else page
+        if page not in table.live and not has(page):
+            out[key] = "đích không có (router cho đi tiếp)"
+    return out
+
+
 def kind_of(table, key):
     if key in table.redirects:
         return "redirect"
@@ -106,12 +154,16 @@ def by_kind(table, key, stage):
             "live": live}[kind]()
 
 
-def build_cases(table, static, stage, markdown=True, special=None, per_group=3):
-    """The rows of the matrix. `static` is the lines of static-routes.txt."""
+def build_cases(table, static, stage, markdown=True, special=None, per_group=3, static_limit=20, static_skip=()):
+    """The rows of the matrix. `static` is the lines of static-routes.txt. Keys the router would answer
+    differently from their row (see `masked`) are left out and named by `masked`."""
     special = DEFAULT_SPECIAL if special is None else special
     cases = []
     add = lambda group, path, expect, accept="*/*": cases.append(Case(group, path, accept, expect))
-    keys = {"redirect": sorted(table.redirects), "gone": sorted(table.gone), "live": sorted(table.live)}
+    skip = masked(table, static)
+    keys = {"redirect": sorted(k for k in table.redirects if k not in skip),
+            "gone": sorted(k for k in table.gone if k not in skip),
+            "live": sorted(k for k in table.live if k not in skip)}
     known = set(keys["redirect"]) | set(keys["gone"]) | set(keys["live"])
 
     for kind, sample in keys.items():  # every prefix, every kind
@@ -128,22 +180,24 @@ def build_cases(table, static, stage, markdown=True, special=None, per_group=3):
             add("vi", encode(key), by_kind(table, key, stage))
 
     for alias in ALIASES:
+        if alias in skip:
+            continue
         to = table.redirects.get(alias)
         e = redirect(to if to else MISSING_ROW, stage)
         e["next"] = e["next"] and Expect(308, to if to else MISSING_ROW, "public300")
         add("alias", alias, e)
 
-    page = keys["live"][0] if keys["live"] else None
+    page = next((k for k in keys["live"] if k != "/"), None)
     if page:
         add("slash", encode(page) + "/", {"nginx": Expect(301, page), "next": Expect(308, page)})
-        if page.upper() != page:
+        if page.upper() != page and page.upper() not in known:
             add("uppercase", encode(page.upper()), dead(stage))
         if markdown:
             add("md_live", encode(page) + ".md", live())
     if keys["redirect"]:
         first = keys["redirect"][0]
         add("query", encode(first) + "?k=1", redirect(table.redirects[first], stage, "k=1"))
-    dead_gone = keys["gone"][0] if keys["gone"] else None
+    dead_gone = next((k for k in keys["gone"] if k != "/"), None)
     if dead_gone and markdown:
         add("md_gone", encode(dead_gone), markdown_gone(stage), MARKDOWN)
     add("no_row", (("/" + prefix_of(page) if page and prefix_of(page) else "")) + PROBE, dead(stage))
@@ -155,13 +209,15 @@ def build_cases(table, static, stage, markdown=True, special=None, per_group=3):
         path = line.strip()
         if not path.startswith("/") or "[" in path or path.startswith("/_next") or path in known or path in asked:
             continue
+        if any(path.startswith(prefix) for prefix in static_skip):
+            continue
         if IMAGE.search(path):
             if images < 5:
                 images += 1
                 add("image", encode(path), live())
-        elif others < 200:
+        elif others < static_limit:
             others += 1
-            add("static", encode(path), live())
+            add("static", encode(path), {"nginx": Expect(ANY), "next": Expect(ANY)})
     for path, status in sorted(special.items()):
         add("special", path, {"nginx": Expect(status), "next": Expect(status)})
     return cases
@@ -201,7 +257,10 @@ def judge(expect, answer, check_cache):
     if answer is None:
         return "no answer"
     problems = []
-    if answer.status != expect.status:
+    if expect.status == ANY:
+        if not 200 <= answer.status < 400:
+            problems.append(f"status {answer.status}, expected 2xx/3xx")
+    elif answer.status != expect.status:
         problems.append(f"status {answer.status}, expected {expect.status}")
     elif expect.location is not None and not same_location(answer.location, expect.location):
         problems.append(f"Location {answer.location}, expected {expect.location}")
@@ -246,8 +305,11 @@ def read_table(url):
     """The first `table` event of the routing stream."""
     try:
         with urllib.request.urlopen(url, timeout=TIMEOUT) as response:
+            event = b"message"
             for line in response:
-                if line.startswith(b"data: "):
+                if line.startswith(b"event:"):
+                    event = line[6:].strip()
+                elif line.startswith(b"data: ") and event == b"table":
                     body = json.loads(line[6:])
                     return Table({key_of(r["from"]): r["to"] for r in body["redirects"]},
                                  {key_of(p) for p in body["live"]}, {key_of(p) for p in body["gone"]})
@@ -257,7 +319,7 @@ def read_table(url):
 
 
 def show(expect, answer):
-    exp = str(expect.status) + (f" -> {expect.location}" if expect.location else "")
+    exp = ("2xx/3xx" if expect.status == ANY else str(expect.status)) + (f" -> {expect.location}" if expect.location else "")
     if answer is None or answer.status == 0:
         return exp, answer.cache if answer else "no answer"
     act = str(answer.status) + (f" -> {answer.location}" if answer.location else "")
@@ -279,12 +341,21 @@ def main(argv=None):
     ap.add_argument("--special", action="append", default=[], metavar="PATH=STATUS",
                     help="add or change a special path (robots.txt, sitemap.xml, llms*.txt, .well-known sample)")
     ap.add_argument("--indexnow-key", help="name of the IndexNow key; its file /<key>.txt is expected to be 200")
-    ap.add_argument("--per-group", type=int, default=3, help="rows sampled per kind and prefix")
+    ap.add_argument("--per-group", type=int, default=3, help="rows sampled per kind and prefix (1 to 20)")
+    ap.add_argument("--static-limit", type=int, default=20,
+                    help="static pages asked (0 to 200); 2xx and 3xx both count as right for them")
+    ap.add_argument("--static-skip", action="append", default=[], metavar="PREFIX",
+                    help="do not ask static pages that start with PREFIX (login, nginx-blocked routes)")
+    ap.add_argument("--workers", type=int, default=WORKERS, help="parallel requests (1 to 6)")
     args = ap.parse_args(argv)
+    if not (1 <= args.per_group <= 20 and 0 <= args.static_limit <= 200 and 1 <= args.workers <= 6):
+        ap.error("--per-group 1..20, --static-limit 0..200, --workers 1..6")
 
     special = dict(DEFAULT_SPECIAL)
     for item in args.special:
         path, _, status = item.rpartition("=")
+        if not path.startswith("/") or not status.isdigit():
+            ap.error(f"--special wants /path=STATUS, got {item!r}")
         special[path] = int(status)
     if args.indexnow_key:
         special[f"/{args.indexnow_key}.txt"] = 200
@@ -299,7 +370,10 @@ def main(argv=None):
         static = path.read_text().split("\n")
     else:
         print(f"note: {path} not found: no static page rows")
-    cases = build_cases(table, static, args.stage, args.markdown, special, args.per_group)
+    for key, why in sorted(masked(table, static).items()):
+        print(f"note: {key} không đưa vào ma trận ({why})")
+    cases = build_cases(table, static, args.stage, args.markdown, special, args.per_group,
+                        args.static_limit, tuple(args.static_skip))
     bases = {"nginx": args.nginx, "next": args.next}
     jobs = [(c, role) for c in cases for role in ("nginx", "next") if c.expect[role] is not None]
 
@@ -307,7 +381,7 @@ def main(argv=None):
         case, role = job
         return ask(bases[role], case.path, case.accept)
 
-    with ThreadPoolExecutor(WORKERS) as pool:
+    with ThreadPoolExecutor(args.workers) as pool:
         answers = list(pool.map(run, jobs))
     bad = 0
     for (case, role), answer in zip(jobs, answers):
