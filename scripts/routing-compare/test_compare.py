@@ -163,6 +163,20 @@ class Judge(unittest.TestCase):
         self.assertEqual(judged("/../etc/passwd", (400, None), nxt=(404, None)), "nginx_only")
         self.assertEqual(judged("/%00.env.live", (400, None), nxt=(500, None)), "server_error")
 
+    def test_a_router_404_beats_a_next_500_when_nginx_refused_first(self):
+        self.assertEqual(judged("/%00php_info.php", (400, None), R("404"), nxt=(500, None)), "nginx_only")
+
+    def test_the_markdown_twin_of_an_alias_is_the_alias_twin(self):
+        self.assertEqual(judged("/about.md", (308, "/gioi-thieu.md"), nxt=(404, None)), "alias_not_in_ledger")
+
+    def test_next_gates_every_path_that_starts_with_admin(self):
+        for path in ("/admin-sdk.json", "/admin.php%20", "/adminfuns.php7", "/administrator/manifests/files/joomla.xml"):
+            self.assertEqual(judged(path, NONE, nxt=(307, "/login")), "admin_prefix", path)
+        self.assertEqual(judged("/adminx", NONE, nxt=(404, None)), "no_row")
+
+    def test_a_draft_page_that_next_renders_stays_unexplained(self):
+        self.assertEqual(judged("/nhap", NONE, nxt=OK200), "unexplained")
+
     def test_errors(self):
         self.assertEqual(judged("/la", (500, None), nxt=(500, None)), "server_error")
         self.assertEqual(judged("/la", (503, None), nxt=(503, None)), "server_error")

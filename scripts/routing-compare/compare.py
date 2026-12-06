@@ -225,8 +225,9 @@ def judge(path, nginx, router, next_resp, facts, stored):
         return None
     if 300 <= status < 400 or router.kind == "308":
         kind = "md" if key.endswith(".md") else "stored"
-        return reason(kind, path, nginx, (next_status, router.target if router.kind == "308" else None), facts, stored)
-    if status in (400, 403, 405, 444) and next_status < 500 and not 200 <= next_status < 300:
+        # an alias's Markdown twin is the alias plus ".md": `reason` adds the suffix itself
+        return reason(kind, base if kind == "md" else path, nginx, (next_status, router.target if router.kind == "308" else None), facts, stored)
+    if status in (400, 403, 405, 444) and (next_status < 500 or router.kind == "404") and not 200 <= next_status < 300:
         return "nginx_only"  # nginx refused it before Next saw it, whatever the router would say
     if router.kind == "404":
         return "probe_pattern" if status == 410 else "unexplained"
@@ -235,6 +236,8 @@ def judge(path, nginx, router, next_resp, facts, stored):
     if status == 410:
         if next_status == 404 and has_upper(path):
             return "uppercase"
+        if path.startswith("/admin") and not re.match(r"/admin(/|$)", path) and next_status == 307 and "/login" in (next_resp[1] or ""):
+            return "admin_prefix"  # Next's session gate matches every path that starts with /admin
         if "//" in path.split("?")[0] and 300 <= next_status < 400:
             return "double_slash"  # Next squeezes repeated slashes with a 308 before the router sees the path
         if path.endswith("/") and path != "/" and next_status != 404:

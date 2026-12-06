@@ -80,6 +80,7 @@ ssh vps-elc 'rm /tmp/urls.csv'
 | `uppercase` | nginx 410 vì có chữ hoa; router không phân biệt, Next trả 404 |
 | `probe_pattern` | router trả 404 ngắn cho mẫu dò quét (`.php`, `.env`, `/.git/`, `wp-`) |
 | `static_route`, `slash_variant` | route của code (file `public/`, trang tĩnh, kể cả `/api/*`, `/admin/*`) hoặc dạng `/x/`, nginx 410 nhưng Next mở được. Hai nhóm này rộng: duyệt tên là duyệt cả nhóm, nên xem ví dụ in ra |
+| `admin_prefix` | đường dẫn bắt đầu bằng `/admin` nhưng không phải `/admin/...` (`/admin-sdk.json`, `/administrator/...`): nginx 410, Next chuyển về `/login` vì cổng phiên khớp mọi đường dẫn bắt đầu bằng `/admin` |
 | `double_slash` | đường dẫn có `//`: nginx 410, Next tự chuẩn hoá bằng 308 trước khi router thấy |
 | `agent_md_external` | `/agent-md/*` gọi từ ngoài: ở chế độ chỉ ghi log vẫn đi tiếp, ở `enforce` sẽ 404 |
 | `markdown_twin`, `alias_not_in_ledger`, `static_collision`, `image_extension` | như bước 0.3 (nguồn NFD còn lệch thì ra `unexplained`) |
