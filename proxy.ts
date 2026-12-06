@@ -8,6 +8,15 @@ import { NextResponse, type NextRequest } from "next/server";
 // Files: the router looks at them (a row must never hide one), nothing after it does.
 const FILE = /^\/favicon\.ico|\.(?:svg|png|jpg|jpeg|gif|webp)$/;
 
+function decodes(pathname: string) {
+  try {
+    decodeURIComponent(pathname);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isRead = request.method === "GET" || request.method === "HEAD";
@@ -15,6 +24,15 @@ export async function proxy(request: NextRequest) {
   // Log only unless ROUTING=enforce: nginx still answers the redirects and the 410s.
   const routed = routeRequest(request);
   if (routed) return routed;
+
+  // A path like /%E0%A4%A cannot be decoded. Next answers it with a 500 (elc-temp#80): it picks 400,
+  // then finds no page to render a 400 with in an App Router build. Answer it here, as nginx does.
+  if (!decodes(pathname)) {
+    return new NextResponse("400 Bad Request: the path is not valid percent-encoded UTF-8", {
+      status: 400,
+      headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
 
   // Internal Markdown handlers (reached via rewrite) skip redirect/session logic.
   if (pathname.startsWith("/agent-md/") || FILE.test(pathname)) return NextResponse.next();
