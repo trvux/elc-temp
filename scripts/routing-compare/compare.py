@@ -226,6 +226,8 @@ def judge(path, nginx, router, next_resp, facts, stored):
     if 300 <= status < 400 or router.kind == "308":
         kind = "md" if key.endswith(".md") else "stored"
         return reason(kind, path, nginx, (next_status, router.target if router.kind == "308" else None), facts, stored)
+    if status in (400, 403, 405, 444) and next_status < 500 and not 200 <= next_status < 300:
+        return "nginx_only"  # nginx refused it before Next saw it, whatever the router would say
     if router.kind == "404":
         return "probe_pattern" if status == 410 else "unexplained"
     if next_status >= 500:
@@ -626,6 +628,8 @@ def sweep(argv):
     ap.add_argument("--limit", type=int, default=0, help="measure only about this many paths")
     ap.add_argument("--batch", type=int, default=200)
     ap.add_argument("--breaker", type=int, default=20, help="stop after this many failures in a row")
+    ap.add_argument("--examples", type=int, default=5, help="lines shown for each reason")
+    ap.add_argument("--show", default="", help="reasons to show every line of, comma separated")
     ap.add_argument("--slow", type=float, default=2.0, help="stop when the median answer of Next in a batch takes longer (seconds)")
     ap.add_argument("--pause", type=float, default=1.0, help="seconds to rest between batches")
     ap.add_argument("--max-errors", type=int, default=25, help="paths that could not be measured before the run fails")
@@ -647,9 +651,10 @@ def sweep(argv):
     print(f"paths: {counts[0]} from the log, {counts[1]} from the inventory, {counts[2]} from urls, {counts[3]} in all; "
           f"{len(results)} answers ({', '.join(ACCEPTS)})")
     shown_per_reason = collections.defaultdict(int)
+    show_all = set(filter(None, args.show.split(",")))
     for why, accept, path, nginx, nxt, router in differences:
         shown_per_reason[why] += 1
-        if shown_per_reason[why] <= 5:
+        if shown_per_reason[why] <= args.examples or why in show_all:
             print(f"{why:<20} {accept:<14} {path}  nginx: {nginx[0]}  next: {nxt[0]}  router: {router.kind}")
     print("\ndifferences by reason:")
     for why, count in sorted(collections.Counter(d[0] for d in differences).items()):

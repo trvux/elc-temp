@@ -158,6 +158,11 @@ class Judge(unittest.TestCase):
         self.assertEqual(judged("/robots.txt/", NONE, nxt=OK200), "slash_variant")
         self.assertEqual(judged("/agent-md/gone", NONE, nxt=OK200), "agent_md_external")
 
+    def test_nginx_rejects_a_bad_request_before_the_router_matters(self):
+        self.assertEqual(judged("/%00api/%00.env", (400, None), R("404"), nxt=(404, None)), "nginx_only")
+        self.assertEqual(judged("/../etc/passwd", (400, None), nxt=(404, None)), "nginx_only")
+        self.assertEqual(judged("/%00.env.live", (400, None), nxt=(500, None)), "server_error")
+
     def test_errors(self):
         self.assertEqual(judged("/la", (500, None), nxt=(500, None)), "server_error")
         self.assertEqual(judged("/la", (503, None), nxt=(503, None)), "server_error")
@@ -651,6 +656,13 @@ class Sweep(unittest.TestCase):
         started = time.monotonic()
         self.run_sweep("--approved", "no_row", "--batch", "2", "--pause", "0.4")
         self.assertGreaterEqual(time.monotonic() - started, 0.8)
+
+    def test_shows_five_examples_of_a_reason_unless_asked_for_all(self):
+        self.inventory = [f"/p{i}" for i in range(8)]
+        code, out = self.run_sweep("--approved", "no_row")
+        self.assertEqual(sum(1 for line in out.splitlines() if line.startswith("no_row ")), 5)
+        code, out = self.run_sweep("--approved", "no_row", "--show", "no_row")
+        self.assertEqual(sum(1 for line in out.splitlines() if line.startswith("no_row ")), 16)
 
     def test_exits_2_when_the_nginx_log_is_shorter_than_7_days(self):
         code, out = self.run_sweep("--approved", "no_row", access=['1.2.3.4 - - [06/Dec/2026:10:00:00 +0700] "GET /song HTTP/2.0" 200 5 "-" "x"'])
