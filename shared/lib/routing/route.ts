@@ -39,7 +39,10 @@ function client(api: string, build: StaticRoutes): RoutingClient {
 // Next reaches itself under the name it listens on; nginx always sends the site's own Host.
 const isOwnCall = (host: string | null) => /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host ?? "");
 
-function log(path: string, verdict: Verdict, version: string, dryRun: boolean) {
+// `scripts/routing-compare` tags its requests with ?elc_cmp=<run>-<n> to match a decision to a request.
+const MARK = /^[0-9a-f]{8}-\d{1,7}$/;
+
+function log(path: string, verdict: Verdict, version: string, dryRun: boolean, markParam: string | null) {
   if (verdict.decision === "pass" && verdict.reason !== "target-not-found") return;
   const detail =
     verdict.decision === 308
@@ -53,6 +56,7 @@ function log(path: string, verdict: Verdict, version: string, dryRun: boolean) {
       path,
       decision: verdict.decision,
       ...detail,
+      ...(markParam !== null && MARK.test(markParam) ? { mark: markParam } : {}),
       version,
       instance: `${process.env.NODE_APP_INSTANCE ?? "0"}:${process.pid}`,
       dryRun,
@@ -106,7 +110,7 @@ export function routeRequest(request: NextRequest): NextResponse | null {
     const table = client(api, build).table();
     if (!table) return null;
     const verdict = decide(table, build, pathname, search, request.headers.get("accept"));
-    log(pathname, verdict, table.version, !enforce);
+    log(pathname, verdict, table.version, !enforce, request.nextUrl.searchParams.get("elc_cmp"));
     return enforce ? respond(request, verdict) : null;
   } catch (error) {
     console.error("[routing] failed:", error);
