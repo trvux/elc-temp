@@ -113,10 +113,10 @@ Nếu router gây lỗi:
 
 ## Cổng deploy: trang tĩnh bị mất
 
-Mỗi lần deploy, trước `rsync`, `scripts/deploy/gate.sh` so danh sách trang tĩnh của bản build (`static-routes.ts`) với artifact `static-routes` của lần deploy thành công trước. Trang mất mà đường dẫn chưa nằm trong `redirects`, `gone` hay `live` của bảng thì deploy dừng, in tên trang: thêm redirect (hoặc dòng `gone`) trong admin rồi chạy lại. Route có tham số (`[id]`) chỉ được nêu tên, không chặn.
+Mỗi lần deploy, trước `rsync`, `scripts/deploy/gate.sh` so danh sách trang tĩnh của bản build (`static-routes.ts`) với artifact `static-routes` của lần deploy thành công trước. Trang mất mà đường dẫn chưa nằm trong `redirects`, `gone` hay `live` của bảng thì deploy dừng, in tên trang: thêm redirect (hoặc dòng `gone`) trong admin rồi chạy lại. Route có tham số (`[id]`) chỉ được nêu tên, không chặn. File trong `public/` (ảnh, font, pdf...) bị xoá hay đổi tên chỉ in `asset removed`, không chặn.
 
 - Bảng lấy qua phiên SSH deploy: một `curl` chỉ đọc sự kiện `table` đầu tiên của `127.0.0.1:8090/routing-stream`, tối đa 10 giây. Chỉ hỏi server khi có trang bị mất. Không đọc được bảng thì deploy dừng (exit 2), không cho đi tiếp.
-- Lối thoát: Actions, Deploy to VPS, Run workflow, bật `skip_gate`. Chỉ dùng khi đã tự kiểm tay; lần chạy ghi cảnh báo.
+- Lối thoát: Actions, Deploy to VPS, Run workflow, bật `skip_gate`. Bắt buộc điền `skip_reason`; chỉ dùng khi đã tự kiểm tay; lý do được in thành cảnh báo trong run.
 - Thử không deploy: workflow `Deploy gate dry run` (chạy tay, chọn branch), chỉ build và chạy cổng, không `rsync`, không reload. Dùng với branch cố ý xoá một trang: kỳ vọng đỏ và nêu tên trang.
 - `ci.yml` chạy cùng script ở chế độ `--report` cho PR: nêu trang bị mất, không bao giờ chặn. PR không có khoá SSH nên không đọc bảng; việc kiểm bảng nằm ở deploy.
 - Logic so sánh: `scripts/deploy-gate.ts`, test `__tests__/deploy-gate.test.ts`, `__tests__/deploy-gate-script.test.ts`.

@@ -47,14 +47,17 @@ printf '%s\n' "$removed" | sed '/^$/d' > "$work/removed.txt"
 args=(--removed "$work/removed.txt")
 [ "$report" = 1 ] && args+=(--report)
 
-if [ -s "$work/removed.txt" ] && [ -n "${SSH_TARGET:-}" ]; then
+# Images and other files of public/ are only reported: no need to read the table for them.
+pages=$(bun scripts/deploy-gate.ts --removed "$work/removed.txt" --pages) || cannot "Cannot classify the removed pages."
+if [ -n "$pages" ] && [ -n "${SSH_TARGET:-}" ]; then
   # The stream does not end by itself: awk leaves after the first table event, curl after 10 seconds at most.
   # The exit status is not used: curl is cut on purpose. A stream without a whole table event fails below.
   # shellcheck disable=SC2086
-  ssh ${SSH_OPTS:--i $HOME/.ssh/id_rsa -o StrictHostKeyChecking=no} "$SSH_TARGET" \
+  ssh ${SSH_OPTS:--i $HOME/.ssh/id_rsa -o StrictHostKeyChecking=no -o ConnectTimeout=10 -o BatchMode=yes} "$SSH_TARGET" \
     "curl -sN --max-time 10 http://127.0.0.1:8090/routing-stream | awk '{print} /^event: table/{t=1} t && /^\r?\$/{exit}'" \
     > "$work/stream.txt" 2> "$work/ssh.err"
-  [ -s "$work/ssh.err" ] && head -c 400 "$work/ssh.err" >&2
+  # "Permanently added <ip>" would put the server's real address in a log.
+  grep -v 'Permanently added' "$work/ssh.err" | head -c 400 >&2
   args+=(--stream "$work/stream.txt")
 fi
 

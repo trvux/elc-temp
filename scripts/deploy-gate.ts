@@ -7,17 +7,22 @@
 import { readFileSync } from "node:fs";
 import { parseTable, routeKey, type RoutingTable } from "../shared/lib/routing/table";
 
-export type Verdict = { covered: string[]; missing: string[]; dynamic: string[] };
+export type Verdict = { covered: string[]; missing: string[]; dynamic: string[]; assets: string[] };
+
+// A file of public/ is not a page: removing an image must not stop a deploy (it is only said).
+const ASSET = /\.(?:jpe?g|png|gif|webp|avif|svg|ico|bmp|pdf|woff2?|ttf|otf|eot|mp4|webm|mp3|css|js|map|zip)$/i;
+export const isAsset = (page: string) => ASSET.test(page);
 
 /**
  * `dynamic` are removed routes with a `[param]`: no table row can stand for them, so they are
  * named but do not stop the deploy.
  */
 export function judge(removed: readonly string[], table: RoutingTable): Verdict {
-  const verdict: Verdict = { covered: [], missing: [], dynamic: [] };
+  const verdict: Verdict = { covered: [], missing: [], dynamic: [], assets: [] };
   for (const page of removed) {
     const key = routeKey(page);
-    if (page.includes("[")) verdict.dynamic.push(page);
+    if (isAsset(page)) verdict.assets.push(page);
+    else if (page.includes("[")) verdict.dynamic.push(page);
     else if (table.redirects.has(key) || table.gone.has(key) || table.live.has(key)) verdict.covered.push(page);
     else verdict.missing.push(page);
   }
@@ -42,8 +47,10 @@ export function run(argv: readonly string[], read: (file: string) => string): { 
   let removedFile: string | undefined;
   let streamFile: string | undefined;
   let report = false;
+  let onlyPages = false;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--report") report = true;
+    else if (argv[i] === "--pages") onlyPages = true;
     else if (argv[i] === "--removed") removedFile = argv[++i];
     else if (argv[i] === "--stream") streamFile = argv[++i];
     else return { code: 2, out: `${USAGE}\n` };
@@ -51,7 +58,10 @@ export function run(argv: readonly string[], read: (file: string) => string): { 
   if (!removedFile) return { code: 2, out: `${USAGE}\n` };
 
   const removed = read(removedFile).split("\n").filter(Boolean);
+  if (onlyPages) return { code: 0, out: removed.filter((page) => !isAsset(page)).map((page) => `${page}\n`).join("") };
   if (removed.length === 0) return { code: 0, out: "No static page removed.\n" };
+  const assetLines = removed.filter(isAsset).map((page) => `  asset removed  ${page}  (a file of public/, does not block)\n`);
+  if (assetLines.length === removed.length) return { code: 0, out: assetLines.join("") };
 
   let table: RoutingTable | null = null;
   let why = "no routing table given";
@@ -67,8 +77,8 @@ export function run(argv: readonly string[], read: (file: string) => string): { 
 
   if (!table) {
     if (report) {
-      const list = removed.map((page) => `  ${page}  (not checked: ${why})\n`).join("");
-      return { code: 0, out: `Static pages removed, redirects not checked:\n${list}` };
+      const list = removed.filter((page) => !isAsset(page)).map((page) => `  ${page}  (not checked: ${why})\n`).join("");
+      return { code: 0, out: `${assetLines.join("")}Static pages removed, redirects not checked:\n${list}` };
     }
     return { code: 2, out: `Cannot read the routing table (${why}). Deploy stopped.\n` };
   }
@@ -76,6 +86,7 @@ export function run(argv: readonly string[], read: (file: string) => string): { 
   const verdict = judge(removed, table);
   const out = [
     `Static pages removed: ${removed.length}. Routing table version ${table.version}.\n`,
+    ...assetLines,
     ...verdict.covered.map((page) => `  ok       ${page}  (redirect, gone or live in the table)\n`),
     ...verdict.dynamic.map((page) => `  dynamic  ${page}  (a route with a parameter: not checked)\n`),
     ...verdict.missing.map((page) => `  MISSING  ${page}\n`),

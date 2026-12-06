@@ -33,6 +33,12 @@ describe("judge: a removed static page needs a redirect, a gone row or live cont
     expect(verdict.missing).toEqual(["/giói"]);
   });
 
+  it("only warns about a removed file of public/ (an image, a font): it is not a page", () => {
+    const verdict = judge(["/images/a.JPG", "/logo/x.svg", "/fonts/f.woff2", "/mat-roi"], table());
+    expect(verdict.assets).toEqual(["/images/a.JPG", "/logo/x.svg", "/fonts/f.woff2"]);
+    expect(verdict.missing).toEqual(["/mat-roi"]);
+  });
+
   it("does not block on a removed dynamic route: a table row cannot cover it", () => {
     const verdict = judge(["/api/x/[id]", "/mat-roi"], table());
     expect(verdict.dynamic).toEqual(["/api/x/[id]"]);
@@ -79,6 +85,20 @@ describe("run: the command line", () => {
     expect(done.out).toContain("/mat-roi");
     expect(done.out).not.toMatch(/MISSING.*\/cu\b/);
     expect(done.out).toMatch(/redirect|gone/);
+  });
+
+  it("exits 0 with a warning when only an image is removed, 1 when a page goes with it", () => {
+    files["image.txt"] = "/images/a.jpg\n";
+    files["both.txt"] = "/images/a.jpg\n/mat-roi\n";
+    const image = run(["--removed", "image.txt", "--stream", "stream.txt"], read);
+    expect(image.code).toBe(0);
+    expect(image.out).toMatch(/asset removed.*\/images\/a\.jpg/);
+    expect(run(["--removed", "both.txt", "--stream", "stream.txt"], read).code).toBe(1);
+  });
+
+  it("does not need the table for an image alone", () => {
+    files["image.txt"] = "/images/a.jpg\n";
+    expect(run(["--removed", "image.txt"], read).code).toBe(0);
   });
 
   it("exits 0 when every removed page is covered, and when none was removed", () => {

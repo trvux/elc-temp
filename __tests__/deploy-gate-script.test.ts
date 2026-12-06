@@ -46,6 +46,8 @@ esac
     `#!/bin/sh
 for last; do :; done
 printf '%s' "$last" > "$SSH_LOG"
+printf '%s' "$*" > "$SSH_LOG.args"
+[ -n "$SSH_STDERR" ] && echo "$SSH_STDERR" >&2
 [ "$SSH_FAILS" = 1 ] && { echo "ssh: connection refused" >&2; exit 255; }
 printf '%s' "$STREAM"
 `,
@@ -88,7 +90,11 @@ function gate(args: string[], env: Record<string, string>) {
   try {
     asked = readFileSync(path.join(dir, "ssh.log"), "utf8");
   } catch {}
-  return { code: done.status, out: done.stdout + done.stderr, asked };
+  let sshArgs = "";
+  try {
+    sshArgs = readFileSync(path.join(dir, "ssh.log.args"), "utf8");
+  } catch {}
+  return { code: done.status, out: done.stdout + done.stderr, asked, sshArgs };
 }
 const SERVER = { SSH_TARGET: "u@h" };
 
@@ -98,6 +104,20 @@ describe("scripts/deploy/gate.sh", () => {
     expect(done.code).toBe(1);
     expect(done.out).toContain("MISSING  /mat-roi");
     expect(done.out).not.toMatch(/MISSING\s+\/cu/);
+  });
+
+  it("does not stop for a removed image, and does not ask the server about it", () => {
+    const done = gate([], { ...SERVER, PREV_LIST: "/\n/du-an\n/images/a.png\n", SSH_FAILS: "1" });
+    expect(done.code).toBe(0);
+    expect(done.out).toMatch(/asset removed/);
+    expect(done.asked).toBe("");
+  });
+
+  it("asks ssh to fail fast and not to prompt, and keeps the host-key notice (the real IP) out of the log", () => {
+    const done = gate([], { ...SERVER, SSH_STDERR: "Warning: Permanently added '203.0.113.9' (ED25519) to the list of known hosts." });
+    expect(done.sshArgs).toContain("ConnectTimeout=10");
+    expect(done.sshArgs).toContain("BatchMode=yes");
+    expect(done.out).not.toContain("203.0.113.9");
   });
 
   it("passes when every lost page has a redirect, a gone row or live content", () => {

@@ -15,6 +15,10 @@ on:
         description: "Bỏ qua cổng trang tĩnh (chỉ khi cổng báo không đọc được bảng và đã tự kiểm tay không mất trang nào)"
         type: boolean
         default: false
+      skip_reason:
+        description: "Lý do bỏ qua cổng (bắt buộc khi bật skip_gate; được in ra log)"
+        type: string
+        default: ""
 
 # Hai lần deploy sát nhau chạy lần lượt, khỏi giẫm file của nhau trên server.
 concurrency:
@@ -57,6 +61,17 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v7
+
+      # Bỏ cổng mà không ghi lý do thì dừng ngay, trước khi tốn công build.
+      - name: Require a reason to skip the gate
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_gate }}
+        env:
+          REASON: ${{ inputs.skip_reason }}
+        run: |
+          if [ -z "$(printf '%s' "$REASON" | tr -d '[:space:]')" ]; then
+            echo "::error::skip_gate cần skip_reason (chuỗi không rỗng)."
+            exit 1
+          fi
 
       # live.py sinh danh sách trang được mở ở nginx: hỏng thì không deploy.
       - name: Test live.py
@@ -153,7 +168,10 @@ jobs:
 
       - name: Record a skipped gate
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_gate }}
-        run: echo "::warning::Bỏ qua cổng trang tĩnh (skip_gate). Người chạy $GITHUB_ACTOR."
+        env:
+          REASON: ${{ inputs.skip_reason }}
+        run: |
+          echo "::warning::Bỏ qua cổng trang tĩnh (skip_gate). Người chạy $GITHUB_ACTOR. Lý do: $REASON"
 
       - name: Deploy to VPS via Rsync
         run: |

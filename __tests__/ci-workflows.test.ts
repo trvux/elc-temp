@@ -99,6 +99,10 @@ describe("the deploy gate", () => {
     expect(deploy).toContain("skip_gate:");
     expect(deploy).toContain("if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_gate) }}");
     expect(deploy).toContain("::warning::");
+    expect(deploy).toContain("skip_reason:");
+    const require = deploy.indexOf("- name: Require a reason to skip the gate");
+    expect(require).toBeGreaterThan(-1);
+    expect(require).toBeLessThan(deploy.indexOf("bun run build"));
   });
 
   it("lets the deploy job read the earlier deploy's artifact", () => {
