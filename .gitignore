@@ -55,3 +55,7 @@ eslint-errors-grouped.txt
 # build/debug artifacts
 tmp/
 
+
+# Python bytecode
+__pycache__/
+*.pyc
