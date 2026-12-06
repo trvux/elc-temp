@@ -1,6 +1,9 @@
 // @vitest-environment node
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { startRoutingClient, type RoutingClient } from "../client";
 
@@ -60,7 +63,7 @@ const stream = (first?: string) => (res: ServerResponse) => {
   if (first) res.write(first);
 };
 
-function client(url: string, extra: { firstTableTimeoutMs?: number; warn?: (m: string) => void } = {}): RoutingClient {
+function client(url: string, extra: Partial<Parameters<typeof startRoutingClient>[0]> = {}): RoutingClient {
   const c = startRoutingClient({ url, retryMs: 20, warn: () => {}, ...extra });
   cleanups.push(() => c.stop());
   return c;
@@ -168,5 +171,121 @@ describe("routing client", () => {
     const seen = api.requests();
     await pause(100);
     expect(api.requests()).toBe(seen);
+  });
+});
+
+const saved = (version: string) => JSON.stringify({ version, redirects: [], live: [], gone: [] });
+
+function folder() {
+  const dir = mkdtempSync(path.join(tmpdir(), "elc-client-"));
+  cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+describe("routing client: watchdog and limits", () => {
+  it("reconnects after three silent beats", async () => {
+    const api = await startApi(stream(frame("v1")));
+    const c = client(api.url, { idleMs: 80 });
+    await version(c, "v1");
+    await vi.waitFor(() => expect(api.requests()).toBeGreaterThan(1), { timeout: 1000 });
+    expect(c.table()?.version).toBe("v1");
+  });
+
+  it("keeps the connection while heartbeat comments arrive", async () => {
+    const api = await startApi(stream(frame("v1")));
+    const c = client(api.url, { idleMs: 120 });
+    await version(c, "v1");
+    for (let i = 0; i < 10; i++) {
+      api.send(": ping\n\n");
+      await pause(30);
+    }
+    expect(api.requests()).toBe(1);
+  });
+
+  it("keeps the old table when the new one is rejected, and says why", async () => {
+    const warn = vi.fn();
+    const api = await startApi(stream(frame("v1")));
+    const c = client(api.url, { warn });
+    await version(c, "v1");
+    api.send(
+      `event: table\ndata: ${JSON.stringify({ version: "v2", redirects: [{ from: "/a", to: "/b" }, { from: "/a/", to: "/c" }], live: [], gone: [] })}\n\n`,
+    );
+    await vi.waitFor(() => expect(warn).toHaveBeenCalled());
+    expect(c.table()?.version).toBe("v1");
+    expect(warn.mock.calls[0][0]).toContain("two redirect targets for /a");
+  });
+
+  it("drops a connection whose event outgrows the limit", async () => {
+    const warn = vi.fn();
+    const api = await startApi(stream());
+    client(api.url, { maxBytes: 1000, warn });
+    await vi.waitFor(() => expect(api.requests()).toBe(1));
+    api.send(`event: table\ndata: ${"x".repeat(2000)}`);
+    await vi.waitFor(() => expect(api.requests()).toBeGreaterThan(1));
+    expect(warn.mock.calls[0][0]).toContain("too large");
+  });
+
+  it("does not throw for an unusable url, and keeps trying", async () => {
+    for (const url of ["not a url", "https://127.0.0.1:1/routing-stream"]) {
+      const warn = vi.fn();
+      expect(() => client(url, { warn }), url).not.toThrow();
+      await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
+    }
+  });
+
+  it("tells about each new version once", async () => {
+    const onTable = vi.fn();
+    const api = await startApi(stream(frame("v1")));
+    const c = client(api.url, { onTable });
+    await version(c, "v1");
+    api.send(frame("v1"));
+    api.send(frame("v2"));
+    await version(c, "v2");
+    expect(onTable.mock.calls.map(([table]) => table.version)).toEqual(["v1", "v2"]);
+  });
+});
+
+describe("routing client: snapshot", () => {
+  it("serves the saved table before the API answers, even when it hangs", async () => {
+    const file = path.join(folder(), "table.json");
+    writeFileSync(file, saved("disk"));
+    const onTable = vi.fn();
+    const api = await startApi(() => {});
+    const c = client(api.url, { snapshot: file, onTable, firstTableTimeoutMs: 40 });
+    expect(c.table()?.version).toBe("disk");
+    expect(onTable).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(api.requests()).toBeGreaterThan(1));
+    expect(c.table()?.version).toBe("disk");
+  });
+
+  it("ignores a corrupt saved file", async () => {
+    const file = path.join(folder(), "table.json");
+    writeFileSync(file, '{"version":"half');
+    const api = await startApi(stream());
+    expect(client(api.url, { snapshot: file }).table()).toBeNull();
+  });
+
+  it("saves only accepted tables", async () => {
+    const file = path.join(folder(), "table.json");
+    const api = await startApi(stream(frame("v1")));
+    const c = client(api.url, { snapshot: file });
+    await version(c, "v1");
+    await vi.waitFor(() => expect(JSON.parse(readFileSync(file, "utf8")).version).toBe("v1"));
+    api.send('event: table\ndata: {"version":"bad"}\n\n');
+    await vi.waitFor(() => expect(api.requests()).toBeGreaterThan(1));
+    expect(JSON.parse(readFileSync(file, "utf8")).version).toBe("v1");
+  });
+
+  it("keeps working when the file cannot be written, and warns once", async () => {
+    const dir = folder();
+    writeFileSync(path.join(dir, "blocked"), "");
+    const warn = vi.fn();
+    const api = await startApi(stream(frame("v1")));
+    const c = client(api.url, { snapshot: path.join(dir, "blocked/table.json"), warn });
+    await version(c, "v1");
+    api.send(frame("v2"));
+    await version(c, "v2");
+    await pause(50);
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 });

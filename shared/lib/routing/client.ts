@@ -1,79 +1,144 @@
-import { get } from "node:http";
+import { get as httpGet, type ClientRequest } from "node:http";
+import { get as httpsGet } from "node:https";
+import { readSnapshot, saveSnapshot } from "./snapshot";
 import { parseTable, type RoutingTable } from "./table";
 
 export type RoutingClient = { table(): RoutingTable | null; stop(): void };
 
 /**
  * Holds the routing table elc-go streams (`GET /routing-stream`). Reconnects for ever and
- * keeps the last table meanwhile. node:http rather than fetch: Node's fetch cuts a stream
- * that has been quiet for five minutes.
+ * keeps the last table meanwhile, on disk too when `snapshot` names a file. node:http rather
+ * than fetch: Node's fetch cuts a stream that has been quiet for five minutes.
  */
 export function startRoutingClient({
   url,
   retryMs = 2000,
   firstTableTimeoutMs = 10_000,
+  // Three of elc-go's 10 second heartbeats.
+  idleMs = 30_000,
+  maxBytes = 8_000_000,
+  snapshot,
+  onTable,
   warn = (message: string) => console.warn(`[routing] ${message}`),
 }: {
   url: string;
   retryMs?: number;
   firstTableTimeoutMs?: number;
+  idleMs?: number;
+  maxBytes?: number;
+  snapshot?: string;
+  onTable?: (table: RoutingTable, conflicts: string[]) => void;
   warn?: (message: string) => void;
 }): RoutingClient {
   let current: RoutingTable | null = null;
   let failing = false;
+  let unsaved = false;
   let stopped = false;
   let disconnect = () => {};
 
+  /** Takes `json` as the table if it is one; otherwise says why not. */
+  function accept(json: string): string | null {
+    const parsed = parseTable(json);
+    if ("error" in parsed) return parsed.error;
+    const isNew = parsed.table.version !== current?.version;
+    current = parsed.table;
+    if (isNew) {
+      try {
+        onTable?.(parsed.table, parsed.conflicts);
+      } catch (error) {
+        warn(`routing table report failed: ${error}`);
+      }
+    }
+    return null;
+  }
+
+  function keep(json: string) {
+    if (!snapshot) return;
+    saveSnapshot(snapshot, json).then(
+      () => (unsaved = false),
+      (error: Error) => {
+        if (!unsaved) warn(`cannot save the routing table: ${error.message}`);
+        unsaved = true;
+      },
+    );
+  }
+
   function connect() {
     let over = false;
-    const request = get(url, { agent: false });
-    const deadline = setTimeout(() => fail("no table in time"), firstTableTimeoutMs).unref();
+    let request: ClientRequest | undefined;
     let retry: NodeJS.Timeout | undefined;
+    let silence: NodeJS.Timeout | undefined;
+    const deadline = setTimeout(() => fail("no table in time"), firstTableTimeoutMs).unref();
+
+    function end() {
+      clearTimeout(deadline);
+      clearTimeout(silence);
+      request?.destroy();
+    }
 
     function fail(reason: string) {
       if (over || stopped) return;
       over = true;
-      clearTimeout(deadline);
-      request.destroy();
+      end();
       if (!failing) warn(`routing table stream lost (${reason}); keeping the last table`);
       failing = true;
       retry = setTimeout(connect, retryMs).unref();
     }
 
     disconnect = () => {
-      clearTimeout(deadline);
       clearTimeout(retry);
-      request.destroy();
+      end();
     };
+
+    function listen() {
+      clearTimeout(silence);
+      silence = setTimeout(() => fail("silent for too long"), idleMs).unref();
+    }
 
     function read(block: string) {
       const lines = block.split(/\r?\n/);
       if (!lines.includes("event: table")) return;
       const data = lines.filter((line) => line.startsWith("data:")).map((line) => line.slice(5));
-      const parsed = parseTable(data.join("\n"));
-      if ("error" in parsed) return fail(`rejected table: ${parsed.error}`);
-      const { table } = parsed;
-      current = table;
+      const json = data.join("\n");
+      const error = accept(json);
+      if (error) return fail(`rejected table: ${error}`);
+      keep(json);
       clearTimeout(deadline);
-      if (failing) warn(`routing table stream is back, version ${table.version}`);
+      if (failing) warn(`routing table stream is back, version ${current?.version}`);
       failing = false;
     }
 
+    try {
+      request = (url.startsWith("https:") ? httpsGet : httpGet)(url, { agent: false });
+    } catch (error) {
+      // Not from inside connect(): the caller must have the client before anything is reported.
+      queueMicrotask(() => fail((error as Error).message));
+      return;
+    }
     request.on("error", (error) => fail(error.message));
     request.on("response", (response) => {
       if (response.statusCode !== 200) return fail(`status ${response.statusCode}`);
       let buffer = "";
       response.setEncoding("utf8");
+      listen();
       response.on("data", (chunk: string) => {
+        if (over) return;
+        listen();
         const blocks = (buffer + chunk).split(/\r?\n\r?\n/);
         buffer = blocks.pop() ?? "";
         for (const block of blocks) if (!over) read(block);
+        if (buffer.length > maxBytes) fail("event too large");
       });
       response.on("error", (error) => fail(error.message));
       response.on("close", () => fail("connection closed"));
     });
   }
 
+  const onDisk = snapshot ? readSnapshot(snapshot) : null;
+  if (onDisk !== null) {
+    const error = accept(onDisk);
+    if (error) warn(`ignoring the saved routing table: ${error}`);
+  }
   connect();
   return {
     table: () => current,
