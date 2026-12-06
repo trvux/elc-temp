@@ -187,6 +187,46 @@ describe("routing, log only, on the standalone build", () => {
   });
 });
 
+describe("routing client starts with the server (elc-temp#97)", () => {
+  it("connects to the stream before any request, and only once after one", async () => {
+    const go = await startFakeGo();
+    go.push("v1", ROWS);
+    const app = await startApp({ GO_API_URL: go.url });
+    try {
+      for (let i = 0; go.connections() === 0 && i < 50; i++) await pause(100);
+      expect(go.connections()).toBe(1);
+      await app.waitForVersion("v1", "/cu");
+      await app.get("/robots.txt");
+      expect(go.connections()).toBe(1);
+    } finally {
+      await app.stop();
+      await go.down();
+    }
+  });
+
+  it("does not connect with ROUTING=off, with or without requests", async () => {
+    const go = await startFakeGo();
+    const app = await startApp({ GO_API_URL: go.url, ROUTING: "off" });
+    try {
+      await app.get("/robots.txt");
+      await pause(1500);
+      expect(go.connections()).toBe(0);
+    } finally {
+      await app.stop();
+      await go.down();
+    }
+  });
+
+  it("starts and does not connect without GO_API_URL", async () => {
+    const app = await startApp({ GO_API_URL: "" });
+    try {
+      expect((await app.get("/robots.txt")).status).toBe(200);
+    } finally {
+      await app.stop();
+    }
+  });
+});
+
 describe("routing without a table", () => {
   it("does not make a request wait for an API that never answers", async () => {
     const go = await startFakeGo({ hang: true });

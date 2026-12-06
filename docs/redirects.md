@@ -101,6 +101,8 @@ nginx vẫn là bên quyết redirect và 410; router của Next hiện chỉ gh
 
 Chế độ nằm ở **biến Actions `ROUTING`** của repo (`off`, `on` hoặc `enforce`; giá trị khác thì deploy dừng trước `rsync`). Không đặt biến thì deploy ghi `on`, đúng trạng thái hiện tại; deploy không bao giờ tự bật `enforce`. Mỗi lần deploy ghi lại `ecosystem.config.js` từ biến này (`scripts/deploy/write-ecosystem.py`), kể cả nhánh `pm2 delete && pm2 start` khi reload lỗi, nên deploy không đổi chế độ mà không ai đặt. Cũng từ file đó: một tiến trình, fork, như server đang chạy (cluster 2 quyết riêng sau 1.5).
 
+Next nối `/routing-stream` ngay khi khởi động (`instrumentation.ts`, chạy ở runtime nodejs khi server lên, không chạy lúc `next build`), không đợi request đầu tiên: nếu không, sau `pm2 reload` ban đêm Go thấy không ai nghe quá 60 giây và báo `next_missing` giả (elc-temp#97). `ROUTING=off` hoặc thiếu `GO_API_URL` thì không nối.
+
 Bảng nhận được lưu ở `~/.elc-routing/table.json` của user deploy (env `ROUTING_SNAPSHOT`), để Next khởi động lại khi API chết vẫn có bảng. Muốn bỏ bản lưu: xoá file rồi `pm2 reload`; API còn sống thì file được ghi lại ngay.
 
 Nếu router gây lỗi:
