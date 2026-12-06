@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Spinner } from "@phosphor-icons/react";
 
 import { Button } from "@/shared/components/ui/button";
@@ -37,7 +37,18 @@ function formatRemaining(ms: number): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
-type Busy = "code" | "check" | "unlink" | "retry" | null;
+type Busy = "code" | "unlink" | "retry" | null;
+
+// Zalo hands the bot a message only while a check is waiting on it (Go keeps one open for about
+// 25 s), and keeps nothing for later. So once the code is shown the page keeps a check open
+// until the link is made: the admin only sends the code.
+/** A round shorter than this (Go answered at once) waits the rest, so the loop cannot spin. */
+export const MIN_ROUND_MS = 2_000;
+/** Hidden this long, the page stops starting new rounds until it is seen again. A short hide is
+ * normal: on a phone the admin is in the Zalo app, and that is exactly when to keep waiting. */
+export const HIDDEN_PAUSE_MS = 2 * 60_000;
+
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
  * "Nhận cảnh báo Zalo" on the account page. The code lives in this component's
@@ -62,6 +73,13 @@ export default function ZaloLinkSection({
   const [now, setNow] = useState(() => Date.now());
   // 503 means elc-go has no Zalo bot configured: nothing here can work.
   const [configured, setConfigured] = useState(initialStatus.status !== 503);
+  // True while the wait loop runs. Not part of busy: Huỷ must stay clickable while waiting.
+  const [waiting, setWaiting] = useState(false);
+  // Each loop has a number; bumping it stops the loop that has it (Huỷ, unmount, a new loop).
+  const loop = useRef(0);
+  const deadlineRef = useRef<number | null>(null);
+  const hiddenSince = useRef<number | null>(null);
+  const pausedHidden = useRef(false);
 
   const remaining = deadline === null ? null : deadline - now;
   const expired = remaining !== null && remaining <= 0;
@@ -76,11 +94,73 @@ export default function ZaloLinkSection({
     return () => clearInterval(id);
   }, [deadline]);
 
+  // Stop the loop when the page goes away.
+  useEffect(() => () => void loop.current++, []);
+
+  // Remember since when the tab is hidden; when it is seen again after a long hide, wait again.
+  useEffect(() => {
+    const onChange = () => {
+      if (document.visibilityState === "hidden") {
+        hiddenSince.current ??= Date.now();
+        return;
+      }
+      hiddenSince.current = null;
+      if (pausedHidden.current) {
+        pausedHidden.current = false;
+        void waitForMessage();
+      }
+    };
+    document.addEventListener("visibilitychange", onChange);
+    return () => document.removeEventListener("visibilitychange", onChange);
+    // waitForMessage only reads refs and calls setters, so the first one is as good as any.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   if (!canReceiveZaloAlerts(role)) return null;
 
   function fail(res: { error: string | null; status: number }) {
     setError(res.error);
     if (res.status === 503) setConfigured(false);
+  }
+
+  function stopWaiting() {
+    loop.current++;
+    pausedHidden.current = false;
+    setWaiting(false);
+  }
+
+  // Keeps one check open after another until the admin is linked, the code expires, Huỷ is
+  // pressed, or a check fails (then "Chờ lại" starts it again).
+  async function waitForMessage() {
+    const id = ++loop.current;
+    pausedHidden.current = false;
+    setWaiting(true);
+    setError(null);
+    setNotice(null);
+    try {
+      while (loop.current === id) {
+        const end = deadlineRef.current;
+        if (end === null || Date.now() >= end) return;
+        if (hiddenSince.current !== null && Date.now() - hiddenSince.current >= HIDDEN_PAUSE_MS) {
+          pausedHidden.current = true;
+          return;
+        }
+        const started = Date.now();
+        const res = await checkZaloLinkAction();
+        if (loop.current !== id) return;
+        if (res.error !== null) return fail(res);
+        if (res.data.linked) {
+          setStatus(res.data);
+          setCode(null);
+          deadlineRef.current = null;
+          return;
+        }
+        const rest = MIN_ROUND_MS - (Date.now() - started);
+        if (rest > 0) await sleep(rest);
+      }
+    } finally {
+      if (loop.current === id) setWaiting(false);
+    }
   }
 
   async function getCode() {
@@ -93,22 +173,9 @@ export default function ZaloLinkSection({
     const t = Date.now();
     setNow(t);
     setDeadline(t + res.data.expiresInMs);
+    deadlineRef.current = t + res.data.expiresInMs;
     setCode(res.data);
-  }
-
-  async function check() {
-    setBusy("check");
-    setError(null);
-    setNotice(null);
-    const res = await checkZaloLinkAction();
-    setBusy(null);
-    if (res.error !== null) return fail(res);
-    if (res.data.linked) {
-      setStatus(res.data);
-      setCode(null);
-    } else {
-      setNotice("Chưa thấy tin nhắn mang mã này. Hãy nhắn mã cho bot rồi bấm Kiểm tra lại.");
-    }
+    void waitForMessage();
   }
 
   async function retryStatus() {
@@ -123,7 +190,10 @@ export default function ZaloLinkSection({
   // Go has no route that removes only a waiting code: DELETE /admin/zalo/me removes the link too.
   // This page may be stale (another tab may have linked the admin), so look first and never
   // delete a link that is there.
+  // Next sends a page's server actions one at a time, so these calls start only when the check
+  // in flight ends (up to about 30 s); the loop stops at once, and its answer is ignored.
   async function cancel() {
+    stopWaiting();
     setBusy("unlink");
     setError(null);
     setNotice(null);
@@ -208,8 +278,7 @@ export default function ZaloLinkSection({
                   "Mở bot Zalo của ELC."
                 )}
               </li>
-              <li>Nhắn đúng mã dưới đây cho bot.</li>
-              <li>Quay lại đây và bấm Kiểm tra.</li>
+              <li>Nhắn đúng mã dưới đây cho bot. Trang này tự nhận ra, không cần bấm gì thêm.</li>
             </ol>
             <p className="rounded-lg bg-muted px-4 py-3 text-center font-mono text-2xl tracking-wider select-all">
               {code.code}
@@ -217,9 +286,10 @@ export default function ZaloLinkSection({
             <p className="type-body-sm text-muted-foreground">
               {expired ? "Mã đã hết hạn." : `Mã hết hạn sau ${formatRemaining(remaining ?? 0)}`}
             </p>
-            {busy === "check" && (
-              <p className="type-body-sm text-muted-foreground">
-                Đang hỏi Zalo, có thể mất tới 15 giây.
+            {waiting && !expired && (
+              <p className="type-body-sm flex items-center gap-2 text-muted-foreground">
+                <Spinner className="size-4 animate-spin" /> Đang chờ tin nhắn. Nhắn mã cho bot ngay
+                bây giờ. Nhắn rồi mà sau nửa phút chưa thấy gắn, hãy nhắn lại mã.
               </p>
             )}
             {notice && <p className="type-body-sm text-muted-foreground">{notice}</p>}
@@ -229,17 +299,13 @@ export default function ZaloLinkSection({
                   Lấy mã mới
                 </Button>
               ) : null}
-              <Button onClick={check} disabled={expired || busy !== null}>
-                {busy === "check" ? (
-                  <>
-                    <Spinner className="size-4 animate-spin" /> Đang kiểm tra...
-                  </>
-                ) : (
-                  "Kiểm tra"
-                )}
-              </Button>
+              {!expired && !waiting ? (
+                <Button onClick={waitForMessage} disabled={busy !== null}>
+                  Chờ lại
+                </Button>
+              ) : null}
               <Button variant="outline" onClick={cancel} disabled={busy !== null}>
-                Huỷ
+                {busy === "unlink" ? "Đang huỷ..." : "Huỷ"}
               </Button>
             </div>
           </div>

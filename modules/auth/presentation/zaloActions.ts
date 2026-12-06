@@ -4,10 +4,11 @@ import { authHeaders } from "@/shared/lib/go-api";
 
 import type { ZaloLinkCode, ZaloLinkStatus, ZaloResult } from "../domain/zalo";
 
-// Go's own limit for a check is 30 s (it waits up to 15 s on Zalo's inbox), so
-// wait a little longer and let Go's answer, not ours, end the call.
+// A check is one long wait on Zalo: Go waits up to 28 s for a message and its
+// own limit for the whole check is 40 s. Wait a little longer than that and let
+// Go's answer, not ours, end the call.
 const DEFAULT_TIMEOUT_MS = 10_000;
-const CHECK_TIMEOUT_MS = 35_000;
+const CHECK_TIMEOUT_MS = 45_000;
 
 // Only fixed text is shown, never Go's message: for 502 that message is
 // whatever Zalo said.

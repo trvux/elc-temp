@@ -11,7 +11,7 @@ const actions = vi.hoisted(() => ({
 vi.mock("../../zaloActions", () => actions);
 
 import type { ZaloLinkStatus, ZaloResult } from "../../../domain/zalo";
-import ZaloLinkSection from "../ZaloLinkSection";
+import ZaloLinkSection, { HIDDEN_PAUSE_MS, MIN_ROUND_MS } from "../ZaloLinkSection";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -45,9 +45,27 @@ async function click(label: string) {
   });
 }
 
+/** A check that never ends, like a long-poll in progress. */
+const pending = () => new Promise<ZaloResult<ZaloLinkStatus>>(() => {});
+
+/** Lets the wait loop take its next turn (promises, then the short pause between rounds). */
+async function settle(ms = MIN_ROUND_MS) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+}
+
+function setVisibility(state: "visible" | "hidden") {
+  Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
+  document.dispatchEvent(new Event("visibilitychange"));
+}
+
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"], now: NOW });
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "setTimeout", "clearTimeout", "Date"], now: NOW });
   Object.values(actions).forEach((fn) => fn.mockReset());
+  // After a code is shown the page waits on its own; by default that wait does not end.
+  actions.checkZaloLinkAction.mockImplementation(pending);
+  setVisibility("visible");
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -158,7 +176,8 @@ describe("getting a code", () => {
       vi.advanceTimersByTime(10 * 60_000);
     });
     expect(text()).toContain("Mã đã hết hạn");
-    expect(button("Kiểm tra")?.disabled).toBe(true);
+    expect(button("Chờ lại")).toBeUndefined();
+    expect(text()).not.toContain("Đang chờ tin nhắn");
     expect(button("Lấy mã mới")).toBeDefined();
   });
 
@@ -204,70 +223,148 @@ describe("getting a code", () => {
     actions.checkZaloLinkAction.mockResolvedValue(linked);
     await render();
     await click("Lấy mã");
-    await click("Kiểm tra");
+    await settle();
     expect(setItem).not.toHaveBeenCalled();
     expect(window.location.href).toBe(href);
     for (const spy of logs) expect(JSON.stringify(spy.mock.calls)).not.toContain("ELC-ABCD1234");
   });
 });
 
-describe("checking", () => {
+describe("waiting for the message", () => {
   beforeEach(() => {
     actions.createZaloLinkCodeAction.mockResolvedValue(codeOk());
   });
 
-  it("says who got linked", async () => {
-    actions.checkZaloLinkAction.mockResolvedValue(linked);
+  it("starts waiting as soon as the code is shown, with no click", async () => {
     await render();
     await click("Lấy mã");
-    await click("Kiểm tra");
+    expect(actions.checkZaloLinkAction).toHaveBeenCalledTimes(1);
+    expect(text()).toContain("Đang chờ tin nhắn. Nhắn mã cho bot ngay bây giờ");
+    expect(button("Chờ lại")).toBeUndefined();
+    expect(button("Huỷ")?.disabled).toBe(false);
+  });
+
+  it("asks again after each empty wait, and links without a click when the message comes", async () => {
+    actions.checkZaloLinkAction
+      .mockResolvedValueOnce(unlinked)
+      .mockResolvedValueOnce(unlinked)
+      .mockResolvedValueOnce(linked);
+    await render();
+    await click("Lấy mã");
+    await settle();
+    await settle();
+    await settle();
+    expect(actions.checkZaloLinkAction).toHaveBeenCalledTimes(3);
     expect(text()).toContain("Đã gắn với Zalo: Vũ");
     expect(text()).not.toContain("ELC-ABCD1234");
+    await settle();
+    expect(actions.checkZaloLinkAction).toHaveBeenCalledTimes(3);
   });
 
-  it("tells the admin to wait while Zalo is asked, and blocks a second click", async () => {
+  it("starts the next wait at once when the last one took its full time", async () => {
     let finish: (v: ZaloResult<ZaloLinkStatus>) => void = () => {};
-    actions.checkZaloLinkAction.mockReturnValue(new Promise((r) => (finish = r)));
+    actions.checkZaloLinkAction.mockImplementationOnce(() => new Promise((r) => (finish = r)));
     await render();
     await click("Lấy mã");
-    await click("Kiểm tra");
-    expect(text()).toContain("Đang hỏi Zalo");
-    expect(button("Đang kiểm tra")?.disabled).toBe(true);
-    await act(async () => finish(linked));
-    expect(text()).toContain("Đã gắn với Zalo: Vũ");
+    vi.setSystemTime(Date.now() + 25_000); // Go held the wait for 25 s
+    await act(async () => finish(unlinked));
+    expect(actions.checkZaloLinkAction).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps the code and says no message was seen yet", async () => {
+  it("does not spin when Go answers at once", async () => {
     actions.checkZaloLinkAction.mockResolvedValue(unlinked);
     await render();
     await click("Lấy mã");
-    await click("Kiểm tra");
-    expect(text()).toContain("Chưa thấy tin nhắn");
-    expect(text()).toContain("ELC-ABCD1234");
+    await settle(10 * MIN_ROUND_MS);
+    expect(actions.checkZaloLinkAction.mock.calls.length).toBeLessThanOrEqual(11);
+  });
+
+  it("stops asking once the code has expired", async () => {
+    actions.checkZaloLinkAction.mockResolvedValue(unlinked);
+    await render();
+    await click("Lấy mã");
+    await settle(11 * 60_000);
+    const calls = actions.checkZaloLinkAction.mock.calls.length;
+    expect(text()).toContain("Mã đã hết hạn");
+    await settle(5 * 60_000);
+    expect(actions.checkZaloLinkAction).toHaveBeenCalledTimes(calls);
+    expect(text()).not.toContain("Đang chờ tin nhắn");
+  });
+
+  it("stops asking when Huỷ is pressed, even mid-wait", async () => {
+    let finish: (v: ZaloResult<ZaloLinkStatus>) => void = () => {};
+    actions.checkZaloLinkAction.mockImplementationOnce(() => new Promise((r) => (finish = r)));
+    actions.getZaloLinkStatusAction.mockResolvedValue(unlinked);
+    actions.unlinkZaloAction.mockResolvedValue(unlinked);
+    await render();
+    await click("Lấy mã");
+    await click("Huỷ");
+    await act(async () => finish(unlinked));
+    await settle(60_000);
+    expect(actions.checkZaloLinkAction).toHaveBeenCalledTimes(1);
+    expect(button("Lấy mã")).toBeDefined();
+  });
+
+  it("stops asking when the page goes away", async () => {
+    let finish: (v: ZaloResult<ZaloLinkStatus>) => void = () => {};
+    actions.checkZaloLinkAction.mockImplementationOnce(() => new Promise((r) => (finish = r)));
+    await render();
+    await click("Lấy mã");
+    await act(async () => root.unmount());
+    await act(async () => finish(unlinked));
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(actions.checkZaloLinkAction).toHaveBeenCalledTimes(1);
+    root = createRoot(container);
   });
 
   it.each([
     [429, "Bạn thao tác quá nhiều lần"],
     [502, "Zalo đang báo lỗi"],
     [504, "Zalo trả lời quá chậm"],
-  ])("shows the message for %i and keeps the code", async (status, message) => {
-    actions.checkZaloLinkAction.mockResolvedValue(fail(status, `${message}, chi tiết`));
+  ])("stops on %i, shows the message, keeps the code, and waits again on Chờ lại", async (status, message) => {
+    actions.checkZaloLinkAction.mockResolvedValueOnce(fail(status, `${message}, chi tiết`));
     await render();
     await click("Lấy mã");
-    await click("Kiểm tra");
-    const alert = container.querySelector('[role="alert"]');
-    expect(alert?.textContent).toContain(message);
+    await settle(60_000);
+    expect(actions.checkZaloLinkAction).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain(message);
     expect(text()).toContain("ELC-ABCD1234");
-    expect(button("Kiểm tra")?.disabled).toBe(false);
+    expect(text()).not.toContain("Đang chờ tin nhắn");
+    actions.checkZaloLinkAction.mockResolvedValueOnce(linked);
+    await click("Chờ lại");
+    expect(actions.checkZaloLinkAction).toHaveBeenCalledTimes(2);
+    expect(text()).toContain("Đã gắn với Zalo: Vũ");
+  });
+
+  it("keeps waiting while the tab is hidden for a short while (the admin is in Zalo)", async () => {
+    actions.checkZaloLinkAction.mockResolvedValue(unlinked);
+    await render();
+    await click("Lấy mã");
+    setVisibility("hidden");
+    const before = actions.checkZaloLinkAction.mock.calls.length;
+    await settle(30_000);
+    expect(actions.checkZaloLinkAction.mock.calls.length).toBeGreaterThan(before);
+  });
+
+  it("pauses after the tab has been hidden a long time, and waits again when it is seen", async () => {
+    actions.checkZaloLinkAction.mockResolvedValue(unlinked);
+    await render();
+    await click("Lấy mã");
+    setVisibility("hidden");
+    await settle(HIDDEN_PAUSE_MS + MIN_ROUND_MS);
+    const paused = actions.checkZaloLinkAction.mock.calls.length;
+    await settle(60_000);
+    expect(actions.checkZaloLinkAction).toHaveBeenCalledTimes(paused);
+    await act(async () => setVisibility("visible"));
+    expect(actions.checkZaloLinkAction).toHaveBeenCalledTimes(paused + 1);
   });
 
   it("drops the form when Zalo turns out not to be set up (503)", async () => {
     actions.checkZaloLinkAction.mockResolvedValue(fail(503, "Chưa cấu hình Zalo trên máy chủ"));
     await render();
     await click("Lấy mã");
-    await click("Kiểm tra");
     expect(container.querySelector('[role="alert"]')?.textContent).toContain("Chưa cấu hình Zalo");
-    expect(button("Kiểm tra")).toBeUndefined();
+    expect(button("Chờ lại")).toBeUndefined();
   });
 
   it("shows an error from creating the code", async () => {
@@ -276,6 +373,7 @@ describe("checking", () => {
     await click("Lấy mã");
     expect(container.querySelector('[role="alert"]')?.textContent).toContain("quá nhiều lần");
     expect(button("Lấy mã")).toBeDefined();
+    expect(actions.checkZaloLinkAction).not.toHaveBeenCalled();
   });
 });
 
