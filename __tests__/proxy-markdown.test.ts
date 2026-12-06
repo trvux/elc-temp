@@ -6,7 +6,11 @@ vi.mock("@/shared/proxy", () => ({ proxy: (r: NextRequest) => sharedProxy(r) }))
 vi.mock("@/shared/lib/attribution-capture", () => ({ captureAttribution: vi.fn() }));
 
 const routeRequest = vi.fn();
-vi.mock("@/shared/lib/routing/route", () => ({ routeRequest: (r: NextRequest) => routeRequest(r) }));
+let note: string | null = null;
+vi.mock("@/shared/lib/routing/route", async (original) => ({
+  ...(await original<typeof import("@/shared/lib/routing/route")>()),
+  routeWithNote: (r: NextRequest) => ({ response: routeRequest(r), note }),
+}));
 
 import { proxy } from "@/proxy";
 
@@ -19,11 +23,41 @@ function req(path: string, accept?: string, method = "GET") {
 
 beforeEach(() => {
   routeRequest.mockReset().mockReturnValue(null);
+  note = null;
   sharedProxy.mockReset();
   sharedProxy.mockImplementation(async () => NextResponse.next());
 });
 
 describe("proxy markdown negotiation", () => {
+  it("names a path that cannot be decoded 400;bad-encoding, and only with a note", async () => {
+    note = "pass;unknown;v=abc";
+    const bad = await proxy(req("/%E0%A4%A"));
+    expect([bad.status, bad.headers.get("x-elc-route")]).toEqual([400, "400;bad-encoding;v=abc"]);
+    note = null;
+    expect((await proxy(req("/%E0%A4%A"))).headers.get("x-elc-route")).toBeNull();
+  });
+
+  it("lets the answer through when the header cannot be set", async () => {
+    note = "pass;live;v=abc";
+    const frozen = new NextResponse("ok");
+    vi.spyOn(frozen.headers, "set").mockImplementation(() => {
+      throw new TypeError("immutable");
+    });
+    sharedProxy.mockResolvedValue(frozen);
+    expect(await proxy(req("/san-pham/abc"))).toBe(frozen);
+  });
+
+  it("puts the router's note on whatever answer goes on, and nothing without a note", async () => {
+    note = "pass;live;v=abc";
+    const header = async (path: string, accept?: string) => (await proxy(req(path, accept))).headers.get("x-elc-route");
+    expect(await header("/san-pham/abc")).toBe("pass;live;v=abc");
+    expect(await header("/san-pham/abc", "text/markdown")).toBe("pass;live;v=abc");
+    expect(await header("/dich-vu/abc.md")).toBe("pass;live;v=abc");
+    expect(await header("/logo.svg")).toBe("pass;live;v=abc");
+    note = null;
+    expect(await header("/san-pham/abc")).toBeNull();
+  });
+
   it("asks the router first, and answers with what it says", async () => {
     const gone = new NextResponse(null, { status: 410 });
     routeRequest.mockReturnValue(gone);

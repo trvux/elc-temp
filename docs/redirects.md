@@ -113,6 +113,35 @@ Nếu router gây lỗi:
 
 Đã thử trên production 2026-12-06: tắt, bật qua reload, và reload từ file không có `ROUTING` (biến vẫn còn). Mỗi lần reload (pm2 chạy một tiến trình, elc-temp#18) có khoảng 1 giây trả 502, bật hay tắt router đều vậy.
 
+## Kiểm soát: header `x-elc-route` và log (elc-temp#67, lát nhỏ nhất)
+
+Mỗi quyết định của router giải thích được bằng `curl -I`, không cần đọc file nginx.
+
+```bash
+curl -sI https://dienmayelc.com.vn/duong-dan-cu | grep -i "^HTTP\|^location\|^x-elc-route"
+```
+
+Giá trị: `<quyết định>;<luật>;v=<phiên bản bảng>`, một dòng ASCII, **không có đường dẫn hay query**. Phiên bản là 12 ký tự hex elc-go gửi; giá trị lạ bị lọc và cắt còn 12 ký tự.
+
+| Header | Nghĩa |
+|---|---|
+| `308;redirect;v=…` | redirect trong bảng |
+| `410;gone;v=…` | dòng `gone` (hoặc `draft` còn `keep_gone`; header không phân biệt hai loại này) |
+| `404;probe;v=…` | mẫu dò quét (`.php`, `.env`, `/.git/`, `wp-`) |
+| `404;hidden;v=-` | đường nội bộ bị che khỏi bên ngoài (không đọc bảng nên `v=-`) |
+| `400;bad-encoding;v=…` | đường dẫn mã hoá hỏng (`/%E0%A4%A`): Proxy trả 400 trước khi tới Next |
+| `pass;static;v=…` | trang tĩnh của `app/` hoặc file `public/`: đi tiếp |
+| `pass;live;v=…` | dòng `live`: đi tiếp |
+| `pass;unknown;v=…` | không có trong bảng: đi tiếp, Next trả 404 nếu không có trang |
+| `pass;target-not-found;v=…` | có redirect nhưng đích không trả lời: đi tiếp, không 308 |
+
+- Chỉ có ở **`ROUTING=enforce`**. Ở `on` (chỉ ghi log) phản hồi của khách không đổi một byte; `tests/standalone` so từng header, cookie và body với `ROUTING=off` (cả với đường đi tiếp ở `enforce`, trừ chính `x-elc-route`).
+- Header `pass;…` đi trên **mọi phản hồi của Next** mà router cho đi tiếp: trang, API, 404 của Next, redirect đăng nhập 307 của `/admin`, POST, Server Action, RSC. Matcher của Proxy chỉ loại `_next/`, `images/`, `logo/`, `brands/`, `fonts/`, `api/inquiries/files`; các đường đó không có header.
+- **Không có header** khi router không quyết gì: `ROUTING` là `off` hoặc `on`, chưa có bảng, không đọc được bản build, thiếu `GO_API_URL`, request có `x-elc-internal-md` (Markdown handler tự gọi chính nó), `/agent-md/*` gọi nội bộ (từ `localhost`), hoặc router gặp lỗi (khối `catch`, cho đi tiếp). Gắn header lỗi thì phản hồi vẫn đi tiếp không có header.
+- Nếu một lớp cache (Cloudflare) trả lại phản hồi thì header là của lần Next trả phản hồi đó, có thể mang phiên bản bảng cũ.
+- Log: mỗi quyết định không phải "cho đi tiếp" có một dòng JSON trên stdout (pm2), thêm trường `rule` (`redirect`, `gone`, `probe`, `target-not-found`) cùng `decision`, `version`, `instance`; `dryRun:false` ở `enforce`. Số dòng không đổi so với trước: không thêm dòng cho đường đi tiếp. Đường nội bộ bị che (`404;hidden`) chỉ có header, chưa có dòng log.
+- **Chưa làm** (#67 còn mở): trang `/admin/routing`, ô kiểm URL, 20 đường 410 nhiều nhất, bộ đếm theo phút.
+
 ## Cổng deploy: trang tĩnh bị mất
 
 Mỗi lần deploy, trước `rsync`, `scripts/deploy/gate.sh` so danh sách trang tĩnh của bản build (`static-routes.ts`) với artifact `static-routes` của lần deploy thành công trước. Trang mất mà đường dẫn chưa nằm trong `redirects`, `gone` hay `live` của bảng thì deploy dừng, in tên trang: thêm redirect (hoặc dòng `gone`) trong admin rồi chạy lại. Route có tham số (`[id]`) chỉ được nêu tên, không chặn. File trong `public/` (ảnh, font, pdf...) bị xoá hay đổi tên chỉ in `asset removed`, không chặn.

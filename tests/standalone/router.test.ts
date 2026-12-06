@@ -21,10 +21,10 @@ const ROWS: Rows = {
 const moved = (target: string): Rows => ({ ...ROWS, redirects: [["/cu", target]] });
 
 // Everything a visitor sees, without what differs between any two requests.
-async function snapshot(app: App, url: string, headers?: Record<string, string>) {
+async function snapshot(app: App, url: string, headers?: Record<string, string>, ignore: string[] = []) {
   const response = await app.get(url, headers);
   const seen = [...response.headers]
-    .filter(([name]) => name !== "date")
+    .filter(([name]) => name !== "date" && !ignore.includes(name))
     // The two apps listen on different ports.
     .map(([name, value]) => [name, value.replace(/localhost:\d+/g, "localhost:<port>")])
     .map(([name, value]) =>
@@ -142,6 +142,12 @@ describe("routing, log only, on the standalone build", () => {
     expect((await app.logged("/mat"))[0]).toMatchObject({ path: "/mat", decision: 410, dryRun: true });
     expect((await app.get("/mat")).status).not.toBe(410);
     expect((await app.get("/agent-md/gone")).status).toBe(410);
+  });
+
+  it("adds no x-elc-route header while it only logs", async () => {
+    for (const url of ["/cu", "/mat", "/x.php", "/robots.txt", "/khong-co/trang", "/form.md"]) {
+      expect((await app.get(url)).headers.get("x-elc-route"), url).toBeNull();
+    }
   });
 
   it("keeps one stream per process", () => {
@@ -313,6 +319,73 @@ describe("routing, ROUTING=enforce", () => {
       "/moi?gclid=1",
       "public, max-age=300",
     ]);
+  });
+
+  it("says why on every answer: x-elc-route has the decision, the rule and the table", async () => {
+    const wanted: [string, Record<string, string>, number, string][] = [
+      ["/cu?gclid=1&email=a@b.vn", {}, 308, "308;redirect;v=v1"],
+      ["/mat", {}, 410, "410;gone;v=v1"],
+      ["/mat.md", {}, 410, "410;gone;v=v1"],
+      ["/mat", { accept: "text/markdown" }, 410, "410;gone;v=v1"],
+      ["/x.php?token=abc", {}, 404, "404;probe;v=v1"],
+      // Let through: the page, or Next's own 404, carries the note.
+      ["/robots.txt", {}, 200, "pass;static;v=v1"],
+      ["/form.md", {}, 200, "pass;static;v=v1"],
+      ["/khong-co/trang", {}, 404, "pass;unknown;v=v1"],
+      ["/moi", {}, 404, "pass;live;v=v1"],
+    ];
+    for (const [url, headers, status, note] of wanted) {
+      const response = await app.get(url, headers);
+      await response.arrayBuffer();
+      expect([response.status, response.headers.get("x-elc-route")], url).toEqual([status, note]);
+    }
+    const external = await app.raw("/agent-md/gone", { host: "dienmayelc.com.vn" });
+    expect([external.status, external.headers["x-elc-route"]]).toEqual([404, "404;hidden;v=-"]);
+    // The header is the whole of what a visitor learns: no path, no query.
+    const moved = await app.get("/cu?gclid=1&email=a@b.vn");
+    expect(moved.headers.get("x-elc-route")).not.toMatch(/gclid|email|cu/);
+  });
+
+  it("tells a path that cannot be decoded apart from an unknown one", async () => {
+    const response = await app.get("/%E0%A4%A?x=1");
+    expect([response.status, response.headers.get("x-elc-route")]).toEqual([400, "400;bad-encoding;v=v1"]);
+  });
+
+  it("changes nothing but x-elc-route on what it lets through", async () => {
+    const requests: [string, Record<string, string>?][] = [
+      ["/robots.txt"],
+      ["/robots.txt?gclid=1"],
+      ["/form.md"],
+      ["/form.md?gclid=1"],
+      ["/form", { accept: "text/markdown" }],
+      ["/admin"],
+      ["/khong-co/trang"],
+      ["/khong-co/trang?gclid=1"],
+      ["/file.svg?gclid=1"],
+      ["/%E0%A4%A"],
+    ];
+    for (const [url, headers] of requests) {
+      // Whole response: status, Vary, Cache-Control, cookies, body.
+      await snapshot(app, url, headers);
+      await snapshot(off, url, headers);
+      const enforced = await snapshot(app, url, headers, ["x-elc-route"]);
+      expect(enforced, url).toEqual(await snapshot(off, url, headers));
+    }
+    // The snapshot is not empty: a tracked click still sets its cookie, and the markdown twin still varies on Accept.
+    const tracked = await snapshot(app, "/robots.txt?gclid=1", undefined, ["x-elc-route"]);
+    expect(tracked.headers.map(([name]) => name)).toContain("set-cookie");
+    const twin = await snapshot(app, "/form.md", undefined, ["x-elc-route"]);
+    expect(twin.headers.find(([name]) => name === "vary")?.[1]).toContain("Accept");
+  });
+
+  it("writes the same decision to the log, with dryRun false and the rule", async () => {
+    const lines = await app.logged("/cu?gclid=1");
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({ path: "/cu", decision: 308, rule: "redirect", target: "/moi?gclid=1", version: "v1", dryRun: false });
+    expect((await app.logged("/mat"))[0]).toMatchObject({ decision: 410, rule: "gone", dryRun: false });
+    expect((await app.logged("/x.php"))[0]).toMatchObject({ decision: 404, rule: "probe", dryRun: false });
+    // Paths let through stay out of the log.
+    expect(await app.logged("/khong-co/trang")).toEqual([]);
   });
 
   it("answers 410 in HTML, and in Markdown to the twin or a client that asks", async () => {
