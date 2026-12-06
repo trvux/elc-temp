@@ -1,13 +1,24 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startApp, startFakeGo } from "./harness";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { isProbe } from "../../shared/lib/routing/decide";
+import { loadStaticRoutes } from "../../shared/lib/routing/static-routes";
+import { parseTable, routeKey } from "../../shared/lib/routing/table";
+import { pause, startApp, startFakeGo, type Rows } from "./harness";
 
 type App = Awaited<ReturnType<typeof startApp>>;
 type Go = Awaited<ReturnType<typeof startFakeGo>>;
 
-const ROWS: [string, string][] = [
-  ["/cu", "/moi"],
-  ["/máy-cu", "/may-moi"],
-];
+const ROWS: Rows = {
+  redirects: [
+    ["/cu", "/moi"],
+    ["/máy-cu", "/may-moi"],
+  ],
+  live: ["/moi", "/may-moi", "/moi-hon", "/moi-nhat"],
+  gone: ["/mat"],
+};
+const moved = (target: string): Rows => ({ ...ROWS, redirects: [["/cu", target]] });
 
 // Everything a visitor sees, without what differs between any two requests.
 async function snapshot(app: App, url: string, headers?: Record<string, string>) {
@@ -22,11 +33,15 @@ async function snapshot(app: App, url: string, headers?: Record<string, string>)
         : [name, value],
     );
   // A streamed page orders its inline data chunks differently from one request to the next.
-  const body = (await response.text()).replace(/<script>self\.__next_f\.push\([\s\S]*?<\/script>/g, "");
+  // A streamed page orders its inline data from one request to the next: compare it line by line, sorted.
+  const text = await response.text();
+  const chunk = /<script>self\.__next_f\.push\(([\s\S]*?)\)<\/script>/g;
+  const data = [...text.matchAll(chunk)].map((match) => String(JSON.parse(match[1])[1] ?? "")).join("");
+  const body = text.replace(chunk, "") + data.split("\n").sort().join("\n");
   return { status: response.status, headers: seen, body };
 }
 
-describe("routing step 0.2 on the standalone build", () => {
+describe("routing, log only, on the standalone build", () => {
   let go: Go;
   let app: App;
   let off: App;
@@ -82,6 +97,11 @@ describe("routing step 0.2 on the standalone build", () => {
       ["/khong-co-trang-nay"],
       ["/robots.txt"],
       ["/admin"],
+      ["/mat"],
+      ["/mat.md"],
+      ["/x.php"],
+      ["/agent-md/gone", { accept: "text/markdown" }],
+      ["/file.svg?gclid=1"],
     ];
     for (const [url, headers] of requests) {
       await snapshot(app, url, headers);
@@ -91,8 +111,42 @@ describe("routing step 0.2 on the standalone build", () => {
     expect(off.decisions()).toEqual([]);
   });
 
+  it("logs a gone row and still answers as before", async () => {
+    expect((await app.logged("/mat"))[0]).toMatchObject({ path: "/mat", decision: 410, dryRun: true });
+    expect((await app.get("/mat")).status).not.toBe(410);
+    expect((await app.get("/agent-md/gone")).status).toBe(410);
+  });
+
+  it("keeps one stream per process", () => {
+    expect(go.connections()).toBe(1);
+  });
+
+  it("gives a static file no cookie, ad click or not", async () => {
+    const response = await app.get("/file.svg?gclid=1");
+    expect([response.status, response.headers.get("set-cookie"), response.headers.get("vary")]).toEqual([
+      200,
+      null,
+      "Accept-Encoding",
+    ]);
+  });
+
+  it("sends a visitor without a session to /login as before", async () => {
+    const response = await app.get("/admin");
+    expect([response.status, response.headers.get("location")]).toEqual([307, "/login"]);
+  });
+
+  it("serves Markdown behind https and behind http", async () => {
+    for (const headers of [{ "x-forwarded-proto": "https" }, { "x-forwarded-proto": "http" }] as Record<string, string>[]) {
+      const response = await app.raw("/form.md", { host: "dienmayelc.com.vn", ...headers });
+      expect([response.status, response.headers["content-type"]], JSON.stringify(headers)).toEqual([
+        200,
+        "text/markdown; charset=utf-8",
+      ]);
+    }
+  });
+
   it("uses a new table without a restart", async () => {
-    go.push("v2", [["/cu", "/moi-hon"]]);
+    go.push("v2", moved("/moi-hon"));
     expect((await app.waitForVersion("v2", "/cu")).target).toBe("/moi-hon");
   });
 
@@ -100,13 +154,13 @@ describe("routing step 0.2 on the standalone build", () => {
     await go.down();
     expect((await app.get("/robots.txt")).status).toBe(200);
     expect((await app.logged("/cu"))[0]).toMatchObject({ version: "v2", target: "/moi-hon" });
-    go.push("v3", [["/cu", "/moi-nhat"]]);
+    go.push("v3", moved("/moi-nhat"));
     await go.up();
     expect((await app.waitForVersion("v3", "/cu")).target).toBe("/moi-nhat");
   });
 });
 
-describe("routing step 0.2 without a table", () => {
+describe("routing without a table", () => {
   it("does not make a request wait for an API that never answers", async () => {
     const go = await startFakeGo({ hang: true });
     const app = await startApp({ GO_API_URL: go.url });
@@ -135,6 +189,221 @@ describe("routing step 0.2 without a table", () => {
       await app.waitForVersion("v1", "/cu");
     } finally {
       await app.stop();
+      await go.down();
+    }
+  });
+});
+
+const root = path.resolve(__dirname, "../..");
+
+/** Every path `app/` serves without a parameter, read from the source tree. */
+function staticPagesInSource(directory = path.join(root, "app"), url = ""): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isDirectory()) {
+      if (/^[[_]/.test(entry.name)) return [];
+      const segment = entry.name.startsWith("(") ? "" : `/${entry.name}`;
+      return staticPagesInSource(path.join(directory, entry.name), url + segment);
+    }
+    if (/^(page|route)\.tsx?$/.test(entry.name)) return [url || "/"];
+    if (entry.name === "robots.ts") return [`${url}/robots.txt`];
+    if (/^(favicon\.ico|icon\.svg|opengraph-image\.png|twitter-image\.png)$/.test(entry.name)) return [`${url}/${entry.name}`];
+    return [];
+  });
+}
+
+const publicFiles = () =>
+  readdirSync(path.join(root, "public"), { recursive: true, encoding: "utf8" })
+    .filter((name) => statSync(path.join(root, "public", name)).isFile())
+    .map((name) => `/${name}`);
+
+describe("routing, ROUTING=enforce", () => {
+  const pages = staticPagesInSource();
+  const files = publicFiles();
+  // Left out by the matcher, so the router never sees it.
+  const everything = [...pages, ...files].filter((url) => url !== "/api/inquiries/files" && !url.startsWith("/agent-md"));
+  const rows: Rows = { ...ROWS, gone: ["/mat", ...everything] };
+  let go: Go;
+  let app: App;
+  let off: App;
+
+  beforeAll(async () => {
+    go = await startFakeGo();
+    go.push("v1", rows);
+    app = await startApp({ GO_API_URL: go.url, ROUTING: "enforce" });
+    off = await startApp({ GO_API_URL: go.url, ROUTING: "off" });
+    await app.waitForVersion("v1", "/cu");
+  });
+  afterAll(async () => {
+    await app?.stop();
+    await off?.stop();
+    await go?.down();
+  });
+
+  it("answers 308 with the query and a short cache", async () => {
+    const response = await app.get("/cu?gclid=1");
+    expect([response.status, response.headers.get("location"), response.headers.get("cache-control")]).toEqual([
+      308,
+      "/moi?gclid=1",
+      "public, max-age=300",
+    ]);
+  });
+
+  it("answers 410 in HTML, and in Markdown to the twin or a client that asks", async () => {
+    const wanted: [string, Record<string, string>, string][] = [
+      ["/mat", {}, "text/html"],
+      ["/mat.md", {}, "text/markdown"],
+      ["/mat", { accept: "text/markdown" }, "text/markdown"],
+    ];
+    for (const [url, headers, type] of wanted) {
+      const response = await app.get(url, headers);
+      expect([response.status, response.headers.get("cache-control")], url).toEqual([410, "no-store"]);
+      // Next adds Accept-Encoding when it compresses.
+      expect(response.headers.get("vary")?.split(", "), url).toContain("Accept");
+      expect(response.headers.get("content-type"), url).toContain(type);
+    }
+  });
+
+  it("answers a probe with a short 404, and leaves unknown paths to Next", async () => {
+    const probe = await app.get("/x.php");
+    expect([probe.status, await probe.text()]).toEqual([404, "404 Not Found"]);
+    for (const url of ["/khong-co/trang", "/MAT"]) {
+      const response = await app.get(url);
+      expect(response.status, url).not.toBe(410);
+      expect(await response.text(), url).not.toBe("404 Not Found");
+    }
+    expect((await app.get("/khong-co/trang")).status).toBe(404);
+  });
+
+  it("hides /agent-md from outside and still serves Markdown", async () => {
+    expect((await app.raw("/agent-md/gone", { host: "dienmayelc.com.vn" })).status).toBe(404);
+    for (const proto of ["https", "http"]) {
+      const response = await app.raw("/form.md", { host: "dienmayelc.com.vn", "x-forwarded-proto": proto });
+      expect(response.status, proto).toBe(200);
+    }
+  });
+
+  it("never gives 410 to a static page of app/ or a file of public/", async () => {
+    expect(pages).toContain("/san-pham");
+    expect(files.length).toBeGreaterThan(5);
+    for (const url of everything) {
+      const response = await app.get(encodeURI(url));
+      await response.arrayBuffer();
+      expect(response.status, url).not.toBe(410);
+    }
+    for (const url of files) expect((await app.get(encodeURI(url))).status, url).toBe(200);
+  }, 120_000);
+
+  it("passes everything with ROUTING=off", async () => {
+    for (const url of ["/cu", "/mat", "/mat.md", "/x.php"]) {
+      expect([308, 410], url).not.toContain((await off.get(url)).status);
+    }
+    expect(off.decisions()).toEqual([]);
+  });
+
+  it("has no probe pattern that hits a route, a content slug or a public file of the build", () => {
+    const statics = loadStaticRoutes(path.join(root, ".next/standalone"), path.join(root, "public"))!;
+    const slugs = ["/abc", "/san-pham/abc", "/dich-vu/abc", "/du-an/abc", "/tin-tuc/abc", "/thong-tin/abc"];
+    for (const url of [...statics.list, ...slugs]) expect(isProbe(routeKey(url)), url).toBe(false);
+    for (const url of pages) expect(statics.has(routeKey(url)), url).toBe(true);
+  });
+
+  it("only ever answers one of the two tables while they swap under load", async () => {
+    let running = true;
+    const swap = (async () => {
+      for (let i = 0; running; i++) {
+        go.push(`swap-${i}`, moved(i % 2 ? "/moi" : "/moi-hon"));
+        await pause(5);
+      }
+    })();
+    await pause(100);
+    const answers = await Promise.all(
+      Array.from({ length: 50 }, async () => {
+        const response = await app.get("/cu");
+        return `${response.status} ${response.headers.get("location")}`;
+      }),
+    );
+    running = false;
+    await swap;
+    for (const answer of answers) expect(["308 /moi", "308 /moi-hon"]).toContain(answer);
+  });
+});
+
+describe("routing when things fail", () => {
+  const made: string[] = [];
+  const snapshotFile = () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "elc-table-"));
+    made.push(directory);
+    return path.join(directory, "table.json");
+  };
+  afterAll(() => made.forEach((directory) => rmSync(directory, { recursive: true, force: true })));
+
+  it("gives no 410 with neither the API nor a saved table", async () => {
+    const go = await startFakeGo();
+    await go.down();
+    const app = await startApp({ GO_API_URL: go.url, ROUTING: "enforce", ROUTING_SNAPSHOT: snapshotFile() });
+    try {
+      for (const url of ["/mat", "/cu", "/x.php"]) expect([308, 410], url).not.toContain((await app.get(url)).status);
+    } finally {
+      await app.stop();
+    }
+  });
+
+  it("restarts from the saved table while the API is away", async () => {
+    const go = await startFakeGo();
+    go.push("v1", ROWS);
+    const env = { GO_API_URL: go.url, ROUTING: "enforce", ROUTING_SNAPSHOT: snapshotFile() };
+    const first = await startApp(env);
+    try {
+      await first.waitForVersion("v1", "/cu");
+      for (let i = 0; !existsSync(env.ROUTING_SNAPSHOT) && i < 50; i++) await pause(100);
+    } finally {
+      await first.stop();
+    }
+    await go.down();
+    const second = await startApp(env);
+    try {
+      expect((await second.get("/cu")).status).toBe(308);
+      expect((await second.get("/mat")).status).toBe(410);
+    } finally {
+      await second.stop();
+    }
+  });
+
+  it("decides at once from the saved table while the API hangs", async () => {
+    const go = await startFakeGo({ hang: true });
+    const file = snapshotFile();
+    writeFileSync(file, JSON.stringify({ version: "disk", redirects: [], live: [], gone: ["/mat"] }));
+    const app = await startApp({ GO_API_URL: go.url, ROUTING: "enforce", ROUTING_SNAPSHOT: file });
+    try {
+      const started = Date.now();
+      expect((await app.get("/mat")).status).toBe(410);
+      expect(Date.now() - started).toBeLessThan(2000);
+    } finally {
+      await app.stop();
+      await go.down();
+    }
+  });
+
+  it("keeps the saved table whole with two processes writing it", async () => {
+    const go = await startFakeGo();
+    go.push("v0", ROWS);
+    const file = snapshotFile();
+    const env = { GO_API_URL: go.url, ROUTING_SNAPSHOT: file };
+    const apps = [await startApp(env), await startApp(env)];
+    try {
+      for (const app of apps) await app.waitForVersion("v0", "/cu");
+      const many = Array.from({ length: 2000 }, (_, i) => `/trang-${i}`);
+      for (let i = 1; i <= 50; i++) {
+        go.push(`v${i}`, { ...ROWS, live: [...ROWS.live!, ...many] });
+        await pause(10);
+        if (existsSync(file)) expect(parseTable(readFileSync(file, "utf8"))).toHaveProperty("table");
+      }
+      for (const app of apps) await app.waitForVersion("v50", "/cu");
+      await pause(500);
+      expect(parseTable(readFileSync(file, "utf8"))).toHaveProperty("table.version", "v50");
+      expect(readdirSync(path.dirname(file))).toEqual(["table.json"]);
+    } finally {
+      for (const app of apps) await app.stop();
       await go.down();
     }
   });

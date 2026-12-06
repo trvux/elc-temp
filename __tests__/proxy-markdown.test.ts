@@ -5,8 +5,8 @@ const sharedProxy = vi.fn();
 vi.mock("@/shared/proxy", () => ({ proxy: (r: NextRequest) => sharedProxy(r) }));
 vi.mock("@/shared/lib/attribution-capture", () => ({ captureAttribution: vi.fn() }));
 
-const observeRoute = vi.fn();
-vi.mock("@/shared/lib/routing/observe", () => ({ observeRoute: (r: NextRequest) => observeRoute(r) }));
+const routeRequest = vi.fn();
+vi.mock("@/shared/lib/routing/route", () => ({ routeRequest: (r: NextRequest) => routeRequest(r) }));
 
 import { proxy } from "@/proxy";
 
@@ -18,17 +18,27 @@ function req(path: string, accept?: string, method = "GET") {
 }
 
 beforeEach(() => {
-  observeRoute.mockReset();
+  routeRequest.mockReset().mockReturnValue(null);
   sharedProxy.mockReset();
   sharedProxy.mockImplementation(async () => NextResponse.next());
 });
 
 describe("proxy markdown negotiation", () => {
-  it("observes the request before rewriting, and not the internal /agent-md pass", async () => {
-    await proxy(req("/dich-vu/abc.md"));
-    await proxy(req("/agent-md/dich-vu/abc"));
-    expect(observeRoute).toHaveBeenCalledTimes(1);
-    expect(observeRoute.mock.calls[0][0].nextUrl.pathname).toBe("/dich-vu/abc.md");
+  it("asks the router first, and answers with what it says", async () => {
+    const gone = new NextResponse(null, { status: 410 });
+    routeRequest.mockReturnValue(gone);
+    expect(await proxy(req("/dich-vu/abc.md"))).toBe(gone);
+    expect(await proxy(req("/logo.svg"))).toBe(gone);
+    expect(sharedProxy).not.toHaveBeenCalled();
+  });
+
+  it("stops at the router for a file: no session, no Markdown", async () => {
+    for (const path of ["/file.svg?gclid=1", "/favicon.ico", "/san-pham/x.png"]) {
+      const res = await proxy(req(path, "text/markdown"));
+      expect([res.headers.get("x-middleware-rewrite"), res.headers.get("vary")], path).toEqual([null, null]);
+    }
+    expect(routeRequest).toHaveBeenCalledTimes(3);
+    expect(sharedProxy).not.toHaveBeenCalled();
   });
 
   it("rewrites / to the markdown handler when Accept prefers markdown", async () => {

@@ -97,29 +97,10 @@ export function parseTable(json: string): ParseResult {
   return { table: { version, redirects, live, gone }, conflicts: [...conflicts] };
 }
 
-// `/x.md` is the Markdown twin of `/x`, so it goes to the twin of `/x`'s target.
-function twinTarget(table: RoutingTable, key: string): string | undefined {
-  if (!key.endsWith(".md")) return undefined;
-  const base = key.slice(0, -3);
-  const target = table.redirects.get(base === "/index" ? "/" : base);
-  if (target === undefined || isExternal(target) || /[?#]/.test(target)) return target;
-  return target === "/" ? "/index.md" : `${target}.md`;
-}
-
 export function withQuery(target: string, search: string): string {
   if (search.length < 2) return target;
   const hashAt = target.indexOf("#");
   const head = hashAt === -1 ? target : target.slice(0, hashAt);
   const hash = hashAt === -1 ? "" : target.slice(hashAt);
   return `${head}${head.includes("?") ? "&" : "?"}${search.slice(1)}${hash}`;
-}
-
-/** Where a request would be redirected, query included, or null. */
-export function matchRedirect(table: RoutingTable, pathname: string, search: string): string | null {
-  const key = routeKey(pathname);
-  const target = table.redirects.get(key) ?? twinTarget(table, key);
-  if (target === undefined) return null;
-  // An NFD source pointing at its NFC spelling is one key: redirecting would loop.
-  if (!isExternal(target) && routeKey(target.split(/[?#]/)[0]) === key) return null;
-  return withQuery(target, search);
 }

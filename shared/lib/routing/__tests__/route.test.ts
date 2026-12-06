@@ -1,0 +1,173 @@
+// @vitest-environment node
+import { NextRequest } from "next/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { buildStaticRoutes } from "../static-routes";
+import { parseTable, type RoutingTable } from "../table";
+
+const startRoutingClient = vi.fn();
+vi.mock("../client", () => ({ startRoutingClient: (o: unknown) => startRoutingClient(o) }));
+const loadStaticRoutes = vi.fn();
+vi.mock("../static-routes", async (original) => ({
+  ...(await original<typeof import("../static-routes")>()),
+  loadStaticRoutes: (root: string) => loadStaticRoutes(root),
+}));
+
+import { routeRequest } from "../route";
+
+const parsed = parseTable(
+  JSON.stringify({
+    version: "v1",
+    redirects: [{ from: "/cu", to: "/moi" }, { from: "/hong", to: "/khong-co" }],
+    live: ["/moi"],
+    gone: ["/mat", "/co-san"],
+  }),
+) as { table: RoutingTable; conflicts: string[] };
+
+const request = (path: string, headers: Record<string, string> = {}) =>
+  new NextRequest(`http://localhost${path}`, { headers });
+let log: ReturnType<typeof vi.spyOn>;
+let warn: ReturnType<typeof vi.spyOn>;
+const lines = () => log.mock.calls.map((call: unknown[]) => JSON.parse(String(call[0])));
+
+beforeEach(() => {
+  vi.stubEnv("GO_API_URL", "http://api:8090/");
+  vi.stubEnv("NODE_APP_INSTANCE", "1");
+  vi.stubEnv("ROUTING", "");
+  vi.stubEnv("ROUTING_SNAPSHOT", "");
+  const holder = globalThis as { __elcRouting?: unknown; __elcStatics?: unknown };
+  delete holder.__elcRouting;
+  delete holder.__elcStatics;
+  startRoutingClient.mockReset().mockReturnValue({ table: () => parsed.table, stop() {} });
+  loadStaticRoutes.mockReset().mockReturnValue(buildStaticRoutes(["/co-san"], []));
+  log = vi.spyOn(console, "log").mockImplementation(() => {});
+  warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+describe("routeRequest, log only", () => {
+  it("answers nothing and logs one line per decision", () => {
+    for (const url of ["/cu?gclid=1", "/mat", "/x.php", "/hong"]) expect(routeRequest(request(url)), url).toBeNull();
+    const [moved, gone, probe, lost] = lines().map(({ time, ...rest }: { time: string }) => {
+      expect(new Date(time).toISOString()).toBe(time);
+      return rest;
+    });
+    const common = { version: "v1", instance: `1:${process.pid}`, dryRun: true };
+    expect(moved).toEqual({ path: "/cu", decision: 308, target: "/moi?gclid=1", ...common });
+    expect(gone).toEqual({ path: "/mat", decision: 410, ...common });
+    expect(probe).toEqual({ path: "/x.php", decision: 404, ...common });
+    expect(lost).toEqual({ path: "/hong", decision: "pass", reason: "target-not-found", wanted: "/khong-co", ...common });
+  });
+
+  it("logs nothing for a path it lets through", () => {
+    for (const url of ["/moi", "/la", "/co-san"]) routeRequest(request(url));
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  it("treats any other value of ROUTING as log only", () => {
+    vi.stubEnv("ROUTING", "on");
+    expect(routeRequest(request("/cu"))).toBeNull();
+    expect(lines()[0].dryRun).toBe(true);
+  });
+
+  it("opens one client and reads the build once", () => {
+    vi.stubEnv("ROUTING_SNAPSHOT", "/tmp/t.json");
+    routeRequest(request("/cu"));
+    routeRequest(request("/cu"));
+    expect(loadStaticRoutes).toHaveBeenCalledTimes(1);
+    expect(startRoutingClient).toHaveBeenCalledTimes(1);
+    expect(startRoutingClient.mock.calls[0][0]).toMatchObject({
+      url: "http://api:8090/routing-stream",
+      snapshot: "/tmp/t.json",
+    });
+  });
+
+  it("reports hidden rows and conflicts when a table arrives", () => {
+    routeRequest(request("/cu"));
+    startRoutingClient.mock.calls[0][0].onTable(parsed.table, ["/trung"]);
+    const said = warn.mock.calls.join("\n");
+    expect(said).toContain("/trung");
+    expect(said).toContain("/co-san");
+  });
+
+  it("does nothing, and says so once, when the build cannot be read", () => {
+    loadStaticRoutes.mockReturnValue(null);
+    vi.stubEnv("ROUTING", "enforce");
+    expect(routeRequest(request("/cu"))).toBeNull();
+    expect(routeRequest(request("/mat"))).toBeNull();
+    expect(loadStaticRoutes).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  it("does nothing without a table, without GO_API_URL, or for the app's own Markdown fetch", () => {
+    routeRequest(request("/cu", { "x-elc-internal-md": "1" }));
+    vi.stubEnv("GO_API_URL", "");
+    routeRequest(request("/cu"));
+    expect(startRoutingClient).not.toHaveBeenCalled();
+    vi.stubEnv("GO_API_URL", "http://api:8090");
+    startRoutingClient.mockReturnValue({ table: () => null, stop() {} });
+    routeRequest(request("/cu"));
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  it("leaves /agent-md alone", () => {
+    expect(routeRequest(request("/agent-md/gone", { host: "dienmayelc.com.vn" }))).toBeNull();
+  });
+
+  it("never throws", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    startRoutingClient.mockImplementation(() => {
+      throw new Error("boom");
+    });
+    expect(routeRequest(request("/cu"))).toBeNull();
+    expect(error).toHaveBeenCalled();
+  });
+});
+
+describe("routeRequest, ROUTING=off", () => {
+  it("does nothing at all", () => {
+    vi.stubEnv("ROUTING", "off");
+    for (const url of ["/cu", "/mat", "/agent-md/gone"]) expect(routeRequest(request(url)), url).toBeNull();
+    expect(startRoutingClient).not.toHaveBeenCalled();
+    expect(log).not.toHaveBeenCalled();
+  });
+});
+
+describe("routeRequest, ROUTING=enforce", () => {
+  beforeEach(() => vi.stubEnv("ROUTING", "enforce"));
+
+  it("answers 308 with a short cache", () => {
+    const response = routeRequest(request("/cu?gclid=1"))!;
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe("http://localhost/moi?gclid=1");
+    expect(response.headers.get("cache-control")).toBe("public, max-age=300");
+    expect(lines()[0].dryRun).toBe(false);
+  });
+
+  it("answers 410 in HTML or Markdown, never cached", async () => {
+    const html = routeRequest(request("/mat"))!;
+    expect([html.status, html.headers.get("cache-control"), html.headers.get("vary")]).toEqual([410, "no-store", "Accept"]);
+    expect(html.headers.get("content-type")).toContain("text/html");
+    const markdown = routeRequest(request("/mat.md"))!;
+    expect([markdown.status, markdown.headers.get("cache-control"), markdown.headers.get("vary")]).toEqual([410, "no-store", "Accept"]);
+    expect(markdown.headers.get("content-type")).toContain("text/markdown");
+    expect(await markdown.text()).toContain("# 410 Gone");
+  });
+
+  it("answers a probe with a short 404", () => {
+    const response = routeRequest(request("/x.php"))!;
+    expect([response.status, response.headers.get("cache-control")]).toEqual([404, "no-store"]);
+  });
+
+  it("hides /agent-md from outside, but not from the app's own rewrite", () => {
+    for (const host of ["dienmayelc.com.vn", "127.0.0.1.evil.vn"]) {
+      expect(routeRequest(request("/agent-md/gone", { host }))?.status, host).toBe(404);
+    }
+    for (const host of ["localhost:3000", "127.0.0.1:3000", "[::1]:3000"]) {
+      expect(routeRequest(request("/agent-md/gone", { host })), host).toBeNull();
+    }
+  });
+});
