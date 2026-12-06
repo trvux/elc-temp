@@ -89,11 +89,11 @@ describe("checkZaloLinkAction", () => {
     expect(init.method).toBe("POST");
   });
 
-  it("waits longer than Go's own 30 s limit, so Go's answer wins", async () => {
+  it("waits longer than Go's own 40 s limit for a long-poll check, so Go's answer wins", async () => {
     fetchMock.mockResolvedValue(json(200, { linked: false }));
     const timeout = vi.spyOn(AbortSignal, "timeout");
     await checkZaloLinkAction();
-    expect(timeout).toHaveBeenCalledWith(35_000);
+    expect(timeout).toHaveBeenCalledWith(45_000);
   });
 });
 
