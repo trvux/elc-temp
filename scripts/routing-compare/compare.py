@@ -207,6 +207,15 @@ def has_upper(path):
     return bool(re.match(r"/[^/]*[A-Z]", decoded) or re.match(r"/(san-pham|tin-tuc|du-an|dich-vu|thong-tin)/.*[A-Z]", decoded))
 
 
+def same_place(path, *targets):
+    """Every target is the path with repeated slashes squeezed, trailing slash or not, same query."""
+    def spelled(p):
+        bare, mark, query = p.partition("?")
+        return bare.rstrip("/") + mark + query
+    squeezed = spelled(normal_target(re.sub(r"/{2,}", "/", path.split("?")[0]) + path[len(path.split("?")[0]):]))
+    return all(t and spelled(normal_target(t)) == squeezed for t in targets)
+
+
 def judge(path, nginx, router, next_resp, facts, stored):
     """None when nginx and the router (with Next behind it) answer alike, otherwise the name of why not.
     nginx and next_resp are (status, Location or None); router is a Router; stored is nginx's redirect
@@ -223,6 +232,9 @@ def judge(path, nginx, router, next_resp, facts, stored):
     same = next_status == status and normal_target(next_resp[1] or "") == normal_target(nginx[1] or "")
     if router.kind != "308" and same and next_status < 500:
         return None
+    if (router.kind == "pass" and path.startswith("//") and 300 <= status < 400 and 300 <= next_status < 400
+            and same_place(path, nginx[1], next_resp[1])):
+        return "double_slash"  # nginx drops the trailing slash first, Next squeezes the slashes first
     if 300 <= status < 400 or router.kind == "308":
         kind = "md" if key.endswith(".md") else "stored"
         # an alias's Markdown twin is the alias plus ".md": `reason` adds the suffix itself

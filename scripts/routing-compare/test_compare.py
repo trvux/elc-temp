@@ -149,6 +149,20 @@ class Judge(unittest.TestCase):
         self.assertEqual(judged("//wp-includes/l10n/", NONE, nxt=(308, "/wp-includes/l10n/")), "double_slash")
         self.assertEqual(judged("//2018/x.xml", NONE, nxt=(308, "/2018/x.xml")), "double_slash")
         self.assertEqual(judged("/a/b.jpg%20w,%20https://x.vn/c.jpg", NONE, nxt=(308, "/a/b.jpg%20w,%20https:/x.vn/c.jpg")), "double_slash")
+        # nginx drops the trailing slash first (301 //x), Next squeezes first (308 /x/): one place, two spellings
+        self.assertEqual(judged("//blog/", (308, "/blog"), nxt=(308, "/blog/")), "double_slash")
+        self.assertEqual(judged("//wordpress/", (308, "/wordpress"), nxt=(308, "/wordpress/")), "double_slash")
+        # but two different places stay unexplained
+        self.assertEqual(judged("//blog/", (308, "/blog"), nxt=(308, "/khac/")), "unexplained")
+        self.assertEqual(judged("//blog/", (308, "/khac"), nxt=(308, "/blog/")), "unexplained")
+        self.assertEqual(judged("//blog/", (308, "/blog"), R("308", "/khac"), nxt=(308, "/blog/")), "unexplained")
+        for router in (R("target-not-found", "/blog"), R("404"), R("410")):
+            self.assertEqual(judged("//blog/", (308, "/blog"), router, nxt=(308, "/blog/")), "unexplained", router.kind)
+        self.assertEqual(judged("//blog/", (308, "https://x.vn/blog"), nxt=(308, "/blog/")), "unexplained")
+        self.assertEqual(judged("//blog/?a=1", (308, "/blog?a=1"), nxt=(308, "/blog/?a=1")), "double_slash")
+        self.assertEqual(judged("//blog/?a=1", (308, "/blog"), nxt=(308, "/blog/?a=1")), "unexplained")
+        # only paths that start with //; a // further in is another shape
+        self.assertEqual(judged("/a//b/", (308, "/a/b"), nxt=(308, "/a/b/")), "unexplained")
         # a double slash that Next does not redirect is nothing special
         self.assertEqual(judged("//la", NONE, nxt=(404, None)), "no_row")
 
