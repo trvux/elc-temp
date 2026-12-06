@@ -106,6 +106,22 @@ describe("getZaloLinkStatusAction", () => {
     expect(fetchMock.mock.calls[0][1].method ?? "GET").toBe("GET");
   });
 
+  // The cancel button deletes only after reading "not linked": an answer that says nothing
+  // must not pass for that.
+  it.each([
+    ["an empty object", () => json(200, {})],
+    ["null", () => json(200, null)],
+    ["no body (204)", () => new Response(null, { status: 204 })],
+    ["linked that is not a boolean", () => json(200, { linked: "no" })],
+  ])("refuses %s instead of reading it as 'not linked'", async (_name, answer) => {
+    fetchMock.mockImplementation(async () => answer()); // a Response body can be read once
+    for (const action of [getZaloLinkStatusAction, checkZaloLinkAction]) {
+      const res = await action();
+      expect(res.data).toBeNull();
+      expect(res.error).toContain("không hợp lệ");
+    }
+  });
+
   it("treats a missing display_name as an empty one", async () => {
     fetchMock.mockResolvedValue(json(200, { linked: false }));
     const res = await getZaloLinkStatusAction();

@@ -65,9 +65,10 @@ async function call<T>(
   }
 }
 
-function parseStatus(body: unknown): ZaloLinkStatus {
-  const b = (body ?? {}) as { linked?: boolean; display_name?: string };
-  return { linked: b.linked === true, displayName: b.display_name ?? "" };
+function parseStatus(body: unknown): ZaloLinkStatus | null {
+  const b = body as { linked?: unknown; display_name?: unknown } | null;
+  if (typeof b?.linked !== "boolean") return null;
+  return { linked: b.linked, displayName: typeof b.display_name === "string" ? b.display_name : "" };
 }
 
 export async function createZaloLinkCodeAction(): Promise<ZaloResult<ZaloLinkCode>> {

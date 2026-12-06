@@ -177,14 +177,16 @@ export default function ZaloLinkSection({
             </Button>
           </div>
         ) : linked ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-3">
             {notice && <p className="type-body-sm text-muted-foreground">{notice}</p>}
-            <p className="type-body">
-              Đã gắn với Zalo{status?.displayName ? `: ${status.displayName}` : ""}
-            </p>
-            <Button variant="destructive" onClick={cancel} disabled={busy !== null}>
-              {busy === "unlink" ? "Đang huỷ..." : "Huỷ nhận cảnh báo"}
-            </Button>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="type-body">
+                Đã gắn với Zalo{status?.displayName ? `: ${status.displayName}` : ""}
+              </p>
+              <Button variant="destructive" onClick={cancel} disabled={busy !== null}>
+                {busy === "unlink" ? "Đang huỷ..." : "Huỷ nhận cảnh báo"}
+              </Button>
+            </div>
           </div>
         ) : code ? (
           <div className="space-y-4">
