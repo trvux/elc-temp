@@ -199,6 +199,13 @@ describe("getting a code", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it("tells the admin to press Follow, then send the code", async () => {
+    actions.createZaloLinkCodeAction.mockResolvedValue(codeOk());
+    await render();
+    await click("Lấy mã");
+    expect(text()).toContain("Bấm Follow");
+  });
+
   it("does not make a link out of a bot_url that is not a zalo.me address", async () => {
     actions.createZaloLinkCodeAction.mockResolvedValue(codeOk("javascript:alert(1)"));
     await render();
