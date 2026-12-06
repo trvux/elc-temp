@@ -13,6 +13,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # actions: read, to fetch the page list the last deploy saved.
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@v7
 
@@ -36,6 +40,24 @@ jobs:
         env:
           GO_API_URL: http://localhost:8090
       - run: bun run test:standalone
+
+      # Only says which static pages this pull request removes; deploy does not stop on it yet.
+      - name: Static pages removed compared with main
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh run list -R "$GITHUB_REPOSITORY" --workflow deploy.yml --branch main \
+            --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -z "$run" ] || ! gh run download "$run" -R "$GITHUB_REPOSITORY" -n static-routes -D /tmp/main-routes; then
+            echo "No page list from main's last deploy: nothing to compare with." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          removed=$(bun scripts/static-routes.ts diff /tmp/main-routes/static-routes.txt)
+          {
+            echo "### Static pages removed compared with main"
+            echo "${removed:-none}"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - run: bunx tsc --noEmit
       # Non-blocking on purpose: the current codebase has ~36 pre-existing
       # lint errors (checked 2026-07-08, mostly react/no-unescaped-entities

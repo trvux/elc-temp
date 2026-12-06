@@ -54,3 +54,30 @@ describe("routing comparison tests in the workflows", () => {
     expect(deploy.indexOf(step)).toBeLessThan(deploy.indexOf("Deploy to VPS via Rsync"));
   });
 });
+
+describe("static pages a pull request removes", () => {
+  it("are listed by deploy as an artifact, from the build it ships", () => {
+    const deploy = read("deploy.yml");
+    const list = deploy.indexOf("bun scripts/static-routes.ts list > static-routes.txt");
+    expect(list).toBeGreaterThan(deploy.indexOf("bun run build"));
+    expect(deploy.slice(list)).toMatch(/uses: actions\/upload-artifact@v\d+\s+with:\s+name: static-routes\s+path: static-routes\.txt/);
+  });
+
+  it("are printed by ci against main's last deploy", () => {
+    const ci = read("ci.yml");
+    expect(ci).toContain("actions: read");
+    expect(ci).toMatch(/gh run download .*-n static-routes/);
+    const diff = ci.indexOf("bun scripts/static-routes.ts diff");
+    expect(diff).toBeGreaterThan(ci.indexOf("bun run build"));
+    expect(ci).toContain("$GITHUB_STEP_SUMMARY");
+    expect(ci).toContain("if: github.event_name == 'pull_request'");
+  });
+});
+
+describe("the saved routing table", () => {
+  it("lives in the deploy user's home, expanded before pm2 reads it", () => {
+    const deploy = read("deploy.yml");
+    expect(deploy).toContain('"ROUTING_SNAPSHOT":os.path.expanduser("~/.elc-routing/table.json")');
+    expect(deploy).toContain("mkdir -p ~/.elc-routing && chmod 700 ~/.elc-routing");
+  });
+});
