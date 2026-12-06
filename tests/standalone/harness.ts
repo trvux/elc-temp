@@ -31,7 +31,8 @@ export async function startFakeGo({ hang = false }: { hang?: boolean } = {}) {
   };
   const up = async () => {
     server = createServer((req, res) => {
-      if (req.url !== "/routing-stream") {
+      // The web app now asks for /routing-stream?have=<version>: match the path, not the whole URL.
+      if (new URL(req.url ?? "/", "http://harness").pathname !== "/routing-stream") {
         res.writeHead(404, { "content-type": "application/json" }).end('{"error":"not found"}');
         return;
       }
