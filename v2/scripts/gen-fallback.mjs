@@ -3,11 +3,12 @@
 //       node scripts/gen-fallback.mjs <url> --write ghi vào app/globals.css giữa hai dấu FALLBACK:BEGIN/END
 //       node scripts/gen-fallback.mjs <url> --check CI: báo lỗi nếu khối trong file lệch với màu thật hiện tại
 import puppeteer from "puppeteer-core"
-import { CHROME, launchArgs, profile } from "./browser.mjs"
+import { CHROME, launchArgs, profile, warm } from "./browser.mjs"
 import { readFileSync, writeFileSync } from "node:fs"
 const url = process.argv[2], mode = process.argv[3]
 const TOKENS = ["card", "secondary", "secondary-foreground", "muted", "accent", "border", "input", "chart-2", "chart-3", "chart-4", "chart-5", "destructive", "status-ok", "status-warn", "status-bad", "focus-wash", "link-line"]
 const b = await puppeteer.launch({ executablePath: CHROME, headless: true, userDataDir: profile("fb-profile"), args: launchArgs })
+await warm(b, url)
 const p = await b.newPage(); await p.goto(url, { waitUntil: "networkidle0" })
 const out = {}
 for (const m of ["light", "dark"]) {

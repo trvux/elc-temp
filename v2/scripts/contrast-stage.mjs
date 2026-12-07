@@ -1,10 +1,11 @@
 // Đo tương phản chữ nằm trên gradient + kính bằng ĐIỂM ẢNH thật. Dùng: node scripts/contrast-stage.mjs http://localhost:3199/
 import puppeteer from "puppeteer-core"
-import { CHROME, launchArgs, profile } from "./browser.mjs"
+import { CHROME, launchArgs, profile, retry, warm } from "./browser.mjs"
 const url = process.argv[2]; const exe = CHROME
 const browser = await puppeteer.launch({ executablePath: exe, headless: true, userDataDir: profile("contrast-profile"), args: launchArgs })
+await warm(browser, url)
 let bad = 0
-for (const mode of ["light", "dark"]) for (const [w, h] of [[1440, 900], [390, 844]]) {
+for (const mode of ["light", "dark"]) for (const [w, h] of [[1440, 900], [390, 844]]) { await retry(`${mode} @${w}`, async () => {
   const page = await browser.newPage(); await page.setViewport({ width: w, height: h })
   await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: mode }, { name: "prefers-reduced-motion", value: "reduce" }])
   await page.goto(url, { waitUntil: "networkidle0" }); if (process.argv[3]) await page.addStyleTag({ content: process.argv[3] }); await page.evaluate((m) => document.documentElement.classList.toggle("dark", m === "dark"), mode); await new Promise((r) => setTimeout(r, 600))
@@ -42,5 +43,5 @@ for (const mode of ["light", "dark"]) for (const [w, h] of [[1440, 900], [390, 8
   }, shot, items)
   const fails = res.filter((r) => r.ratio < r.need); bad += fails.length
   console.log(`${mode} @${w}: ${res.length} chữ, thấp nhất ${Math.min(...res.map((r) => r.ratio))}, ${fails.length ? "LỖI " + JSON.stringify(fails) : "đạt"}`); await page.close()
-}
+}) }
 await browser.close(); process.exit(bad ? 1 : 0)

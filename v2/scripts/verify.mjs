@@ -2,7 +2,7 @@
 // Khởi động bản build ở cổng riêng, chạy lần lượt các bộ kiểm, tắt máy chủ, thoát 1 nếu có bất kỳ bộ nào đỏ.
 import { spawn, spawnSync } from "node:child_process"
 
-const PORT = process.env.VERIFY_PORT || "3299", BASE = `http://localhost:${PORT}`, PAGES = ["/", "/mau"]
+const PORT = process.env.VERIFY_PORT || "3299", BASE = `http://localhost:${PORT}`, PAGES = ["/", "/mau"], REAL_PAGES = ["/"]
 const server = spawn("node_modules/.bin/next", ["start", "-p", PORT], { stdio: ["ignore", "pipe", "pipe"] })
 let log = ""; server.stdout.on("data", (d) => (log += d)); server.stderr.on("data", (d) => (log += d))
 const stop = () => server.kill("SIGTERM")
@@ -15,7 +15,9 @@ const steps = [
   ["audit-ux (CLS, bàn phím, giảm chuyển động, phóng chữ)", "scripts/audit-ux.mjs", [BASE, ...PAGES]],
   ...PAGES.map((p) => [`tương phản ${p}`, "scripts/contrast-stage.mjs", [BASE + p]]),
   ["dấu chồng tiếng Việt", "scripts/check-diacritics.mjs", [BASE + "/mau"]],
-  ["cân bằng màu (ba hàng rào)", "scripts/check-balance.mjs", [BASE, ...PAGES, "--enforce"]],
+  // Ba hàng rào chỉ ép buộc ở TRANG THẬT. /mau là thư viện cố ý có chấm đỏ/xanh/vàng nên chỉ báo cáo.
+  ["cân bằng màu (ba hàng rào), trang thật", "scripts/check-balance.mjs", [BASE, ...REAL_PAGES, "--enforce"]],
+  ["cân bằng màu, thư viện /mau (chỉ báo cáo)", "scripts/check-balance.mjs", [BASE, "/mau"]],
   ["bảng màu dự phòng khớp token", "scripts/gen-fallback.mjs", [BASE + "/", "--check"]],
 ]
 let failed = []

@@ -1,13 +1,14 @@
 // CI: các lỗi UX ngoài kích thước/overflow. Dùng: node scripts/audit-ux.mjs http://localhost:3199 / /admin
 import puppeteer from "puppeteer-core"
-import { CHROME, launchArgs, profile } from "./browser.mjs"
+import { CHROME, launchArgs, profile, retry, warm } from "./browser.mjs"
 const [base, ...paths] = process.argv.slice(2); const exe = CHROME
 const Z = [0, 10, 20, 40, 50, 60]  // thang z-index (tokens/globals.css)
 const browser = await puppeteer.launch({ executablePath: exe, headless: true, userDataDir: profile("ux-profile"), args: launchArgs })
+await warm(browser, base + (paths[0] || "/"))
 let bad = 0; const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const report = (p, name, issues) => { bad += issues.length; console.log(`${p} ${name}: ${issues.length ? "LỖI\n  - " + issues.join("\n  - ") : "sạch"}`) }
 
-for (const p of paths.length ? paths : ["/"]) {
+for (const p of paths.length ? paths : ["/"]) { await retry(p, async () => {
   // 1) điện thoại: CLS, viewport meta, cỡ chữ ô nhập (iOS tự zoom nếu <16px), tabindex, z-index
   let page = await browser.newPage(); await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
   await page.evaluateOnNewDocument(() => { window.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value }).observe({ type: "layout-shift", buffered: true }) })
@@ -50,5 +51,5 @@ for (const p of paths.length ? paths : ["/"]) {
     for (const a of [...document.querySelectorAll('a[href^="#"]')].filter((a) => a.getAttribute("href").length > 1)) { const t = document.querySelector(a.getAttribute("href")); if (!t) { bad.push(`${a.getAttribute("href")}: không có đích`); continue } t.scrollIntoView(); await new Promise((r) => setTimeout(r, 120)); if (t.getBoundingClientRect().top < h - 2) bad.push(`${a.getAttribute("href")}: bị thanh dính cao ${Math.round(h)}px che (thiếu scroll-margin-top / scroll-padding-top)`) }
     return { h, bad } })
   report(p, `neo trang (thanh dính ${Math.round(an.h)}px)`, an.bad); await page.close()
-}
+}) }
 await browser.close(); process.exit(bad ? 1 : 0)
