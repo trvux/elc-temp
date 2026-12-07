@@ -6,9 +6,9 @@ import NextLink from "next/link"
 
 export function Logo({ withText = true }: { withText?: boolean }) {
   return (
-    <NextLink href="/" className="inline-flex min-h-10 items-center gap-2" aria-label="Điện máy ELC, về trang chủ">
-      <Image src="/logo/elc-mark.svg" alt="" width={32} height={32} unoptimized priority className="size-8" />
-      {withText ? <span className="text-base font-medium md:text-l">Điện máy ELC</span> : null}
+    <NextLink href="/" className="inline-flex min-h-10 min-w-0 items-center gap-2" aria-label="Điện máy ELC, về trang chủ">
+      <Image src="/logo/elc-mark.svg" alt="" width={32} height={32} unoptimized priority className="size-8 shrink-0" />
+      {withText ? <span className="truncate text-base font-medium md:text-l">Điện máy ELC</span> : null}
     </NextLink>
   )
 }

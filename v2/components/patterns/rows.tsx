@@ -37,7 +37,7 @@ export function ChoiceGroup({ legend, children }: { legend: string; children: Re
 export function ChoiceRow({ name, value, title, meta, defaultChecked }: { name: string; value: string; title: ReactNode; meta?: ReactNode; defaultChecked?: boolean }) {
   return (
     <li>
-      <label className="flex cursor-pointer items-baseline justify-between gap-4 py-4 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50">
+      <label className="flex min-w-0 cursor-pointer flex-col gap-1 py-4 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <input type="radio" name={name} value={value} defaultChecked={defaultChecked} className="peer sr-only" />
         <span className="text-l break-words peer-checked:after:ml-2 peer-checked:after:inline-block peer-checked:after:size-2 peer-checked:after:rounded-full peer-checked:after:bg-foreground peer-checked:after:align-middle">{title}</span>
         {meta ? <Label as="span" className="break-words">{meta}</Label> : null}

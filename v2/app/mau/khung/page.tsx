@@ -16,7 +16,7 @@ const one = (v: string | string[] | undefined, d: string) => (Array.isArray(v) ?
 
 export default async function XemThuKhung({ searchParams }: { searchParams: Sp }) {
   const sp = await searchParams
-  const menuKey = one(sp.menu, "slim"), cta = one(sp.cta, "1"), search = one(sp.search, "0"), chiNhanh = one(sp.cn, "2")
+  const menuKey = one(sp.menu, "slim"), cta = one(sp.cta, "1"), search = one(sp.search, "1"), chiNhanh = one(sp.cn, "4")
   const menu = menuKey === "full" ? menuFull : menuKey === "flat" ? menuFlat : menuSlim
   const bs = chiNhanh === "0" ? undefined : chiNhanh === "4" ? branches : branches.slice(0, 2)
   return (

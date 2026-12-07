@@ -4,6 +4,7 @@ import { Logo } from "@/components/patterns/logo"
 import { HeaderSearch } from "@/components/patterns/header-search"
 import { MegaMenu } from "@/components/patterns/mega-menu"
 import { MobileNav } from "@/components/patterns/mobile-nav"
+import { MobileSearch } from "@/components/patterns/mobile-search"
 import { buttonVariants } from "@/components/ui/button"
 import type { MenuGroup } from "@/lib/menu"
 import { cn } from "cn"
@@ -18,9 +19,9 @@ export function SkipLink() {
 export function SiteHeader({ nav, menu, action, current, cta, search }: { nav?: [string, string][]; menu?: MenuGroup[]; action?: ReactNode; current?: string; cta?: { label: string; href: string }; search?: boolean }) {
   const groups: MenuGroup[] = menu ?? (nav ?? []).map(([label, href]) => ({ label, href }))
   return (
-    <header className="flex items-center justify-between gap-4 p-2 pl-6">
+    <header data-site-header className="glass z-header m-2 flex items-center justify-between gap-4 rounded-full py-1 pr-2 pl-5 md:sticky md:top-2">
       <Logo />
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         {groups.some((g) => g.columns) ? <MegaMenu menu={groups} current={current} /> : (
           <nav aria-label="Điều hướng chính" className="hidden md:block">
             <ul className="flex items-center gap-6 text-sm text-muted-foreground">
@@ -31,7 +32,8 @@ export function SiteHeader({ nav, menu, action, current, cta, search }: { nav?: 
         {search ? <HeaderSearch /> : null}
         {cta ? <NextLink href={cta.href} prefetch={false} className={cn(buttonVariants({ size: "sm" }), "hidden md:inline-flex")}>{cta.label}</NextLink> : null}
         {action}
-        <MobileNav menu={groups} current={current} cta={cta} search={search} />
+        {search ? <MobileSearch /> : null}
+        <MobileNav menu={groups} current={current} cta={cta} />
       </div>
     </header>
   )
