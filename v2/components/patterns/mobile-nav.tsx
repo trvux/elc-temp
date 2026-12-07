@@ -1,19 +1,22 @@
 "use client"
-// Menu điện thoại (< md): nút "Menu" mở sheet từ phải. Đầu sheet là hàng logo + nút đóng (cùng nhận diện với header). Tìm kiếm là nút kính lúp riêng trên thanh header. Mục có menu con đi sâu MỘT cấp bằng cách TRƯỢT ngang (hai ngăn
-// cạnh nhau, cùng khung cao cố định, mỗi ngăn tự cuộn) nên không nhảy bố cục khi vào/ra; bỏ chuyển động khi người dùng bật giảm chuyển động.
-// Mục còn lại là liên kết thẳng (vùng bấm ≥ 48px). Hành động chính ở đáy. Hộp thoại do Base UI lo: bẫy focus, Esc, trả focus về nút Menu.
-import { ChevronLeft, ChevronRight, Menu } from "lucide-react"
+// Menu điện thoại (< md), theo rules/interaction-motion.md mục 3 (ADR-0012): nút ☰ 40x40 ở mép phải thanh header; bấm thì lớp menu TOÀN MÀN HÌNH nền trang
+// trượt vào từ phải (--dur-sheet --ease-sheet), nút ☰ thành X TẠI CHỖ (nút đóng của menu nằm đúng chỗ nút mở, không trượt theo lớp menu).
+// Nội dung: hàng logo, ô tìm (tùy chọn), liên kết lớn xếp dọc, nút chính ở đáy. Mục có menu con đi sâu MỘT cấp bằng cách trượt ngang cùng đường cong.
+// Khác Rex (ADR-0012 mục 1): Base UI lo bẫy focus, phần còn lại của trang không tương tác được, khoá cuộn, Esc đóng, trả focus về nút ☰.
+import { ChevronLeft, ChevronRight, Search } from "lucide-react"
 import NextLink from "next/link"
 import { useState } from "react"
+import { Burger } from "@/components/patterns/burger"
 import { Logo } from "@/components/patterns/logo"
 import { Label } from "@/components/patterns/typography"
-import { Button } from "@/components/ui/button"
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { Sheet, SheetClose, SheetDescription, SheetPopup, SheetPortal, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import type { MenuGroup } from "@/lib/menu"
+import { cn } from "cn"
 
-const ROW = "flex min-h-12 w-full items-center justify-between gap-2 rounded-md px-3 text-left text-base hover:bg-secondary"
+const ROW = "flex min-h-12 w-full items-center justify-between gap-2 text-left text-xl text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground"
 
-export function MobileNav({ menu, current, cta }: { menu: MenuGroup[]; current?: string; cta?: { label: string; href: string } }) {
+export function MobileNav({ menu, current, cta, search }: { menu: MenuGroup[]; current?: string; cta?: { label: string; href: string }; search?: boolean }) {
   const [open, setOpen] = useState(false)
   const [view, setView] = useState<string | null>(null)   // ngăn con đang hiện
   const [shown, setShown] = useState<string | null>(null) // nội dung ngăn con: giữ lại khi trượt về để không biến mất giữa chuyển động
@@ -21,39 +24,51 @@ export function MobileNav({ menu, current, cta }: { menu: MenuGroup[]; current?:
   const group = menu.find((g) => g.label === shown)
   return (
     <Sheet open={open} onOpenChange={(o) => { setOpen(o); if (!o) setView(null) }}>
-      <SheetTrigger render={<Button variant="secondary" size="sm" className="md:hidden" />}><Menu aria-hidden />Menu</SheetTrigger>
-      <SheetContent side="right" showCloseButton>
-        <SheetHeader className="flex-row items-center justify-between pr-14">
-          <Logo />
-          <SheetTitle className="sr-only">Menu</SheetTitle>
-          <SheetDescription className="sr-only">Các mục chính của trang</SheetDescription>
-        </SheetHeader>
-        <nav aria-label="Điều hướng chính (điện thoại)" className="relative min-h-0 flex-1 overflow-hidden">
-          <div className="flex h-full w-full transition-transform duration-sheet ease-sheet motion-reduce:transition-none" style={{ transform: sub ? "translateX(-100%)" : "translateX(0)" }}>
-            <ul inert={sub} className="grid h-full min-w-full content-start gap-1 overflow-y-auto overscroll-y-contain px-4">
-              {menu.map((g) => (
-                <li key={g.label}>
-                  {g.columns ? (
-                    <button type="button" onClick={() => { setShown(g.label); setView(g.label) }} className={ROW}>{g.label}<ChevronRight aria-hidden className="size-4 text-muted-foreground" /></button>
-                  ) : (
-                    <SheetClose render={<NextLink href={g.href} aria-current={current === g.label ? "page" : undefined} className={`${ROW} aria-[current=page]:bg-secondary`} />}>{g.label}</SheetClose>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <div inert={!sub} className="grid h-full min-w-full content-start gap-4 overflow-y-auto overscroll-y-contain px-4">
-              <button type="button" onClick={() => setView(null)} className={ROW}><span className="inline-flex items-center gap-2"><ChevronLeft aria-hidden className="size-4" />{group?.label ?? "Quay lại"}</span></button>
-              {group?.columns?.map((c) => (
-                <div key={c.heading} className="grid gap-1">
-                  <Label className="px-3">{c.heading}</Label>
-                  <ul>{c.links.map((l) => (<li key={l.label}><SheetClose render={<NextLink href={l.href} className={ROW} />}>{l.label}</SheetClose></li>))}</ul>
+      <SheetTrigger data-mobile-menu-trigger aria-label="Mở menu" render={<Button variant="ghost" size="icon-sm" className="md:hidden" />}><Burger /></SheetTrigger>
+      <SheetPortal>
+        <SheetPopup data-mobile-menu className="menu-layer fixed inset-0 z-dialog md:hidden">
+          <SheetClose data-mobile-menu-close aria-label="Đóng menu" render={<Button variant="ghost" size="icon-sm" className="absolute top-2 right-4 z-raised" />}><Burger x /></SheetClose>
+          <div className="menu-slide flex h-full flex-col bg-background">
+            <div className="flex h-header shrink-0 items-center px-4"><Logo /></div>
+            <SheetTitle className="sr-only">Menu</SheetTitle>
+            <SheetDescription className="sr-only">Các mục chính của trang</SheetDescription>
+            {search ? (
+              <form role="search" action="#" className="px-4 pt-2">
+                <label htmlFor="menu-search" className="sr-only">Tìm theo mã model hoặc tên</label>
+                <div className="relative">
+                  <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <input id="menu-search" name="q" type="search" autoComplete="off" placeholder="Tìm mã model" className="h-12 w-full rounded-full bg-secondary pr-4 pl-10 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
                 </div>
-              ))}
-            </div>
+              </form>
+            ) : null}
+            <nav aria-label="Điều hướng chính (điện thoại)" className="relative mt-4 min-h-0 flex-1 overflow-hidden">
+              <div className="flex h-full w-full transition-transform duration-sheet ease-sheet motion-reduce:transition-none" style={{ transform: sub ? "translateX(-100%)" : "translateX(0)" }}>
+                <ul inert={sub} className="grid h-full min-w-full content-start overflow-y-auto overscroll-y-contain px-4">
+                  {menu.map((g) => (
+                    <li key={g.label}>
+                      {g.columns ? (
+                        <button type="button" onClick={() => { setShown(g.label); setView(g.label) }} aria-current={current === g.label ? "page" : undefined} className={ROW}>{g.label}<ChevronRight aria-hidden className="size-5" /></button>
+                      ) : (
+                        <SheetClose nativeButton={false} render={<NextLink href={g.href} aria-current={current === g.label ? "page" : undefined} className={ROW} />}>{g.label}</SheetClose>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                <div inert={!sub} className="grid h-full min-w-full content-start gap-4 overflow-y-auto overscroll-y-contain px-4">
+                  <button type="button" onClick={() => setView(null)} className={ROW}><span className="inline-flex items-center gap-2"><ChevronLeft aria-hidden className="size-5" />{group?.label ?? "Quay lại"}</span></button>
+                  {group?.columns?.map((c) => (
+                    <div key={c.heading} className="grid gap-1">
+                      <Label>{c.heading}</Label>
+                      <ul>{c.links.map((l) => (<li key={l.label}><SheetClose nativeButton={false} render={<NextLink href={l.href} className={ROW} />}>{l.label}</SheetClose></li>))}</ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </nav>
+            {cta ? <div className="p-4"><SheetClose nativeButton={false} render={<NextLink href={cta.href} prefetch={false} className={cn(buttonVariants({ size: "lg" }), "w-full")} />}>{cta.label}</SheetClose></div> : null}
           </div>
-        </nav>
-        {cta ? <div className="p-4"><NextLink href={cta.href} prefetch={false} onClick={() => setOpen(false)} className="inline-flex h-14 w-full items-center justify-center rounded-full bg-primary px-8 text-primary-foreground">{cta.label}</NextLink></div> : null}
-      </SheetContent>
+        </SheetPopup>
+      </SheetPortal>
     </Sheet>
   )
 }

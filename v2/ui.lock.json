@@ -1,8 +1,8 @@
 {
   "files": {
     "alert-dialog.tsx": {
-      "hash": "83e59a0737a8854b",
-      "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; thêm shadow-float; z-50 giữ vì là hộp thoại (ADR-0011)"
+      "hash": "2f62585d0cb44cb5",
+      "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; thêm shadow-float; z-50 giữ vì là hộp thoại (ADR-0011); bỏ ring-1 ring-foreground/10 chồng lên shadow-float (hai đường viền chồng nhau; bề mặt nổi tách nền bằng bóng, issue #152)"
     },
     "badge.tsx": {
       "hash": "d9fb280e266119c4",
@@ -21,32 +21,32 @@
       "customized": "bỏ shadow-xs (khối phẳng)"
     },
     "dialog.tsx": {
-      "hash": "38fb44b6f62f047d",
-      "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; thêm shadow-float; nhãn nút đóng \"Close\" thành \"Đóng\" (tiếng Việt)"
+      "hash": "37aab56c41c2ece2",
+      "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; thêm shadow-float; nhãn nút đóng \"Close\" thành \"Đóng\" (tiếng Việt); bỏ ring-1 ring-foreground/10 chồng lên shadow-float (hai đường viền chồng nhau; bề mặt nổi tách nền bằng bóng, issue #152)"
     },
     "dropdown-menu.tsx": {
-      "hash": "8ecd577418994eb7",
-      "customized": "shadow-md/lg -> shadow-float; z-50 -> z-popover (tầng riêng trên hộp thoại, ADR-0011)"
+      "hash": "bb6d73848aa053f0",
+      "customized": "shadow-md/lg -> shadow-float; z-50 -> z-popover (tầng riêng trên hộp thoại, ADR-0011); bỏ ring-1 ring-foreground/10 chồng lên shadow-float (hai đường viền chồng nhau; bề mặt nổi tách nền bằng bóng, issue #152)"
     },
     "input.tsx": {
       "hash": "0abded9fd4bfe7b6",
       "customized": "h-12, bỏ shadow; read-only:bg-muted (trạng thái chỉ đọc nhìn khác ô sửa được)"
     },
     "navigation-menu.tsx": {
-      "hash": "afa10838c410fe07",
-      "customized": "z-50 thành z-popover (ADR-0011: menu mở từ header nằm trên trang); shadow-md/lg thành shadow-float; thêm prop anchor (bảng lớn bám vào header, cùng một vị trí cho mọi mục, không bám theo từng nút)"
+      "hash": "a27cb1d93fccdec8",
+      "customized": "z-50 thành z-popover (ADR-0011: menu mở từ header nằm trên trang); shadow-md/lg thành shadow-float; thêm prop anchor (bảng lớn bám vào header, cùng một vị trí cho mọi mục, không bám theo từng nút); bỏ ring-1 ring-foreground/10 chồng lên shadow-float (hai đường viền chồng nhau; bề mặt nổi tách nền bằng bóng, issue #152)"
     },
     "select.tsx": {
-      "hash": "ab170cb9d8d99dd8",
-      "customized": "shadow-md -> shadow-float, bỏ shadow-xs; ô chọn cao 48/40 để khớp Input; z-50 -> z-popover (tầng riêng trên hộp thoại, ADR-0011)"
+      "hash": "1dae238be7a2e42a",
+      "customized": "shadow-md -> shadow-float, bỏ shadow-xs; ô chọn cao 48/40 để khớp Input; z-50 -> z-popover (tầng riêng trên hộp thoại, ADR-0011); bỏ ring-1 ring-foreground/10 chồng lên shadow-float (hai đường viền chồng nhau; bề mặt nổi tách nền bằng bóng, issue #152)"
     },
     "separator.tsx": {
       "hash": "9a80ff8c110e0c55",
       "customized": ""
     },
     "sheet.tsx": {
-      "hash": "63e513abfe88a989",
-      "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; shadow-lg thành shadow-float; z-50 giữ vì là sheet (ADR-0011); nhãn nút đóng \"Close\" thành \"Đóng\" (tiếng Việt); góc bo (rounded-lg = 14px) ở các cạnh quay vào trang theo hướng mở (ADR-0001: khối 14)"
+      "hash": "a9e797976bfb7efb",
+      "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; shadow-lg thành shadow-float; z-50 giữ vì là sheet (ADR-0011); nhãn nút đóng \"Close\" thành \"Đóng\" (tiếng Việt); góc bo (rounded-lg = 14px) ở các cạnh quay vào trang theo hướng mở (ADR-0001: khối 14); xuất thêm SheetPortal và SheetPopup trần (không kiểu dáng) cho menu điện thoại toàn màn hình (rules/interaction-motion.md mục 3, issue #152)"
     },
     "skeleton.tsx": {
       "hash": "4c2af7fa9c645358",
