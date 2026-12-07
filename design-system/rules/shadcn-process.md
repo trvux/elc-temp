@@ -1,7 +1,7 @@
 # Quy trình shadcn và file component
 - `components/ui/*` bắt nguồn từ shadcn (preset vega, Base UI), **được sửa thẳng** để đúc ngôn ngữ ELC (ADR 0002).
 - Không bao giờ `--overwrite`. Luôn `shadcn add <x> --dry-run` trước. Khi CLI hỏi ghi đè file đã sửa: trả lời **không**.
-- `ui.lock.json` ghi hash từng file và lý do tùy biến. `check-ui-drift.mjs` làm CI đỏ khi file đổi mà chưa khai báo. Sau khi cố ý đổi: sửa `customized`, cập nhật ADR, chạy `node scripts/check-ui-drift.mjs --update`.
+- `ui.lock.json` ghi hash từng file và lý do tùy biến. `check-ui-drift.mjs` làm CI đỏ khi file đổi mà chưa khai báo. Sau khi cố ý đổi: sửa `customized`, cập nhật ADR, chạy `node v2/scripts/check-ui-drift.mjs --update`.
 - Bản gốc để diff nằm ở `(bản gốc shadcn: chạy `bunx shadcn@latest add <x> --dry-run --diff`)`.
 - Ưu tiên sửa **token** (`v2/app/globals.css`) hơn sửa file component. Hiện chỉ button, card, input, dialog bị sửa (~20 dòng).
 - Thành phần mới dùng chung: thêm vào `components/patterns/`, không vào `ui/`.

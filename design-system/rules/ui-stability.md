@@ -58,7 +58,7 @@ Chốt chặn nằm ở `v2/scripts/`. `rules/size-overflow.md` và `rules/html-
 - Banner đồng ý cookie và nút nổi (chat) không che CTA chính, không gây nhảy bố cục, dùng `z-toast`. **[chưa làm, xem GAPS.md]**
 - Sự kiện GA4 hiện có (`generate_lead`, `qualify_lead`, `click_zalo`, `lead_form_step`...) phải còn nguyên khi làm lại. **[tay, cần test khi làm form]**
 
-## F. Môi trường người dùng (bổ sung 2026-12-07, ADR-0008 mục 6; chốt chặn `scripts/audit-env.mjs`, `scripts/audit-dialog.mjs`)
+## F. Môi trường người dùng (bổ sung 2026-12-07, ADR-0008 mục 6; chốt chặn `v2/scripts/audit-env.mjs`, `v2/scripts/audit-dialog.mjs`)
 - **Tương phản cao (forced-colors):** vòng focus phải là `outline` thật (box-shadow bị bỏ). Đã có luật toàn cục `@media (forced-colors: active)`. **[CI: audit-env]**
 - **In:** không cuộn ngang, ẩn header/thanh cố định, nền trắng chữ đen, hiện địa chỉ liên kết ngoài. **[CI: audit-env]**
 - **Giảm độ trong suốt:** `.glass` thành nền đặc (`prefers-reduced-transparency`). **[tay]** (Chrome chưa giả lập được)

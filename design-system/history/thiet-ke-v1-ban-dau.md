@@ -1,4 +1,5 @@
 # Thiết kế lại frontend ELC: bản thiết kế v1
+> Ghi chú 2026-12-07: các tệp được nhắc ở đây (`2026-12-07-redesign-design.md`, `spike-v1/`, `previews/`, `perf.mjs`, `interact.mjs`) không còn trong repo; chỉ giữ bản tổng hợp này làm tư liệu.
 
 Ngày 2026-12-07. Đây là bản tổng hợp sạch. Nhật ký quyết định đầy đủ và bằng chứng nằm ở `2026-12-07-redesign-design.md` (mục 1–12). Mã chạy thử nằm ở `spike-v1/`. Bản xem trước HTML nằm ở `previews/`.
 

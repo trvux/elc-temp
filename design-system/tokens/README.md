@@ -14,7 +14,7 @@ Không thêm token mới ngoài file này.
 ## Cập nhật 2026-12-07: màu và liên kết
 - `--brand` = `--ink` (đơn sắc). **`--focus`** (`#873ac2`/`#c989fe`) là token riêng cho vòng focus 2px (cách 2px) và `--focus-wash` cho mục điều hướng đang focus/chọn (`.nav-link`). `--ring` = `--focus`.
 - **Liên kết** (`.link`, và `a` trong `.prose-elc`): chữ giữ ink; `text-decoration-color` đổi từ `--link-line` (ink 45% trên nền) sang ink khi hover, `transition: text-decoration-color 100ms`, `underline-offset: 3px`. Dùng component `patterns/link.tsx`.
-- Khối `FALLBACK:BEGIN…END` ở cuối file do `scripts/gen-fallback.mjs` sinh (17 token). Token đổi thì chạy `--write`.
+- Khối `FALLBACK:BEGIN…END` ở cuối file do `v2/scripts/gen-fallback.mjs` sinh (17 token). Token đổi thì chạy `--write`.
 
 ## Cập nhật 2026-12-07: cấu trúc token, độ nổi, thang z, nút
 - **`--shadow-float`** khai báo trong `@theme` (không dùng `@utility` box-shadow thô: nó đè mất vòng ring). Tailwind ghép nó với ring qua `--tw-shadow`. Ba lớp (viền mảnh 0,5px, lớp rộng, lớp sát) luôn ĐEN với độ đậm theo `--shadow-ring/wide/tight` (sáng 0,14/0,22/0,08; tối 0,6/0,5/0,2). Không dùng ink: ở nền tối ink là màu sáng nên bóng thành quầng sáng. Không cần khối fallback.

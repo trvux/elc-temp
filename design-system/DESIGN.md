@@ -53,7 +53,7 @@ Tiêu chí thẩm mỹ: "từng mảnh là nghệ thuật" (học từ Rex của
 5. **AC, TDD, ADR, CI** cho mọi việc. **[mày]**
 
 Các chốt chặn đã viết và kiểm hai chiều (chạy đúng trên code sạch, bắt đúng trên code hỏng), nằm ở `v2/scripts/`:
-`check-design.mjs` (lint thiết kế) · `check-reuse.mjs` (chống lặp, ép dùng patterns) · `check-ui-drift.mjs` (file shadcn lệch) · `audit.mjs` (ngữ nghĩa + kích thước + overflow, 4 độ rộng, thoát mã ≠ 0 khi lỗi) · `contrast-stage.mjs` (tương phản chữ trên gradient bằng điểm ảnh thật) · `perf.mjs` (khung hình với CPU chậm) · `interact.mjs`.
+`check-design.mjs` (lint thiết kế) · `check-reuse.mjs` (chống lặp, ép dùng patterns) · `check-ui-drift.mjs` (file shadcn lệch) · `audit.mjs` (ngữ nghĩa + kích thước + overflow, 4 độ rộng, thoát mã ≠ 0 khi lỗi) · `contrast-stage.mjs` (tương phản chữ trên gradient bằng điểm ảnh thật) · (perf: chưa có trong v2) (khung hình với CPU chậm) · (interact: chưa có trong v2).
 
 ## 6. Cơ chế học được và ranh giới sao chép
 Học **cơ chế** từ Rex (khối cùng bo góc và khe, một công thức xuất hiện, bộ easing ít, bo góc đồng tâm, màu pha từ bốn biến gốc, hai tông chữ, sản phẩm thật làm nhân vật, kính chỉ ở lớp nổi). **Không** sao chép bố cục, hình ảnh, cách xếp hay thành phần đặc trưng. Bảng ranh giới và bài kiểm tra che logo: `PRINCIPLES.md` mục 1; ADR 0006. Bản thử đầu đã sao chép hero của Rex; đã thay bằng bố cục rút từ nhiệm vụ của ELC.
