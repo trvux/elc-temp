@@ -4,8 +4,9 @@ import { homedir, tmpdir } from "node:os"
 import { join } from "node:path"
 
 // Thứ tự thử: CHROME_PATH, Chrome, Helium (Chromium, máy chủ dự án dùng), Chrome for Testing do puppeteer tải về. Không có cái nào thì báo rõ thay vì để mọi bộ đo đỏ giả.
-const cft = () => { const d = join(homedir(), ".cache/puppeteer/chrome"); try { return readdirSync(d).sort().reverse().map((v) => join(d, v, "chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing")) } catch { return [] } }
+const cft = () => { const d = join(homedir(), ".cache/puppeteer/chrome"); try { return readdirSync(d).sort((a, b) => b.localeCompare(a, undefined, { numeric: true })).map((v) => join(d, v, "chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing")) } catch { return [] } }
 const guess = { darwin: () => ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Helium.app/Contents/MacOS/Helium", ...cft()], linux: () => ["/usr/bin/google-chrome", "/usr/bin/chromium"], win32: () => ["C:/Program Files/Google/Chrome/Application/chrome.exe"] }
+if (process.env.CHROME_PATH && !existsSync(process.env.CHROME_PATH)) { console.error(`CHROME_PATH không tồn tại: ${process.env.CHROME_PATH}`); process.exit(1) }
 export const CHROME = process.env.CHROME_PATH || (guess[process.platform]?.() ?? []).find((p) => existsSync(p))
 if (!CHROME) { console.error("Không tìm thấy trình duyệt Chromium (Chrome, Helium). Đặt CHROME_PATH=<đường dẫn> rồi chạy lại."); process.exit(1) }
 // Mỗi lần chạy một hồ sơ riêng: không đụng dữ liệu trình duyệt của người dùng.
