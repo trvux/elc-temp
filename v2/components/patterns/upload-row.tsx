@@ -5,7 +5,7 @@ import { ProgressBar } from "@/components/patterns/progress"
 
 export function UploadRow({ name, size, state, progress, message, action }: { name: string; size: string; state: "uploading" | "done" | "error"; progress?: number; message?: string; action?: ReactNode }) {
   return (
-    <li className="grid gap-2 rounded-lg bg-card p-4">
+    <li className="grid min-w-0 gap-2 rounded-lg bg-card p-4 *:min-w-0">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="truncate" title={name}>{name}</p>
