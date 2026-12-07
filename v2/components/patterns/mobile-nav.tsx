@@ -5,7 +5,7 @@
 // Khác Rex (ADR-0012 mục 1): Base UI lo bẫy focus, phần còn lại của trang không tương tác được, khoá cuộn, Esc đóng, trả focus về nút ☰.
 import { ChevronLeft, ChevronRight, Search } from "lucide-react"
 import NextLink from "next/link"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Burger } from "@/components/patterns/burger"
 import { Logo } from "@/components/patterns/logo"
 import { Label } from "@/components/patterns/typography"
@@ -22,6 +22,11 @@ export function MobileNav({ menu, current, cta, search }: { menu: MenuGroup[]; c
   const [shown, setShown] = useState<string | null>(null) // nội dung ngăn con: giữ lại khi trượt về để không biến mất giữa chuyển động
   const sub = view !== null
   const group = menu.find((g) => g.label === shown)
+  // Cửa sổ rộng ra cỡ md (xoay máy, kéo cửa sổ) khi menu đang mở: lớp menu bị md:hidden nhưng hộp thoại vẫn khoá trang, nên đóng hẳn.
+  useEffect(() => {
+    const mq = matchMedia("(min-width: 56rem)"), close = () => { if (mq.matches) { setOpen(false); setView(null) } }
+    mq.addEventListener("change", close); return () => mq.removeEventListener("change", close)
+  }, [])
   return (
     <Sheet open={open} onOpenChange={(o) => { setOpen(o); if (!o) setView(null) }}>
       <SheetTrigger data-mobile-menu-trigger aria-label="Mở menu" render={<Button variant="ghost" size="icon-sm" className="md:hidden" />}><Burger /></SheetTrigger>

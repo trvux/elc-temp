@@ -24,7 +24,13 @@ for (const p of paths.length ? paths : ["/"]) { await retry(p, async () => { for
   await page.setViewport(vp); await page.goto(base + p, { waitUntil: "networkidle0" }); await sleep(600)
   const tag = `${vp.width}px ${mode}`; const issues = []
   // trang có hero: header ẩn ở màn đầu theo thiết kế; cuộn qua hero `[data-hero-section]` cho header trượt xuống rồi mới đo
-  if (await page.evaluate(() => { const h = document.querySelector("[data-site-header][data-hero]"), s = document.querySelector("[data-hero-section]"); if (!h || !s) return false; scrollTo(0, s.getBoundingClientRect().bottom + scrollY + 40); return true })) await sleep(600)
+  const heroTop = await page.evaluate(() => { const h = document.querySelector("[data-site-header][data-hero]"); return h && document.querySelector("[data-hero-section]") ? h.getBoundingClientRect().bottom : null })
+  if (heroTop !== null) {
+    if (heroTop > 1) issues.push("trang có hero: header phải ẩn ở màn đầu (đang hiện)")
+    await page.evaluate(() => { const s = document.querySelector("[data-hero-section]"); scrollTo(0, s.getBoundingClientRect().bottom + scrollY + 40) }); await sleep(600)
+    const shown = await page.evaluate(() => { const h = document.querySelector("[data-site-header]"); return h.hasAttribute("data-shown") && h.getBoundingClientRect().y >= -1 })
+    if (!shown) issues.push("trang có hero: cuộn qua hero mà header không trượt xuống (thiếu data-shown hoặc còn nằm ngoài khung nhìn)")
+  }
   // (1) header: thanh tràn ngang, không bo, có đường chân
   const h = await page.evaluate(() => { const e = document.querySelector("[data-site-header]"); if (!e) return null; const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { x: r.x, y: r.y, w: r.width, h: r.height, vw: document.documentElement.clientWidth, tl: parseFloat(s.borderTopLeftRadius), br: parseFloat(s.borderBottomRightRadius) } })
   if (h) {
@@ -36,6 +42,7 @@ for (const p of paths.length ? paths : ["/"]) { await retry(p, async () => { for
   // (2) menu điện thoại toàn màn hình
   if (vp.isMobile) {
     const t = await page.evaluate(() => { const e = document.querySelector("[data-mobile-menu-trigger]"); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y } })
+    if (!t && h) issues.push("điện thoại: header không có nút mở menu [data-mobile-menu-trigger]")
     if (t) {
       await page.evaluate(() => document.querySelector("[data-mobile-menu-trigger]").click()); await sleep(800)
       const m = await page.evaluate(() => { const e = document.querySelector("[data-mobile-menu]"); if (!e) return null; const r = e.getBoundingClientRect(), x = e.querySelector("[data-mobile-menu-close]")?.getBoundingClientRect(); return { w: r.width, h: r.height, x: r.x, y: r.y, vw: innerWidth, vh: innerHeight, close: x ? { x: x.x, y: x.y } : null } })

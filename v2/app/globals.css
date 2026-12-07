@@ -303,7 +303,7 @@ progress.elc-progress:indeterminate::-webkit-progress-bar { background: transpar
 /* Thanh dính che focus/neo: trang có thanh nhảy nhanh (trên) hoặc thanh hành động (dưới) chừa vùng khi trình duyệt cuộn phần tử vào khung nhìn (WCAG 2.4.11). */
 html:has([data-section-nav]) { scroll-padding-top: 4.5rem; }
 /* Header dính trên máy tính (kính mờ, nổi): chừa vùng khi cuộn neo/focus để tiêu đề không bị che. */
-html:has([data-site-header]:not([data-hero])) { scroll-padding-top: calc(var(--header-h) + 1rem); }
+html:has([data-site-header]) { scroll-padding-top: calc(var(--header-h) + 1rem); } /* cả trang có hero: header hiện khi cuộn qua hero hoặc khi focus vào */
 html:has([data-action-bar]) { scroll-padding-bottom: 6rem; }
 /* Điện thoại nằm ngang (thấp): thanh nhảy nhanh không dính nữa, để hai thanh dính không chiếm quá 30% chiều cao. */
 /* Header dính ở mọi cỡ màn (#152): thanh nhảy nhanh dính NGAY DƯỚI header (không chồng lên che focus); chừa vùng cho cả hai khi cuộn tới neo/focus. */
@@ -322,7 +322,7 @@ html:has([data-section-nav]):has([data-site-header]:not([data-hero])) { scroll-p
 }
 /* In: bỏ điều hướng, thanh cố định, nền; chữ đen trên giấy trắng; hiện địa chỉ của liên kết ngoài. */
 @media print {
-  header, [data-print="hide"], .sr-only-skip, [data-section-nav], [data-action-bar] { display: none !important; }
+  header, .menu-layer, [data-print="hide"], .sr-only-skip, [data-section-nav], [data-action-bar] { display: none !important; }
   body { background: #fff !important; color: #000 !important; }
   main, section { background: none !important; box-shadow: none !important; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }

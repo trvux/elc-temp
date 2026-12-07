@@ -143,7 +143,8 @@ const page = (html, name = "p.html") => { const d = tmp("elc-pg-"); writeFileSyn
 // ===== 10b) audit-visual: bề mặt nổi tách khỏi nền, có bo góc (lỗi thật: kính mờ trắng trên trắng, sheet vuông) =====
 { const base = pathToFileURL(fx).href
   green("audit-visual (thanh header, menu toàn màn hình, bảng menu đúng)", run(v2, "audit-visual.mjs", [base, "/good-visual.html"]))
-  red("audit-visual (bề mặt cùng màu nền, vuông góc)", run(v2, "audit-visual.mjs", [base, "/bad-visual.html"]), ["header không tràn ngang", "header bo góc", "header không có đường chân", "menu điện thoại không phủ toàn màn hình", "nút đóng lệch chỗ nút mở", "menu điện thoại không có nền trang đặc", "không bo góc phía quay vào trang", "bảng menu lớn không bo góc", "bảng menu lớn không tách khỏi nền"]) }
+  red("audit-visual (bề mặt cùng màu nền, vuông góc)", run(v2, "audit-visual.mjs", [base, "/bad-visual.html"]), ["header không tràn ngang", "header bo góc", "header không có đường chân", "menu điện thoại không phủ toàn màn hình", "nút đóng lệch chỗ nút mở", "menu điện thoại không có nền trang đặc", "không bo góc phía quay vào trang", "bảng menu lớn không bo góc", "bảng menu lớn không tách khỏi nền"])
+  red("audit-visual (trang hero: header không ẩn/không trượt, thiếu nút menu)", run(v2, "audit-visual.mjs", [base, "/bad-visual-hero.html"]), ["header phải ẩn ở màn đầu", "header không trượt xuống", "không có nút mở menu"]) }
 
 // ===== 11) audit-layout: toàn vẹn bố cục (khối tràn, khối lệch, cuộn lồng, kéo cả trang) =====
 { const base = pathToFileURL(fx).href, W = { AUDIT_WIDTHS: "820" }
