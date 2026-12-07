@@ -175,3 +175,56 @@ Cùng lần chạy Helium thật, giả lập `prefers-color-scheme: light`, 10 
 | Bố cục, cỡ chữ, bo góc, khoảng cách, chuyển động | **giống hệt** | **giống hệt** |
 
 **Kết luận:** sáng và tối của Rex chỉ khác ở **màu và tệp ảnh**; mọi số đo hình học và chuyển động dùng chung một bộ. Mỗi màu là một cặp token, không có chỗ nào viết riêng một giá trị cho một chế độ trong thành phần. ELC đang làm đúng thế (token trên `:root/.dark`). Việc còn thiếu ở ELC theo Rex: `theme-color`/favicon theo chế độ, ảnh hai bản, vùng chọn chữ, khối `.inverse` có nút đảo đã chuẩn bị sẵn.
+
+## Đo lần 6: hành động và chuyển động theo từng khung hình (2026-12-08)
+Cách đo: Helium thật, lấy mẫu `getComputedStyle` liên tục (~16–25ms một mẫu) trong lúc bấm/cuộn/gõ thật. `requestAnimationFrame` bị trình duyệt giảm tốc khi cửa sổ không focus nên không dùng. Số liệu là thật, không suy từ CSS. Chỗ nào chỉ đọc CSS mà chưa đo khung hình thì ghi rõ.
+
+### Menu điện thoại (390px), đo từng khung
+- Mở: lớp menu `translateX(390 → 0)`. Quãng đã đi: 19% ở 53ms, 57% ở 86ms, 83% ở 119ms, 93% ở 169ms, 99% ở 253ms, dừng ở ~340ms. Đường cong `cubic-bezier(.32,.72,0,1)` 0,32s (đã khớp với `transition` đọc được).
+- Đóng: **cùng đường cong, chiều ngược lại** (6% ở 30ms, 39% ở 64ms, 75% ở 97ms, 88% ở 131ms, hết ở ~340ms); sau đó `visibility: hidden` bật lại sau 0,32s.
+- Nút: hai thanh xoay thành X **đồng bộ từng khung với lớp menu** (cùng curve, cùng 0,32s), nên nút và menu như một chuyển động. Nút đứng yên tại chỗ.
+- Trang phía sau **không dịch, không mờ, không đổi** (`transform: none`, opacity 1): menu phủ lên trên.
+- Esc đóng menu (aria-expanded → false). Sau khi mở, **focus vẫn ở nút**, `main` và `footer` **không bị `inert`**: người dùng bàn phím vẫn Tab ra phía sau menu. Chạm vào liên kết trong menu thì điều hướng và menu đóng. (Điểm yếu khả dụng, ELC không chép: phải bẫy focus.)
+
+### Header trượt vào khi cuộn (máy tính)
+- Ngưỡng: class `shown` được thêm khi cuộn qua hero (đo giữa 400 và 800px); cuộn ngược về đầu trang thì bỏ.
+- Vào: `translateY(-56 → 0)`, ~270ms, ease-out mạnh (còn 14px ở 50ms đầu của đoạn, 5px ở ~100ms, 1px ở ~170ms). Ra: cùng curve, chiều ngược, ~260ms. Logo và liên kết trượt **cùng nhau**, không so le. Không đổi opacity, nền, bóng trong lúc trượt.
+
+### Accordion "agents" (máy tính)
+- Panel mở: chiều cao `3 → 76px` trong ~390ms theo ease-out (63px ở 147ms, 70px ở 204ms, 76px ở 389ms); opacity giữ 1 (không mờ dần). Dòng đang mở sáng ink ngay lập tức (không chuyển màu theo thời gian đo được); chevron xoay (không bắt được bằng `transform` của thẻ svg, có thể xoay ở thẻ con).
+- Bấm dòng này thì dòng đang mở khác đóng; terminal bên phải đổi nội dung theo dòng (đã xem bằng ảnh ở lần 3; lần này không đo được chữ đang gõ vì phần tử không chọn trúng).
+
+### ⌘K: nút Search **bung ra thành hộp tìm kiếm** (View Transition)
+- Từ CSS: `::view-transition-group(search)` `border-radius: 1.5rem; animation-duration: .28s; timing-function: cubic-bezier(.2,.9,.3,1); overflow: clip`; `old/new(search)` `object-fit: none; object-position: left top; block-size: 100%`. Nghĩa là **cái nút Search ở sidebar biến hình (giãn ra) thành hộp thoại**, không phải một hộp mới hiện ra. Đo: sau 125ms hộp đã ở đúng kích thước 512x96; cuối cùng cao tới 576 (`max-height: min(36rem, 76vh)`); khi xoá hết chữ thì thu về 96 (hàng nhập), khi Esc thì về 0 trong ~100ms.
+- Hộp: nền `var(--panel)`, `--shadow-search`, bo **24px (1.5rem)**, `transition: box-shadow .22s ease-out`; backdrop `rgba(24,29,22,.16)` (sáng) / `rgba(0,0,0,.45)` (tối, đo được), không blur.
+- ARIA đúng chuẩn combobox: `<input role="combobox" aria-expanded aria-controls="search-results" aria-activedescendant="search-result-0">`, `<div role="listbox">`, mỗi nhóm `role="group" aria-labelledby`, nút `esc` là `<button aria-label="Close search">`; input 22px, `caret-accent`. Mở: focus ở input, `dialog:modal`.
+- Chưa đo: khung hình của chính animation giãn (bị View Transition vẽ ngoài DOM, `getComputedStyle` không thấy).
+
+### Hover, đã đo (150ms trở xuống)
+| Phần tử | Thay đổi | Thời lượng |
+|---|---|---|
+| Nút Download (header) | opacity 1 → 0,82 | 0,15s ease |
+| Nút Docs (hero) | nền ink 5% → 9%; trượt `translateX` | 0,32s curve lò xo + 0,15s |
+| Rex CLI / Rex Scripting | nền 5% → 9% | 0,15s |
+| Biểu tượng nền tảng | màu 60% → 100% (cả chữ, viền, gạch) | 0,15s |
+| Viên lọc changelog | nền 0 → 5%, chữ muted → ink | 0,15s |
+| Footer liên kết | gạch chân hiện (không đổi màu) | tức thì |
+| Tiêu đề bản changelog | gạch chân hiện | tức thì |
+| Sidebar docs | chữ 62% → 100% (cả liên kết con) | 0,1s |
+| Liên kết trong bài (docs) | màu gạch chân muted → ink | 0,1s |
+| Nút sao chép mã | muted → ink | 0,1s |
+| **Biểu tượng neo tiêu đề** | opacity 0 → 1 và muted → ink | 0,1s |
+| Download/App Store (trang tải) | nền ink 7% | tức thì |
+| Ô (card) tải xuống, tab hero | **không đổi** (ô không phản ứng với chuột) | — |
+- Con trỏ: `pointer` cho mọi thứ bấm được; ô và nhãn là `default`.
+- Quy tắc ngầm: **hover chỉ làm một việc** (đổi màu, hoặc nền 5–9%, hoặc gạch chân, hoặc opacity), không kết hợp, không dịch chuyển, trừ nút Docs. Thời lượng chỉ 0,1 / 0,15s; mọi thứ khác dùng 0,28–0,32s.
+- Header: liên kết văn bản **không đổi gì** khi rê chuột ở phép đo của tôi (chỉ nút Download mờ 18%); chưa chắc, có thể có đổi nhỏ trên phần tử con mà tôi không đo.
+
+### 404 rơi (đo vị trí từng ký tự)
+- Ba ký tự `<g>` trong một SVG, vị trí do canvas/JS điều khiển (không phải CSS), **thả lần lượt cách nhau ~550ms**: "4" đầu bắt đầu ở y=-269, rơi **nhanh dần** (≈34px → 50 → 68 → 100px mỗi 100ms) chạm đáy khoảng 620ms ở y≈630, nảy nhẹ (630 → 635 → 634 → 631) và xoay thêm (cos 1,0 → 0,87, ~30°) rồi nằm. "0" thả ở ~780ms, "4" cuối ở ~1360ms; ba ký tự nghỉ chồng lên nhau ở góc dưới phải.
+- Nhịp rơi, nảy và xoay là mô phỏng vật lý đơn giản (gia tốc + va chạm), không phải keyframe.
+
+### Chưa đo được (nói thẳng)
+- Vạch chọn nền tảng (`.pitch`, `left, width 0,292s linear(…)`) và đổi tab hero: bộ đo không lấy được khung vì lệnh bấm không đổi trạng thái lúc đó. Có CSS (đã ghi ở lần 2) nhưng chưa có số theo từng khung.
+- Hiệu ứng vào khung nhìn khi cuộn (mờ/trồi 12px/so le 40ms) chưa chụp lại ở lần này.
+- Chuyển trang (view transition giữa trang) chưa đo; chỉ biết có `fade-active-in-place`.
