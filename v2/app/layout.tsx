@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import { OfflineBanner } from "@/components/patterns/offline-banner"
 import { ThemeProvider } from "@/components/theme-provider"
+import { Toaster } from "@/components/ui/sonner"
 import { cn } from "@/lib/utils";
 
 const geist = Geist({ subsets: ["latin", "latin-ext", "vietnamese"], variable: "--font-sans" })
@@ -38,7 +39,7 @@ export default function RootLayout({
       className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
     >
       <body>
-        <ThemeProvider><OfflineBanner />{children}</ThemeProvider>
+        <ThemeProvider><OfflineBanner />{children}<Toaster /></ThemeProvider>
       </body>
     </html>
   )

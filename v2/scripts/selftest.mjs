@@ -118,13 +118,14 @@ const page = (html, name = "p.html") => { const d = tmp("elc-pg-"); writeFileSyn
 // ===== 9) audit-env: luật ổn định theo môi trường người dùng =====
 { const base = pathToFileURL(fx).href
   green("audit-env (fixture đúng)", run(v2, "audit-env.mjs", [base, "/good.html"]))
-  red("audit-env (fixture hỏng)", run(v2, "audit-env.mjs", [base, "/bad-env.html"]), ["không có outline khi focus", "cố định/dính còn hiện", "cuộn ngang", "thanh cố định/dính chiếm", "chữ bị cắt khi tăng khoảng cách chữ", "ellipsis nhưng không có title", "ảnh không tải được", "chưa bị vô hiệu (gửi hai lần được)", "> 200ms"])
+  red("audit-env (fixture hỏng)", run(v2, "audit-env.mjs", [base, "/bad-env.html"]), ["không có outline khi focus", "cố định/dính còn hiện", "cuộn ngang", "thanh cố định/dính chiếm", "chữ bị cắt khi tăng khoảng cách chữ", "ellipsis nhưng không có title", "ảnh không tải được", "chưa bị vô hiệu (gửi hai lần được)", "> 200ms", "liên kết #khong-co-o-nay không trỏ tới phần tử nào", "không phải ô nhập có thể focus"])
   red("audit-env (bàn phím ảo che ô nhập)", run(v2, "audit-env.mjs", [base, "/bad-kb.html"]), ["bị che bởi", "khi focus ở cửa sổ 320px"]) }
 
 // ===== 10) audit-dialog: bẫy focus, tầng lớp nổi, Esc, trả focus =====
 { const base = pathToFileURL(fx).href
   green("audit-dialog (hộp thoại đúng)", run(v2, "audit-dialog.mjs", [base, "/good-dialog.html"]))
-  red("audit-dialog (hộp thoại hỏng)", run(v2, "audit-dialog.mjs", [base, "/bad-dialog.html"]), ["focus chưa vào trong", "không bẫy focus", "sai tầng z-index", "Esc không đóng được hộp thoại"]) }
+  red("audit-dialog (hộp xác nhận nguy hiểm mở sai focus)", run(v2, "audit-dialog.mjs", [base, "/bad-alert.html"]), ["focus rơi đúng vào nút nguy hiểm"])
+  red("audit-dialog (hộp thoại hỏng)", run(v2, "audit-dialog.mjs", [base, "/bad-dialog.html"]), ["focus chưa vào trong", "không bẫy focus", "sai tầng z-index", "Esc không đóng được hộp thoại", "toast có z-index 999999999, phải là 60"]) }
 
 console.log(bad ? `\nselftest: ${bad} kiểm tra SAI (chốt chặn không còn bắt được lỗi, hoặc báo sai lý do)` : "\nselftest: mọi chốt chặn xanh trên ca đúng, đỏ trên ca sai và in đúng luật")
 process.exit(bad ? 1 : 0)

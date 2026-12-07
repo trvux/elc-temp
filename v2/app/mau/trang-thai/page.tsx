@@ -1,12 +1,15 @@
 import type { Metadata } from "next"
+import { ErrorSummary } from "@/components/patterns/error-summary"
 import { Field } from "@/components/patterns/field"
 import { PageMain } from "@/components/patterns/page"
 import { Pane } from "@/components/patterns/pane"
 import { ProgressBar } from "@/components/patterns/progress"
+import { SaveStatus } from "@/components/patterns/save-status"
 import { SiteFooter, SiteHeader, SkipLink } from "@/components/patterns/site-chrome"
 import { Split } from "@/components/patterns/split"
 import { Banner, EmptyState, ErrorState, FieldMessage, LoadingBlock, NoResults, StatusDot } from "@/components/patterns/states"
 import { Label, TwoTone } from "@/components/patterns/typography"
+import { UploadRow } from "@/components/patterns/upload-row"
 import { Button } from "@/components/ui/button"
 
 export const metadata: Metadata = { title: "Mẫu trạng thái", robots: { index: false, follow: false } }
@@ -68,6 +71,30 @@ export default function MauTrangThai() {
             <Field id="ma" name="ma" label="Mã hồ sơ" defaultValue="HS-2026-0142" readOnly hint="Mã do hệ thống cấp, không sửa được." />
             <Field id="cn" name="cn" label="Chi nhánh" defaultValue="Hồ Chí Minh" disabled hint="Chỉ quản trị viên đổi được." />
           </form>
+        </Pane>
+
+
+        <Pane aria-labelledby="t-tm">
+          <TwoTone id="t-tm" lead="Tóm tắt lỗi" rest="đầu form, nhảy tới ô sai." size="h" />
+          <form className="mt-8 grid max-w-md gap-6" action="#">
+            <ErrorSummary focusOnShow={false} errors={[{ id: "sdt2", message: "Số điện thoại cần đủ 10 chữ số." }, { id: "dc2", message: "Địa chỉ công trình đang để trống." }]} />
+            <Field id="sdt2" name="sdt2" label="Số điện thoại" inputMode="tel" autoComplete="tel" defaultValue="0912" error="Số điện thoại cần đủ 10 chữ số." />
+            <Field id="dc2" name="dc2" label="Địa chỉ công trình" autoComplete="street-address" error="Địa chỉ công trình đang để trống." />
+          </form>
+        </Pane>
+
+        <Pane aria-labelledby="t-lu">
+          <TwoTone id="t-lu" lead="Lưu và tải lên" rest="tự lưu, tệp lỗi." size="h" />
+          <ul className="mt-8 grid max-w-md gap-4">
+            <li><SaveStatus state="saving" /></li>
+            <li><SaveStatus state="saved" at="2026-12-07T02:30:00Z" /></li>
+            <li><SaveStatus state="error" /></li>
+          </ul>
+          <ul className="mt-8 grid max-w-md gap-4">
+            <UploadRow name="ban-ve-tang-3.pdf" size="2,4 MB" state="uploading" progress={64} />
+            <UploadRow name="mat-bang-tang-tret-phien-ban-cuoi-cung-da-chinh-sua-lan-5.dwg" size="48 MB" state="error" message="Tệp lớn hơn 25 MB. Nén lại hoặc gửi qua Zalo." action={<Button size="sm" variant="secondary">Chọn tệp khác</Button>} />
+            <UploadRow name="hinh-hien-trang.jpg" size="1,1 MB" state="done" />
+          </ul>
         </Pane>
 
         <Pane aria-labelledby="t-ch">

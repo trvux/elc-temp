@@ -1,5 +1,9 @@
 {
   "files": {
+    "alert-dialog.tsx": {
+      "hash": "83e59a0737a8854b",
+      "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; thêm shadow-float; z-50 giữ vì là hộp thoại (ADR-0011)"
+    },
     "badge.tsx": {
       "hash": "d9fb280e266119c4",
       "customized": ""
@@ -39,6 +43,10 @@
     "skeleton.tsx": {
       "hash": "4c2af7fa9c645358",
       "customized": ""
+    },
+    "sonner.tsx": {
+      "hash": "c8d98c1905824bdc",
+      "customized": "toast có shadow-float; z-index ép về --z-toast bằng CSS toàn cục (sonner tự đặt 999999999)"
     },
     "table.tsx": {
       "hash": "749b0501e97591f8",

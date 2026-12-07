@@ -3,11 +3,12 @@
 <style>body{font:16px system-ui;padding:16px}button{min-height:32px}#d{position:fixed;top:80px;left:80px;width:300px;height:200px;background:#fff;border:2px solid #000;z-index:50;padding:16px}
 [role=menu]{position:fixed;z-index:10;background:#fff;border:1px solid #888;padding:8px}</style></head>
 <body><main><h1>Hộp thoại hỏng</h1>
-<button type="button" aria-haspopup="dialog" id="open">Mở</button><button type="button">Nút ngoài 1</button><button type="button">Nút ngoài 2</button>
+<button type="button" aria-haspopup="dialog" id="open">Mở</button><button type="button" data-audit-toast id="tb">Toast</button><div data-sonner-toaster style="position:fixed;bottom:16px;right:16px;z-index:999999999"><div data-sonner-toast hidden style="padding:12px;background:#fff;border:1px solid #888">Đã lưu</div></div><button type="button">Nút ngoài 1</button><button type="button">Nút ngoài 2</button>
 <div id="d" role="dialog" aria-label="Hộp" hidden><button type="button" id="m" aria-haspopup="menu">Menu</button></div></main>
 <div id="menu" role="menu" hidden><div role="menuitem">Mục</div></div>
 <script>
 const d=document.getElementById("d"),m=document.getElementById("m"),menu=document.getElementById("menu");
 document.getElementById("open").onclick=()=>{d.hidden=false};
 m.onclick=()=>{menu.hidden=false;const r=m.getBoundingClientRect();menu.style.left=r.left+"px";menu.style.top=(r.bottom)+"px"};
+document.getElementById("tb").onclick=()=>{document.querySelector("[data-sonner-toast]").hidden=false};
 </script></body></html>

@@ -39,6 +39,7 @@ for (const p of paths.length ? paths : ["/"]) { await retry(p, async () => {
   page = await open(p, { width: 390, height: 844 })
   const misc = await page.evaluate(() => { const out = []
     for (const e of document.querySelectorAll("body *")) { const s = getComputedStyle(e); if (s.textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth + 1 && !(e.title || e.getAttribute("aria-label") || e.closest("[title]"))) out.push(`chữ bị cắt bằng ellipsis nhưng không có title/aria-label để xem đủ: "${e.textContent.trim().slice(0, 30)}"`) }
+    for (const a of document.querySelectorAll('[data-error-summary] a[href^="#"]')) { const t = document.getElementById(a.getAttribute("href").slice(1)); if (!t) out.push(`tóm tắt lỗi: liên kết ${a.getAttribute("href")} không trỏ tới phần tử nào`); else if (!t.matches("input,select,textarea,button,[tabindex]")) out.push(`tóm tắt lỗi: ${a.getAttribute("href")} không phải ô nhập có thể focus`) }
     for (const i of document.querySelectorAll("img")) if (i.complete && i.naturalWidth === 0) out.push(`ảnh không tải được: ${(i.getAttribute("src") || "").slice(0, 60)}`)
     for (const b of document.querySelectorAll("button[type=submit],input[type=submit]")) if ((b.getAttribute("aria-busy") === "true" || /^Đang /.test(b.textContent.trim())) && !b.disabled) out.push(`nút đang xử lý nhưng chưa bị vô hiệu (gửi hai lần được): "${b.textContent.trim().slice(0, 30)}"`)
     return out })
