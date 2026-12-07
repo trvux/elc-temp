@@ -27,3 +27,13 @@ export function Media({ src, alt, width, height, aspect, priority, className }: 
     </span>
   )
 }
+
+/** Ảnh kèm chú thích: MỘT hình dáng cho mọi chỗ ảnh có chữ chú thích (tránh trang tự ghép figure/figcaption). */
+export function MediaFigure({ caption, ...media }: { caption: string } & Parameters<typeof Media>[0]) {
+  return (
+    <figure>
+      <Media {...media} />
+      <figcaption className="mt-2 text-sm text-muted-foreground">{caption}</figcaption>
+    </figure>
+  )
+}
