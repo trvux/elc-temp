@@ -1,10 +1,13 @@
-// Một lệnh chạy mọi chốt chặn: `bun run verify` (cần đã `bun run build`). Dùng chung cho máy dev và CI.
+// Một lệnh chạy mọi chốt chặn: `bun run verify` (chưa có bản build thì tự `next build`). Dùng chung cho máy dev và CI.
 // Khởi động bản build ở cổng riêng (phải còn trống), chạy lần lượt các bộ kiểm, tắt máy chủ, thoát 1 nếu có bất kỳ bộ nào đỏ.
 import { spawn, spawnSync } from "node:child_process"
+import { existsSync } from "node:fs"
 import { createServer } from "node:net"
 
 const PORT = Number(process.env.VERIFY_PORT || 3299), BASE = `http://localhost:${PORT}`, SP = "/mau/san-pham/", HEAVY = SP + "may-lanh-am-tran-cassette-daikin-fcnq18mv1-2hp-loai-khong-inverter", PAGES = ["/", "/mau", "/mau/du-lieu", "/mau/trang-thai", "/mau/lop-noi", "/mau/san-pham", HEAVY, SP + "may-cap-khi-tuoi-thu-hoi-nhiet-khu-nom-q6-menred", SP + "ong-cap-gio-tuoi-chuyen-dung-hpde-2-lop-khang-khuan-khang-nam-menred"], REAL_PAGES = ["/"]
 const STEP_TIMEOUT = 5 * 60 * 1000
+// Chưa có bản build thì build trước (trước đây máy chủ tắt với "Could not find a production build"). Muốn đo bản mới sau khi sửa: `bun run build` rồi verify.
+if (!existsSync(".next/BUILD_ID")) { console.log("chưa có bản build: chạy next build"); const b = spawnSync("node_modules/.bin/next", ["build"], { stdio: "inherit" }); if (b.status !== 0) process.exit(b.status ?? 1) }
 
 // Cổng phải trống: một máy chủ cũ còn sống (build cũ) sẽ trả lời thay, và các bộ đo chạy trên đúng thứ không phải bản vừa build.
 await new Promise((resolve, reject) => { const t = createServer(); t.once("error", () => reject(new Error(`cổng ${PORT} đang bị chiếm (máy chủ cũ?): tắt nó rồi chạy lại, hoặc đặt VERIFY_PORT`))); t.once("listening", () => t.close(resolve)); t.listen(PORT) })
