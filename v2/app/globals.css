@@ -306,7 +306,10 @@ html:has([data-section-nav]) { scroll-padding-top: 4.5rem; }
 html:has([data-site-header]:not([data-hero])) { scroll-padding-top: calc(var(--header-h) + 1rem); }
 html:has([data-action-bar]) { scroll-padding-bottom: 6rem; }
 /* Điện thoại nằm ngang (thấp): thanh nhảy nhanh không dính nữa, để hai thanh dính không chiếm quá 30% chiều cao. */
-@media (max-height: 480px) and (orientation: landscape) { [data-section-nav] { position: static; } }
+/* Header dính ở mọi cỡ màn (#152): thanh nhảy nhanh dính NGAY DƯỚI header (không chồng lên che focus); chừa vùng cho cả hai khi cuộn tới neo/focus. */
+html:has([data-site-header]:not([data-hero])) [data-section-nav] { top: var(--header-h); }
+html:has([data-section-nav]):has([data-site-header]:not([data-hero])) { scroll-padding-top: calc(var(--header-h) + 4.5rem); }
+@media (max-height: 480px) and (orientation: landscape) { [data-section-nav], .site-bar:not([data-hero]) { position: static; } }
 
 /* ===== Môi trường người dùng (ADR-0008 mục 6; kiểm bởi scripts/audit-env.mjs) ===== */
 /* Tương phản cao (Windows): box-shadow bị bỏ nên vòng focus kiểu ring biến mất. Ép viền outline thật bằng màu hệ thống. */
