@@ -3,7 +3,6 @@
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { ChartFigure } from "@/shared/components/patterns/chart-figure";
-import type { DitherVariant } from "@/shared/components/patterns/dither-variants";
 import {
   DitherPattern,
   useDitherId,
@@ -25,11 +24,9 @@ const dm = (d: string) => d.slice(5).split("-").reverse().join("/");
 export function AreaTrend({
   label,
   data,
-  dither,
 }: {
   label: string;
   data: { date: string; count: number }[];
-  dither?: DitherVariant;
 }) {
   const id = useDitherId();
   const total = data.reduce((s, d) => s + d.count, 0);
@@ -50,12 +47,7 @@ export function AreaTrend({
           accessibilityLayer
         >
           <defs>
-            <DitherPattern
-              id={id}
-              density={0.55}
-              color="var(--color-count)"
-              variant={dither}
-            />
+            <DitherPattern id={id} density={0.55} color="var(--color-count)" />
           </defs>
           <CartesianGrid vertical={false} />
           <XAxis

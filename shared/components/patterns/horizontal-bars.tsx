@@ -3,7 +3,6 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { ChartFigure } from "@/shared/components/patterns/chart-figure";
-import type { DitherVariant } from "@/shared/components/patterns/dither-variants";
 import {
   DitherPattern,
   useDitherId,
@@ -23,14 +22,12 @@ export function HorizontalBars({
   unit,
   items,
   tone = 1,
-  dither,
 }: {
   label: string;
   unit: string;
   items: { name: string; count: number }[];
   /** Màu biểu đồ: số 1 đến 5 ứng với `--chart-1`…`--chart-5`. */
   tone?: 1 | 2 | 3 | 4 | 5;
-  dither?: DitherVariant;
 }) {
   const id = useDitherId();
   const config = {
@@ -55,12 +52,7 @@ export function HorizontalBars({
           accessibilityLayer
         >
           <defs>
-            <DitherPattern
-              id={id}
-              density={0.5}
-              color="var(--color-count)"
-              variant={dither}
-            />
+            <DitherPattern id={id} density={0.5} color="var(--color-count)" />
           </defs>
           <CartesianGrid horizontal={false} />
           <XAxis type="number" hide />

@@ -3,7 +3,6 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { ChartFigure } from "@/shared/components/patterns/chart-figure";
-import type { DitherVariant } from "@/shared/components/patterns/dither-variants";
 import {
   DitherPattern,
   DitherSwatch,
@@ -24,12 +23,10 @@ export function StackedBars({
   label,
   data,
   series,
-  dither,
 }: {
   label: string;
   data: Record<string, string | number>[];
   series: { key: string; label: string }[];
-  dither?: DitherVariant;
 }) {
   const id = useDitherId();
   const config: ChartConfig = Object.fromEntries(
@@ -66,7 +63,6 @@ export function StackedBars({
                 id={pid(i)}
                 density={DENSITIES[i % DENSITIES.length]}
                 color={`var(--chart-${(i % 5) + 1})`}
-                variant={dither}
               />
             ))}
           </defs>
