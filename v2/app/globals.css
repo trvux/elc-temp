@@ -8,7 +8,7 @@
     --breakpoint-md: 56rem;
     /* độ nổi: khối phẳng không bóng; CHỈ lớp nổi (menu, popover, hộp thoại) dùng shadow-float. Khai báo trong @theme để Tailwind ghép
        với ring (--tw-shadow); khai báo @utility box-shadow thô sẽ đè mất vòng ring-1. */
-    --shadow-float: 0 0 0 0.5px rgb(0 0 0 / var(--shadow-ring)), 0 12px 32px -8px rgb(0 0 0 / var(--shadow-wide)), 0 2px 6px rgb(0 0 0 / var(--shadow-tight));
+    --shadow-float: 0 12px 32px -8px color-mix(in srgb, var(--c-ink) 22%, transparent), 0 2px 6px color-mix(in srgb, var(--c-ink) 8%, transparent);
     --text-d: 3.5rem;  --text-d--line-height: 1.25; --text-d--letter-spacing: -0.035em;
     --text-h: 2.5rem;  --text-h--line-height: 1.25;  --text-h--letter-spacing: -0.03em;
     --text-l: 1.5rem;  --text-l--line-height: 1.25;  --text-l--letter-spacing: -0.02em;
