@@ -47,7 +47,7 @@ Các thứ trong `GAPS.md` mục "Tạo ngay"; "trang sau" 354ms ở CPU chậm 
 
 ## D. Sau ADR-0012 (2026-12-08): quyết nhỏ còn mở
 13. **Hình 404 của ELC.** Rex dùng ba ký tự rơi (không chép). Đề xuất: ống gió tự vẽ ra rồi nối cụt, kèm một câu và ba đường đi tiếp. Chủ dự án chọn hướng khác nếu muốn.
-14. **Header ẩn ở màn đầu của trang chủ ELC.** Đề xuất: ẩn (như Rex), vì hero tự chứa nút "Gửi bản vẽ"; trang trong luôn hiện. Đảo ngược được bằng một cờ.
+14. **Header ẩn ở màn đầu của trang chủ ELC: mặc định theo ADR-0012 là ẩn** (như Rex, vì hero tự chứa nút "Gửi bản vẽ"); trang trong luôn hiện. Chủ dự án xác nhận hoặc đổi; đảo ngược được bằng một cờ, không cần ADR mới.
 15. **Giọng trang pháp lý đơn sắc một cột hẹp (như privacy của Rex):** áp cho chính sách của ELC?
 16. **Nguồn tham chiếu cho nhóm sản phẩm và chi tiết sản phẩm** (lưới thẻ, bộ lọc, bảng thông số, form báo giá). Rex không có; cần chọn trang bán hàng kỹ thuật để đo như đã đo Rex.
 17. ~~Header: ẩn ở màn đầu hay luôn hiện; menu điện thoại phủ kín hay sheet~~ **ĐÃ CHỐT 2026-12-08 "làm giống Rex"** (ADR-0012): hero ẩn/trượt vào, trang nội dung luôn hiện; menu toàn màn hình.

@@ -11,7 +11,7 @@ Các câu [hỏi] bên dưới đã được chủ dự án trả lời (menu **
 - **Tìm kiếm:** nút bung thành hộp (View Transition); mã model là kiểu tìm chính; bản xem thử chưa nối máy chủ.
 - **404/lỗi:** trang riêng, 404 thật, có đường đi tiếp; hình do ELC làm.
 - **Khung Toàn màn và Đăng nhập** giữ như bảng dưới; header chỉ logo giữ thanh tràn ngang cùng kiểu.
-- Chưa chốt (ghi ở `pending/DECISIONS.md`): hình 404 của ELC; header ẩn ở màn đầu có đúng cho trang chủ ELC không (đề xuất: có, vì hero tự chứa nút "Gửi bản vẽ").
+- **Mặc định theo ADR-0012:** trang chủ ELC ẩn header ở màn đầu (hero tự chứa nút "Gửi bản vẽ"); chủ dự án có thể xác nhận hoặc đổi ở `pending/DECISIONS.md` mục 14. Chưa chốt: hình 404 của ELC (mục 13).
 
 ## 1. Bốn khung
 App cũ đã chia sẵn bốn route group **[app cũ]**. Giữ nguyên bốn khung này.
@@ -33,11 +33,12 @@ App cũ đã chia sẵn bốn route group **[app cũ]**. Giữ nguyên bốn khu
 
 **Số liệu thật [đo]:** 4 nhóm (Máy lạnh, Cấp khí tươi thu hồi nhiệt, Máy lọc nước, Nhà thông minh) · 16 danh mục có sản phẩm (59 máy lạnh treo tường, 24 âm trần, 21 giấu trần, 20 áp trần, 18 cấp khí tươi thu hồi nhiệt, ...) · 4 thương hiệu có sản phẩm (Daikin 117, Menred 32, Acis 16, LG 13: cộng 178 sản phẩm xuất bản chưa xóa) và 8 thương hiệu chưa có sản phẩm · 13 loại công trình.
 
-**[hỏi 1] Menu lớn (mega menu) trên máy tính và drill-down trên điện thoại** là cách app cũ làm. Giữ, hay đơn giản hóa còn một cấp? Khách của ELC (bên mua thiết bị cho công trình, chủ nhà) chủ yếu vào từ Google/Zalo thẳng tới trang sản phẩm, ít duyệt menu; mega menu tốn công và tốn chiều cao. Đề xuất: giữ mega menu cho **Sản phẩm** (nhiều danh mục nhất), các mục còn lại là liên kết thẳng.
-**[hỏi 2] Nút hành động trong header:** app cũ chủ ý không đặt hotline hay ô tìm kiếm trong header (ghi chú trong `header/index.tsx`). Có cần nút **Gửi bản vẽ / nhờ báo giá** luôn thấy ở header máy tính (như thanh dính trên điện thoại) không? Đề xuất: có, một nút chính, đồng bộ với `ActionBar` điện thoại.
-**[hỏi 3] Tìm kiếm:** khách tìm theo **mã model** (121/308 truy vấn GSC tới trang sản phẩm là mã model). Có ô tìm theo mã trong header không? Đề xuất: có, vì đó là hành vi thật, nhưng làm sau (cần tìm kiếm phía máy chủ).
+~~**[hỏi 1] Menu lớn (mega menu) trên máy tính và drill-down trên điện thoại** là cách app cũ làm. Giữ, hay đơn giản hóa còn một cấp? Khách của ELC (bên mua thiết bị cho công trình, chủ nhà) chủ yếu vào từ Google/Zalo thẳng tới trang sản phẩm, ít duyệt menu; mega menu tốn công và tốn chiều cao. Đề xuất: giữ mega menu cho **Sản phẩm** (nhiều danh mục nhất), các mục còn lại là liên kết thẳng.~~ *(đã trả lời ở mục 0, 2026-12-08)*
+~~**[hỏi 2] Nút hành động trong header:** app cũ chủ ý không đặt hotline hay ô tìm kiếm trong header (ghi chú trong `header/index.tsx`). Có cần nút **Gửi bản vẽ / nhờ báo giá** luôn thấy ở header máy tính (như thanh dính trên điện thoại) không? Đề xuất: có, một nút chính, đồng bộ với `ActionBar` điện thoại.~~ *(đã trả lời ở mục 0, 2026-12-08)*
+~~**[hỏi 3] Tìm kiếm:** khách tìm theo **mã model** (121/308 truy vấn GSC tới trang sản phẩm là mã model). Có ô tìm theo mã trong header không? Đề xuất: có, vì đó là hành vi thật, nhưng làm sau (cần tìm kiếm phía máy chủ).~~ *(đã trả lời ở mục 0, 2026-12-08)*
 
 ## 3. Menu điện thoại
+*(Thay bởi mục 0 và `rules/interaction-motion.md` mục 3: lớp phủ toàn màn hình, không còn sheet bên phải. Đoạn dưới là bản nháp cũ.)*
 Nút **Menu** mở sheet bên phải (`MobileNav`, đang ở PR #144, chưa vào `main`). Đề xuất: danh sách 5 mục, mục có menu lớn bấm vào đi sâu một cấp (drill-down như app cũ), nút chính "Gửi bản vẽ / nhờ báo giá" ở đáy sheet.
 
 ## 4. Chân trang (khung Public)

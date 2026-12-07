@@ -13,7 +13,7 @@ Khi lấy cảm hứng từ một sản phẩm khác (Rex, Vercel, Linear...), �
 | Sản phẩm thật làm nhân vật chính | Dùng đúng hạt phim, gradient, độ bóng của họ làm bản sắc |
 | Phân cấp bằng hai tông chữ | Câu chữ, cấu trúc trang, thứ tự phần |
 
-**Bài kiểm tra:** đặt trang ELC cạnh trang gốc, che logo và chữ. Nếu nhìn ra "cùng một bố cục" thì là sao chép, làm lại. Bố cục của ELC phải được **rút từ IA và nhiệm vụ của khách ELC** (xem `ia/`), không từ trang tham chiếu.
+**Bài kiểm tra (đã thu hẹp bởi ADR-0012):** đặt trang ELC cạnh trang gốc, che logo và chữ. Nếu nhìn ra **cùng tài sản hoặc cùng câu chữ** (logo, ảnh, gradient, văn bản) thì là sao chép, làm lại. Nhìn ra cùng **cấu trúc và cơ chế** thì được phép (ADR-0012). Bố cục từng trang của ELC vẫn được **rút từ IA và nhiệm vụ của khách ELC** (xem `ia/`) cho những phần Rex không có tham chiếu (nhóm sản phẩm, chi tiết sản phẩm, form, admin).
 
 Trường hợp đã vi phạm và đã sửa: bản đầu trang vào chép hero của Rex (ô chữ trái + ô gradient chứa cửa sổ phần mềm + ô đen + các ô nửa). Đã thay bằng bố cục rút từ nhiệm vụ của ELC (nhận hồ sơ nằm ngay trong khối đầu). Xem `adr/0006`.
 
