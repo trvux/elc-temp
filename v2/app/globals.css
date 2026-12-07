@@ -179,6 +179,8 @@
 @utility z-popover { z-index: var(--z-popover); }
 @utility z-tooltip { z-index: var(--z-tooltip); }
 @utility z-toast { z-index: var(--z-toast); }
+/* thanh dưới cố định: chừa vùng an toàn của tai thỏ/thanh cử chỉ */
+@utility safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
 
 /* vệ sinh nền: những thứ nhỏ phá UX nếu quên */
 @layer base {
