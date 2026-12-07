@@ -22,7 +22,7 @@ export default function MauDuLieu() {
   return (
     <>
       <SkipLink />
-<SiteHeader nav={[["Mẫu", "/mau"], ["Dữ liệu", "/mau/du-lieu"]]} current="Dữ liệu" />
+      <SiteHeader nav={[["Mẫu", "/mau"], ["Dữ liệu", "/mau/du-lieu"]]} current="Dữ liệu" />
       <PageMain>
         <Pane aria-labelledby="t-mau">
           <Label>Thư viện sống</Label>

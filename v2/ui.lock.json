@@ -25,8 +25,8 @@
       "customized": "shadow-md/lg -> shadow-float; z-50 -> z-popover (tầng riêng trên hộp thoại, ADR-0011)"
     },
     "input.tsx": {
-      "hash": "53785da973fd22fc",
-      "customized": "h-12, bỏ shadow"
+      "hash": "0abded9fd4bfe7b6",
+      "customized": "h-12, bỏ shadow; read-only:bg-muted (trạng thái chỉ đọc nhìn khác ô sửa được)"
     },
     "select.tsx": {
       "hash": "ab170cb9d8d99dd8",

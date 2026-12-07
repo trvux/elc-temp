@@ -17,7 +17,7 @@ export default function Mau() {
   return (
     <>
       <SkipLink />
-<SiteHeader nav={[["Mẫu", "/mau"], ["Dữ liệu", "/mau/du-lieu"]]} current="Mẫu" />
+      <SiteHeader nav={[["Mẫu", "/mau"], ["Dữ liệu", "/mau/du-lieu"]]} current="Mẫu" />
       <PageMain>
         <Pane aria-labelledby="t-mau">
           <Label>Thư viện sống</Label>

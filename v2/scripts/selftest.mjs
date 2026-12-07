@@ -6,6 +6,7 @@ import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { spawnSync } from "node:child_process"
+import { TOKENS } from "./fallback-tokens.mjs"
 
 const here = dirname(fileURLToPath(import.meta.url)), v2 = resolve(here, ".."), fx = join(here, "fixtures")
 const run = (cwd, script, args = [], env = {}) => spawnSync("node", [join(v2, "scripts", script), ...args], { cwd, encoding: "utf8", env: { ...process.env, ...env }, timeout: 180000 })
@@ -92,17 +93,25 @@ const page = (html, name = "p.html") => { const d = tmp("elc-pg-"); writeFileSyn
   p = page("<!DOCTYPE html><html><body><p>không có token</p></body></html>"); const r = run(v2, "check-balance.mjs", [p.base, p.path, "--enforce"]); ok(r.status !== 0 && /không đọc được --paper\/--ink/.test((r.stdout || "") + (r.stderr || "")), "check-balance: báo đúng lý do khi không đọc được token"); rmSync(p.dir, { recursive: true }) }
 
 // ===== 8) gen-fallback --check: màu và alpha =====
-{ const tok = ["card", "secondary", "secondary-foreground", "muted", "accent", "border", "input", "chart-2", "chart-3", "chart-4", "chart-5", "destructive", "status-ok", "status-warn", "status-bad", "focus-wash", "link-line", "muted-ink", "muted-foreground"]
+{ const tok = TOKENS
   const vars = tok.map((t) => `--${t}:${t === "border" ? "rgba(20,20,18,.14)" : "#808080"}`).join(";")
   const p = page(`<!DOCTYPE html><html lang="vi"><head><style>:root{--ink:#141412;--paper:#fff;${vars}}.dark{--ink:#ececea;--paper:#10120f;${vars}}</style></head><body><p>x</p></body></html>`)
-  const d = tmp(); mkdirSync(join(d, "app"), { recursive: true }); writeFileSync(join(d, "app/globals.css"), "/* FALLBACK:BEGIN */\n/* FALLBACK:END */\n")
+  const d = tmp(); mkdirSync(join(d, "app"), { recursive: true }); const derived = ":root, .dark, .inverse {\n    --card: color-mix(in srgb, var(--ink) 5%, var(--paper));\n    --sidebar: var(--card);\n}\n"
+  writeFileSync(join(d, "app/globals.css"), derived + "/* FALLBACK:BEGIN */\n/* FALLBACK:END */\n")
   ok(run(d, "gen-fallback.mjs", [p.url, "--write"]).status === 0, "gen-fallback: ghi được khối dự phòng")
   green("gen-fallback --check (vừa ghi)", run(d, "gen-fallback.mjs", [p.url, "--check"]))
   const css = readFileSync(join(d, "app/globals.css"), "utf8")
   writeFileSync(join(d, "app/globals.css"), css.replace("rgba(20, 20, 18, 0.14)", "rgba(20, 20, 18, 0.9)")); red("gen-fallback --check (alpha 0,14 thành 0,9)", run(d, "gen-fallback.mjs", [p.url, "--check"]), ["LỆCH"])
   writeFileSync(join(d, "app/globals.css"), css.replace("#808080", "#a0a0a0")); red("gen-fallback --check (màu lệch 32 bậc)", run(d, "gen-fallback.mjs", [p.url, "--check"]), ["LỆCH"])
   writeFileSync(join(d, "app/globals.css"), css.replace("#808080", "#818181")); green("gen-fallback --check (lệch 1 bậc vẫn chấp nhận)", run(d, "gen-fallback.mjs", [p.url, "--check"]))
+  // token dẫn xuất mới dùng color-mix() mà quên thêm vào fallback-tokens.mjs phải bị bắt
+  writeFileSync(join(d, "app/globals.css"), css.replace(":root, .dark, .inverse {", ":root, .dark, .inverse {\n    --quen-them: color-mix(in srgb, red 50%, white);")); red("gen-fallback --check (token color-mix chưa có trong danh sách)", run(d, "gen-fallback.mjs", [p.url, "--check"]), ["quen-them"])
   rmSync(d, { recursive: true }); rmSync(p.dir, { recursive: true }) }
+
+// ===== 8b) audit-offline: thông báo mất mạng =====
+{ const base = pathToFileURL(fx).href
+  green("audit-offline (có thông báo)", run(v2, "audit-offline.mjs", [base, "/good-offline.html"]))
+  red("audit-offline (không có thông báo)", run(v2, "audit-offline.mjs", [base, "/bad-offline.html"]), ["không hiện thông báo khi mất mạng"]) }
 
 console.log(bad ? `\nselftest: ${bad} kiểm tra SAI (chốt chặn không còn bắt được lỗi, hoặc báo sai lý do)` : "\nselftest: mọi chốt chặn xanh trên ca đúng, đỏ trên ca sai và in đúng luật")
 process.exit(bad ? 1 : 0)
