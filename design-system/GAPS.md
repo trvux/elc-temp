@@ -41,3 +41,18 @@ Hiện có CI: CLS, viewport, ô nhập ≥16px, tabindex, z-index, focus bàn p
 - **Làm xong (PR #134):** Toast (sonner), hộp xác nhận nguy hiểm (alert-dialog), tóm tắt lỗi đầu form, trang 403/hết phiên/503/429/hết hạn, đã lưu/đang lưu, lỗi tải tệp.
 - **Làm xong (PR #135, chờ merge):** autocomplete, tiêu đề trang, focus bị thanh dính che, phóng 400%, nút icon có nhãn, checklist kiểm tay `rules/manual-testing.md`.
 - **Còn lại:** `Media` chưa có `onError` (ảnh lỗi khi chạy thật); tooltip/popover thật chờ cài shadcn; Android thật, Safari/Firefox, VoiceOver/TalkBack: kiểm tay.
+
+
+### Theo Rex (ADR-0012, 2026-12-08): chưa có, chờ làm
+| Thiếu | Ghi chú |
+|---|---|
+| ~~Token chuyển động mới~~ **xong (ADR-0013, #150)**; kèm bóng ba bậc, viền `edge`, màu phụ, mảnh `Surface` | |
+| Header tràn ngang theo hero (ẩn ở màn đầu, trượt vào), thay bản viên thuốc | lát header (issue riêng) |
+| Menu điện thoại toàn màn hình, nút ☰ thành X, bẫy focus + `inert` | thay sheet hiện có |
+| Nút tìm bung thành hộp (View Transition) + hộp tìm combobox | cần tìm kiếm máy chủ theo mã model để chạy thật |
+| Vạch chọn trượt (tab, viên lọc, nền tảng) và accordion điều khiển minh hoạ | khi có trang dùng |
+| Trang 404 mới (có đường đi tiếp, hình của ELC) | cần quyết hình 404 |
+| `theme-color` hai giá trị, favicon theo chế độ, `::selection`, ảnh `-dark` | mục 9 của luật; ảnh sản phẩm nền trắng cần quy ước cắt nền |
+| Giọng trang pháp lý (đơn sắc, một cột hẹp) | chính sách của ELC |
+| Bảy chốt chặn CI mới (`audit-motion/hover/nav/search/404`, `check-theme-assets`, đưa `audit-visual` vào) | `rules/interaction-motion.md` mục 11; mỗi cái một lát, kiểm hai chiều |
+| Nhóm sản phẩm, chi tiết sản phẩm, bộ lọc, bảng thông số, form báo giá | **Rex không có tham chiếu**; cần chọn nguồn tham chiếu khác |

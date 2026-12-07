@@ -8,6 +8,6 @@
 
 ## Sau mỗi `shadcn add` (bắt buộc)
 1. Đổi `z-50` đúng vai trò (ADR-0011): menu/select/popover/hover-card/context-menu/menubar/navigation-menu/combobox thành `z-popover`; tooltip thành `z-tooltip`; chỉ dialog/alert-dialog/sheet/drawer giữ `z-50`; toast (sonner) dùng `z-toast`.
-2. Bỏ `shadow-xs/sm/md/lg` (chỉ `shadow-float` cho lớp nổi), bỏ màu viết thẳng, giữ radius theo token.
+2. Bỏ `shadow-xs/sm/md/lg` (chỉ `shadow-surface`/`shadow-lift`/`shadow-float`, ADR-0013), bỏ màu viết thẳng, giữ radius theo token.
 3. Ghi lý do vào `ui.lock.json` (`customized`), chạy `check-ui-drift --update`.
 4. Chạy `check-design` (bắt `z-50` sai chỗ), thêm mẫu vào `/mau/*` nếu là lớp nổi mới (`audit-dialog` sẽ kiểm).

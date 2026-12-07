@@ -10,10 +10,11 @@ Cập nhật 2026-12-07 (lần 2). Mỗi dòng nói rõ cần chủ dự án là
 | 4 | **Thử máy cũ và trong Zalo** | **Đã thử trên iPhone (2026-12-07): Zalo iOS 18.7, Messenger iOS 27.3, Safari: đều 11/11 đạt.** **Android cũ đã giả lập bằng Chromium 102: dự phòng hoạt động, tìm và sửa một lỗi khối đảo màu** (xem `rules/browser-support.md`). Còn thiếu: máy Android thật | Tùy chọn: nhờ một nhân viên Android mở link kiểm; không còn bắt buộc | Dự phòng trình duyệt cũ chưa chứng minh trên engine cũ |
 
 ### Số liệu thật từ DB (đọc 2026-12-07, chỉ đọc)
+> Lưu ý đã sửa 2026-12-07: số sản phẩm và các số suy ra từ nó (theo danh mục, thương hiệu, có giá) phải đếm với `status = 'published'` VÀ `deleted_at is null`. Bản ghi đầu (195/196) đếm cả sản phẩm đã xóa mềm. Các dòng tin tức, dịch vụ, trang tĩnh, danh mục, thương hiệu, chi nhánh, URL, yêu cầu của khách dưới đây **chưa đo lại** theo điều kiện chưa xóa.
 | Mục | Số |
 |---|---|
 | Dự án | **73 tổng, 72 đang xuất bản** (1 bản nháp), 0 bị xoá |
-| Sản phẩm | 196 (195 xuất bản, 1 lưu trữ) |
+| Sản phẩm | **178 xuất bản** (đo lại 2026-12-07; 18 đã xóa mềm; con số 196/195 trước đó đếm cả sản phẩm đã xóa mềm) |
 | Tin tức | 181 · Dịch vụ 16 · Trang tĩnh 5 · Danh mục 17 · Thương hiệu 12 · Chi nhánh 4 |
 | URL trong bảng `urls` | 1.242 (707 redirect) |
 | Yêu cầu của khách | 72 (từ 2026-07-06) |
@@ -42,3 +43,11 @@ Cập nhật 2026-12-07 (lần 2). Mỗi dòng nói rõ cần chủ dự án là
 
 ## Việc kỹ thuật còn lại (Claude làm, không cần quyết)
 Các thứ trong `GAPS.md` mục "Tạo ngay"; "trang sau" 354ms ở CPU chậm 6x; chuyển chốt chặn thành job CI trong repo thật; gỡ ba bộ icon cũ khi đổi app; favicon đơn giản hóa.
+
+
+## D. Sau ADR-0012 (2026-12-08): quyết nhỏ còn mở
+13. **Hình 404 của ELC.** Rex dùng ba ký tự rơi (không chép). Đề xuất: ống gió tự vẽ ra rồi nối cụt, kèm một câu và ba đường đi tiếp. Chủ dự án chọn hướng khác nếu muốn.
+14. **Header ẩn ở màn đầu của trang chủ ELC: mặc định theo ADR-0012 là ẩn** (như Rex, vì hero tự chứa nút "Gửi bản vẽ"); trang trong luôn hiện. Chủ dự án xác nhận hoặc đổi; đảo ngược được bằng một cờ, không cần ADR mới.
+15. **Giọng trang pháp lý đơn sắc một cột hẹp (như privacy của Rex):** áp cho chính sách của ELC?
+16. **Nguồn tham chiếu cho nhóm sản phẩm và chi tiết sản phẩm** (lưới thẻ, bộ lọc, bảng thông số, form báo giá). Rex không có; cần chọn trang bán hàng kỹ thuật để đo như đã đo Rex.
+17. ~~Header: ẩn ở màn đầu hay luôn hiện; menu điện thoại phủ kín hay sheet~~ **ĐÃ CHỐT 2026-12-08 "làm giống Rex"** (ADR-0012): hero ẩn/trượt vào, trang nội dung luôn hiện; menu toàn màn hình.
