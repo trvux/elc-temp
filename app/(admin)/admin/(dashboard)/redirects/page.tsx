@@ -1,5 +1,5 @@
-import { RedirectManagement } from "@/modules/redirect";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function RedirectsPage() {
-  return <RedirectManagement />;
+  return <Rebuilding name="Chuyển hướng" />;
 }

@@ -1,5 +1,5 @@
-import { SearchTerms } from "@/modules/event";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function SearchTermsPage() {
-  return <SearchTerms />;
+  return <Rebuilding name="Từ khoá tìm kiếm" />;
 }

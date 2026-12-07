@@ -1,5 +1,5 @@
-import { ProjectManagement } from "@/modules/project";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function ProjectsPage() {
-  return <ProjectManagement />;
+  return <Rebuilding name="Dự án" />;
 }

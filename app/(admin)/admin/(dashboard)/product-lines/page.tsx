@@ -1,5 +1,5 @@
-import { ProductLineManagement } from "@/modules/product-line";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function ProductLinesPage() {
-  return <ProductLineManagement />;
+  return <Rebuilding name="Dòng sản phẩm" />;
 }

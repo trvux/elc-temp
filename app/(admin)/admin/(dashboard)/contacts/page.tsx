@@ -1,5 +1,5 @@
-import { ContactManagement } from "@/modules/contact/presentation/components/ContactManagement";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function ContactsAdminPage() {
-  return <ContactManagement />;
+  return <Rebuilding name="Liên hệ" />;
 }

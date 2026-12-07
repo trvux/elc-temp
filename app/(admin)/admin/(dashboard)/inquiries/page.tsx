@@ -1,5 +1,5 @@
-import { InquiryManagement } from "@/modules/inquiry";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function InquiriesPage() {
-  return <InquiryManagement />;
+  return <Rebuilding name="Yêu cầu tư vấn" />;
 }

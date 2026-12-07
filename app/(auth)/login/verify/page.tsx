@@ -1,14 +1,5 @@
-import { Suspense } from "react";
-
-import { AuthLayout } from "@/shared/components/organisms/layout/auth/auth-layout";
-import { VerifyCodeForm } from "@/modules/auth/presentation/components/VerifyCodeForm";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function VerifyPage() {
-  return (
-    <AuthLayout>
-      <Suspense>
-        <VerifyCodeForm />
-      </Suspense>
-    </AuthLayout>
-  );
+  return <Rebuilding name="Xác minh mã" />;
 }

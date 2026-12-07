@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { resolveProductPathFromDb, ResolvedEntity } from "@/modules/catalog/presentation/resolveProductPath";
 import { PRODUCT_STATUS, ProductWithRelations } from "@/modules/catalog/domain";
-import { ProductDetailModule } from "@/modules/catalog/presentation/components/public/ProductDetailModule";
-import { ProductListModule } from "@/modules/catalog/presentation/components/public/ProductListModule";
+import { Rebuilding } from "@/shared/components/rebuilding";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 import { excerptFromRichText } from "@/shared/lib/rich-text";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
@@ -130,9 +129,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return metadata;
 }
 
-export default async function FlatSlugPage({ params, searchParams }: Props) {
+export default async function FlatSlugPage({ params }: Props) {
   const { slug } = await params;
-  const sp = await searchParams;
 
   const resolved = await resolveProductPathFromDb(slug);
 
@@ -149,9 +147,9 @@ export default async function FlatSlugPage({ params, searchParams }: Props) {
     if (product.status === PRODUCT_STATUS.ARCHIVED) {
       notFound();
     }
-    return <ProductDetailModule product={product} />;
+    return <Rebuilding name={product.name} />;
   }
 
-  // If group, category, or brand, render ProductListModule
-  return <ProductListModule entity={resolved} searchParams={sp} />;
+  // group, category, brand, hp_page: giao diện danh sách dựng lại ở #168.
+  return <Rebuilding name={resolved.data.name} />;
 }

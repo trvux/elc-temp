@@ -1,5 +1,5 @@
-import { ProjectTypeManagement } from "@/modules/project-type";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function ProjectTypesPage() {
-  return <ProjectTypeManagement />;
+  return <Rebuilding name="Loại công trình" />;
 }

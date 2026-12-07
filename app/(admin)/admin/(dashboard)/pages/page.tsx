@@ -1,5 +1,5 @@
-import { PageManagement } from "@/modules/page/presentation/components/PageManagement";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function PagesAdminPage() {
-  return <PageManagement />;
+  return <Rebuilding name="Trang tĩnh" />;
 }

@@ -1,23 +1,7 @@
 import type { Metadata } from "next";
 
-import { HeroSection } from "@/shared/components/organisms/sections/hero";
-import {
-  HomeAbout,
-  HomeCapabilities,
-  HomeContact,
-  HomeFaq,
-  HomeIntentRouter,
-  HomeNews,
-  HomeProcess,
-  HomeTrust,
-  HomeProjects,
-} from "@/shared/components/organisms/sections/home-sections";
 
-import { getBrandsAction } from "@/modules/brand/presentation/actions";
-import { getNewsAction } from "@/modules/news/presentation/actions";
-import { getProjectsAction } from "@/modules/project/presentation/actions";
-
-import { unwrapActionResult } from "@/shared/lib/action-result";
+import { Rebuilding } from "@/shared/components/rebuilding";
 import { HOME_FAQS } from "@/shared/lib/home-content";
 import { BASE_URL, SEOSchema, toJsonLdHtml } from "@/shared/lib/seo-schema";
 
@@ -62,36 +46,10 @@ export const metadata: Metadata = {
   },
 };
 
-// Hero, then sections that state who ELC is and route each intent to the page
-// that owns it. No product grid and no prices: those would repeat /san-pham/* and
-// /dich-vu/* under an unrelated H1 (the cannibalization the 2026-10 commits fixed).
-export default async function Home() {
-  const [brands, projects, news] = await Promise.all([
-    getBrandsAction({ limit: 100 }).then(unwrapActionResult),
-    getProjectsAction({ isPublished: true, orderBy: "orderIndex", orderDirection: "asc" }).then(unwrapActionResult),
-    getNewsAction({ isPublished: true, limit: 3, sortBy: "created_at", sortOrder: "desc" }).then(unwrapActionResult),
-  ]);
-  const featured = [...projects]
-    .sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured))
-    .slice(0, 6);
-
+export default function Home() {
   return (
-    <main className="w-full flex flex-col mt-0 mb-0">
-      {/* id read by useIsOverHero — the header (and sticky contact pill)
-          stay in their "floating over a dark hero" look for exactly this
-          region, not a fixed pixel guess. */}
-      <div id="hero-chat-region">
-        <HeroSection brands={brands || []} />
-      </div>
-      <HomeAbout projectCount={projects.length} />
-      <HomeCapabilities />
-      <HomeIntentRouter />
-      <HomeProcess />
-      <HomeTrust />
-      <HomeProjects projects={featured} />
-      <HomeFaq />
-      <HomeNews news={news} />
-      <HomeContact />
+    <main>
+      <Rebuilding name="Trang chủ" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

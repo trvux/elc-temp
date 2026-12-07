@@ -1,38 +1,16 @@
 import type {Metadata} from "next";
-import {TrackView} from "@/modules/event";
-import {ProjectLeadFloatingBar} from "@/modules/inquiry/presentation/components/ProjectLeadFloatingBar";
-import {getAdjacentProjectsAction} from "@/modules/project/presentation/actions";
 import {ResolvedProjectEntity, resolveProjectPathFromDb} from "@/modules/project/presentation/resolveProjectPath";
 import {ProjectWithCategory} from "@/modules/project/domain/types";
 import {provinceLabel} from "@/modules/project/domain/provinces";
-import {ProjectFactsBlock} from "@/modules/project/presentation/components/public/ProjectFactsBlock";
-import {ProjectListModule} from "@/modules/project/presentation/components/public/ProjectListModule";
-import {RelatedProjects} from "@/modules/project/presentation/components/public/RelatedProjects";
-import {Breadcrumbs} from "@/shared/components/organisms/layout/user/breadcrumbs";
-import {DetailPager} from "@/shared/components/organisms/layout/user/detail-pager";
-import {PreviewContent} from "@/shared/components/organisms/layout/user/preview-content";
-import {ScrollToTop} from "@/shared/components/organisms/layout/user/scroll-to-top";
-import {ShareButton} from "@/shared/components/organisms/layout/user/share-button";
-import {AspectRatio} from "@/shared/components/ui/aspect-ratio";
-import {Badge} from "@/shared/components/ui/badge";
 import {BASE_URL, SEOSchema, toJsonLdHtml} from "@/shared/lib/seo-schema";
 import {excerptFromRichText} from "@/shared/lib/rich-text";
 import {primaryImageUrl} from "@/shared/lib/image-asset";
-import {cn} from "@/shared/lib/utils";
-import {Sparkle} from "@phosphor-icons/react/dist/ssr";
-import Image from "next/image";
 import {notFound} from "next/navigation";
+import {Rebuilding} from "@/shared/components/rebuilding";
 
 // Generate static parameters for high performance static pre-rendering
 
 const SITE_NAME = "Điện máy ELC";
-
-// The old GridSection component (dashed-line + diamond dividers between
-// sections) was removed entirely (2026-09-24) — sections are now separated
-// by plain spacing only. Every section below is a plain div pair sharing
-// this container class, plus its own py-* override.
-const SECTION_CONTAINER =
-  "mx-auto h-full w-full max-w-350 min-[112.5rem]:max-w-384 px-4 md:px-6 lg:px-12 relative";
 
 interface ProjectDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -106,7 +84,6 @@ export async function generateMetadata({ params }: ProjectDetailPageProps): Prom
 
 export default async function ProjectDetailPage({
   params,
-  searchParams,
 }: ProjectDetailPageProps) {
   const { slug } = await params;
 
@@ -119,13 +96,7 @@ export default async function ProjectDetailPage({
 
   // Branch depending on entity type
   if (entity.type === "project_type") {
-    const resolvedSearchParams = await searchParams;
-    return (
-      <ProjectListModule
-        projectType={entity.data}
-        searchParams={resolvedSearchParams}
-      />
-    );
+    return <Rebuilding name={entity.data.name} />;
   }
 
   if (entity.type === "project") {
@@ -136,18 +107,11 @@ export default async function ProjectDetailPage({
 }
 
 // Sub-component to render the Project Detail page view
-async function ProjectDetailView({
+function ProjectDetailView({
   project,
 }: {
   project: ProjectWithCategory;
 }) {
-  const images = project.images || [];
-  const displayCategory =
-    project.categories?.[0]?.name || project.projectType?.name || "Dự án";
-
-  const currentYear = new Date().getFullYear();
-  const { data: { prev, next } } = await getAdjacentProjectsAction(project.id, project.projectTypeId);
-
   const projectSchema = SEOSchema.getProject({
     title: project.title,
     slug: project.slug,
@@ -163,183 +127,13 @@ async function ProjectDetailView({
     dateModified: project.updatedAt,
   });
 
-  const breadcrumbItems = [
-    { label: "Dự án", href: "/du-an" },
-    ...(project.projectType
-      ? [
-          {
-            label: project.projectType.name,
-            href: project.projectType.slug
-              ? `/du-an/${project.projectType.slug}`
-              : undefined,
-          },
-        ]
-      : []),
-    { label: project.title, active: true },
-  ];
-
   return (
-    <main className="w-full bg-background min-h-screen flex flex-col">
-      <TrackView entityType="project" entityId={project.id} entityName={project.title} />
-      <ProjectLeadFloatingBar projectId={project.id} entityName={project.title} />
+    <main>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLdHtml({ "@context": "https://schema.org", "@graph": [projectSchema, webPageSchema] }) }}
       />
-      {/* ===== KHỐI 1: NỘI DUNG BÀI VIẾT ===== */}
-      <div id="project-detail-content" className="w-full relative">
-        <div className={cn(SECTION_CONTAINER, "py-6 md:py-8 lg:py-10")}>
-        {/* Body copy stays at max-w-2xl (672px, closest Tailwind step to
-            Linear's measured 624px blog column) for readability, but the
-            header block (title/badge/cover image) and article are allowed
-            to widen fluidly — matching Linear's own h1, which is NOT
-            stepped: width = min(900px, 100% - 3rem) at every viewport from
-            500px to 1920px (dense sweep, ~20 widths), never jumping the way
-            a sm:/md:/lg: breakpoint would. A single max-w-[Nrem] (no
-            breakpoint variants) reproduces that fluid-then-capped curve
-            here, since this wrapper already sits inside sectionContainer's
-            own padding, so "100%" is already viewport-relative.
-
-            The cap is 56.25rem (900px) — Linear's own exact number.
-            Getting here took 3 attempts: Google Fonts' "Inter" rendered the
-            A/B test string at 907px unwrapped (9% over cap). Self-hosting
-            fontsource's "Inter Variable" build brought that to 892px
-            (still over). Self-hosting Linear's OWN served font file
-            directly — fetched from static.linear.app's actual network
-            request, not a same-named package from a different vendor/
-            build (see app/layout.tsx, 2026-09-25) — brought it to 828.9px,
-            matching Linear's own 834.7px within measurement noise. Full
-            viewport sweep (500-1920px) now matches Linear's wrap points at
-            every checked width. Body text's max-w-2xl doesn't need this —
-            Linear's paragraph column is a flat 624px, no fluid range below
-            that cap. */}
-        <article className="max-w-[56.25rem] mx-auto flex flex-col gap-6 animate-fade-in-up">
-          <header className="flex flex-col gap-6">
-          {/* Title */}
-          <h1
-            className={cn(
-              "type-headline",
-              project.titleAlign === "center" && "text-center",
-              project.titleAlign === "right" && "text-right",
-            )}
-          >
-            {project.title}
-          </h1>
-
-          {/* Badge */}
-          <div className="flex items-center justify-between gap-3">
-            <Badge
-              variant="outline"
-              className="h-8 rounded-md flex items-center gap-1.5 px-3 border-border bg-muted/20"
-            >
-              <Sparkle className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-              <span className="type-tag text-muted-foreground">
-                Danh mục: {displayCategory}
-              </span>
-            </Badge>
-            <ShareButton url={`${BASE_URL}/du-an/${project.slug}`} title={project.title} />
-          </div>
-
-          {/* Cover Image */}
-          {images[0] && (
-            <div className="w-full mt-2 overflow-hidden rounded-sm border border-border/40">
-              <AspectRatio ratio={16 / 9}>
-                <Image
-                  src={images[0].url}
-                  alt={images[0].alt || project.title}
-                  fill
-                  className="object-cover"
-                  priority
-                  sizes="(max-width: 768px) 100vw, 768px"
-                />
-              </AspectRatio>
-            </div>
-          )}
-
-          </header>
-
-          {/* Article content */}
-          <div className="mt-4 max-w-2xl mx-auto w-full">
-            <ProjectFactsBlock project={project} />
-            <PreviewContent
-              content={project.description}
-              fallbackAlt={project.title}
-            />
-
-            {/* Subsequent gallery images */}
-            {images.length > 1 && (
-              <div className="mt-12 flex flex-col gap-8">
-                {images.slice(1).map((img, i) => (
-                  <div
-                    key={i}
-                    className="w-full overflow-hidden rounded-sm border border-border/40"
-                  >
-                    <AspectRatio ratio={3 / 2}>
-                      <Image
-                        src={img.url}
-                        alt={img.alt || `${project.title} - ảnh ${i + 2}`}
-                        fill
-                        className="object-contain bg-muted/10"
-                        sizes="(max-width: 768px) 100vw, 768px"
-                      />
-                    </AspectRatio>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </article>
-        </div>
-      </div>
-
-      {/* ===== KHỐI 2: ĐIỀU HƯỚNG DỰ ÁN TRƯỚC / SAU ===== */}
-      {(prev || next) && (
-        <div id="project-detail-pager" className="w-full relative">
-          <div className={cn(SECTION_CONTAINER, "py-6 md:py-8 lg:py-10")}>
-            <DetailPager
-              prevLabel="Dự án trước"
-              nextLabel="Dự án tiếp theo"
-              prev={
-                prev ? { title: prev.title, href: `/du-an/${prev.slug}` } : null
-              }
-              next={
-                next ? { title: next.title, href: `/du-an/${next.slug}` } : null
-              }
-            />
-          </div>
-        </div>
-      )}
-
-      {/* ===== KHỐI 3: DỰ ÁN LIÊN QUAN ===== */}
-      <div id="project-detail-related" className="w-full relative">
-        <div className={cn(SECTION_CONTAINER, "py-6 md:py-8 lg:py-10")}>
-          <RelatedProjects
-            projectTypeId={project.projectTypeId}
-            currentProjectId={project.id}
-          />
-        </div>
-      </div>
-
-      {/* ===== KHỐI 4: FOOTER BẢN QUYỀN ===== */}
-      <div id="project-detail-footer" className="w-full relative">
-        <div className={cn(SECTION_CONTAINER, "py-6 md:py-8 lg:py-10")}>
-          <footer className="w-full flex flex-col md:flex-row justify-between items-center gap-6 text-muted-foreground">
-            <small className="type-caption">&copy; {currentYear} Điện máy ELC.</small>
-            <ScrollToTop className="flex items-center gap-2 cursor-pointer hover:text-foreground transition-colors">
-              <small className="type-caption">Quay lại đầu trang</small>
-            </ScrollToTop>
-          </footer>
-        </div>
-      </div>
-
-      {/* ===== KHỐI 5: BREADCRUMBS ===== */}
-      <div id="project-detail-breadcrumbs" className="w-full relative">
-        <div className={cn(SECTION_CONTAINER, "py-1")}>
-          <div className="w-full">
-            <Breadcrumbs items={breadcrumbItems} />
-          </div>
-        </div>
-      </div>
+      <Rebuilding name={project.title} />
     </main>
   );
 }

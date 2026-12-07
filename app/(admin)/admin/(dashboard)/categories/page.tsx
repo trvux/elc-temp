@@ -1,5 +1,5 @@
-import { CategoryManagement } from "@/modules/category";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function CategoryPage() {
-  return <CategoryManagement />;
+  return <Rebuilding name="Danh mục" />;
 }

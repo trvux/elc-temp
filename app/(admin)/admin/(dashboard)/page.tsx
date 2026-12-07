@@ -1,5 +1,5 @@
-import { DashboardOverview } from "@/modules/dashboard/presentation/components/DashboardOverview";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function AdminDashboardPage() {
-  return <DashboardOverview />;
+  return <Rebuilding name="Tổng quan" />;
 }

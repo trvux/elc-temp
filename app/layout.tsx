@@ -1,5 +1,3 @@
-import { ThemeWatcher } from "@/shared/components/organisms/layout/user/theme-theme-watcher";
-import { ThemeProvider } from "@/shared/components/theme-provider";
 import { Toaster } from "@/shared/components/ui/sonner";
 import { TooltipProvider } from "@/shared/components/ui/tooltip";
 import { cn } from "@/shared/lib/utils";
@@ -14,11 +12,7 @@ import "./globals.css";
 // fallback) and Geist Mono for code/SKUs. Replaces the self-hosted Inter file
 // that was copied from Linear (app/fonts, removed) and two serif/mono fonts
 // that no longer had any visible use.
-const fontSans = Inter({
-  subsets: ["latin", "vietnamese"],
-  axes: ["opsz"],
-  variable: "--font-sans",
-});
+const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
 const fontMono = Geist_Mono({
   subsets: ["latin", "latin-ext"],
@@ -95,7 +89,7 @@ export default function RootLayout({
     <html
       lang="vi"
       suppressHydrationWarning
-      className={cn("h-full antialiased font-sans", fontSans.variable, fontMono.variable)}
+      className={cn("h-full antialiased font-sans", fontMono.variable, "font-sans", inter.variable)}
     >
       <head>
         <link
@@ -112,18 +106,10 @@ export default function RootLayout({
         className={cn("min-h-full flex flex-col text-foreground")}
       >
         <TooltipProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="light"
-            enableSystem={true}
-            disableTransitionOnChange
-          >
-            <QueryProvider>
-              <ThemeWatcher />
-              {children}
-              <Toaster position="top-center" richColors />
-            </QueryProvider>
-          </ThemeProvider>
+          <QueryProvider>
+            {children}
+            <Toaster position="top-center" richColors />
+          </QueryProvider>
         </TooltipProvider>
       </body>
     </html>
