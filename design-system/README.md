@@ -15,10 +15,10 @@
 10. `history/`: nhật ký quyết định theo thời gian. Chỉ để truy vết.
 
 ## Trước khi viết một dòng frontend
-- Đã đọc mục 1–4 chưa? Việc bạn sắp làm có sẵn component trong `v2/components/patterns/` chưa? **Có thì dùng, không tự dựng.**
-- Cần thứ mới: thêm vào `patterns/` (một nơi), không viết tại trang.
+- Đã đọc mục 1–4 chưa? Chọn component theo `rules/chon-component.md` (ADR-0014): **control đơn lẻ dùng thẳng `components/ui/`** (shadcn đã sửa theo token Rex); **khối ghép** dùng `components/patterns/`. Có sẵn thì dùng, không tự dựng.
+- Kiểu dáng lệch Rex: sửa ở `components/ui/` (một nơi, ghi `ui.lock.json`). Khối ghép mới: thêm vào `patterns/`, không viết tại trang; **không** tạo vỏ bọc 1-1 quanh một component `ui/`.
 - Chạy các chốt chặn trước khi xin review: `check-design`, `check-reuse`, `check-ui-drift`, `check-diacritics`, `audit`, `audit-ux`, `contrast-stage`, `check-balance`. Trong `v2/` gom thành `bun run verify` (đo trên bản dựng thật), và `bun run selftest` chứng minh từng chốt chặn đỏ đúng luật trên ca sai (PRINCIPLES mục 8).
-- **Mã và token nằm ở `v2/`** (repo elc-temp): `v2/app/globals.css` là nguồn duy nhất của màu, bo góc, thang chữ, chuyển động; `v2/components/patterns/` là tầng component dùng chung; `v2/scripts/` là các chốt chặn CI (`bun run verify`, `bun run selftest`). Thư mục này chỉ giữ LUẬT và LÝ DO (tài liệu), không giữ bản sao mã.
+- **Mã và token nằm ở `v2/`** (repo elc-temp): `v2/app/globals.css` là nguồn duy nhất của màu, bo góc, thang chữ, chuyển động; `v2/components/ui/` là shadcn đã sửa theo token (dùng thẳng), `v2/components/patterns/` là tầng khối ghép; `v2/scripts/` là các chốt chặn CI (`bun run verify`, `bun run selftest`). Thư mục này chỉ giữ LUẬT và LÝ DO (tài liệu), không giữ bản sao mã.
 - Đụng file trong `components/ui/` hoặc `tokens/`: phải cập nhật `ui.lock.json`/ADR, và PR phải nói rõ.
 
 ## Quy trình (trích `ELC/CLAUDE.md`)

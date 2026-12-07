@@ -47,6 +47,7 @@
     --color-accent: var(--accent);
     --color-muted-foreground: var(--muted-foreground);
     --color-muted: var(--muted);
+    --color-wash: var(--wash); /* nền chìm ink 5% (nút phụ, viên lọc lúc nghỉ; rules/interaction-motion.md mục 5) */
     --color-secondary-foreground: var(--secondary-foreground);
     --color-secondary: var(--secondary);
     --color-primary-foreground: var(--primary-foreground);

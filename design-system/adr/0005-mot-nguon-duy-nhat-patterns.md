@@ -1,5 +1,5 @@
 # ADR-0005: Một nguồn duy nhất cho hình dáng: tầng `patterns/`, cấm lặp
-- **Trạng thái:** Accepted (chủ dự án yêu cầu: card chỉnh rồi mà mỗi chỗ một kiểu thì phải dùng component), chi tiết triển khai Proposed
+- **Trạng thái:** Accepted; **thay một phần bởi ADR-0014** (control đơn lẻ dùng thẳng `ui/`, pattern chỉ cho khối ghép). Trước đó: (chủ dự án yêu cầu: card chỉnh rồi mà mỗi chỗ một kiểu thì phải dùng component), chi tiết triển khai Proposed
 ## Bối cảnh
 Bản thử đầu: trang tự dùng `<Card>` 5 lần với hằng chuỗi class cục bộ; skip link và đầu trang viết lại ở hai trang. Đúng lỗi "mỗi nơi một kiểu".
 ## Quyết định
