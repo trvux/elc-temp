@@ -7,7 +7,7 @@ import {
   useDroppable,
 } from "@dnd-kit/react";
 import { GripHorizontal } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import {
   slotSpans,
@@ -35,8 +35,8 @@ const SPAN = {
 
 /**
  * Lưới pane kéo thả đổi chỗ. Trong lúc kéo lưới ĐỨNG YÊN (không xếp lại liên tục, vì pane rộng hẹp khác nhau
- * làm cả lưới chảy và nhảy): pane gốc mờ tại chỗ, một thẻ nhỏ mang tên pane theo con trỏ (không che đích),
- * pane đang trỏ vào hiện viền + "Thả để đổi chỗ".
+ * làm cả lưới chảy và nhảy): pane gốc mờ tại chỗ, BẢN THU NHỎ của chính pane (1/2) treo dưới con trỏ,
+ * pane đang trỏ vào hiện viền + nhãn "Thả để đổi chỗ" ở mép trên (bản thu nhỏ treo bên dưới nên không che nhãn).
  * Bố cục là khung ô cố định (`slotSpans`): pane thả vào ô nào nhận khổ ô đó. Lưới luôn kín, thứ tự DOM = thứ tự nhìn.
  * Nội dung pane phải chịu được mọi khổ: dùng container query (`@container` trên ô), không dùng breakpoint màn hình.
  * Thả thì hai pane đổi chỗ cho nhau. Bàn phím: Tab tới nút kéo, Space nhấc, mũi tên di, Space thả, Esc huỷ.
@@ -58,12 +58,18 @@ export function SortablePanes({
   const byId = new Map(items.map((i) => [i.id, i]));
   const slots = slotSpans(defaultOrder, (id) => byId.get(id)?.span);
   const visible = order.filter((id) => byId.has(id));
+  // Bề rộng thật của pane lúc nhấc lên, để bản thu nhỏ giữ đúng tỷ lệ (chữ xuống dòng như bản gốc).
+  const width = useRef(0);
   const save = (next: string[]) => {
     document.cookie = `${cookieName}=${next.join(",")}; path=/admin; max-age=31536000; samesite=lax`;
     setOrder(next);
   };
   return (
     <DragDropProvider
+      onDragStart={(event) => {
+        const id = String(event.operation.source?.id ?? "");
+        width.current = document.querySelector(`[data-pane-id="${id}"]`)?.getBoundingClientRect().width ?? 0;
+      }}
       onDragEnd={(event) => {
         const { source, target } = event.operation;
         if (event.canceled || !source || !target) return;
@@ -75,13 +81,18 @@ export function SortablePanes({
           <PaneCell key={id} item={byId.get(id)!} span={slots[i] ?? 1} />
         ))}
       </div>
-      {/* dnd-kit ép khung thẻ bằng đúng cỡ nút kéo (40×20); thẻ nằm tuyệt đối giữa khung đó và tự giãn theo tên. */}
+      {/* dnd-kit ép khung overlay bằng đúng cỡ nút kéo (40×20) nằm dưới con trỏ. Bản thu nhỏ treo từ giữa mép trên
+          của khung đó: con trỏ ở đúng chỗ nút kéo của pane, như đang cầm pane bằng nút. */}
       <DragOverlay dropAnimation={null}>
         {(source) => (
-          <span className="absolute top-1/2 left-1/2 flex w-max -translate-1/2 cursor-grabbing items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-sm whitespace-nowrap text-primary-foreground shadow-lg">
-            <GripHorizontal aria-hidden="true" className="size-4" />
-            {byId.get(String(source.id))?.title}
-          </span>
+          <div
+            aria-hidden="true"
+            inert
+            className="pointer-events-none absolute top-0 left-1/2 origin-top -translate-x-1/2 scale-50 cursor-grabbing rounded-xl opacity-90 shadow-2xl ring-1 ring-border"
+            style={{ width: width.current || undefined }}
+          >
+            {byId.get(String(source.id))?.node}
+          </div>
         )}
       </DragOverlay>
       {changed && (
@@ -108,7 +119,7 @@ function PaneCell({ item, span }: { item: SortablePaneItem; span: Span }) {
   const drag = useDraggable({ id: item.id });
   const target = drop.isDropTarget && !drag.isDragSource;
   return (
-    <div ref={drop.ref} className={cn("relative grid min-w-0", SPAN[span])}>
+    <div ref={drop.ref} data-pane-id={item.id} className={cn("relative grid min-w-0", SPAN[span])}>
       <div
         className={cn(
           "group @container relative grid min-w-0 transition-opacity",
@@ -132,7 +143,7 @@ function PaneCell({ item, span }: { item: SortablePaneItem; span: Span }) {
       {target && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-background/70 ring-2 ring-ring"
+          className="pointer-events-none absolute inset-0 flex items-start justify-center rounded-xl bg-background/70 pt-6 ring-2 ring-ring"
         >
           <span className="rounded-full bg-primary px-3 py-1 text-sm text-primary-foreground">
             Thả để đổi chỗ
