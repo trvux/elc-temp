@@ -8,7 +8,7 @@ Hơn 40 route nhưng chỉ khoảng **12 loại trang**. IA và bố cục đư�
 | Hub sản phẩm | `/san-pham` | nhóm sản phẩm | trang điều hướng (lưới 4 nhóm), KHÔNG phải danh sách có lọc. Xem `briefs/nhom-san-pham.md` |
 | Danh sách sản phẩm | `/san-pham/[nhóm\|danh mục\|thương hiệu]` | products theo nhóm/danh mục/thương hiệu | cùng đường dẫn với sản phẩm, tra bằng bảng URL; có lọc (brand, giá, thuộc tính); URL có tham số lọc canonical + noindex |
 | Danh sách khác | `/dich-vu`, `/du-an`, `/tin-tuc`, `/thong-tin` | bảng tương ứng | **chưa kiểm** có cùng một khung hay không (bản ghi trước ghi 5 route cùng khung: chưa đúng với `/san-pham`) |
-| **Chi tiết sản phẩm** | `/san-pham/[slug]` | products + thuộc tính + thương hiệu + danh mục | khách hỏi theo mã model; ~170 sản phẩm; GA4: `view_item` nhiều nhất |
+| **Chi tiết sản phẩm** | `/san-pham/[slug]` | products + thuộc tính + thương hiệu + danh mục | khách hỏi theo mã model; 178 sản phẩm (đo lại 2026-12-07); GA4: `view_item` nhiều nhất |
 | Chi tiết dịch vụ | `/dich-vu/[slug]` | services + `brief_fields` | dẫn tới hồ sơ báo giá |
 | Chi tiết dự án | `/du-an/[slug]` | projects | bằng chứng cho khách dự án |
 | Bài viết | `/tin-tuc/[slug]`, `/thong-tin/[slug]` | news / pages (rich-text) | `Prose`; SEO/GEO quan trọng |

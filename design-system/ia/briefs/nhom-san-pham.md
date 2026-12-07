@@ -12,10 +12,10 @@ App cũ phục vụ **bốn loại trang trong cùng một đường dẫn `/san
 3. **Khách tìm theo mã model** (121/308 truy vấn GSC tới trang sản phẩm là mã model) **[đo, từ brief sản phẩm]**: cần tìm nhanh.
 
 ## 3. Dữ liệu có sẵn **[đo]**
-- **4 nhóm:** Máy lạnh · Cấp khí tươi thu hồi nhiệt · Máy lọc nước · Nhà thông minh.
+- **4 nhóm** (số sản phẩm): Máy lạnh 130 · Cấp khí tươi thu hồi nhiệt 27 · Nhà thông minh 16 · Máy lọc nước 5.
 - **16 danh mục có sản phẩm** (số sản phẩm): Máy lạnh treo tường 59 · âm trần đa hướng thổi 24 · giấu trần nối ống gió 21 · áp trần 20 · Máy cấp khí tươi thu hồi nhiệt 18 · Bảng điều khiển 7 · Máy lạnh tủ đứng 6 · Công tắc thông minh 5 · Phụ kiện đồng bộ cấp gió tươi 4 · khử ẩm 3 · Máy lọc nước RO 3 · Cảm biến thông minh 2 · cấp khí tươi một chiều 2 · Remote cầm tay 2 · RO 3 in 1 1 · Máy lọc nước UF 1.
 - **Thương hiệu có sản phẩm:** Daikin 117 · Menred 32 · Acis 16 · LG 13; **8 thương hiệu chưa có sản phẩm** (Panasonic, Midea, Hagisu, Mitsubishi, Gree, Samsung, Toshiba, Carrier).
-- **195 sản phẩm** xuất bản; giá có cho 147/195.
+- **178 sản phẩm** xuất bản (chưa xóa; đã đo lại 2026-12-07, bản ghi trước ghi 195 vì đếm cả 18 sản phẩm đã xóa mềm); giá có cho 130/178 (73%). Cộng theo danh mục và theo thương hiệu đều ra 178.
 - Danh mục lớn nhất (59) cần phân trang hoặc "xem thêm"; danh mục nhỏ (1 đến 3) lại rất trống.
 
 ## 4. Lọc, sắp xếp, tìm **[app cũ]**
@@ -32,7 +32,7 @@ Tham số hiện có: `search`, `min_price`, `max_price`, `sort_by`, `brand_ids`
 **Hub `/san-pham`:** 4 nhóm dạng ô lớn (ảnh + tên + số sản phẩm), dưới là các danh mục nổi bật theo nhóm.
 
 ## 6. Câu hỏi cần chủ dự án
-1. **Hub:** hiện 4 nhóm bằng ô lớn, hay dẫn thẳng vào "Máy lạnh" (nhóm chính, 130/195 sản phẩm)? Đề xuất: ô lớn nhưng "Máy lạnh" nổi nhất.
+1. **Hub:** hiện 4 nhóm bằng ô lớn, hay dẫn thẳng vào "Máy lạnh" (nhóm chính, 130/178 sản phẩm)? Đề xuất: ô lớn nhưng "Máy lạnh" nổi nhất.
 2. **Bộ lọc nào là bắt buộc?** Đề xuất theo hành vi khách: **Thương hiệu**, **Công suất (HP)**, **Loại máy** (inverter hay không, một chiều hay hai chiều), **Khoảng giá**. Có thuộc tính nào khác khách hỏi nhiều không (diện tích phòng, độ ồn)?
 3. **Thẻ sản phẩm hiện gì?** Đề xuất: ảnh, tên, mã model (mono), công suất, giá hoặc "Liên hệ báo giá", thương hiệu. Có cần nút "So sánh" (app cũ có `/so-sanh`?) hay "Nhắn Zalo" ngay trên thẻ?
 4. **Phân trang kiểu nào?** Danh mục lớn nhất 59 sản phẩm: trang số (tốt cho SEO) hay "Xem thêm" (nhanh trên điện thoại)? Đề xuất: **trang số** (mỗi trang 24 sản phẩm), vì URL từng trang được Google đọc.
@@ -47,13 +47,13 @@ Rỗng sau khi lọc: `NoResults` + nút "Xóa bộ lọc". Đang lọc: `Loadin
 `<h1>` duy nhất; JSON-LD `CollectionPage`/`ItemList` và `BreadcrumbList`; mô tả giữ trong DOM; trang có tham số lọc: canonical + noindex (giữ nguyên); `rel=prev/next` hoặc canonical phân trang theo hướng dẫn hiện hành. **Không đổi URL, redirect hay slug** (luật routing, bảng `urls` là nguồn duy nhất).
 
 ## 9. Khối cần có (đối chiếu từ vựng khối)
-Có sẵn: `Breadcrumb`, `ProductCard`, `Pane`, `TwoTone`, `Split`, `NoResults`/`LoadingBlock`/`ErrorState`, `Prose`. **Thiếu, phải ngồi lại tạo trước khi dựng:** (a) lưới thẻ (`CardGrid`: số cột theo màn hình, khe, trạng thái tải); (b) thanh lọc (`FilterBar`: chọn nhiều, khoảng giá, hiện số đã chọn) và sheet lọc trên điện thoại; (c) sắp xếp (`SortSelect`); (d) phân trang (`Pagination`: trang số, đủ cho bàn phím và máy đọc màn hình); (e) ô giới thiệu nhóm cho hub (`TileLink`); (f) dải kêu gọi hành động (`CtaBand`).
+Có sẵn (đã có trong v2; `Breadcrumb` và `ProductCard` đang ở PR #143, chưa vào `main`): `Breadcrumb`, `ProductCard`, `Pane`, `TwoTone`, `Split`, `NoResults`/`LoadingBlock`/`ErrorState`, `Prose`. **Thiếu, phải ngồi lại tạo trước khi dựng:** (a) lưới thẻ (`CardGrid`: số cột theo màn hình, khe, trạng thái tải); (b) thanh lọc (`FilterBar`: chọn nhiều, khoảng giá, hiện số đã chọn) và sheet lọc trên điện thoại; (c) sắp xếp (`SortSelect`); (d) phân trang (`Pagination`: trang số, đủ cho bàn phím và máy đọc màn hình); (e) ô giới thiệu nhóm cho hub (`TileLink`); (f) dải kêu gọi hành động (`CtaBand`).
 
 ## 10. Tiêu chí hoàn thành (AC), Given/When/Then (nháp)
 - **AC1** Given danh mục 59 sản phẩm, When mở ở 320px và 390px, Then thấy `<h1>`, số sản phẩm và nút "Lọc" trong màn đầu; không cuộn ngang.
 - **AC2** Given bộ lọc chọn Daikin + 2HP, When bấm áp dụng, Then URL có tham số lọc, trang canonical về URL sạch và noindex; kết quả đúng.
 - **AC3** Given lọc không ra kết quả, Then hiện `NoResults` với nút "Xóa bộ lọc".
-- **AC4** Given 195 sản phẩm, When chạy `audit`, `audit-ux`, `audit-env`, `audit-layout`, `contrast-stage` trên mẫu (danh mục lớn nhất, nhỏ nhất, một thương hiệu, hub) ở 320/390/820/1440, Then sạch.
+- **AC4** Given 178 sản phẩm, When chạy `audit`, `audit-ux`, `audit-env`, `audit-layout`, `contrast-stage` trên mẫu (danh mục lớn nhất, nhỏ nhất, một thương hiệu, hub) ở 320/390/820/1440, Then sạch.
 - **AC5** Given trang cũ và mới, When so URL, Then **không URL nào đổi** (ma trận `scripts/routing-compare/matrix.py`).
 - **AC6** Given bấm một thẻ, Then sang trang sản phẩm; GA4 phát `select_item`/`view_item_list` như hiện tại.
 

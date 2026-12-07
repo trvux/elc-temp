@@ -9,7 +9,7 @@ Nguồn: bảng `inquiries` (chỉ đếm, không đọc dữ liệu cá nhân),
 
 ## Bổ sung 2026-12-07 (lần 2)
 - **Thiết bị (GA4, 180 ngày, 4.788 phiên):** điện thoại 55%, máy tính 44%, máy tính bảng 0,3%. Hệ điều hành: Windows 34%, iOS 29%, Android 27%, Mac 6%. Trình duyệt: Chrome 67%, Safari 24%, Edge 4%, WebView Android 1,8%. Android 10 có tỉ lệ chuyển đổi cao (≈209 phiên, ≈300 sự kiện chính). 9,04% phiên dưới mức tối thiểu của CSS hiện tại (xem `rules/browser-support.md`).
-- **Nội dung trong DB:** 73 dự án (72 xuất bản), 196 sản phẩm, 181 tin tức, 16 dịch vụ, 5 trang tĩnh, 17 danh mục, 12 thương hiệu, 4 chi nhánh. Dữ liệu dự án mỏng ở các trường thông số (diện tích 0/72, HP 3/72, lưu lượng gió 1/72, số tầng 0/72, bảo hành 0/72, lời chứng thực 0/72); ảnh đủ (72/72, trung bình 2,7).
+- **Nội dung trong DB:** 73 dự án (72 xuất bản), 178 sản phẩm xuất bản (đo lại 2026-12-07; con số 196 trước đó đếm cả sản phẩm đã xóa mềm), 181 tin tức, 16 dịch vụ, 5 trang tĩnh, 17 danh mục, 12 thương hiệu, 4 chi nhánh. Dữ liệu dự án mỏng ở các trường thông số (diện tích 0/72, HP 3/72, lưu lượng gió 1/72, số tầng 0/72, bảo hành 0/72, lời chứng thực 0/72); ảnh đủ (72/72, trung bình 2,7).
 - **Chỉ đạo của sếp:** giữ nguyên màu logo (xanh `#243F95` + vàng `#F5B419`).
 
 - **Thử máy thật (iPhone, 2026-12-07):** Zalo iOS 18.7, Messenger iOS 27.3, Safari: 11/11 tính năng đạt. Android chưa thử.
