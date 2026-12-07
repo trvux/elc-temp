@@ -134,6 +134,7 @@ const page = (html, name = "p.html") => { const d = tmp("elc-pg-"); writeFileSyn
 // ===== 11) audit-layout: toàn vẹn bố cục (khối tràn, khối lệch, cuộn lồng, kéo cả trang) =====
 { const base = pathToFileURL(fx).href, W = { AUDIT_WIDTHS: "820" }
   green("audit-layout (fixture đúng)", run(v2, "audit-layout.mjs", [base, "/good.html"], W))
+  green("audit-layout (bố cục hợp lệ: hero hẹp, transform, full-bleed, cha inline)", run(v2, "audit-layout.mjs", [base, "/good-layout.html"], W))
   red("audit-layout (fixture hỏng)", run(v2, "audit-layout.mjs", [base, "/bad-layout.html"], W), ["tràn khỏi khung cha", "khung cắt mất nội dung ngang", "khối cùng cấp lệch độ rộng", "thiếu overscroll-behavior-x: contain", "vùng cuộn lồng nhau cùng chiều", "làm dịch cả trang"]) }
 
 console.log(bad ? `\nselftest: ${bad} kiểm tra SAI (chốt chặn không còn bắt được lỗi, hoặc báo sai lý do)` : "\nselftest: mọi chốt chặn xanh trên ca đúng, đỏ trên ca sai và in đúng luật")
