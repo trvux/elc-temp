@@ -1,4 +1,5 @@
 // Hàng danh sách (tên + nhãn phụ + hành động), nhóm lựa chọn, danh sách bước, bảng báo giá.
+import { cn } from "cn"
 import NextLink from "next/link"
 import type { ReactNode } from "react"
 import { Label } from "@/components/patterns/typography"
@@ -10,11 +11,14 @@ export function RowList({ children, label }: { children: ReactNode; label?: stri
   return <ul role="list" aria-label={label}>{children}</ul>
 }
 
+/** Hàng: dọc trên điện thoại (tiêu đề rồi phụ chú, khỏi tranh chỗ), ngang từ sm. */
+const ROW = "flex min-w-0 flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+
 export function Row({ title, meta, href, trailing }: { title: ReactNode; meta?: ReactNode; href?: string; trailing?: ReactNode }) {
-  const inner = (<><span className="text-l break-words">{title}</span>{meta ? <Label as="span" className="shrink-0">{meta}</Label> : null}{trailing}</>)
+  const inner = (<><span className="text-l break-words">{title}</span>{meta ? <Label as="span" className="break-words">{meta}</Label> : null}{trailing}</>)
   return (
     <li>
-      {href ? <NextLink href={href} className="flex items-baseline justify-between gap-4 py-4 hover:text-muted-foreground">{inner}</NextLink> : <div className="flex items-baseline justify-between gap-4 py-4">{inner}</div>}
+      {href ? <NextLink href={href} className={cn(ROW, "hover:text-muted-foreground")}>{inner}</NextLink> : <div className={ROW}>{inner}</div>}
       <Separator />
     </li>
   )
@@ -36,7 +40,7 @@ export function ChoiceRow({ name, value, title, meta, defaultChecked }: { name: 
       <label className="flex cursor-pointer items-baseline justify-between gap-4 py-4 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50">
         <input type="radio" name={name} value={value} defaultChecked={defaultChecked} className="peer sr-only" />
         <span className="text-l break-words peer-checked:after:ml-2 peer-checked:after:inline-block peer-checked:after:size-2 peer-checked:after:rounded-full peer-checked:after:bg-foreground peer-checked:after:align-middle">{title}</span>
-        {meta ? <Label as="span" className="shrink-0">{meta}</Label> : null}
+        {meta ? <Label as="span" className="break-words">{meta}</Label> : null}
       </label>
       <Separator />
     </li>

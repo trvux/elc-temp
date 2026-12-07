@@ -3,16 +3,18 @@
 // (thứ tự chồng lớp thật, đo bằng elementFromPoint); Esc đóng từng lớp và trả focus về nút đã mở.
 import puppeteer from "puppeteer-core"
 import { CHROME, launchArgs, profile, retry, warm } from "./browser.mjs"
-const args = process.argv.slice(2), requireMenu = args.includes("--require-menu"), [base, ...paths] = args.filter((a) => !a.startsWith("--"))
+const args = process.argv.slice(2), requireMenu = args.includes("--require-menu"), mobile = args.includes("--mobile"), [base, ...paths] = args.filter((a) => !a.startsWith("--"))
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, userDataDir: profile("dlg-profile"), args: launchArgs })
 await warm(browser, base + (paths[0] || "/"))
 let bad = 0; const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const report = (p, name, issues) => { bad += issues.length; console.log(`${p} ${name}: ${issues.length ? "LỖI\n  - " + issues.join("\n  - ") : "sạch"}`) }
 
 for (const p of paths.length ? paths : ["/"]) { await retry(p, async () => {
-  const page = await browser.newPage(); await page.setViewport({ width: 1280, height: 800 }); await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }])
+  const page = await browser.newPage(); await page.setViewport(mobile ? { width: 390, height: 800, isMobile: true, hasTouch: true } : { width: 1280, height: 800 }); await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }])
   await page.goto(base + p, { waitUntil: "networkidle0" }); await sleep(500)
-  const triggers = await page.$$('[aria-haspopup="dialog"]'); const issues = []
+  // chỉ nút đang HIỂN THỊ ở cỡ màn này (nút md:hidden của điện thoại được kiểm ở lượt --mobile)
+  const triggers = []; for (const h of await page.$$('[aria-haspopup="dialog"]')) if (await h.evaluate((e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" })) triggers.push(h)
+  const issues = []
   if (!triggers.length) { report(p, "hộp thoại", ["không có nút nào mở hộp thoại ([aria-haspopup=dialog]) để kiểm: trang mẫu phải có"]); await page.close(); return }
   let menuSeen = false
   const label = (h) => h.evaluate((e) => (e.textContent || "").trim().slice(0, 24))

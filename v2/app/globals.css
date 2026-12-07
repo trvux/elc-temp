@@ -226,6 +226,8 @@
 @utility z-popover { z-index: var(--z-popover); }
 @utility z-tooltip { z-index: var(--z-tooltip); }
 @utility z-toast { z-index: var(--z-toast); }
+/* thanh dưới cố định: chừa vùng an toàn của tai thỏ/thanh cử chỉ */
+@utility safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
 
 /* vệ sinh nền: những thứ nhỏ phá UX nếu quên */
 @layer base {
@@ -277,6 +279,12 @@ progress.elc-progress:indeterminate::-webkit-progress-bar { background: transpar
 /* Sonner tự đặt z-index 999999999 trong CSS riêng: ép về thang (z-toast). */
 [data-sonner-toaster] { z-index: var(--z-toast) !important; }
 
+/* Thanh dính che focus/neo: trang có thanh nhảy nhanh (trên) hoặc thanh hành động (dưới) chừa vùng khi trình duyệt cuộn phần tử vào khung nhìn (WCAG 2.4.11). */
+html:has([data-section-nav]) { scroll-padding-top: 4.5rem; }
+html:has([data-action-bar]) { scroll-padding-bottom: 6rem; }
+/* Điện thoại nằm ngang (thấp): thanh nhảy nhanh không dính nữa, để hai thanh dính không chiếm quá 30% chiều cao. */
+@media (max-height: 480px) and (orientation: landscape) { [data-section-nav] { position: static; } }
+
 /* ===== Môi trường người dùng (ADR-0008 mục 6; kiểm bởi scripts/audit-env.mjs) ===== */
 /* Tương phản cao (Windows): box-shadow bị bỏ nên vòng focus kiểu ring biến mất. Ép viền outline thật bằng màu hệ thống. */
 @media (forced-colors: active) {
@@ -288,7 +296,7 @@ progress.elc-progress:indeterminate::-webkit-progress-bar { background: transpar
 }
 /* In: bỏ điều hướng, thanh cố định, nền; chữ đen trên giấy trắng; hiện địa chỉ của liên kết ngoài. */
 @media print {
-  header, [data-print="hide"], .sr-only-skip { display: none !important; }
+  header, [data-print="hide"], .sr-only-skip, [data-section-nav], [data-action-bar] { display: none !important; }
   body { background: #fff !important; color: #000 !important; }
   main, section { background: none !important; box-shadow: none !important; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }

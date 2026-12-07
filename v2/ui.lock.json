@@ -21,8 +21,8 @@
       "customized": "bỏ shadow-xs (khối phẳng)"
     },
     "dialog.tsx": {
-      "hash": "a73453bd6b82f26d",
-      "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; thêm shadow-float"
+      "hash": "38fb44b6f62f047d",
+      "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; thêm shadow-float; nhãn nút đóng \"Close\" thành \"Đóng\" (tiếng Việt)"
     },
     "dropdown-menu.tsx": {
       "hash": "8ecd577418994eb7",
@@ -39,6 +39,10 @@
     "separator.tsx": {
       "hash": "9a80ff8c110e0c55",
       "customized": ""
+    },
+    "sheet.tsx": {
+      "hash": "cc5c40ac8bae5aed",
+      "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; shadow-lg thành shadow-float; z-50 giữ vì là sheet (ADR-0011); nhãn nút đóng \"Close\" thành \"Đóng\" (tiếng Việt)"
     },
     "skeleton.tsx": {
       "hash": "4c2af7fa9c645358",
