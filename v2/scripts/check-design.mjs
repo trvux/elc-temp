@@ -10,7 +10,7 @@ const rules = [
   ["màu viết thẳng (hex, rgb, hsl, oklch)", /["'`]#[0-9a-fA-F]{3,8}["'`]|#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{3,4}\b|(?:color|background|fill|stroke|border)\s*[:=]\s*["']?#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl|oklch|oklab)a?\(/g],
   ["bộ icon ngoài Lucide", /from ["'](?:@fortawesome|@phosphor-icons|@tabler|react-icons|@heroicons)/g],
   ["<Input> có text-sm/text-xs không kèm tiền tố md: (iOS zoom khi cỡ chữ < 16px)", /<Input\b[^>]*className="[^"]*(?<![:\w-])text-(?:sm|xs)\b/g],
-  ["z-index ngoài thang (dùng z-raised/header/overlay/dialog/toast)", /(?:^|[\s"'`:])-?z-(?:\d+|\[)/gm],
+  ["z-index ngoài thang (dùng z-raised/header/overlay/dialog/popover/tooltip/toast)", /(?:^|[\s"'`:!\[])-?z-(?:\d+|\[|\()/gm],
   ["bóng ngoài shadow-float (khối phẳng; chỉ lớp nổi có bóng)", /(?:^|[\s"'`:])shadow-(?!float\b)[a-z0-9]+/gm],
   ["style inline cứng (width/height/margin/padding bằng px)", /style=\{\{[^}]*(?:width|height|margin|padding)\s*:\s*["']?\d+px/g],
 ]
@@ -27,6 +27,20 @@ for (const f of files) {
     bad++; console.log(`${rel}:${line}  ${name}\n    ${src.trim().slice(0, 110)}`)
   }
 }
+
+// Tầng z-index trong components/ui (file shadcn): z-50 chỉ dành cho hộp thoại; lớp nổi khác phải dùng z-popover / z-tooltip (ADR-0011).
+const DIALOG_UI = /^components\/ui\/(?:dialog|sheet|drawer|alert-dialog)\.tsx$/
+try {
+  for (const f of walk(join(root, "components/ui"))) {
+    const rel = relative(root, f), text = readFileSync(f, "utf8"), lines = text.split("\n")
+    for (const m of text.matchAll(/(?:^|[\s"'`:!\[])-?z-(\d+|\[[^\]]*\]|\([^)]*\))/gm)) {
+      const n = m[1], ok = n === "10" || n === "0" || (n === "50" && DIALOG_UI.test(rel))
+      if (ok) continue
+      const line = text.slice(0, m.index).split("\n").length
+      bad++; console.log(`${rel}:${line}  tầng z-${n} sai vai trò (z-50 chỉ cho dialog/sheet/drawer/alert-dialog; menu, select, popover dùng z-popover; tooltip dùng z-tooltip)\n    ${lines[line - 1].trim().slice(0, 110)}`)
+    }
+  }
+} catch (e) { if (e.code !== "ENOENT") { bad++; console.log("không đọc được components/ui: " + e.message) } }
 // theme-color trong layout.tsx phải khớp màu giấy (--c-paper) trong tokens, sáng và tối
 try {
   const css = readFileSync(join(root, "app/globals.css"), "utf8"), lay = readFileSync(join(root, "app/layout.tsx"), "utf8")

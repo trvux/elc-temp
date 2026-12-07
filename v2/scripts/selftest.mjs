@@ -40,6 +40,12 @@ const page = (html, name = "p.html") => { const d = tmp("elc-pg-"); writeFileSyn
   rmSync(d, { recursive: true })
   const d2 = sandbox(); writeFileSync(join(d2, "app/layout.tsx"), readFileSync(join(d2, "app/layout.tsx"), "utf8").replace(/color: "#10120f"/, 'color: "#000000"'))
   red("check-design (theme-color lệch token)", run(d2, "check-design.mjs"), ["themeColor"]); rmSync(d2, { recursive: true })
+  // components/ui: z-50 chỉ cho dialog; lớp nổi khác phải z-popover / z-tooltip
+  { const d2 = sandbox(); mkdirSync(join(d2, "components/ui"), { recursive: true })
+    writeFileSync(join(d2, "components/ui/popover.tsx"), 'export const P = () => <div className="z-popover">x</div>\n'); writeFileSync(join(d2, "components/ui/dialog.tsx"), 'export const D = () => <div className="z-50">x</div>\n'); writeFileSync(join(d2, "components/ui/sheet.tsx"), 'export const S = () => <div className="z-50">x</div>\n'); writeFileSync(join(d2, "components/ui/alert-dialog.tsx"), 'export const A = () => <div className="z-50">x</div>\n'); writeFileSync(join(d2, "components/ui/drawer.tsx"), 'export const R = () => <div className="z-50">x</div>\n'); writeFileSync(join(d2, "components/ui/tooltip.tsx"), 'export const T = () => <div className="z-tooltip">x</div>\n')
+    green("check-design (z đúng vai trò trong components/ui)", run(d2, "check-design.mjs"))
+    writeFileSync(join(d2, "components/ui/tooltip.tsx"), 'export const T = () => <div className="z-50">x</div>\n'); writeFileSync(join(d2, "components/ui/menu.tsx"), 'export const M = () => <div className="z-[999] !z-50 z-(--x)">x</div>\n')
+    red("check-design (z-50 sai chỗ trong components/ui)", run(d2, "check-design.mjs"), ["tầng z-50 sai vai trò", "tầng z-[999] sai vai trò", "tầng z-(--x) sai vai trò"]); rmSync(d2, { recursive: true }) }
   const d3 = tmp(); red("check-design (không có file nào để quét)", run(d3, "check-design.mjs"), ["KHÔNG QUÉT ĐƯỢC"]); rmSync(d3, { recursive: true }) }
 
 // ===== 2) check-reuse =====

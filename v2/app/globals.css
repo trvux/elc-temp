@@ -77,8 +77,9 @@
     --ease-out: cubic-bezier(.22, 1, .36, 1);
     --ease-sheet: cubic-bezier(.32, .72, 0, 1);
     --stagger: 40ms;
-    /* z-index: thang DUY NHẤT. shadcn dùng z-10 và z-50, nằm trong thang. Kiểm bởi audit-ux.mjs */
-    --z-raised: 10; --z-header: 20; --z-overlay: 40; --z-dialog: 50; --z-toast: 60;
+    /* z-index: thang DUY NHẤT theo vai trò (ADR-0011). Hộp thoại/sheet/drawer/alert-dialog = dialog; mọi lớp nổi mở từ trang HOẶC từ trong hộp thoại
+       (menu, select, popover, hover-card, context-menu, combobox, menu điều hướng) = popover, nằm trên dialog; tooltip trên popover; toast trên hết. Kiểm bởi check-design + audit-ux. */
+    --z-raised: 10; --z-header: 20; --z-overlay: 40; --z-dialog: 50; --z-popover: 55; --z-tooltip: 58; --z-toast: 60;
 }
 .dark {
     --c-paper: #10120f; --c-ink: #ececea; --c-muted: #959a91;
@@ -169,6 +170,8 @@
 @utility z-header { z-index: var(--z-header); }
 @utility z-overlay { z-index: var(--z-overlay); }
 @utility z-dialog { z-index: var(--z-dialog); }
+@utility z-popover { z-index: var(--z-popover); }
+@utility z-tooltip { z-index: var(--z-tooltip); }
 @utility z-toast { z-index: var(--z-toast); }
 
 /* vệ sinh nền: những thứ nhỏ phá UX nếu quên */
