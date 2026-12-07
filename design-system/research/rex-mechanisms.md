@@ -27,3 +27,49 @@ Bản trước ghi periwinkle `rgb(143,159,255)` là "màu nhấn duy nhất hay
 
 ## Liên kết (đo 2026-12-07, sáng và tối)
 Chữ link LUÔN là ink; **gạch chân** đổi màu khi hover: nghỉ = `--color-muted` (`#b3b3b3` sáng, `#737b6f` tối), hover = ink; `transition: text-decoration-color 0.1s ease`; `text-underline-offset: 3px`; độ dày `auto`. Bản ELC đậm hơn một chút ở trạng thái nghỉ (ink 45%) để gạch chân đạt tương phản.
+
+## Đo lần 2: cả 8 trang, 7 cỡ màn (2026-12-08)
+Phạm vi: `/rex`, `/rex/download`, `/rex/docs/what-is-rex`, `/rex/changelog`, `/updates/rex-available-to-everyone`, `/`, `/privacy`, `/vision`. Cỡ màn 360, 390, 768, 1024, 1280, 1536, 1920 (sáng; tối ở 390 và 1280). Đã xem ảnh chụp, đã dò computed style, `@media`, `@keyframes`, hover, trạng thái khi cuộn. Ảnh và JSON thô ở scratchpad phiên làm việc, không đưa vào repo. **Vẫn là nghiên cứu cơ chế, không phải đặc tả để chép** (`PRINCIPLES.md` mục 1).
+
+### 1. Header: KHÔNG phải viên thuốc (đính chính điều đã nói trước đó)
+- Trên `/rex`: thanh **tràn hết chiều ngang** (0,0,1280,54), nền xám trong mờ, không bo góc, không viền. Logo + liên kết **trượt xuống từ trên (translateY -56 → 0, 0,32s, `cubic-bezier(.32,.72,0,1)`) chỉ khi cuộn qua màn đầu** (class `shown` thêm ở khoảng 800px). Ở đầu trang không có header: màn đầu là bố cục ô.
+- Trang `/rex/changelog` và docs: header **luôn hiện**, không nền, chỉ khi cuộn mới mờ.
+- Điện thoại (≤ 56rem): thanh trên cùng 54px (logo trái, nút menu phải, 40x40, bo 999). Mở menu = **một lớp toàn màn hình cố định** (nền paper, `position: fixed`, 390x844) trượt từ phải, liên kết cỡ 22px màu muted xếp dọc, nút đổi thành dấu X (hai thanh SVG xoay, aria-expanded + aria-controls). Trang changelog: nút menu thành **nút tròn nổi** (nền paper, viền ink 8%, bóng 2 lớp) khi cuộn.
+- Liên kết: chữ 15px, hover đổi `color 0.1s`; nút Download = viên 999 nền ink chữ paper, `opacity .15s` khi hover.
+- **Hệ quả cho ELC:** pill kính mờ của `SiteHeader` là **lựa chọn của mình, không phải của Rex**. Cái học được là (a) header có thể ẩn ở màn đầu rồi trượt vào, (b) menu điện thoại toàn màn chứ không phải tấm bên cạnh, (c) nút menu là một nút duy nhất đổi hình thành X. Chọn theo ELC: chủ dự án đã chốt pill + dính trên máy tính; chưa chốt có ẩn ở màn đầu hay không.
+
+### 2. Bố cục: lưới ô, một biến hình học
+- Trang chủ Rex: các **ô (pane)** bo 14px, khe 6px, **không có lề ngoài ở rìa** (ô sát mép 6px), không có khung chứa `max-width`. Mỗi ô một thông điệp, nền ô xám nhạt (`#f2f2f1`) hoặc tối (`#191b17`, `#070708`) hoặc ảnh gradient.
+- Cột: 1280 → `392px 870px` (ô chữ hẹp + ô ảnh rộng), 1920 → `480 1422`, 1024 → `392 614`, ≤ 768 → **một cột** (`756px`, `378px` ở 390). Ô cặp (`pair-card`) 2 cột ở ≥ 1024, xếp dọc ở ≤ 768.
+- Đệm trong ô: 64–88px (máy tính), 51–61px (1024), 40px 24px (≤ 768). Khoảng cách giữa khối trong ô 24px (điện thoại), 40px (768).
+- Chiều cao ô: `min-height` theo **chiều cao cửa sổ** (788 ở 800, 1068 ở 1080), `container-type: inline-size` để ô tự đổi bố cục theo bề rộng ô chứ không theo cửa sổ (`@container (width < 40rem)`, `< 74.25rem`, `< 97.5rem`).
+- Trang trích dẫn: `/updates`, `/vision`: **một cột chữ, rộng ~760px, căn trái**, nền paper phẳng, không ô. `/rex/download`: lưới ô bảng (nhãn 1 ô + 3 ô lựa chọn) cùng bo 14px.
+- Docs (`≥ 46rem`): sidebar trái cố định 3 nhóm nhỏ chữ muted + nội dung 575px; điện thoại: sidebar thành menu.
+- Changelog: cột ngày (mono, hoa, tracking rộng, muted) ở trái, nội dung ở phải, bộ lọc nền tảng là **liên kết `?platform=`** (không JS), `<ol><li id="ios-1.0.1"><time datetime>`, mỗi bản có neo `#id`. Điện thoại: ngày nằm trên tiêu đề.
+
+### 3. Chữ
+- Một họ: **Suisse Intl** (trả phí; ELC dùng Geist, không bê cái khác). Mono: JetBrains Mono cho ngày, mã.
+- Hầu hết trọng lượng **400**; nhãn/tiêu đề trang bài 500; mục nhỏ docs 300. Phân cấp bằng **hai tông** (ink + muted) và cỡ chữ, không bằng đậm.
+- Cỡ chữ **chảy theo cửa sổ có chặn hai đầu** (`min(calc(.3 * 1.2vw + 1rem), 1.54rem)` cho thân bài; h1 `max(…, min(calc(1.25 * 1.2vw + .5rem), 2.75rem))`). Letter-spacing âm theo cỡ (-0,01em thân, -0,02em tiêu đề). Dòng 1,3em thân, 1,15em tiêu đề.
+- Hero h1: "Meet Rex." ink + dòng sau muted (hai tông trong cùng một thẻ). Trang `/download` h1 55,68px.
+- `meta text-scale: scale`, `theme-color` khớp màu nền. Trang docs có `(forced-colors: active)` và `(hover: none)` riêng.
+
+### 4. Chuyển động (đo được)
+- Hover: chỉ đổi **màu hoặc độ mờ trong 0,1–0,15s**; nút phụ "Docs" trượt `translateX(9px → 0)` 0,32s với đường cong lò xo; nền nút phụ ink 5% → 9%.
+- Tab/pill nền tảng (Mac, Windows...): nền đảo `ink/paper`; **vạch chọn trượt theo `linear(...)` 0,292s** (đường cong lò xo, 40 điểm), thuộc `left, width`.
+- Cuộn: ảnh hero có **`animation-timeline: scroll()`** ở trang vision (thanh cuộn tuỳ biến `field-scrollbar` theo cuộn gốc), docs (`tab-scroll-fade-*` mờ mép hai đầu hàng tab cuộn ngang), sidebar `scroll(self)`.
+- Chuyển trang: `fade-active-in-place` (view transition nhẹ). Ảnh/ clip nền có nút ⏸ vì **tự chạy** (WCAG 2.2.2); `prefers-reduced-motion: reduce` có nhánh riêng ở 6 trong 8 trang.
+- Hero nền: `band`, `grain` (hạt phim), gradient mềm: là **hình trang trí của Rex**, ELC không chép (mục "Không chép").
+
+### 5. Responsive: bản đồ ngưỡng
+`30rem`(480) · `36rem` · `40rem`(640, kèm `(pointer: coarse)`) · `48rem`(768) · **`56rem`(896, ngưỡng chính: đổi header + lưới)** · `64rem`(1024) · `80rem`(1280) · `96rem`(1536) · `120rem`(1920). Có cả điều kiện theo **chiều cao** (`height >= 36rem`, `>= 1006px`, `>= 1298px`) để hero không bị cắt trên cửa sổ thấp/cao. Có `(hover: hover)` bọc mọi hover (không có hover giả trên cảm ứng), `(scripting: none)`, `print`.
+
+### 6. Ngữ nghĩa, SEO, GEO (rất đáng học)
+- `og:image` 2400x1260 có `alt` mô tả đầy đủ; `og:locale`, `twitter:card=summary_large_image`, `theme-color`; `lang` đặt đúng; ảnh sản phẩm có `alt` tả đúng nội dung ("Rex, with Claude Code, Vite and a deploy in three panes").
+- Changelog: `<ol>` + `<li id>` + `<article>` + `<h2><a href="#id">` + `<time datetime>` + `<nav aria-label="Platforms">` + `aria-current="page"` trên bộ lọc.
+- Nội dung trả lời thẳng ("Rex is free, forever."), câu ngắn, tiêu đề là mệnh đề đầy đủ: tốt cho cả người đọc và máy.
+
+### 7. Cái ELC nên học (cơ chế), cái KHÔNG chép
+Học: (1) một biến hình học 14px + bo đồng tâm; (2) lưới ô một cột ≤ 768, nhiều cột từ 1024, `container-type` cho ô; (3) hover chỉ khi `(hover: hover)`; (4) menu điện thoại toàn màn, một nút đổi hình; (5) cỡ chữ chảy có chặn; (6) trang bài viết một cột ~760px; (7) lọc bằng liên kết `?param=` (không JS, chia sẻ được); (8) `alt` và `og` đầy đủ; (9) nút ⏸ cho mọi thứ tự chạy; (10) vạch chọn trượt bằng `left, width` có `linear()`.
+Không chép: gradient/hạt phim làm bản sắc, ảnh máy mô phỏng, "Meet X." làm tiêu đề, ô sát mép 6px (ELC có nhiều trang dày dữ liệu: cần lề an toàn), ẩn header ở màn đầu (ELC cần số điện thoại và tìm kiếm luôn trong tầm tay; chờ chủ dự án chốt).
+Chưa đo được: trang `/rex/changelog` dài 173.000px (2.363 mục) nên chỉ chụp từng đoạn và đọc cấu trúc; chưa đo hover trên trang docs; chưa đo hành vi kéo-thả/tab thật vì không có tài khoản.
