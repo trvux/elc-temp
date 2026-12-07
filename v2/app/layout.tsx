@@ -10,6 +10,7 @@ const geist = Geist({ subsets: ["latin", "latin-ext", "vietnamese"], variable: "
 const fontMono = Geist_Mono({
   subsets: ["latin", "latin-ext", "vietnamese"],
   variable: "--font-mono",
+  preload: false, // chỉ dùng cho nhãn/số liệu, không cần nạp sớm
 })
 
 // theme-color phải là giá trị tĩnh; scripts/check-design.mjs kiểm nó khớp --paper trong globals.css.

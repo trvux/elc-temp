@@ -6,6 +6,9 @@
 
 @theme {
     --breakpoint-md: 56rem;
+    /* độ nổi: khối phẳng không bóng; CHỈ lớp nổi (menu, popover, hộp thoại) dùng shadow-float. Khai báo trong @theme để Tailwind ghép
+       với ring (--tw-shadow); khai báo @utility box-shadow thô sẽ đè mất vòng ring-1. */
+    --shadow-float: 0 12px 32px -8px color-mix(in srgb, var(--c-ink) 22%, transparent), 0 2px 6px color-mix(in srgb, var(--c-ink) 8%, transparent);
     --text-d: 3.5rem;  --text-d--line-height: 1.22; --text-d--letter-spacing: -0.035em;
     --text-h: 2.5rem;  --text-h--line-height: 1.22;  --text-h--letter-spacing: -0.03em;
     --text-l: 1.5rem;  --text-l--line-height: 1.25;  --text-l--letter-spacing: -0.02em;
@@ -55,11 +58,40 @@
 }
 
 /* ===== ELC: 4 biến gốc. Mọi token shadcn khác là phép pha từ 4 biến này ===== */
+/* ===== Giá trị GỐC (thô). Chế độ tối chỉ đổi các biến --c-*; khối .inverse hoán đổi chúng. ===== */
 :root {
-    --paper: #ffffff; --ink: #141412; --muted-ink: #62645e; --brand: var(--ink);
-    /* màu focus: token riêng, tách khỏi brand. Số đo từ Rex (chủ dự án chốt "theo như bên Rex" 2026-12-07) */
-    --focus: #873ac2;
+    --c-paper: #ffffff; --c-ink: #141412; --c-muted: #62645e;
+    /* màu focus: token riêng, tách khỏi brand (số đo từ Rex, chủ dự án chốt "theo Rex" 2026-12-07); -alt là bản dùng trên nền ngược */
+    --c-focus: #873ac2; --c-focus-alt: #c989fe;
+    --c-bad: oklch(0.5 0.2 27); --c-bad-alt: oklch(0.78 0.15 22);
+    --c-ok: oklch(0.58 0.14 150); --c-ok-alt: oklch(0.75 0.15 150);
+    --c-warn: oklch(0.7 0.15 75); --c-warn-alt: oklch(0.8 0.14 80);
     --g1: #a9c4ff; --g2: #dcc9ff;
+    /* lớp phủ hộp thoại: LUÔN làm tối nền (sáng hay tối) */
+    --scrim: rgb(0 0 0 / 0.2);
+    /* bo góc: một biến. sm/md/lg = 8 / 11 / 14, giống 14px khối, 11px điều khiển của Rex */
+    --radius: 14px;
+    /* chuyển động */
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --ease-sheet: cubic-bezier(.32, .72, 0, 1);
+    --stagger: 40ms;
+    /* z-index: thang DUY NHẤT. shadcn dùng z-10 và z-50, nằm trong thang. Kiểm bởi audit-ux.mjs */
+    --z-raised: 10; --z-header: 20; --z-overlay: 40; --z-dialog: 50; --z-toast: 60;
+}
+.dark {
+    --c-paper: #10120f; --c-ink: #ececea; --c-muted: #959a91;
+    --c-focus: #c989fe; --c-focus-alt: #873ac2;
+    --c-bad: oklch(0.78 0.15 22); --c-bad-alt: oklch(0.5 0.2 27);
+    --c-ok: oklch(0.75 0.15 150); --c-ok-alt: oklch(0.58 0.14 150);
+    --c-warn: oklch(0.8 0.14 80); --c-warn-alt: oklch(0.7 0.15 75);
+    --g1: #27327a; --g2: #4a2f8f;
+    --scrim: rgb(0 0 0 / 0.55);
+}
+/* Token DẪN XUẤT: tính lại trên chính phần tử (:root, .dark, và mọi khối .inverse), vì biến dùng var() được thay giá trị tại
+   phần tử khai báo rồi mới kế thừa. Không khai báo lại ở .inverse thì thẻ, viền, chữ phụ trong khối đảo màu vẫn là bản sáng. */
+:root, .dark, .inverse {
+    --paper: var(--c-paper); --ink: var(--c-ink); --muted-ink: var(--c-muted); --brand: var(--ink);
+    --focus: var(--c-focus);
     --background: var(--paper);
     --foreground: var(--ink);
     --card: color-mix(in srgb, var(--ink) 5.5%, var(--paper));
@@ -74,7 +106,7 @@
     --muted-foreground: var(--muted-ink);
     --accent: color-mix(in srgb, var(--ink) 9%, var(--paper));
     --accent-foreground: var(--ink);
-    --destructive: oklch(0.5 0.2 27);
+    --destructive: var(--c-bad);
     --border: color-mix(in srgb, var(--ink) 14%, transparent);
     --input: color-mix(in srgb, var(--ink) 14%, transparent);
     --ring: var(--focus);
@@ -84,8 +116,6 @@
     --chart-3: color-mix(in srgb, var(--brand) 45%, var(--paper));
     --chart-4: color-mix(in srgb, var(--ink) 55%, var(--paper));
     --chart-5: color-mix(in srgb, var(--ink) 30%, var(--paper));
-    /* bo góc: một biến. sm/md/lg = 8 / 11 / 14, giống 14px khối, 11px điều khiển của Rex */
-    --radius: 14px;
     --sidebar: var(--card);
     --sidebar-foreground: var(--ink);
     --sidebar-primary: var(--ink);
@@ -94,27 +124,16 @@
     --sidebar-accent-foreground: var(--ink);
     --sidebar-border: var(--border);
     --sidebar-ring: var(--ring);
-    /* chuyển động */
-    --ease-out: cubic-bezier(.22, 1, .36, 1);
-    --ease-sheet: cubic-bezier(.32, .72, 0, 1);
-    --stagger: 40ms;
     /* liên kết: chữ luôn là ink, GẠCH CHÂN đổi từ xám sang ink khi hover (cơ chế đo từ Rex, đậm hơn một chút để đạt tương phản) */
     --link-line: color-mix(in srgb, var(--ink) 45%, var(--paper));
-    /* z-index: thang DUY NHẤT. shadcn dùng z-10 và z-50, nằm trong thang. Kiểm bởi audit-ux.mjs */
-    --z-raised: 10; --z-header: 20; --z-overlay: 40; --z-dialog: 50; --z-toast: 60;
-    /* độ nổi: khối phẳng không bóng; CHỈ lớp nổi (menu, popover, hộp thoại) dùng --shadow-float */
-    --shadow-float: 0 12px 32px -8px color-mix(in srgb, var(--ink) 22%, transparent), 0 2px 6px color-mix(in srgb, var(--ink) 8%, transparent);
     /* trạng thái: chỉ dùng cho chấm màu (chữ vẫn là ink) nên không phụ thuộc tương phản chữ */
     --status-new: var(--brand); --status-ok: oklch(0.58 0.14 150); --status-warn: oklch(0.7 0.15 75); --status-bad: var(--destructive);
 }
-.dark {
-    --paper: #10120f; --ink: #ececea; --muted-ink: #959a91; --brand: var(--ink);
-    --focus: #c989fe;
-    --destructive: oklch(0.78 0.15 22);
-    --g1: #27327a; --g2: #4a2f8f;
-    --status-ok: oklch(0.75 0.15 150); --status-warn: oklch(0.8 0.14 80);
+/* Khối đảo màu: hoán đổi giấy và mực (và các màu có bản "alt"). Phải đứng SAU khối dẫn xuất ở trên. */
+.inverse {
+    --paper: var(--c-ink); --ink: var(--c-paper); --muted-ink: color-mix(in srgb, var(--c-paper) 62%, var(--c-ink));
+    --focus: var(--c-focus-alt); --destructive: var(--c-bad-alt); --status-ok: var(--c-ok-alt); --status-warn: var(--c-warn-alt);
 }
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -130,12 +149,11 @@
 @layer components {
   .glass { background: color-mix(in srgb, var(--paper) 55%, transparent); border: 1px solid color-mix(in srgb, var(--paper) 70%, transparent);
     box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent); backdrop-filter: blur(24px) saturate(1.5); }
-  main > * { animation: rise 600ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+  main > * { animation: rise 600ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * var(--stagger)); }
   main > :nth-child(2) { --i: 1; } main > :nth-child(3) { --i: 2; } main > :nth-child(4) { --i: 3; } main > :nth-child(5) { --i: 4; }
 }
 @layer utilities {
-  .inverse { background: var(--ink); color: var(--paper); --muted-foreground: color-mix(in srgb, var(--paper) 62%, var(--ink)); --border: color-mix(in srgb, var(--paper) 18%, transparent); --primary: var(--paper); --primary-foreground: var(--ink); }
-  .inverse [data-slot=card], .inverse { --card-foreground: var(--paper); }
+  .inverse { background: var(--paper); color: var(--ink); }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); filter: blur(3px); } }
 @media (prefers-reduced-motion: reduce) { main > * { animation: none; } }
@@ -149,18 +167,16 @@
 @utility z-overlay { z-index: var(--z-overlay); }
 @utility z-dialog { z-index: var(--z-dialog); }
 @utility z-toast { z-index: var(--z-toast); }
-@utility shadow-float { box-shadow: var(--shadow-float); }
 
 /* vệ sinh nền: những thứ nhỏ phá UX nếu quên */
 @layer base {
   a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
   .nav-link:focus-visible { outline-offset: -2px; background-color: var(--focus-wash); color: var(--foreground); }
-  html { scroll-padding-top: var(--header-h, 0px); scrollbar-gutter: stable; color-scheme: light; -webkit-text-size-adjust: 100%; }
+  html { scrollbar-gutter: stable; color-scheme: light; -webkit-text-size-adjust: 100%; }
   html.dark { color-scheme: dark; }
   body { overflow-wrap: break-word; -webkit-tap-highlight-color: transparent; }
   img, video { max-width: 100%; height: auto; }
   ::selection { background: color-mix(in srgb, var(--focus) 30%, transparent); }
-  :target { scroll-margin-top: calc(var(--header-h, 0px) + var(--spacing) * 4); }
   [id] { scroll-margin-top: calc(var(--header-h, 0px) + var(--spacing) * 4); }
 }
 

@@ -5,8 +5,8 @@
       "customized": ""
     },
     "button.tsx": {
-      "hash": "8a8bf88813b74030",
-      "customized": "rounded-full, h-12, text-base, bỏ hover mờ, easing token"
+      "hash": "803713332a035e14",
+      "customized": "rounded-full; thang cao 32/40/48/56 (xs/sm/default/lg) và icon cùng thang, tất cả viên thuốc; bỏ hover mờ và shadow-xs; easing token"
     },
     "card.tsx": {
       "hash": "f30085348b2b4c52",
@@ -17,8 +17,8 @@
       "customized": "bỏ shadow-xs (khối phẳng)"
     },
     "dialog.tsx": {
-      "hash": "f439583aeb9f70d2",
-      "customized": "lớp phủ bg-foreground/10 thay bg-black/10; thêm shadow-float"
+      "hash": "a73453bd6b82f26d",
+      "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; thêm shadow-float"
     },
     "dropdown-menu.tsx": {
       "hash": "97d04efb9cfe9239",
@@ -29,8 +29,8 @@
       "customized": "h-12, bỏ shadow"
     },
     "select.tsx": {
-      "hash": "be16ea1669743a20",
-      "customized": "shadow-md -> shadow-float, bỏ shadow-xs"
+      "hash": "9b96e3e6b7dfed42",
+      "customized": "shadow-md -> shadow-float, bỏ shadow-xs; ô chọn cao 48/40 để khớp Input"
     },
     "separator.tsx": {
       "hash": "9a80ff8c110e0c55",

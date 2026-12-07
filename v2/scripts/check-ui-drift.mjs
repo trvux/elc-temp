@@ -8,6 +8,9 @@ const now = Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith(".tsx")
 if (process.argv.includes("--update")) {
   const old = existsSync(lockPath) ? JSON.parse(readFileSync(lockPath, "utf8")) : { files: {} }
   const files = Object.fromEntries(Object.entries(now).map(([f, h]) => [f, { hash: h, customized: old.files?.[f]?.customized ?? "" }]))
+  // Chốt chặn không được lách bằng --update: file đã có trong khóa, đổi nội dung mà chưa có lý do (customized) thì từ chối.
+  const undeclared = Object.keys(now).filter((f) => old.files?.[f] && old.files[f].hash !== now[f] && !old.files[f].customized)
+  if (undeclared.length) { console.log("TỪ CHỐI --update: file shadcn đổi nội dung mà chưa ghi lý do vào `customized` trong ui.lock.json:\n  - " + undeclared.join("\n  - ")); process.exit(1) }
   writeFileSync(lockPath, JSON.stringify({ files }, null, 2) + "\n"); console.log("đã ghi", lockPath); process.exit(0)
 }
 const lock = JSON.parse(readFileSync(lockPath, "utf8")).files; let bad = 0
