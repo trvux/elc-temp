@@ -10,6 +10,7 @@ on:
       - "docs/**"
       # v2/ là app mới chưa chạy thật (ADR 0007): đổi v2 không được deploy app cũ.
       - "v2/**"
+      - ".github/workflows/v2-ci.yml"
   # Lối thoát khi bị chốt chặn: chạy tay thì không kiểm PR. Xem CONTRIBUTING.md.
   workflow_dispatch:
     inputs:
@@ -101,9 +102,9 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ github.workspace }}/.next/cache
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/bun.lock') }}-${{ hashFiles('**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx') }}
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('bun.lock') }}-${{ hashFiles('**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx', '!v2/**') }}
           restore-keys: |
-            ${{ runner.os }}-nextjs-${{ hashFiles('**/bun.lock') }}-
+            ${{ runner.os }}-nextjs-${{ hashFiles('bun.lock') }}-
 
       - name: Build project
         run: bun run build
