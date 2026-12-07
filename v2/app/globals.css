@@ -224,6 +224,31 @@ progress.elc-progress:indeterminate::-webkit-progress-bar { background: transpar
 @keyframes elc-indeterminate { from { background-position: 200% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { progress.elc-progress:indeterminate { animation: none; } }
 
+/* ===== Môi trường người dùng (ADR-0008 mục 6; kiểm bởi scripts/audit-env.mjs) ===== */
+/* Tương phản cao (Windows): box-shadow bị bỏ nên vòng focus kiểu ring biến mất. Ép viền outline thật bằng màu hệ thống. */
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
+}
+/* Giảm độ trong suốt: kính (.glass) thành nền đặc. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--paper) !important; }
+}
+/* In: bỏ điều hướng, thanh cố định, nền; chữ đen trên giấy trắng; hiện địa chỉ của liên kết ngoài. */
+@media print {
+  header, [data-print="hide"], .sr-only-skip { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  main, section { background: none !important; box-shadow: none !important; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }
+}
+/* Bảng rộng cuộn ngang: bóng mép báo còn nội dung (kỹ thuật "scroll shadows", không cần JS). */
+[data-slot="table-container"] {
+  background:
+    linear-gradient(to right, var(--paper) 30%, transparent) 0 0 / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--paper) 30%, transparent) 100% 0 / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--ink) 18%, transparent), transparent) 0 0 / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--ink) 18%, transparent), transparent) 100% 0 / 0.75rem 100% no-repeat scroll;
+}
+
 /* FALLBACK:BEGIN (sinh bằng scripts/gen-fallback.mjs, đừng sửa tay) */
 @supports not (color: color-mix(in srgb, red 50%, blue)) {
   :root { --card: #f2f2f2; --secondary: #eaeaea; --secondary-foreground: #5b5b59; --muted: #eaeaea; --accent: #eaeaea; --border: rgba(20, 20, 18, 0.14); --input: rgba(20, 20, 18, 0.14); --chart-2: #5b5b59; --chart-3: #959594; --chart-4: #7e7e7d; --chart-5: #b8b8b8; --destructive: #bb0916; --status-ok: #29914b; --status-warn: #d48e00; --status-bad: #bb0916; --focus-wash: rgba(135, 58, 194, 0.14); --link-line: #959594; --muted-ink: #62645e; --muted-foreground: #62645e; --status-info: #2769b7; --status-ok-wash: #e1f0e6; --status-warn-wash: #f8edd4; --status-bad-wash: #f7e1e3; --status-info-wash: #e5edf6; }

@@ -1,0 +1,47 @@
+// CI: hộp thoại và lớp nổi. Dùng: node scripts/audit-dialog.mjs http://localhost:3299 /mau/lop-noi
+// Kiểm: mở bằng nút `[aria-haspopup=dialog]`; focus vào trong; Tab không thoát ra ngoài; menu mở từ trong hộp thoại nằm TRÊN hộp thoại
+// (thứ tự chồng lớp thật, đo bằng elementFromPoint); Esc đóng từng lớp và trả focus về nút đã mở.
+import puppeteer from "puppeteer-core"
+import { CHROME, launchArgs, profile, retry, warm } from "./browser.mjs"
+const [base, ...paths] = process.argv.slice(2)
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, userDataDir: profile("dlg-profile"), args: launchArgs })
+await warm(browser, base + (paths[0] || "/"))
+let bad = 0; const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const report = (p, name, issues) => { bad += issues.length; console.log(`${p} ${name}: ${issues.length ? "LỖI\n  - " + issues.join("\n  - ") : "sạch"}`) }
+
+for (const p of paths.length ? paths : ["/"]) { await retry(p, async () => {
+  const page = await browser.newPage(); await page.setViewport({ width: 1280, height: 800 }); await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }])
+  await page.goto(base + p, { waitUntil: "networkidle0" }); await sleep(500)
+  const triggers = await page.$$('[aria-haspopup="dialog"]'); const issues = []
+  if (!triggers.length) { report(p, "hộp thoại", ["không có nút nào mở hộp thoại ([aria-haspopup=dialog]) để kiểm: trang mẫu phải có"]); await page.close(); return }
+  const label = (h) => h.evaluate((e) => (e.textContent || "").trim().slice(0, 24))
+  for (const t of triggers) {
+    const name = await label(t)
+    await t.evaluate((e) => { window.__trigger = e }); await t.click(); await sleep(500)
+    const open = await page.evaluate(() => { const d = document.querySelector('[role="dialog"]'); return !!d && d.getBoundingClientRect().width > 0 })
+    if (!open) { issues.push(`"${name}": bấm xong mà không thấy hộp thoại`); continue }
+    // focus ở trong, và Tab không thoát ra ngoài (14 lần)
+    const inside = () => page.evaluate(() => { const d = document.querySelector('[role="dialog"]'); return !!d && d.contains(document.activeElement) })
+    if (!(await inside())) issues.push(`"${name}": mở hộp thoại nhưng focus chưa vào trong`)
+    for (let i = 0; i < 14; i++) { await page.keyboard.press("Tab"); await sleep(80) /* thư viện chuyển qua phần tử gác focus rồi đưa về: đợi nó ổn định */; if (!(await inside())) { issues.push(`"${name}": Tab đi ra ngoài hộp thoại (không bẫy focus) ở lần ${i + 1}`); break } }
+    // lớp nổi mở từ trong hộp thoại phải nằm trên hộp thoại
+    const sub = await page.$('[role="dialog"] [aria-haspopup="menu"], [role="dialog"] [role="combobox"], [role="dialog"] [aria-haspopup="listbox"]')
+    if (sub) {
+      await sub.click(); await sleep(400)
+      const z = await page.evaluate(() => { const m = document.querySelector('[role="menu"],[role="listbox"]'); if (!m) return { none: true }; const r = m.getBoundingClientRect(), top = document.elementFromPoint(r.x + r.width / 2, r.y + Math.min(r.height / 2, 20)); const d = document.querySelector('[role="dialog"]'); return { onTop: !!top && (m.contains(top) || top === m), overDialog: !!d && !d.contains(m) || true, zm: getComputedStyle(m.closest("[style*=z-index], [data-slot]") || m).zIndex } })
+      if (z.none) issues.push(`"${name}": bấm nút menu trong hộp thoại mà menu không mở`)
+      else if (!z.onTop) issues.push(`"${name}": menu mở từ trong hộp thoại bị hộp thoại che (sai tầng z-index: menu phải dùng z-popover)`)
+      await page.keyboard.press("Escape"); await sleep(300)
+      const stillDialog = await page.evaluate(() => (() => { const d = document.querySelector('[role="dialog"]'); return !!d && d.getBoundingClientRect().width > 0 })())
+      if (!stillDialog) issues.push(`"${name}": Esc lần 1 phải đóng menu trước, chưa đóng hộp thoại`)
+    }
+    // Esc đóng hộp thoại và trả focus về nút đã mở
+    for (let i = 0; i < 2; i++) { const still = await page.evaluate(() => (() => { const d = document.querySelector('[role="dialog"]'); return !!d && d.getBoundingClientRect().width > 0 })()); if (!still) break; await page.keyboard.press("Escape"); await sleep(400) }
+    const closed = await page.evaluate(() => !(() => { const d = document.querySelector('[role="dialog"]'); return !!d && d.getBoundingClientRect().width > 0 })())
+    if (!closed) { issues.push(`"${name}": Esc không đóng được hộp thoại`); continue }
+    const back = await page.evaluate(() => document.activeElement === window.__trigger)
+    if (!back) issues.push(`"${name}": đóng hộp thoại xong focus không trả về nút đã mở`)
+  }
+  report(p, `hộp thoại và lớp nổi (${triggers.length} hộp thoại)`, issues); await page.close()
+}) }
+await browser.close(); process.exit(bad ? 1 : 0)

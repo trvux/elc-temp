@@ -12,6 +12,7 @@ const rules = [
   ["<Input> có text-sm/text-xs không kèm tiền tố md: (iOS zoom khi cỡ chữ < 16px)", /<Input\b[^>]*className="[^"]*(?<![:\w-])text-(?:sm|xs)\b/g],
   ["z-index ngoài thang (dùng z-raised/header/overlay/dialog/popover/tooltip/toast)", /(?:^|[\s"'`:!\[])-?z-(?:\d+|\[|\()/gm],
   ["bóng ngoài shadow-float (khối phẳng; chỉ lớp nổi có bóng)", /(?:^|[\s"'`:])shadow-(?!float\b)[a-z0-9]+/gm],
+  ["định dạng số/ngày ngoài lib/format.ts (dùng formatVnd, formatNumber, formatDate, formatTime: vi-VN, Asia/Ho_Chi_Minh)", /\bIntl\.(?:NumberFormat|DateTimeFormat|RelativeTimeFormat|PluralRules)|\.toLocale(?:Date|Time)?String\(/g],
   ["style inline cứng (width/height/margin/padding bằng px)", /style=\{\{[^}]*(?:width|height|margin|padding)\s*:\s*["']?\d+px/g],
 ]
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : /\.(tsx?|css)$/.test(p) ? [p] : [] })

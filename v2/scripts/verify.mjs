@@ -3,7 +3,7 @@
 import { spawn, spawnSync } from "node:child_process"
 import { createServer } from "node:net"
 
-const PORT = Number(process.env.VERIFY_PORT || 3299), BASE = `http://localhost:${PORT}`, PAGES = ["/", "/mau", "/mau/du-lieu", "/mau/trang-thai"], REAL_PAGES = ["/"]
+const PORT = Number(process.env.VERIFY_PORT || 3299), BASE = `http://localhost:${PORT}`, PAGES = ["/", "/mau", "/mau/du-lieu", "/mau/trang-thai", "/mau/lop-noi"], REAL_PAGES = ["/"]
 const STEP_TIMEOUT = 5 * 60 * 1000
 
 // Cổng phải trống: một máy chủ cũ còn sống (build cũ) sẽ trả lời thay, và các bộ đo chạy trên đúng thứ không phải bản vừa build.
@@ -32,6 +32,8 @@ const steps = [
   ["audit (ngữ nghĩa, kích thước, overflow)", "scripts/audit.mjs", [BASE, ...PAGES]],
   ["audit-ux (CLS, bàn phím, giảm chuyển động, phóng chữ)", "scripts/audit-ux.mjs", [BASE, ...PAGES]],
   ...PAGES.map((p) => [`tương phản ${p}`, "scripts/contrast-stage.mjs", [BASE + p]]),
+  ["môi trường người dùng (tương phản cao, in, ngang, bàn phím ảo, khoảng cách chữ, INP)", "scripts/audit-env.mjs", [BASE, ...PAGES]],
+  ["hộp thoại và lớp nổi (bẫy focus, tầng z, Esc)", "scripts/audit-dialog.mjs", [BASE, "/mau/lop-noi", "--require-menu"]],
   ["thông báo mất mạng (gắn ở layout)", "scripts/audit-offline.mjs", [BASE, "/"]],
   ["dấu chồng tiếng Việt", "scripts/check-diacritics.mjs", [BASE + "/mau"]],
   // Ba hàng rào chỉ ép buộc ở TRANG THẬT. /mau là thư viện cố ý có chấm đỏ/xanh/vàng nên chỉ báo cáo.
