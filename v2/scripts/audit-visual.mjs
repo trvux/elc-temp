@@ -32,7 +32,7 @@ for (const p of paths.length ? paths : ["/"]) { await retry(p, async () => { for
     if (!shown) issues.push("trang có hero: cuộn qua hero mà header không trượt xuống (thiếu data-shown hoặc còn nằm ngoài khung nhìn)")
   }
   // (1) header: thanh tràn ngang, không bo, có đường chân
-  const h = await page.evaluate(() => { const e = document.querySelector("[data-site-header]"); if (!e) return null; const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { x: r.x, y: r.y, w: r.width, h: r.height, vw: document.documentElement.clientWidth, tl: parseFloat(s.borderTopLeftRadius), br: parseFloat(s.borderBottomRightRadius) } })
+  const h = await page.evaluate(() => { const e = document.querySelector("[data-site-header]"); if (!e) return null; const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { x: r.x, y: r.y, w: r.width, h: r.height, vw: document.body.getBoundingClientRect().width, /* rộng của trang, không tính thanh cuộn cổ điển (Linux/Windows: 15px) */ tl: parseFloat(s.borderTopLeftRadius), br: parseFloat(s.borderBottomRightRadius) } })
   if (h) {
     if (h.x > 1 || h.w < h.vw - 1) issues.push(`header không tràn ngang (x=${h.x}, rộng ${h.w}/${h.vw}px): phải là thanh tràn ngang`)
     if (h.tl > 0 || h.br > 0) issues.push("header bo góc: thanh tràn ngang không bo")
