@@ -8,7 +8,9 @@ export type FormError = { id: string; message: string }
 
 export function ErrorSummary({ errors, title = "Có lỗi cần sửa trước khi gửi:", focusOnShow = true }: { errors: FormError[]; title?: string; focusOnShow?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => { if (focusOnShow && errors.length) ref.current?.focus() }, [errors, focusOnShow])
+  // phụ thuộc vào SỐ lỗi, không phải mảng: form cha tạo mảng mới mỗi lần render sẽ kéo focus về đây khi người dùng đang gõ
+  const count = errors.length
+  useEffect(() => { if (focusOnShow && count) ref.current?.focus() }, [count, focusOnShow])
   if (!errors.length) return null
   return (
     <div ref={ref} tabIndex={-1} role="alert" data-error-summary className="rounded-lg bg-(--status-bad-wash) p-4 outline-none focus-visible:outline-2 focus-visible:outline-offset-2">

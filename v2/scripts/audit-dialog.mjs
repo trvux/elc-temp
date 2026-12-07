@@ -14,6 +14,7 @@ for (const p of paths.length ? paths : ["/"]) { await retry(p, async () => {
   await page.goto(base + p, { waitUntil: "networkidle0" }); await sleep(500)
   const triggers = await page.$$('[aria-haspopup="dialog"]'); const issues = []
   if (!triggers.length) { report(p, "hộp thoại", ["không có nút nào mở hộp thoại ([aria-haspopup=dialog]) để kiểm: trang mẫu phải có"]); await page.close(); return }
+  let menuSeen = false
   const label = (h) => h.evaluate((e) => (e.textContent || "").trim().slice(0, 24))
   for (const t of triggers) {
     const name = await label(t)
@@ -28,8 +29,8 @@ for (const p of paths.length ? paths : ["/"]) { await retry(p, async () => {
     for (let i = 0; i < 14; i++) { await page.keyboard.press("Tab"); await sleep(80) /* thư viện chuyển qua phần tử gác focus rồi đưa về: đợi nó ổn định */; if (!(await inside())) { issues.push(`"${name}": Tab đi ra ngoài hộp thoại (không bẫy focus) ở lần ${i + 1}`); break } }
     // lớp nổi mở từ trong hộp thoại phải nằm trên hộp thoại
     const sub = await page.$('[role="dialog"] [aria-haspopup="menu"], [role="dialog"] [role="combobox"], [role="dialog"] [aria-haspopup="listbox"], [role="alertdialog"] [aria-haspopup="menu"]')
-    if (!sub && requireMenu) issues.push(`"${name}": hộp thoại không có menu/select để kiểm tầng z-index (trang này bắt buộc có: --require-menu)`)
     if (sub) {
+      menuSeen = true
       await sub.click(); await sleep(400)
       const z = await page.evaluate(() => {
         const m = document.querySelector('[role="menu"],[role="listbox"]'), d = document.querySelector('[role="dialog"],[role="alertdialog"]'); if (!m || !d) return { none: true }
@@ -53,6 +54,7 @@ for (const p of paths.length ? paths : ["/"]) { await retry(p, async () => {
     const back = await page.evaluate(() => document.activeElement === window.__trigger)
     if (!back) issues.push(`"${name}": đóng hộp thoại xong focus không trả về nút đã mở`)
   }
+  if (requireMenu && !menuSeen) issues.push("trang này bắt buộc có ít nhất một hộp thoại chứa menu/select để kiểm tầng z-index (--require-menu), mà không thấy cái nào")
   const tt = await page.$("[data-audit-toast]")
   if (tt) { await tt.evaluate((e) => e.click()); await sleep(700)
     const r = await page.evaluate(() => { const bar = document.querySelector("[data-sonner-toaster]"), t = document.querySelector("[data-sonner-toast]"); if (!bar || !t) return { none: true }; const b = t.getBoundingClientRect(); const top = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return { z: +getComputedStyle(bar).zIndex, onTop: !!top && bar.contains(top), vis: b.width > 0 } })

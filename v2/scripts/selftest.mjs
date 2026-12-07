@@ -124,6 +124,8 @@ const page = (html, name = "p.html") => { const d = tmp("elc-pg-"); writeFileSyn
 // ===== 10) audit-dialog: bẫy focus, tầng lớp nổi, Esc, trả focus =====
 { const base = pathToFileURL(fx).href
   green("audit-dialog (hộp thoại đúng)", run(v2, "audit-dialog.mjs", [base, "/good-dialog.html"]))
+  green("audit-dialog --require-menu (có hộp chứa menu)", run(v2, "audit-dialog.mjs", [base, "/good-dialog.html", "--require-menu"]))
+  red("audit-dialog --require-menu (không hộp nào chứa menu)", run(v2, "audit-dialog.mjs", [base, "/bad-alert.html", "--require-menu"]), ["bắt buộc có ít nhất một hộp thoại chứa menu"])
   red("audit-dialog (hộp xác nhận nguy hiểm mở sai focus)", run(v2, "audit-dialog.mjs", [base, "/bad-alert.html"]), ["focus rơi đúng vào nút nguy hiểm"])
   red("audit-dialog (hộp thoại hỏng)", run(v2, "audit-dialog.mjs", [base, "/bad-dialog.html"]), ["focus chưa vào trong", "không bẫy focus", "sai tầng z-index", "Esc không đóng được hộp thoại", "toast có z-index 999999999, phải là 60"]) }
 
