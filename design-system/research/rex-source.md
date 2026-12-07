@@ -49,8 +49,8 @@ Spread âm bằng nửa độ nhòe (`-6px` cho `12px`) giữ bóng **dưới** 
 .rex-nav.float { position: fixed; inset: 0 0 auto; z-index: 90;
   --hide: translateY(calc(-1 * var(--bar-height, 6rem) - 2px)); }
 .rex-nav.float::before { /* kính là một lớp giả, không phải nền của header */
-  background: color-mix(in srgb, var(--page) 76%, transparent);
-  backdrop-filter: blur(10px) saturate(1.4);
+  background: color-mix(in srgb, var(--page) 86%, transparent);   /* tối: 86%, blur 20 */
+  backdrop-filter: blur(20px) saturate(1.4);                      /* sáng (@media light): 76%, blur 10 */
   box-shadow: 0 .5px 0 color-mix(in srgb, var(--color-ink) 12%, transparent); /* đường chân 0,5px */
   position: absolute; inset: 0; z-index: -1; }
 .rex-nav.float::before, logo, links { transform: var(--hide); transition: transform .32s var(--ease); }
@@ -59,7 +59,7 @@ Spread âm bằng nửa độ nhòe (`-6px` cho `12px`) giữ bóng **dưới** 
 ```
 - Kính nằm ở `::before` nên trượt cùng logo/liên kết như một khối; khi ẩn, header **không bắt chuột**.
 - Đường chân là **`box-shadow 0 .5px`** (nửa pixel), không phải border; có ở cả sáng và tối (đính chính: lần đo trước chỉ thấy ở tối vì sáng quá mảnh).
-- Có biến thể 86% paper blur 20px (khi trên nền ảnh).
+- Kính theo chế độ: **tối 86% paper, blur 20px**; **sáng 76% paper, blur 10px** (trong `@media (prefers-color-scheme: light)`); saturate 1,4 cả hai.
 - `html:has(.menu.open) { overflow: hidden }`: khoá cuộn chỉ bằng CSS.
 
 ## 5. Menu điện thoại (mã thật)
@@ -89,7 +89,7 @@ Spread âm bằng nửa độ nhòe (`-6px` cho `12px`) giữ bóng **dưới** 
 | `--text-body` / `caption` | .9375rem | 1,5em / 1,4em | 0 / +0,04em (nhãn hoa) |
 | `--text-heading` | 1,125rem | 1,3em | -0,015em |
 | `--text-title` | 1,75rem | 1,15em | -0,02em |
-| `--text-small`/`normal` | `min(.36vw + 1rem, 1,54rem)` | 1,3em | -0,01em |
+| `--text-small`/`normal` | `min(calc(.3 * 1.2vw + 1rem), 1.54rem)` | 1,3em | -0,01em |
 | `--text-h1` | `max(small*1,4, min(1,5vw+.5rem, 2,75rem))` | 1,15em | -0,02em |
 | `--statement` | `clamp(1,6rem, 1,05rem + 1,7vw, 2,5rem)` | | |
 | `--display` | `clamp(2rem, .9rem + 1,9vw, 4,25rem)` | | |
@@ -123,7 +123,7 @@ Lưu ý ELC: dòng 1,15em không đủ cho dấu tiếng Việt (ADR-0010: ≥ 1
 | `--wash`, `--soft`, `--faint`, `--surface` | §1 | pha từ `--ink`/`--paper` có sẵn |
 | `--edge-top`, `--edge-bottom` + tiện ích `.edge` | §2 | cho ô tìm, nút tìm, khối mã, bảng thông số, ô nhập |
 | `--shadow-lift`, `--shadow-search`, `--shadow-surface` | §3 | thay một `--shadow-float` bằng 3 bậc nhiều lớp (cần ADR sửa ADR-0008 mục bóng) |
-| Header kính ở `::before`, đường chân `0 .5px`, `pointer-events:none` khi ẩn | §4 | lát header |
+| Header kính ở `::before`, `pointer-events:none` khi ẩn; đường chân vẽ bằng `box-shadow` | §4 | lát header; độ dày 0,5px hay 1px (DESIGN mục 8 đang là 1px) là quyết định của ELC, đổi thì cần ADR |
 | `visibility` trễ, z nút > z menu | §5 | lát menu |
 | `--measure`, `svh`, `--u` theo container | §8 | trang bài, minh hoạ ống gió |
 | `chain-flow` (nét đứt chảy) | §9 | **ống gió/ống gas chảy** của ELC: hợp với ngành |
