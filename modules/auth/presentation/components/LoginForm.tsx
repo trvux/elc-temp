@@ -58,6 +58,7 @@ export function LoginForm() {
         <Label htmlFor="login-email">Email</Label>
         <Input
           id="login-email"
+          className="h-10"
           type="email"
           autoComplete="email"
           value={email}

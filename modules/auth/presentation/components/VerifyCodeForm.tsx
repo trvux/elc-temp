@@ -54,9 +54,9 @@ export function VerifyCodeForm() {
           aria-describedby="verify-description"
           containerClassName="w-full"
         >
-          <InputOTPGroup className="w-full">
+          <InputOTPGroup className="w-full gap-2">
             {[0, 1, 2, 3, 4, 5].map((i) => (
-              <InputOTPSlot key={i} index={i} className="h-12 flex-1 text-lg first:rounded-l-xl last:rounded-r-xl" />
+              <InputOTPSlot key={i} index={i} className="h-12 flex-1 rounded-full border text-lg first:rounded-full last:rounded-full" />
             ))}
           </InputOTPGroup>
         </InputOTP>
