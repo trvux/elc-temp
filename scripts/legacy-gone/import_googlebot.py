@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Load old URLs that Googlebot still asks for into `urls` as `gone` (routing step 1.5, task 4).
 
-Runs on the server (stdlib only), like scripts/routing-compare/compare.py:
+Runs on the server (stdlib only), like scripts/routing-compare/matrix.py:
   ssh vps-elc 'python3 -I - --dry-run --out-dir /root/legacy-gone' < scripts/legacy-gone/import_googlebot.py
   ssh vps-elc 'python3 -I - --apply <run>'    < scripts/legacy-gone/import_googlebot.py
   ssh vps-elc 'python3 -I - --verify <run>'   < scripts/legacy-gone/import_googlebot.py
@@ -69,7 +69,7 @@ def parse_log_line(text):
     return Hit(ip, day, method, uri, int(status), agent)
 
 
-# --- the router's key (shared/lib/routing/table.ts; same as compare.py) ---
+# --- the router's key (shared/lib/routing/table.ts) ---
 
 def decode_run(run):
     try:
