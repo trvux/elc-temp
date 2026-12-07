@@ -21,8 +21,9 @@ export function LoadingBlock({ label = "Đang tải", lines = 3, className }: { 
 export function SubmitButton({ pending, pendingLabel, children }: { pending: boolean; pendingLabel: string; children: ReactNode }) {
   return (
     <>
-      <Button type="submit" disabled={pending}>{pending ? <Loader aria-hidden className="size-4 animate-spin" /> : null}{pending ? pendingLabel : children}</Button>
+      {/* Vùng trạng thái đặt TRƯỚC nút: sr-only là absolute, vị trí tĩnh nằm sau nút sẽ rơi ra ngoài khung khi nút rộng (chữ phóng 200%) và gây cuộn ngang. */}
       <span role="status" className="sr-only">{pending ? pendingLabel : ""}</span>
+      <Button type="submit" disabled={pending}>{pending ? <Loader aria-hidden className="size-4 animate-spin" /> : null}{pending ? pendingLabel : children}</Button>
     </>
   )
 }

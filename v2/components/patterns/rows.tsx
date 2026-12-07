@@ -64,8 +64,8 @@ export function QuoteTable({ caption, rows }: { caption: ReactNode; rows: { name
       <TableCaption className="sr-only">{caption}</TableCaption>
       <TableHeader><TableRow className="sr-only"><TableHead scope="col">Hạng mục</TableHead><TableHead scope="col">Thành tiền</TableHead></TableRow></TableHeader>
       <TableBody>
-        {rows.map((r) => (
-          <TableRow key={r.name}>
+        {rows.map((r, i) => (
+          <TableRow key={`${i}-${r.name}`}>
             <TableHead scope="row" className="h-auto min-w-0 py-4 font-normal whitespace-normal"><span className="block text-foreground">{r.name}</span><Label as="span" className="block">{r.detail}</Label></TableHead>
             <TableCell className="text-right"><Label as="span">{r.amount ?? "Sau khảo sát"}</Label></TableCell>
           </TableRow>
