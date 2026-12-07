@@ -26,14 +26,15 @@ export function LoginForm() {
       <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
       <Button
         type="button"
-        variant="outline"
+        variant="secondary"
+        size="lg"
         className="w-full"
         disabled={!google.ready || google.isPending || !!google.configError}
         onClick={google.signIn}
       >
         {google.isPending ? "Đang đăng nhập..." : "Tiếp tục với Google"}
       </Button>
-      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+      <div className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
         <Separator className="flex-1" />
         hoặc
         <Separator className="flex-1" />
@@ -67,7 +68,7 @@ export function LoginForm() {
             {shownError}
           </p>
         )}
-        <Button type="submit" disabled={!email || requestLink.isPending}>
+        <Button type="submit" size="lg" disabled={!email || requestLink.isPending}>
           {requestLink.isPending ? "Đang gửi mã..." : "Nhận mã đăng nhập"}
         </Button>
       </form>

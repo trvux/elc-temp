@@ -1,31 +1,50 @@
-import { DitherPanel } from "@/shared/components/patterns/dither-panel";
+import Link from "next/link";
 
-/** Khung đăng nhập: form bên trái, pane dither bên phải (từ 56rem). Màn hẹp chỉ còn form. */
+/**
+ * Khung đăng nhập theo cơ chế Superlogical: hai pane cao gần bằng màn hình, bo 22px, khe 6px.
+ * Trái: nền gradient + hạt, tiêu đề hai tông neo giữa-trái. Phải: form. Dưới: chân trang một dòng mono.
+ */
 export function AuthShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <main id="main" className="grid min-h-dvh gap-1.5 p-1.5 min-[56rem]:grid-cols-2">
-      <section aria-labelledby="auth-title" className="flex flex-col rounded-xl bg-card p-6 min-[56rem]:p-10">
-        <p className="flex items-center gap-2 text-sm">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">E</span>
-          Điện máy ELC
-        </p>
-        <div className="flex flex-1 items-center justify-center py-10">
-          <div className="flex w-full max-w-sm flex-col gap-4">
-            <h1 id="auth-title" className="text-3xl font-normal tracking-tight">
+    <div className="flex min-h-dvh flex-col gap-1.5 p-1.5 min-[56rem]:p-8 min-[56rem]:pb-4">
+      <main id="main" className="grid flex-1 gap-1.5 min-[56rem]:grid-cols-[3fr_2fr]">
+        <div
+          aria-hidden="true"
+          className="mesh relative hidden flex-col justify-between overflow-hidden rounded-[22px] p-8 text-ink min-[56rem]:flex"
+        >
+          <span className="grain" />
+          <span className="relative flex size-10 items-center justify-center rounded-xl bg-paper/80 font-mono text-sm backdrop-blur">
+            ELC
+          </span>
+          <p className="relative max-w-md text-3xl leading-tight font-normal tracking-tight">
+            Một chỗ cho mọi việc của ELC.
+            <span className="block text-ink/60">Yêu cầu tư vấn, sản phẩm, dự án.</span>
+          </p>
+          <span />
+        </div>
+
+        <section
+          aria-labelledby="auth-title"
+          className="flex flex-col justify-center rounded-[22px] bg-card p-8 min-[56rem]:p-12"
+        >
+          <div className="flex w-full max-w-sm flex-col gap-5">
+            <h1 id="auth-title" className="text-3xl leading-tight font-normal tracking-tight">
               {title}
+              <span className="block text-muted-foreground">Hệ thống quản trị ELC.</span>
             </h1>
             {children}
           </div>
-        </div>
-        <p className="font-mono text-xs text-muted-foreground">Hệ thống quản trị</p>
-      </section>
-      <div className="relative hidden overflow-hidden rounded-xl bg-card min-[56rem]:block">
-        <p className="relative z-10 max-w-xs p-10 text-2xl font-normal tracking-tight">
-          Yêu cầu tư vấn, sản phẩm, dự án.
-          <span className="text-muted-foreground"> Một chỗ cho mọi việc của ELC.</span>
-        </p>
-        <DitherPanel className="absolute inset-0 size-full" />
-      </div>
-    </main>
+        </section>
+      </main>
+
+      <footer className="flex items-center gap-4 px-2 py-2 font-mono text-xs text-muted-foreground">
+        <span className="text-foreground">Điện máy ELC</span>
+        <span aria-hidden="true" className="h-px flex-1 bg-border" />
+        <Link href="/" className="transition-opacity hover:opacity-60">
+          Trang chủ
+        </Link>
+        <span>© {new Date().getFullYear()}</span>
+      </footer>
+    </div>
   );
 }

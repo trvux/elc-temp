@@ -123,3 +123,40 @@
 .dither-fade .recharts-area-area {
   mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
 }
+
+/* Nền quảng bá kiểu Superlogical: gradient mềm nhiều điểm màu + lớp hạt. Màu lấy từ token biểu đồ. */
+.mesh {
+  background-color: color-mix(in oklab, var(--chart-3) 35%, white);
+  background-image:
+    radial-gradient(70% 60% at 15% 10%, color-mix(in oklab, var(--chart-3) 45%, white) 0%, transparent 70%),
+    radial-gradient(60% 60% at 80% 15%, color-mix(in oklab, var(--chart-5) 35%, white) 0%, transparent 70%),
+    radial-gradient(70% 55% at 30% 100%, color-mix(in oklab, var(--chart-5) 50%, white) 0%, transparent 70%),
+    radial-gradient(75% 75% at 85% 85%, var(--chart-1) 0%, color-mix(in oklab, var(--chart-1) 40%, transparent) 45%, transparent 80%);
+  background-size: 115% 115%;
+  animation: mesh-drift 24s ease-in-out infinite alternate;
+}
+.dark .mesh {
+  background-color: color-mix(in oklab, var(--chart-3) 30%, black);
+  background-image:
+    radial-gradient(70% 60% at 15% 10%, color-mix(in oklab, var(--chart-3) 55%, black) 0%, transparent 70%),
+    radial-gradient(60% 60% at 80% 15%, color-mix(in oklab, var(--chart-5) 45%, black) 0%, transparent 70%),
+    radial-gradient(70% 55% at 30% 100%, color-mix(in oklab, var(--chart-5) 40%, black) 0%, transparent 70%),
+    radial-gradient(75% 75% at 85% 85%, color-mix(in oklab, var(--chart-1) 85%, black) 0%, transparent 80%);
+}
+@keyframes mesh-drift {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 60%; }
+}
+/* Hạt: nhiễu fractal từ SVG, 128px lặp lại, như lớp grain của Superlogical (opacity 0.5). */
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.45;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 128px 128px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mesh { animation: none; }
+}
