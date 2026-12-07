@@ -17,7 +17,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Switch } from "@/shared/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 
-import { describeDraft } from "../../domain/release";
+import { describeDraft, pendingActive } from "../../domain/release";
 import { Redirect, RedirectSource, SOURCE_LABEL } from "../../domain/types";
 import { createRedirectAction, deleteRedirectAction, getRedirectsAction, updateRedirectAction } from "../actions";
 import { DraftPanel, HistoryDialog, useRedirectDraft, useRefreshRedirects, VersionList } from "./RedirectRelease";
@@ -72,7 +72,7 @@ export function RedirectManagement() {
     mutationFn: async (r: Redirect) => {
       const res = await updateRedirectAction({
         id: r.id,
-        isActive: !(draftByPath.get(r.fromPath)?.isActive ?? r.isActive),
+        isActive: !pendingActive(draftByPath.get(r.fromPath), r.isActive),
       });
       if (res.error) throw new Error(res.error);
     },
@@ -135,7 +135,7 @@ export function RedirectManagement() {
         header: "Bật",
         cell: ({ row }) => (
           <Switch
-            checked={draftByPath.get(row.original.fromPath)?.isActive ?? row.original.isActive}
+            checked={pendingActive(draftByPath.get(row.original.fromPath), row.original.isActive)}
             onCheckedChange={() => toggleMutation.mutate(row.original)}
             aria-label={`Bật hoặc tắt chuyển hướng ${row.original.fromPath}`}
           />

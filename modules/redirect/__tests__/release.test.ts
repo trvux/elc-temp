@@ -6,7 +6,7 @@ vi.mock("@/shared/lib/go-api", () => ({
   authHeaders: async () => ({ Authorization: "Bearer t" }),
 }));
 
-import { actorLabel, describeChange } from "../domain/release";
+import { actorLabel, describeChange, pendingActive } from "../domain/release";
 
 const fetchMock = vi.fn();
 
@@ -191,5 +191,23 @@ describe("redirect draft actions", () => {
     expect((await getVersionAction(3)).data?.changes).toHaveLength(1);
     expect((await getHistoryAction("/a")).data).toHaveLength(1);
     expect(fetchMock.mock.calls[2][0]).toBe("http://go/admin/redirects/history?path=%2Fa");
+  });
+});
+
+describe("pendingActive", () => {
+  const draft = (action: "upsert" | "delete", isActive: boolean) => ({
+    fromPath: "/a",
+    action,
+    toPath: "/b",
+    isActive,
+    note: "",
+    restoredFrom: null,
+    draftedBy: "u",
+    draftedAt: "x",
+  });
+  it("shows the drafted on/off, but not for a pending delete", () => {
+    expect(pendingActive(undefined, true)).toBe(true);
+    expect(pendingActive(draft("upsert", false), true)).toBe(false);
+    expect(pendingActive(draft("delete", false), true)).toBe(true);
   });
 });

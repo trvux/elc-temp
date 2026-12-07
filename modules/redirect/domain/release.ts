@@ -79,3 +79,9 @@ const ACTOR_LABEL: Record<string, string> = {
 export function actorLabel(actor: string, name: string): string {
   return name || ACTOR_LABEL[actor] || actor;
 }
+
+// On/off as the admin should see it: a pending edit wins; a pending delete has no
+// on/off of its own, so the published value stays.
+export function pendingActive(draft: RedirectDraft | undefined, published: boolean): boolean {
+  return draft && draft.action === "upsert" ? draft.isActive : published;
+}
