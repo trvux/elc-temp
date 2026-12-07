@@ -18,8 +18,11 @@ import { SpecTable } from "@/components/patterns/spec-table"
 import { Label, TwoTone } from "@/components/patterns/typography"
 import { buttonVariants } from "@/components/ui/button"
 import { products, type Product } from "@/lib/fixtures/san-pham"
+import { cn } from "cn"
 import NextLink from "next/link"
 
+const NAV: [string, string][] = [["Sản phẩm", "/mau/san-pham"], ["Dịch vụ", "/mau"], ["Dự án", "/mau"], ["Tin tức", "/mau"]]
+const FOOTER = [{ title: "Sản phẩm", links: [["Máy lạnh", "/mau/san-pham"], ["Cấp khí tươi", "/mau/san-pham"]] }, { title: "Công ty", links: [["Giới thiệu", "/mau"], ["Dự án", "/mau"]] }] as { title: string; links: [string, string][] }[]
 const ZALO = "https://zalo.me/0789978898"  // số công khai của ELC (lấy từ cấu hình app cũ); khi nối dữ liệu thì đọc từ bảng liên hệ
 const QUOTE = "/form"                       // trang nhận hồ sơ; chưa có trong v2 (R1b)
 
@@ -35,7 +38,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
   return (
     <>
       <SkipLink />
-      <SiteHeader nav={[["Sản phẩm", "/mau/san-pham"], ["Mẫu", "/mau"]]} current="Sản phẩm" />
+      <SiteHeader nav={NAV} current="Sản phẩm" cta={{ label: "Gửi bản vẽ / nhờ báo giá", href: QUOTE }} />
       <SectionNav items={nav} />
       <PageMain>
         <Pane pad="compact" aria-labelledby="t-sp">
@@ -45,13 +48,13 @@ export function ProductDetail({ product: p }: { product: Product }) {
               <Gallery images={p.images} />
               <Stack>
                 <Label>{p.brand} · {p.category}</Label>
-                <h1 id="t-sp" className="text-l md:text-h line-clamp-3 break-words md:line-clamp-none" title={p.name}>{p.name}</h1>
+                <h1 id="t-sp" className="text-l md:text-h break-words">{p.name}</h1>
                 {p.model ? <p className="font-mono text-base break-words wrap-anywhere">{p.model}</p> : null}
                 <SpecTable caption="Thông số chính" groups={[{ rows: p.keySpecs }]} />
                 <div className="grid min-w-0 gap-3">
                   <PriceLine amount={p.price} />
-                  <NextLink href={QUOTE} prefetch={false} className={`${buttonVariants({ size: "lg" })} h-auto min-h-14 py-3 text-center whitespace-normal`}>Gửi bản vẽ / nhờ báo giá</NextLink>
-                  <a href={ZALO} className={`${buttonVariants({ size: "lg", variant: "secondary" })} h-auto min-h-14 py-3 text-center whitespace-normal`}>Nhắn Zalo (soạn sẵn tên và mã model)</a>
+                  <NextLink href={QUOTE} prefetch={false} className={cn(buttonVariants({ size: "lg" }), "h-auto min-h-14 py-3 text-center whitespace-normal")}>Gửi bản vẽ / nhờ báo giá</NextLink>
+                  <a href={ZALO} className={cn(buttonVariants({ size: "lg", variant: "secondary" }), "h-auto min-h-14 py-3 text-center whitespace-normal")}>Nhắn Zalo (soạn sẵn tên và mã model)</a>
                 </div>
               </Stack>
             </Split>
@@ -100,7 +103,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
           </Pane>
         ) : null}
       </PageMain>
-      <SiteFooter>Trang mẫu, không lập chỉ mục.</SiteFooter>
+      <SiteFooter columns={FOOTER} contact={[{ label: "Nhắn Zalo", href: ZALO }]}>Trang mẫu, không lập chỉ mục.</SiteFooter>
       <ActionBar quoteHref={QUOTE} zaloHref={ZALO} />
     </>
   )

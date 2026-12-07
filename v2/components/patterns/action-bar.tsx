@@ -7,7 +7,7 @@ export function ActionBar({ quoteHref, zaloHref, quoteLabel = "Gửi bản vẽ"
   return (
     <>
       <div className="h-20 md:hidden" aria-hidden />
-      <div className="safe-bottom fixed inset-x-0 bottom-0 z-header flex gap-2 bg-background px-4 pt-2 border-t border-border md:hidden">
+      <div data-action-bar className="safe-bottom fixed inset-x-0 bottom-0 z-header flex gap-2 bg-background px-4 pt-2 border-t border-border md:hidden">
         <a href={zaloHref} className={buttonVariants({ variant: "secondary" })}>Zalo</a>
         <NextLink href={quoteHref} prefetch={false} className={`${buttonVariants()} flex-1`}>{quoteLabel}</NextLink>
       </div>
