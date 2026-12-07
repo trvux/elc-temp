@@ -108,5 +108,10 @@ const page = (html, name = "p.html") => { const d = tmp("elc-pg-"); writeFileSyn
   writeFileSync(join(d, "app/globals.css"), css.replace(":root, .dark, .inverse {", ":root, .dark, .inverse {\n    --quen-them: color-mix(in srgb, red 50%, white);")); red("gen-fallback --check (token color-mix chưa có trong danh sách)", run(d, "gen-fallback.mjs", [p.url, "--check"]), ["quen-them"])
   rmSync(d, { recursive: true }); rmSync(p.dir, { recursive: true }) }
 
+// ===== 8b) audit-offline: thông báo mất mạng =====
+{ const base = pathToFileURL(fx).href
+  green("audit-offline (có thông báo)", run(v2, "audit-offline.mjs", [base, "/good-offline.html"]))
+  red("audit-offline (không có thông báo)", run(v2, "audit-offline.mjs", [base, "/bad-offline.html"]), ["không hiện thông báo khi mất mạng"]) }
+
 console.log(bad ? `\nselftest: ${bad} kiểm tra SAI (chốt chặn không còn bắt được lỗi, hoặc báo sai lý do)` : "\nselftest: mọi chốt chặn xanh trên ca đúng, đỏ trên ca sai và in đúng luật")
 process.exit(bad ? 1 : 0)

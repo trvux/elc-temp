@@ -32,6 +32,7 @@ const steps = [
   ["audit (ngữ nghĩa, kích thước, overflow)", "scripts/audit.mjs", [BASE, ...PAGES]],
   ["audit-ux (CLS, bàn phím, giảm chuyển động, phóng chữ)", "scripts/audit-ux.mjs", [BASE, ...PAGES]],
   ...PAGES.map((p) => [`tương phản ${p}`, "scripts/contrast-stage.mjs", [BASE + p]]),
+  ["thông báo mất mạng (gắn ở layout)", "scripts/audit-offline.mjs", [BASE, "/"]],
   ["dấu chồng tiếng Việt", "scripts/check-diacritics.mjs", [BASE + "/mau"]],
   // Ba hàng rào chỉ ép buộc ở TRANG THẬT. /mau là thư viện cố ý có chấm đỏ/xanh/vàng nên chỉ báo cáo.
   ["cân bằng màu (ba hàng rào), trang thật", "scripts/check-balance.mjs", [BASE, ...REAL_PAGES, "--enforce"]],

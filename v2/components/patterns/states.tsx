@@ -67,7 +67,7 @@ export function Banner({ tone: t = "info", title, children, action }: { tone?: k
       <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
       <div className="min-w-0 flex-1">
         {title ? <p className="font-medium">{title}</p> : null}
-        {children ? <p className={cn("text-sm", title && "mt-1 text-muted-foreground")}>{children}</p> : null}
+        {children ? <div className={cn("text-sm", title && "mt-1")}>{children}</div> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>

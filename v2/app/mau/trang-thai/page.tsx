@@ -28,7 +28,15 @@ export default function MauTrangThai() {
             <Banner tone="info" title="Giá cập nhật theo ngày.">Giá có thể thay đổi sau khi khảo sát công trình.</Banner>
             <Banner tone="ok" title="Đã gửi hồ sơ.">Chúng tôi sẽ gọi lại trong giờ làm việc.</Banner>
             <Banner tone="warn" title="Đang hiển thị dữ liệu đã lưu." action={<Button size="sm" variant="secondary">Tải lại</Button>}>Cập nhật lần cuối lúc 09:30, không tải được bản mới.</Banner>
-            <Banner tone="bad" title="Chưa gửi được hồ sơ.">Kiểm tra kết nối rồi thử lại, nội dung đã nhập vẫn còn.</Banner>
+            <Banner tone="bad" title="Chưa gửi được hồ sơ.">Kiểm tra kết nối rồi thử lại.</Banner>
+          </div>
+        </Pane>
+
+        <Pane aria-labelledby="t-bi" tone="inverse">
+          <TwoTone id="t-bi" lead="Thông báo" rest="trên nền đảo màu." size="h" />
+          <div className="mt-8 grid gap-4">
+            <Banner tone="info" title="Giá cập nhật theo ngày.">Giá có thể thay đổi sau khi khảo sát công trình.</Banner>
+            <Banner tone="bad" title="Chưa gửi được hồ sơ.">Kiểm tra kết nối rồi thử lại.</Banner>
           </div>
         </Pane>
 

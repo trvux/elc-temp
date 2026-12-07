@@ -7,7 +7,7 @@ import { Label, TwoTone } from "@/components/patterns/typography"
 
 const copy = {
   "404": { label: "Lỗi 404", lead: "Không tìm thấy trang.", rest: "Đường dẫn có thể đã đổi hoặc nhập thiếu." },
-  "500": { label: "Lỗi hệ thống", lead: "Có lỗi ở phía chúng tôi.", rest: "Bạn thử lại sau ít phút, dữ liệu đã nhập không bị mất." },
+  "500": { label: "Lỗi hệ thống", lead: "Có lỗi ở phía chúng tôi.", rest: "Bạn thử lại sau ít phút." },
   "403": { label: "Không có quyền", lead: "Bạn chưa có quyền xem trang này.", rest: "Đăng nhập bằng tài khoản phù hợp hoặc liên hệ quản trị." },
   session: { label: "Hết phiên", lead: "Phiên đăng nhập đã hết.", rest: "Đăng nhập lại để tiếp tục, thay đổi chưa lưu có thể cần nhập lại." },
   offline: { label: "Mất kết nối", lead: "Không có kết nối mạng.", rest: "Kiểm tra mạng rồi thử lại, trang sẽ tự cập nhật khi có mạng." },
