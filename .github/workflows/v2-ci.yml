@@ -44,8 +44,12 @@ jobs:
       # selftest kiểm CHỐT CHẶN (không kiểm app): chỉ cần khi script đo hoặc workflow đổi.
       - id: diff
         run: |
+          set -o pipefail
           base="${{ github.event.pull_request.base.sha }}"
-          if [ -z "$base" ] || git diff --name-only "$base" HEAD | grep -qE '^(v2/scripts/|\.github/workflows/v2-ci\.yml)'; then echo "scripts=true" >> "$GITHUB_OUTPUT"; else echo "scripts=false" >> "$GITHUB_OUTPUT"; fi
+          # Không có base hoặc git diff lỗi thì coi như script đổi (chạy selftest, an toàn hơn bỏ sót).
+          if [ -z "$base" ] || ! files=$(git diff --name-only "$base"...HEAD); then v=true
+          elif echo "$files" | grep -qE '^(v2/scripts/|\.github/workflows/v2-ci\.yml)'; then v=true; else v=false; fi
+          echo "scripts=$v" >> "$GITHUB_OUTPUT"
 
   selftest:
     needs: static
