@@ -6,5 +6,6 @@
   "ignoreDependencies": [
     "sharp",
     "@types/google.accounts"
-  ]
+  ],
+  "ignore": ["v2/**"]
 }

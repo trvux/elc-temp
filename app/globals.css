@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* v2/ là app riêng: không để bộ quét tự động của app này nhặt class của v2 (đã đo: thêm v2 làm CSS app cũ phình ~9KB). */
+@source not "../v2";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./typeset.css";

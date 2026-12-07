@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import path from "path";
 
@@ -11,5 +11,6 @@ export default defineConfig({
       "@": path.resolve(__dirname, "."),
     },
     include: ["**/__tests__/**/*.test.ts", "**/__tests__/**/*.test.tsx"],
+    exclude: [...configDefaults.exclude, "v2/**"],
   },
 });
