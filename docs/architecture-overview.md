@@ -108,7 +108,7 @@ Frontend `elc-tem` được thiết kế theo mô hình Modular Monolith kết h
   - Schemas: Zod schemas validation dữ liệu form.
 - **`shared/`**: Tài nguyên dùng chung cho toàn bộ dự án:
   - `shared/components`: Hệ thống UI Components dựa trên Radix UI, Base UI, Tailwind CSS v4 và shadcn.
-  - `shared/lib/go-api.ts`: Utilities hỗ trợ Server Actions gọi Backend Golang (`authHeaders`, `toSnakeCaseBody`, `getSlugRegistryEntry`).
+  - `shared/lib/go-api.ts`: Utilities hỗ trợ Server Actions gọi Backend Golang (`authHeaders`, `toSnakeCaseBody`, `getLiveEntityByPath`).
   - `shared/proxy.ts`: Middleware duy trì session cookie.
   - `shared/lib/auth`: Quản lý cookie xác thực (`ACCESS_TOKEN_COOKIE`, `REFRESH_TOKEN_COOKIE`).
   - `shared/lib/seo-schema.ts`: Tự động sinh JSON-LD Structured Data chuẩn Google SEO.
@@ -128,14 +128,14 @@ sequenceDiagram
     autonumber
     actor User as Người dùng / Browser
     participant NextPage as Next.js Server Component (elc-tem)
-    participant SlugReg as Slug Registry Engine
+    participant SlugReg as Tra bảng urls (getLiveEntityByPath)
     participant GoAPI as Golang REST API (elc-go)
     participant DB as PostgreSQL Database
 
     User->>NextPage: Yêu cầu truy cập URL /san-pham/may-lanh-daikin
-    NextPage->>SlugReg: getSlugRegistryEntry("may-lanh-daikin")
-    SlugReg->>GoAPI: GET /slug-registry/may-lanh-daikin
-    GoAPI->>DB: Query bảng slug_registry
+    NextPage->>SlugReg: getLiveEntityByPath("/san-pham/may-lanh-daikin")
+    SlugReg->>GoAPI: GET /urls/resolve?path=/san-pham/may-lanh-daikin
+    GoAPI->>DB: Query bảng urls (chỉ dòng live)
     DB-->>GoAPI: Tra về entity_type: "product", entity_id: "uuid-123"
     GoAPI-->>SlugReg: JSON { entity_type: "product", entity_id: "uuid-123" }
     SlugReg-->>NextPage: Trả về kết quả định danh
