@@ -30,7 +30,7 @@ for (let i = 0; ; i++) {
 const NF = "/khong-co-trang-nay"
 const ERR_PAGES = ["/mau/loi/403", "/mau/loi/session", "/mau/loi/503", "/mau/loi/429", "/mau/loi/expired", "/mau/loi/offline"]
 { const r = await fetch(BASE + NF); if (r.status !== 404) { stop(); throw new Error(`${NF} phải trả 404, nhận ${r.status}`) } }
-const steps = [
+const allSteps = [
   ["audit trang 404 (ngữ nghĩa, kích thước)", "scripts/audit.mjs", [BASE, NF]],
   ["tương phản trang 404", "scripts/contrast-stage.mjs", [BASE + NF]],
   ["audit các trang lỗi (403, hết phiên, 503, 429, hết hạn, mất mạng)", "scripts/audit.mjs", [BASE, ...ERR_PAGES]],
@@ -50,6 +50,9 @@ const steps = [
   ["cân bằng màu, thư viện /mau (chỉ báo cáo)", "scripts/check-balance.mjs", [BASE, "/mau"]],
   ["bảng màu dự phòng khớp token", "scripts/gen-fallback.mjs", [BASE + "/", "--check"]],
 ]
+// Chia phần chạy song song trên CI: VERIFY_SHARD=1/3 chạy bước thứ 0, 3, 6...; không đặt thì chạy hết.
+const [si, sn] = (process.env.VERIFY_SHARD || "1/1").split("/").map(Number)
+const steps = allSteps.filter((_, k) => k % sn === si - 1)
 const failed = []
 for (const [name, script, args] of steps) {
   console.log(`\n=== ${name}`)
