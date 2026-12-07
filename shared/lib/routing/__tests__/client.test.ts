@@ -355,3 +355,72 @@ describe("routing client: a rejected table while already failing", () => {
     expect(c.table()?.version).toBe("v1");
   });
 });
+
+describe("routing client: status for /admin/routing", () => {
+  it("knows nothing before a table", async () => {
+    const api = await startApi(stream());
+    expect(client(api.url).status()).toEqual({ loadedAt: null, from: null, rejection: null });
+  });
+
+  it("tells when the running version was loaded and from where", async () => {
+    const api = await startApi(stream(frame("v1")));
+    const before = Date.now();
+    const c = client(api.url);
+    await version(c, "v1");
+    const { loadedAt, from } = c.status();
+    expect(from).toBe("stream");
+    expect(Date.parse(loadedAt ?? "")).toBeGreaterThanOrEqual(before);
+  });
+
+  it("keeps the load time when the same version arrives again", async () => {
+    const api = await startApi(stream(frame("v1")));
+    const c = client(api.url);
+    await version(c, "v1");
+    const first = c.status().loadedAt;
+    await pause(5);
+    api.send(frame("v1"));
+    await pause(20);
+    expect(c.status().loadedAt).toBe(first);
+  });
+
+  it("says the table came from disk", async () => {
+    const file = path.join(folder(), "table.json");
+    writeFileSync(file, saved("disk"));
+    const api = await startApi(() => {});
+    expect(client(api.url, { snapshot: file }).status().from).toBe("disk");
+  });
+
+  it("remembers the last rejection, even after a good table", async () => {
+    const api = await startApi(stream(frame("v1")));
+    const c = client(api.url);
+    await version(c, "v1");
+    api.send(`event: table\ndata: {"version":"v2"}\n\n`);
+    await vi.waitFor(() => expect(c.status().rejection).not.toBeNull());
+    const { rejection } = c.status();
+    expect(rejection?.error).toContain("missing or wrong");
+    expect(Number.isNaN(Date.parse(rejection?.at ?? ""))).toBe(false);
+    api.send(frame("v3"));
+    await version(c, "v3");
+    expect(c.status().rejection?.error).toContain("missing or wrong");
+  });
+
+  it("counts a corrupt saved file as a rejection", async () => {
+    const file = path.join(folder(), "table.json");
+    writeFileSync(file, '{"version":"half');
+    const api = await startApi(stream());
+    expect(client(api.url, { snapshot: file }).status().rejection).not.toBeNull();
+  });
+});
+
+describe("routing client: status after a restart", () => {
+  it("says stream once Go sends the version already loaded from disk", async () => {
+    const file = path.join(folder(), "table.json");
+    writeFileSync(file, saved("v1"));
+    const api = await startApi(stream(`event: table\ndata: ${saved("v1")}\n\n`));
+    const c = client(api.url, { snapshot: file });
+    expect(c.status().from).toBe("disk");
+    const fromDisk = c.status().loadedAt;
+    await vi.waitFor(() => expect(c.status().from).toBe("stream"), { timeout: 2000, interval: 5 });
+    expect(Date.parse(c.status().loadedAt ?? "")).toBeGreaterThanOrEqual(Date.parse(fromDisk ?? ""));
+  });
+});

@@ -29,7 +29,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/shared/components/ui/sidebar";
-import { Medal, CaretUpDown, FileText, Kanban, Gauge, SignOut, MapPin, Package, Phone, ChatCircleText, ShieldCheck, GridFour, List, Stack, Briefcase, Newspaper, UsersThree, TagSimple, UserCircle, Sliders, Notepad, Star, Fan, ArrowsLeftRight, LinkSimple, MagnifyingGlass } from "@phosphor-icons/react";
+import { Medal, CaretUpDown, FileText, Kanban, Gauge, SignOut, MapPin, Package, Phone, ChatCircleText, ShieldCheck, GridFour, List, Stack, Briefcase, Newspaper, UsersThree, TagSimple, UserCircle, Sliders, Notepad, Star, Fan, ArrowsLeftRight, LinkSimple, MagnifyingGlass, Signpost } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -95,6 +95,8 @@ const navGroups: { label: string; items: NavItemDef[] }[] = [
 // hiding the link avoids a dead-end click for them. Lives in "Hệ thống"
 // alongside the other admin-facing config screens.
 const usersNavItem: NavItemDef = { href: "/admin/users", label: "Quản lý người dùng", icon: UsersThree };
+// Same audience as users: the page itself sends anyone else back (canSeeRouting).
+const routingNavItem: NavItemDef = { href: "/admin/routing", label: "Định tuyến", icon: Signpost };
 
 function NavItemRow({
   item,
@@ -222,7 +224,7 @@ export default function AdminSidebar({ user }: { user: UserInfo }) {
       ? navGroups
       : navGroups.map((group, index) =>
           index === navGroups.length - 1
-            ? { ...group, items: [...group.items, usersNavItem] }
+            ? { ...group, items: [...group.items, routingNavItem, usersNavItem] }
             : group,
         );
 

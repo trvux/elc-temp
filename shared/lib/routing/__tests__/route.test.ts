@@ -13,6 +13,7 @@ vi.mock("../static-routes", async (original) => ({
 }));
 
 import { badEncoding, routeRequest, routeWithNote } from "../route";
+import { routingStats } from "../stats";
 
 const parsed = parseTable(
   JSON.stringify({
@@ -34,9 +35,10 @@ beforeEach(() => {
   vi.stubEnv("NODE_APP_INSTANCE", "1");
   vi.stubEnv("ROUTING", "");
   vi.stubEnv("ROUTING_SNAPSHOT", "");
-  const holder = globalThis as { __elcRouting?: unknown; __elcStatics?: unknown };
+  const holder = globalThis as { __elcRouting?: unknown; __elcStatics?: unknown; __elcRoutingStats?: unknown };
   delete holder.__elcRouting;
   delete holder.__elcStatics;
+  delete holder.__elcRoutingStats;
   startRoutingClient.mockReset().mockReturnValue({ table: () => parsed.table, stop() {} });
   loadStaticRoutes.mockReset().mockReturnValue(buildStaticRoutes(["/co-san"], []));
   log = vi.spyOn(console, "log").mockImplementation(() => {});
@@ -284,5 +286,36 @@ describe("x-elc-route, log only", () => {
   it("gives no note with ROUTING=off", () => {
     vi.stubEnv("ROUTING", "off");
     expect(note("/moi")).toBeNull();
+  });
+});
+
+describe("routing stats from requests", () => {
+  for (const mode of ["", "enforce"]) {
+    it(`counts what the router decides, ROUTING=${mode || "on"}`, () => {
+      vi.stubEnv("ROUTING", mode);
+      loadStaticRoutes.mockReturnValue(buildStaticRoutes(["/co-san", "/trang"], []));
+      for (const url of ["/cu", "/mat", "/mat", "/x.php", "/co-san", "/trang", "/moi", "/la"]) routeRequest(request(url));
+      expect(routingStats().read()).toMatchObject({ redirects: 1, gone: 2, probes: 1, staticWins: 1 });
+      expect(routingStats().read().topGone).toEqual([{ path: "/mat", count: 2 }]);
+    });
+  }
+
+  it("counts nothing with ROUTING=off", () => {
+    vi.stubEnv("ROUTING", "off");
+    routeRequest(request("/mat"));
+    expect(routingStats().read().gone).toBe(0);
+  });
+});
+
+describe("routing stats never get in the way", () => {
+  it("lets the request through unchanged when counting throws", () => {
+    vi.stubEnv("ROUTING", "enforce");
+    const stats = routingStats();
+    vi.spyOn(stats, "record").mockImplementation(() => {
+      throw new Error("boom");
+    });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(routeRequest(request("/cu"))?.status).toBe(308);
+    expect(routeWithNote(request("/moi")).note).toBe("pass;live;v=v1");
   });
 });

@@ -3,7 +3,15 @@ import { get as httpsGet } from "node:https";
 import { readSnapshot, saveSnapshot } from "./snapshot";
 import { parseTable, type RoutingTable } from "./table";
 
-export type RoutingClient = { table(): RoutingTable | null; stop(): void };
+export type RoutingStatus = {
+  /** When the running version arrived; null before any table. */
+  loadedAt: string | null;
+  from: "disk" | "stream" | null;
+  /** The last table refused, kept after a good one arrives. */
+  rejection: { at: string; error: string } | null;
+};
+
+export type RoutingClient = { table(): RoutingTable | null; status(): RoutingStatus; stop(): void };
 
 /**
  * Holds the routing table elc-go streams (`GET /routing-stream`). Reconnects for ever and
@@ -34,15 +42,24 @@ export function startRoutingClient({
   let failing = false;
   let unsaved = false;
   let rejected: string | null = null;
+  const state: RoutingStatus = { loadedAt: null, from: null, rejection: null };
   let stopped = false;
   let disconnect = () => {};
 
   /** Takes `json` as the table if it is one; otherwise says why not. */
-  function accept(json: string): string | null {
+  function accept(json: string, from: "disk" | "stream"): string | null {
     const parsed = parseTable(json);
-    if ("error" in parsed) return parsed.error;
+    if ("error" in parsed) {
+      state.rejection = { at: new Date().toISOString(), error: parsed.error };
+      return parsed.error;
+    }
     const isNew = parsed.table.version !== current?.version;
     current = parsed.table;
+    // After a restart the disk copy comes first, then Go sends the same version: say the stream holds it now.
+    if (isNew || (from === "stream" && state.from === "disk")) {
+      state.loadedAt = new Date().toISOString();
+      state.from = from;
+    }
     if (isNew) {
       try {
         onTable?.(parsed.table, parsed.conflicts);
@@ -101,7 +118,7 @@ export function startRoutingClient({
       if (!lines.includes("event: table")) return;
       const data = lines.filter((line) => line.startsWith("data:")).map((line) => line.slice(5));
       const json = data.join("\n");
-      const error = accept(json);
+      const error = accept(json, "stream");
       if (error) {
         // Said even while already failing: after elc-go restarts is when a bad table shows up.
         if (error !== rejected) warn(`routing table rejected (${error}); keeping the last table`);
@@ -147,12 +164,13 @@ export function startRoutingClient({
 
   const onDisk = snapshot ? readSnapshot(snapshot) : null;
   if (onDisk !== null) {
-    const error = accept(onDisk);
+    const error = accept(onDisk, "disk");
     if (error) warn(`ignoring the saved routing table: ${error}`);
   }
   connect();
   return {
     table: () => current,
+    status: () => ({ ...state }),
     stop() {
       stopped = true;
       disconnect();
