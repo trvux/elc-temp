@@ -9,8 +9,8 @@ for (const mode of ["light", "dark"]) for (const [w, h] of [[1440, 900], [390, 8
   const page = await browser.newPage(); await page.setViewport({ width: w, height: h })
   await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: mode }, { name: "prefers-reduced-motion", value: "reduce" }])
   await page.goto(url, { waitUntil: "networkidle0" }); if (process.argv[3]) await page.addStyleTag({ content: process.argv[3] }); await page.evaluate((m) => document.documentElement.classList.toggle("dark", m === "dark"), mode); await new Promise((r) => setTimeout(r, 600))
-  // cửa sổ cao bằng cả trang TRƯỚC khi ghi vị trí (bố cục dùng svh sẽ giãn khi chụp toàn trang và làm lệch vị trí)
-  for (let k = 0; k < 3; k++) { const hh = await page.evaluate(() => document.documentElement.scrollHeight); await page.setViewport({ width: w, height: Math.min(hh, 12000) }); await new Promise((r) => setTimeout(r, 300)) }
+  // KHÔNG nới cửa sổ ra bằng cả trang: bố cục dùng svh sẽ giãn theo, vị trí lệch. Giữ cửa sổ thật, chụp từng màn rồi ghép.
+  const hh = await page.evaluate(() => document.documentElement.scrollHeight)
   // 1) lấy chữ trong .stage, màu và vị trí
   await page.evaluate((s) => { window.__SEL = s }, process.env.SEL || "main *")
   const items = await page.evaluate(() => {
@@ -24,12 +24,13 @@ for (const mode of ["light", "dark"]) for (const [w, h] of [[1440, 900], [390, 8
     }).filter((i) => i.w > 2 && i.h > 2)
   })
   // 2) ẩn chữ, chụp nền thật, lấy mẫu điểm ảnh
-  await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}main *{color:transparent!important}main svg text{fill:transparent!important}main ::placeholder{color:transparent!important}nextjs-portal{display:none!important}" })
+  await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}main *{color:transparent!important}main svg text{fill:transparent!important}main ::placeholder{color:transparent!important}nextjs-portal{display:none!important}body>header,body>div>header{visibility:hidden!important}" })
   await new Promise((r) => setTimeout(r, 250))
-  const shot = await page.screenshot({ encoding: "base64" })
-  const res = await page.evaluate(async (b64, items) => {
-    const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode()
-    const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0)
+  // chụp từng màn (cuộn), ghép theo toạ độ trang
+  const tiles = []; for (let y = 0; ; y += h) { await page.evaluate((t) => window.scrollTo(0, t), y); await new Promise((r) => setTimeout(r, 350)); const sy = await page.evaluate(() => scrollY); tiles.push({ y: sy, b64: await page.screenshot({ encoding: "base64" }) }); if (sy + h >= hh) break }
+  const res = await page.evaluate(async (tiles, total, items) => {
+    const c = document.createElement("canvas"); c.width = innerWidth; c.height = total; const x = c.getContext("2d", { willReadFrequently: true })
+    for (const t of tiles) { const img = new Image(); img.src = "data:image/png;base64," + t.b64; await img.decode(); x.drawImage(img, 0, t.y, innerWidth, img.height * innerWidth / img.width) }
     const lum = (r, g, b) => { const t = [r, g, b].map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }); return .2126 * t[0] + .7152 * t[1] + .0722 * t[2] }
     return items.map((i) => {
       const w = Math.max(1, Math.round(i.w * .7)), h = Math.max(1, Math.round(i.h * .5)), d = x.getImageData(Math.round(i.x + i.w * .15), Math.round(i.y + i.h * .25), w, h).data, px = [] // vùng giữa chữ: bỏ góc bo tròn của nút
@@ -40,8 +41,9 @@ for (const mode of ["light", "dark"]) for (const [w, h] of [[1440, 900], [390, 8
       const L1 = lum(...f), L2 = lum(...worst), ratio = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05)
       return { text: i.text, worst: worst.join(","), fg: i.fg.slice(0, 3).map(Math.round).join(","), at: Math.round(i.x) + "," + Math.round(i.y) + " " + Math.round(i.w) + "x" + Math.round(i.h), ratio: +ratio.toFixed(2), need: i.px >= 24 || (i.px >= 18.66 && i.bold) ? 3 : 4.5, px: Math.round(i.px) }
     })
-  }, shot, items)
+  }, tiles, hh, items)
   const fails = res.filter((r) => r.ratio < r.need); bad += fails.length
+  if (res.length === 0) { bad++; console.log(`${mode} @${w}: KHÔNG ĐO ĐƯỢC chữ nào trong main (trang không có <main>, hoặc mọi chữ bị lọc?). Không có gì để đo thì không được báo "đạt".`); await page.close(); return }
   console.log(`${mode} @${w}: ${res.length} chữ, thấp nhất ${Math.min(...res.map((r) => r.ratio))}, ${fails.length ? "LỖI " + JSON.stringify(fails) : "đạt"}`); await page.close()
 }) }
 await browser.close(); process.exit(bad ? 1 : 0)

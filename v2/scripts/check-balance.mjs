@@ -15,6 +15,7 @@ for (const path of paths.length ? paths : ["/"]) for (const [w, mode] of [[1440,
     const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode(); const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0)
     const cs = getComputedStyle(document.documentElement), rgb = (v) => { const m = document.createElement("i"); m.style.color = v; document.body.appendChild(m); const o = getComputedStyle(m).color.match(/[\d.]+/g).slice(0, 3).map(Number); m.remove(); return o }
     const lum = (r, g, bl) => (0.2126 * r + 0.7152 * g + 0.0722 * bl) / 255, paper = lum(...rgb(cs.getPropertyValue("--paper"))), ink = lum(...rgb(cs.getPropertyValue("--ink")))
+    if (!(Math.abs(ink - paper) > 0.2)) throw new Error("không đọc được --paper/--ink (token đổi tên?): paper=" + paper + " ink=" + ink)
     const d = x.getImageData(0, 0, c.width, c.height).data; let nen = 0, phu = 0, nhan = 0, mau = 0, n = 0
     for (let i = 0; i < d.length; i += 4) { n++; const R = d[i], G = d[i + 1], B = d[i + 2]; if (Math.max(R, G, B) - Math.min(R, G, B) > 28) { mau++; continue } const t = (lum(R, G, B) - paper) / (ink - paper); if (t < 0.045) nen++; else if (t < 0.55) phu++; else nhan++ }
     return { nen: nen / n, phu: phu / n, nhan: nhan / n, mau: mau / n } }, await p.screenshot({ encoding: "base64" }))

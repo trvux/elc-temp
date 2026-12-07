@@ -5,7 +5,7 @@ export const auditSource = String.raw`function audit(win){
   sem(!!d.documentElement.lang,'thiếu html[lang]');
   sem(d.querySelectorAll('h1').length===1,'số h1 = '+d.querySelectorAll('h1').length+' (cần đúng 1)');
   const hs=[...d.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(h=>+h.tagName[1]);let skip=0;hs.forEach((l,i)=>{if(i&&l>hs[i-1]+1)skip++});sem(skip===0,skip+' lần nhảy cấp tiêu đề (h'+hs.join(' h')+')');
-  sem(d.querySelectorAll('header').length>=1,'thiếu <header>');sem(d.querySelectorAll('main').length===1,'số <main> != 1');if(!/admin/.test(win.location.pathname))sem(d.querySelectorAll('footer').length>=1,'thiếu <footer>');
+  sem(d.querySelectorAll('header').length>=1,'thiếu <header>');sem(d.querySelectorAll('main').length===1,'số <main> != 1');if(!win.location.pathname.startsWith('/admin'))sem(d.querySelectorAll('footer').length>=1,'thiếu <footer>');
   const navs=[...d.querySelectorAll('nav')];sem(navs.length>=1&&navs.every(n=>n.getAttribute('aria-label')||n.getAttribute('aria-labelledby')),'<nav> thiếu tên (aria-label)');
   const secs=[...d.querySelectorAll('section')].filter(s=>!(s.getAttribute('aria-label')||s.getAttribute('aria-labelledby')));sem(secs.length===0,secs.length+' <section> không có tên');
   sem(!!d.querySelector('a[href="#main"]'),'thiếu skip link');

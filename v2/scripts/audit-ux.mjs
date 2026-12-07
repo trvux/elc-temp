@@ -25,12 +25,16 @@ for (const p of paths.length ? paths : ["/"]) { await retry(p, async () => {
 
   // 2) bàn phím: mọi điểm dừng có dấu focus nhìn thấy, không kẹt
   page = await browser.newPage(); await page.setViewport({ width: 1440, height: 900 }); await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]); await page.goto(base + p, { waitUntil: "networkidle0" }); await sleep(800)
-  const issues = []; const seen = new Set(); let stops = 0
+  const issues = []; let stops = 0, cut = true
   for (let i = 0; i < 60; i++) {
-    await page.keyboard.press("Tab"); const r = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body || e.tagName === "NEXTJS-PORTAL") return null; const s = getComputedStyle(e), b = e.getBoundingClientRect(); const ring = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0) || (s.boxShadow && s.boxShadow !== "none") || !!e.closest("label")?.matches(":has(:focus-visible)"); return { id: (e.tagName + " " + (e.getAttribute("aria-label") || e.textContent || e.name || "").trim().slice(0, 24)), ring, inView: b.bottom > 0 && b.top < innerHeight && b.width > 0, skip: e.matches("input[type=radio]") } })
-    if (!r) break; if (seen.has(r.id)) break; seen.add(r.id); stops++
+    await page.keyboard.press("Tab"); await sleep(250) /* vòng focus có transition 150ms: đo ngay sẽ thấy 0 */; const r = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body || e.tagName === "NEXTJS-PORTAL") return null; const s = getComputedStyle(e), b = e.getBoundingClientRect(); window.__seen ??= new WeakSet(); const dup = window.__seen.has(e); window.__seen.add(e)
+      /* vòng focus thật: outline có độ rộng VÀ màu không trong suốt, hoặc bóng dạng vòng (0 0 0 Npx), không phải bóng tĩnh có độ mờ (shadow-float) */
+      const clear = /^(transparent|rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\s*\))$/.test(s.outlineColor) || /\/ 0\)$/.test(s.outlineColor)
+      const ring = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0 && !clear) || /(^|, )[^,]*\b0px 0px 0px [1-9]/.test(s.boxShadow) || !!e.closest("label")?.matches(":has(:focus-visible)"); return { dup, id: (e.tagName + " " + (e.getAttribute("aria-label") || e.textContent || e.name || "").trim().slice(0, 24)), ring, inView: b.bottom > 0 && b.top < innerHeight && b.width > 0, skip: e.matches("input[type=radio]") } })
+    if (!r) { cut = false; break } if (r.dup) { cut = false; break } stops++
     if (!r.ring) issues.push(`không thấy dấu focus: ${r.id}`); if (!r.inView) issues.push(`phần tử nhận focus nằm ngoài khung nhìn: ${r.id}`)
   }
+  if (cut && stops >= 60) issues.push("vòng Tab bị cắt ở 60 điểm dừng: các điểm sau chưa được kiểm focus")
   if (stops === 0) issues.push("không có điểm dừng bàn phím nào"); report(p, `bàn phím (${stops} điểm dừng)`, [...new Set(issues)])
 
   // 3) chuyển động giảm: không còn hoạt ảnh đang chạy

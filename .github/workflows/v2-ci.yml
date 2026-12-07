@@ -11,9 +11,16 @@ on:
     branches: [main]
     paths: ["v2/**", ".github/workflows/v2-ci.yml"]
 
+concurrency:
+  group: v2-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   v2:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CHROME_PATH: /usr/bin/google-chrome
     permissions:
       contents: read
     defaults:
@@ -21,7 +28,12 @@ jobs:
         working-directory: v2
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
       - run: bun install --frozen-lockfile
 
       # Tĩnh, nhanh: dừng sớm nếu vỡ.
@@ -35,5 +47,3 @@ jobs:
       # Động: dựng bản thật rồi đo bằng trình duyệt (Chrome có sẵn trên runner).
       - run: bun run build
       - run: bun run verify
-        env:
-          CHROME_PATH: /usr/bin/google-chrome
