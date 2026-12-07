@@ -70,7 +70,11 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: "Yêu cầu",
     items: [
-      { href: "/admin/inquiries", label: "Yêu cầu tư vấn", icon: MessageCircle },
+      {
+        href: "/admin/inquiries",
+        label: "Yêu cầu tư vấn",
+        icon: MessageCircle,
+      },
       { href: "/admin/contacts", label: "Liên hệ", icon: Phone },
       { href: "/admin/reviews", label: "Đánh giá sản phẩm", icon: Star },
     ],
@@ -80,12 +84,24 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin/products", label: "Sản phẩm", icon: Package },
       { href: "/admin/categories", label: "Danh mục", icon: LayoutList },
-      { href: "/admin/group-categories", label: "Nhóm danh mục", icon: Grid2x2 },
+      {
+        href: "/admin/group-categories",
+        label: "Nhóm danh mục",
+        icon: Grid2x2,
+      },
       { href: "/admin/brands", label: "Thương hiệu", icon: Tag },
       { href: "/admin/product-lines", label: "Dòng sản phẩm", icon: Tags },
-      { href: "/admin/attribute-definitions", label: "Thuộc tính sản phẩm", icon: SlidersHorizontal },
+      {
+        href: "/admin/attribute-definitions",
+        label: "Thuộc tính sản phẩm",
+        icon: SlidersHorizontal,
+      },
       { href: "/admin/hp-pages", label: "Trang công suất", icon: Fan },
-      { href: "/admin/catalog-page", label: "Trang Tất cả sản phẩm", icon: Boxes },
+      {
+        href: "/admin/catalog-page",
+        label: "Trang Tất cả sản phẩm",
+        icon: Boxes,
+      },
     ],
   },
   {
@@ -110,9 +126,21 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
 ];
 
 const OVERVIEW: NavItem = { href: "/admin", label: "Tổng quan", icon: Gauge };
-const USERS: NavItem = { href: "/admin/users", label: "Quản lý người dùng", icon: Users };
-const ROUTING: NavItem = { href: "/admin/routing", label: "Định tuyến", icon: Signpost };
-const ACCOUNT: NavItem = { href: "/admin/account", label: "Tài khoản", icon: MapPin };
+const USERS: NavItem = {
+  href: "/admin/users",
+  label: "Quản lý người dùng",
+  icon: Users,
+};
+const ROUTING: NavItem = {
+  href: "/admin/routing",
+  label: "Định tuyến",
+  icon: Signpost,
+};
+const ACCOUNT: NavItem = {
+  href: "/admin/account",
+  label: "Tài khoản",
+  icon: MapPin,
+};
 
 function allItems(): NavItem[] {
   return [OVERVIEW, ...GROUPS.flatMap((g) => g.items), USERS, ROUTING, ACCOUNT];
@@ -125,7 +153,12 @@ function titleOf(pathname: string): string {
   return hit?.label ?? "Admin";
 }
 
-export type AdminShellUser = { name: string; email: string; avatar?: string | null; role: string };
+export type AdminShellUser = {
+  name: string;
+  email: string;
+  avatar?: string | null;
+  role: string;
+};
 
 export function AdminShell({
   user,
@@ -142,10 +175,19 @@ export function AdminShell({
   const groups = [
     ...GROUPS,
     ...(canUsers || canRouting
-      ? [{ label: "Quản trị", items: [...(canUsers ? [USERS] : []), ...(canRouting ? [ROUTING] : [])] }]
+      ? [
+          {
+            label: "Quản trị",
+            items: [
+              ...(canUsers ? [USERS] : []),
+              ...(canRouting ? [ROUTING] : []),
+            ],
+          },
+        ]
       : []),
   ];
-  const isActive = (href: string) => (href === "/admin" ? pathname === href : pathname.startsWith(href));
+  const isActive = (href: string) =>
+    href === "/admin" ? pathname === href : pathname.startsWith(href);
 
   return (
     <SidebarProvider>
@@ -159,7 +201,9 @@ export function AdminShell({
                 </span>
                 <span className="flex min-w-0 flex-col leading-tight">
                   <span className="truncate font-medium">ELC Admin</span>
-                  <span className="truncate text-xs text-muted-foreground">Hệ thống quản trị</span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    Hệ thống quản trị
+                  </span>
                 </span>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -168,42 +212,42 @@ export function AdminShell({
 
         <SidebarContent>
           <nav aria-label="Menu quản trị" className="flex flex-col gap-2">
-          <SidebarGroup>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  tooltip={OVERVIEW.label}
-                  isActive={isActive(OVERVIEW.href)}
-                  render={<Link href={OVERVIEW.href} />}
-                >
-                  <OVERVIEW.icon />
-                  <span>{OVERVIEW.label}</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroup>
-          {groups.map((group) => (
-            <SidebarGroup key={group.label}>
-              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+            <SidebarGroup>
               <SidebarMenu>
-                {group.items.map((item) => (
-                  <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton
-                      tooltip={item.label}
-                      isActive={isActive(item.href)}
-                      render={<Link href={item.href} prefetch={false} />}
-                    >
-                      <item.icon />
-                      <span>{item.label}</span>
-                    </SidebarMenuButton>
-                    {item.href === "/admin/inquiries" && newInquiries > 0 && (
-                      <SidebarMenuBadge>{newInquiries}</SidebarMenuBadge>
-                    )}
-                  </SidebarMenuItem>
-                ))}
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    tooltip={OVERVIEW.label}
+                    isActive={isActive(OVERVIEW.href)}
+                    render={<Link href={OVERVIEW.href} />}
+                  >
+                    <OVERVIEW.icon />
+                    <span>{OVERVIEW.label}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroup>
-          ))}
+            {groups.map((group) => (
+              <SidebarGroup key={group.label}>
+                <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+                <SidebarMenu>
+                  {group.items.map((item) => (
+                    <SidebarMenuItem key={item.href}>
+                      <SidebarMenuButton
+                        tooltip={item.label}
+                        isActive={isActive(item.href)}
+                        render={<Link href={item.href} prefetch={false} />}
+                      >
+                        <item.icon />
+                        <span>{item.label}</span>
+                      </SidebarMenuButton>
+                      {item.href === "/admin/inquiries" && newInquiries > 0 && (
+                        <SidebarMenuBadge>{newInquiries}</SidebarMenuBadge>
+                      )}
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroup>
+            ))}
           </nav>
         </SidebarContent>
 
@@ -217,12 +261,20 @@ export function AdminShell({
                   </span>
                   <span className="flex min-w-0 flex-col leading-tight">
                     <span className="truncate font-medium">{user.name}</span>
-                    <span className="truncate text-xs text-muted-foreground">{user.email}</span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      {user.email}
+                    </span>
                   </span>
                   <ChevronsUpDown className="ml-auto" />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent side="top" align="start" className="min-w-56">
-                  <DropdownMenuItem render={<Link href="/admin/account" />}>Tài khoản</DropdownMenuItem>
+                <DropdownMenuContent
+                  side="top"
+                  align="start"
+                  className="min-w-56"
+                >
+                  <DropdownMenuItem render={<Link href="/admin/account" />}>
+                    Tài khoản
+                  </DropdownMenuItem>
                   <div className="flex items-center justify-between gap-2 px-2 py-1.5 text-sm">
                     Giao diện
                     <ThemeToggle />
@@ -248,7 +300,10 @@ export function AdminShell({
         </a>
         <header className="flex h-14 shrink-0 items-center gap-2 px-4">
           <SidebarTrigger className="-ml-1" />
-          <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
+          <Separator
+            orientation="vertical"
+            className="mr-2 data-[orientation=vertical]:h-4"
+          />
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
@@ -257,7 +312,10 @@ export function AdminShell({
             </BreadcrumbList>
           </Breadcrumb>
         </header>
-        <main id="main" className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5 pt-0">
+        <main
+          id="main"
+          className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5 pt-0"
+        >
           {children}
         </main>
       </div>

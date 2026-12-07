@@ -3,7 +3,11 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { ChartFigure } from "@/shared/components/patterns/chart-figure";
-import { DitherPattern, useDitherId } from "@/shared/components/patterns/dither";
+import type { DitherVariant } from "@/shared/components/patterns/dither-variants";
+import {
+  DitherPattern,
+  useDitherId,
+} from "@/shared/components/patterns/dither";
 import {
   ChartContainer,
   ChartTooltip,
@@ -19,15 +23,19 @@ export function HorizontalBars({
   unit,
   items,
   tone = 1,
+  dither,
 }: {
   label: string;
   unit: string;
   items: { name: string; count: number }[];
   /** Màu biểu đồ: số 1 đến 5 ứng với `--chart-1`…`--chart-5`. */
   tone?: 1 | 2 | 3 | 4 | 5;
+  dither?: DitherVariant;
 }) {
   const id = useDitherId();
-  const config = { count: { label: unit, color: `var(--chart-${tone})` } } satisfies ChartConfig;
+  const config = {
+    count: { label: unit, color: `var(--chart-${tone})` },
+  } satisfies ChartConfig;
   return (
     <ChartFigure
       label={label}
@@ -35,10 +43,24 @@ export function HorizontalBars({
       columns={["Tên", unit]}
       rows={items.map((i) => [i.name, i.count])}
     >
-      <ChartContainer config={config} className="aspect-auto w-full" style={{ height: items.length * ROW + 24 }}>
-        <BarChart data={items} layout="vertical" margin={{ left: 0, right: 16, top: 0, bottom: 0 }} accessibilityLayer>
+      <ChartContainer
+        config={config}
+        className="aspect-auto w-full"
+        style={{ height: items.length * ROW + 24 }}
+      >
+        <BarChart
+          data={items}
+          layout="vertical"
+          margin={{ left: 0, right: 16, top: 0, bottom: 0 }}
+          accessibilityLayer
+        >
           <defs>
-            <DitherPattern id={id} density={34} color="var(--color-count)" drift={3.5} />
+            <DitherPattern
+              id={id}
+              density={0.5}
+              color="var(--color-count)"
+              variant={dither}
+            />
           </defs>
           <CartesianGrid horizontal={false} />
           <XAxis type="number" hide />
@@ -48,10 +70,21 @@ export function HorizontalBars({
             tickLine={false}
             axisLine={false}
             width={190}
-            tickFormatter={(v: string) => (v.length > 30 ? `${v.slice(0, 29)}…` : v)}
+            tickFormatter={(v: string) =>
+              v.length > 30 ? `${v.slice(0, 29)}…` : v
+            }
           />
-          <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
-          <Bar dataKey="count" fill={`url(#${id})`} stroke="var(--color-count)" strokeWidth={1} radius={2} />
+          <ChartTooltip
+            cursor={false}
+            content={<ChartTooltipContent hideLabel />}
+          />
+          <Bar
+            dataKey="count"
+            fill={`url(#${id})`}
+            stroke="var(--color-count)"
+            strokeWidth={1}
+            radius={2}
+          />
         </BarChart>
       </ChartContainer>
     </ChartFigure>

@@ -14,7 +14,11 @@ export function LinkList({
   return (
     <ul
       aria-label={label}
-      className={columns === 3 ? "grid gap-x-6 sm:grid-cols-2 min-[56rem]:grid-cols-3" : "flex flex-col"}
+      className={
+        columns === 3
+          ? "grid gap-x-6 sm:grid-cols-2 min-[56rem]:grid-cols-3"
+          : "flex flex-col"
+      }
     >
       {items.map((item) => (
         <li key={item.label}>
@@ -25,7 +29,11 @@ export function LinkList({
           >
             <span className="min-w-0 truncate">{item.label}</span>
             <span className="flex shrink-0 items-center gap-2 text-muted-foreground">
-              {item.value !== undefined && <span className="font-mono tabular-nums text-foreground">{item.value}</span>}
+              {item.value !== undefined && (
+                <span className="font-mono tabular-nums text-foreground">
+                  {item.value}
+                </span>
+              )}
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </span>
           </Link>
