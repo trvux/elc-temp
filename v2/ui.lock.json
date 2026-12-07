@@ -41,8 +41,8 @@
       "customized": "bỏ shadow-xs (khối phẳng không bóng, ADR-0008)"
     },
     "button.tsx": {
-      "hash": "803713332a035e14",
-      "customized": "rounded-full; thang cao 32/40/48/56 (xs/sm/default/lg) và icon cùng thang, tất cả viên thuốc; bỏ hover mờ và shadow-xs; easing token"
+      "hash": "a7fc2f850df05c3b",
+      "customized": "rounded-full; thang cao 32/40/48/56 (xs/sm/default/lg) và icon cùng thang, tất cả viên thuốc; bỏ hover mờ và shadow-xs; easing token; hover/nhấn/focus theo Rex (rules/interaction-motion.md mục 5, ADR-0014): nút chính opacity 1→0,82 (duration-base), nút phụ nền wash 5%→secondary 9%, ghost/icon muted→ink (duration-fast), outline nền wash; bỏ dịch 1px khi nhấn; focus outline 2px --focus offset 2 thay ring"
     },
     "calendar.tsx": {
       "hash": "54507ebada11d3fc",
@@ -233,8 +233,8 @@
       "customized": ""
     },
     "toggle.tsx": {
-      "hash": "832e6ef03395a4ac",
-      "customized": "bỏ shadow-xs"
+      "hash": "6c5f31df47978682",
+      "customized": "bỏ shadow-xs; viên lọc theo Rex (mục 5): nghỉ muted, hover nền wash + chữ ink (duration-base), đang chọn chữ ink; focus outline 2px --focus offset 2"
     },
     "tooltip.tsx": {
       "hash": "c2ec205d8add6a19",
