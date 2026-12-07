@@ -36,22 +36,19 @@ for (const m of ["light", "dark"]) {
 await b.close()
 
 const decl = (s) => TOKENS.map((t) => `--${t}: ${s.tokens[t]};`).join(" ")
-// Bóng nổi: Tailwind để --tw-shadow dùng color-mix; không có color-mix thì nó hạ cấp thành ink đặc 100% (khối đen lớn).
-const shadow = (s) => { const { r, g, b } = s.ink; return `--tw-shadow: 0 12px 32px -8px rgba(${r}, ${g}, ${b}, 0.22), 0 2px 6px rgba(${r}, ${g}, ${b}, 0.08);` }
+// Bóng nổi KHÔNG cần dự phòng: dùng rgb(0 0 0 / var(--shadow-*)), không có color-mix (ADR-0008, nền tối dùng đen đậm hơn).
 const block = `/* FALLBACK:BEGIN (sinh bằng scripts/gen-fallback.mjs, đừng sửa tay) */
 @supports not (color: color-mix(in srgb, red 50%, blue)) {
   :root { ${decl(snaps.light.root)} }
   .dark { ${decl(snaps.dark.root)} }
   .inverse { ${decl(snaps.light.inverse)} }
   .dark .inverse { ${decl(snaps.dark.inverse)} }
-  .shadow-float { ${shadow(snaps.light.root)} }
-  .dark .shadow-float { ${shadow(snaps.dark.root)} }
 }
 /* FALLBACK:END */`
 
 if (mode === "--write") {
   let g = readFileSync("app/globals.css", "utf8"); g = /FALLBACK:BEGIN/.test(g) ? g.replace(/\/\* FALLBACK:BEGIN[\s\S]*?FALLBACK:END \*\//, block) : g + "\n" + block + "\n"
-  writeFileSync("app/globals.css", g); console.log("đã ghi khối dự phòng:", TOKENS.length, "token × (sáng, tối, đảo màu sáng, đảo màu tối) + bóng nổi")
+  writeFileSync("app/globals.css", g); console.log("đã ghi khối dự phòng:", TOKENS.length, "token × (sáng, tối, đảo màu sáng, đảo màu tối)")
 } else if (mode === "--check") {
   const cur = readFileSync("app/globals.css", "utf8").match(/\/\* FALLBACK:BEGIN[\s\S]*?FALLBACK:END \*\//)?.[0]
   // Mỗi màu thành mảng [r, g, b] hoặc [r, g, b, a]. Dung sai: kênh màu ±2 (làm tròn giữa các lần chạy lệch 1 bậc), alpha ±0,01 (KHÔNG dùng chung ±2: alpha 0,14 → 0,9 phải bị bắt).
