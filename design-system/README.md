@@ -3,9 +3,9 @@
 **Mọi việc về giao diện (trang, component, màu, chữ, layout, nội dung giao diện) phải bắt đầu bằng việc đọc thư mục này.** Không có nguồn thứ hai. Nếu code và thư mục này mâu thuẫn, thư mục này đúng, trừ khi có ADR mới được duyệt thay đổi nó.
 
 ## Đọc theo thứ tự
-1. `PRINCIPLES.md`: các nguyên tắc không thương lượng (học cơ chế không sao chép; một nguồn duy nhất; token là luật).
+1. `PRINCIPLES.md`: các nguyên tắc không thương lượng (làm giống Rex về cơ chế và cấu trúc, không chép tài sản và nội dung, ADR-0012; một nguồn duy nhất; token là luật).
 2. `DESIGN.md`: bản thiết kế hiện hành (khách hàng, ngôn ngữ thiết kế 17 mục, kiến trúc, quy trình, lát cắt, việc còn mở).
-3. `rules/`: luật bắt buộc chi tiết, CI chặn (nhớ `ui-stability.md`: các thứ ngoài kích thước cũng phá UI; `color-balance.md`: ba hàng rào màu, đã chốt theo Rex).
+3. `rules/`: luật bắt buộc chi tiết, CI chặn (nhớ `ui-stability.md`: các thứ ngoài kích thước cũng phá UI; `color-balance.md`: ba hàng rào màu, đã chốt theo Rex; **`interaction-motion.md`: hằng số chuyển động và luật tương tác, header, menu, tìm kiếm, hover, 404, sáng/tối, theo Rex, ADR-0012**).
 4. `v2/app/globals.css`: giá trị thật của ngôn ngữ thiết kế. **Đây là file duy nhất định nghĩa màu, bo góc, thang chữ, chuyển động.**
 5. `adr/`: lý do của từng quyết định lớn. Muốn đổi quyết định thì viết ADR mới.
 6. `v2/`: mã chạy được chứng minh thiết kế khả thi, và chứa các chốt chặn CI. Cách dùng component dùng chung nằm ở đây.

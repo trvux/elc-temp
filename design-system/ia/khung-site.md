@@ -1,7 +1,17 @@
 # IA khung site (shell): bản nháp để chủ dự án sửa
-Trạng thái: **nháp chờ chủ dự án duyệt** · 2026-12-07 · người viết: Claude. Nhãn: **[đo]** số liệu thật (DB, đọc chỉ đọc) · **[app cũ]** lấy từ mã app hiện tại · **[đề xuất]** Claude đặt, chưa duyệt · **[hỏi]** cần chủ dự án quyết.
+Trạng thái: **nháp, đã có quyết định ở mục 0 (2026-12-08)** · 2026-12-07 · người viết: Claude. Nhãn: **[đo]** số liệu thật (DB, đọc chỉ đọc) · **[app cũ]** lấy từ mã app hiện tại · **[đề xuất]** Claude đặt, chưa duyệt · **[hỏi]** cần chủ dự án quyết.
 
 Khung (shell) là phần bọc quanh `<main>` và có mặt ở mọi trang cùng khung: header, menu, chân trang, thanh hành động toàn site, thông báo chung. Quyết MỘT LẦN ở đây, rồi IA từng trang chỉ lo phần `<main>`. Trong code mỗi khung là một Next `layout`; trang không tự chèn header/footer.
+
+## 0. Đã chốt (2026-12-08, ADR-0012: "làm giống Rex")
+Các câu [hỏi] bên dưới đã được chủ dự án trả lời (menu **Gọn**, nút chính trong header **có**, tìm kiếm theo mã model **có**, chân trang hiện **cả 4 chi nhánh**) và bổ sung: **làm giống Rex**. Hệ quả cho khung Public, theo `rules/interaction-motion.md`:
+- **Header:** thanh tràn ngang, kính mờ, không bo, cao 56px, đường chân 1px. Trang có hero (trang chủ): ẩn ở màn đầu, trượt xuống khi cuộn qua hero; trang nội dung: luôn hiện. Bản "viên thuốc" bo tròn ở bản xem thử đầu **bị thay** (nó là lựa chọn của Claude, không phải của Rex).
+- **Menu lớn chỉ ở Sản phẩm** (đã chốt Gọn); Dịch vụ, Dự án, Tin tức, Giới thiệu là liên kết thẳng.
+- **Điện thoại:** menu **toàn màn hình** trượt từ phải (thay sheet bên phải), nút ☰ thành X tại chỗ; ELC bẫy focus và `inert` phần còn lại (khác Rex).
+- **Tìm kiếm:** nút bung thành hộp (View Transition); mã model là kiểu tìm chính; bản xem thử chưa nối máy chủ.
+- **404/lỗi:** trang riêng, 404 thật, có đường đi tiếp; hình do ELC làm.
+- **Khung Toàn màn và Đăng nhập** giữ như bảng dưới; header chỉ logo giữ thanh tràn ngang cùng kiểu.
+- **Mặc định theo ADR-0012:** trang chủ ELC ẩn header ở màn đầu (hero tự chứa nút "Gửi bản vẽ"); chủ dự án có thể xác nhận hoặc đổi ở `pending/DECISIONS.md` mục 14. Chưa chốt: hình 404 của ELC (mục 13).
 
 ## 1. Bốn khung
 App cũ đã chia sẵn bốn route group **[app cũ]**. Giữ nguyên bốn khung này.
@@ -23,11 +33,12 @@ App cũ đã chia sẵn bốn route group **[app cũ]**. Giữ nguyên bốn khu
 
 **Số liệu thật [đo]:** 4 nhóm (Máy lạnh, Cấp khí tươi thu hồi nhiệt, Máy lọc nước, Nhà thông minh) · 16 danh mục có sản phẩm (59 máy lạnh treo tường, 24 âm trần, 21 giấu trần, 20 áp trần, 18 cấp khí tươi thu hồi nhiệt, ...) · 4 thương hiệu có sản phẩm (Daikin 117, Menred 32, Acis 16, LG 13: cộng 178 sản phẩm xuất bản chưa xóa) và 8 thương hiệu chưa có sản phẩm · 13 loại công trình.
 
-**[hỏi 1] Menu lớn (mega menu) trên máy tính và drill-down trên điện thoại** là cách app cũ làm. Giữ, hay đơn giản hóa còn một cấp? Khách của ELC (bên mua thiết bị cho công trình, chủ nhà) chủ yếu vào từ Google/Zalo thẳng tới trang sản phẩm, ít duyệt menu; mega menu tốn công và tốn chiều cao. Đề xuất: giữ mega menu cho **Sản phẩm** (nhiều danh mục nhất), các mục còn lại là liên kết thẳng.
-**[hỏi 2] Nút hành động trong header:** app cũ chủ ý không đặt hotline hay ô tìm kiếm trong header (ghi chú trong `header/index.tsx`). Có cần nút **Gửi bản vẽ / nhờ báo giá** luôn thấy ở header máy tính (như thanh dính trên điện thoại) không? Đề xuất: có, một nút chính, đồng bộ với `ActionBar` điện thoại.
-**[hỏi 3] Tìm kiếm:** khách tìm theo **mã model** (121/308 truy vấn GSC tới trang sản phẩm là mã model). Có ô tìm theo mã trong header không? Đề xuất: có, vì đó là hành vi thật, nhưng làm sau (cần tìm kiếm phía máy chủ).
+~~**[hỏi 1] Menu lớn (mega menu) trên máy tính và drill-down trên điện thoại** là cách app cũ làm. Giữ, hay đơn giản hóa còn một cấp? Khách của ELC (bên mua thiết bị cho công trình, chủ nhà) chủ yếu vào từ Google/Zalo thẳng tới trang sản phẩm, ít duyệt menu; mega menu tốn công và tốn chiều cao. Đề xuất: giữ mega menu cho **Sản phẩm** (nhiều danh mục nhất), các mục còn lại là liên kết thẳng.~~ *(đã trả lời ở mục 0, 2026-12-08)*
+~~**[hỏi 2] Nút hành động trong header:** app cũ chủ ý không đặt hotline hay ô tìm kiếm trong header (ghi chú trong `header/index.tsx`). Có cần nút **Gửi bản vẽ / nhờ báo giá** luôn thấy ở header máy tính (như thanh dính trên điện thoại) không? Đề xuất: có, một nút chính, đồng bộ với `ActionBar` điện thoại.~~ *(đã trả lời ở mục 0, 2026-12-08)*
+~~**[hỏi 3] Tìm kiếm:** khách tìm theo **mã model** (121/308 truy vấn GSC tới trang sản phẩm là mã model). Có ô tìm theo mã trong header không? Đề xuất: có, vì đó là hành vi thật, nhưng làm sau (cần tìm kiếm phía máy chủ).~~ *(đã trả lời ở mục 0, 2026-12-08)*
 
 ## 3. Menu điện thoại
+*(Thay bởi mục 0 và `rules/interaction-motion.md` mục 3: lớp phủ toàn màn hình, không còn sheet bên phải. Đoạn dưới là bản nháp cũ.)*
 Nút **Menu** mở sheet bên phải (`MobileNav`, đang ở PR #144, chưa vào `main`). Đề xuất: danh sách 5 mục, mục có menu lớn bấm vào đi sâu một cấp (drill-down như app cũ), nút chính "Gửi bản vẽ / nhờ báo giá" ở đáy sheet.
 
 ## 4. Chân trang (khung Public)
