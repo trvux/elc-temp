@@ -34,7 +34,7 @@ Admin:    GET /inquiries/{id}/attachments/{index} --> link ký 5 phút (inline c
 ## Triển khai (thứ tự quan trọng)
 
 1. **Go** (`push main` elc-go). `deploy.yml` truyền `R2_PRIVATE_BUCKET_NAME`, `R2_PRIVATE_ACCESS_KEY_ID`, `R2_PRIVATE_SECRET_ACCESS_KEY` (secret đã có trên GitHub) cùng `R2_ACCOUNT_ID` dùng chung. Khi khởi động, server tự ghi-đọc-ký-xoá một tệp thử và ghi log: `private file store self-test passed` hoặc `... FAILED`. **Xem log này trước khi làm bước tiếp** (`docker logs elc-go | grep self-test`).
-2. **nginx** (VPS, một lần): mặc định `client_max_body_size 10m` chặn tệp 10-15 MB. Chạy `deploy/nginx/add-upload-location.py <file site>` để thêm `location = /api/inquiries/files` cho 17m, rồi `nginx -t` và reload. Cũng cài lại `scripts/nginx-live/live.py` lên `/opt/elc/nginx-live/` (allowlist có thêm `inquiries/files`; thiếu thì nginx trả 410).
+2. **nginx** (VPS, một lần): mặc định `client_max_body_size 10m` chặn tệp 10-15 MB. Chạy `deploy/nginx/add-upload-location.py <file site>` để thêm `location = /api/inquiries/files` cho 17m, rồi `nginx -t` và reload. (Trước 1.6 còn phải cài lại `live.py` cho allowlist 410; bộ đó đã xoá, elc-temp#69.)
 3. **FE** (`push main` elc-temp). Phải SAU bước 2, nếu không bước tải tệp báo lỗi.
 4. **Cloudflare** (làm tay): bucket `elc-private` > Settings > Object lifecycle rules > xoá object có prefix `inquiries/` sau 365 ngày.
 5. **Chính sách riêng tư** (trang `chinh-sach-thu-thap-va-xu-ly-du-lieu-ca-nhan`, sửa trong admin): thêm tệp đính kèm vào danh sách dữ liệu và thời gian lưu 12 tháng (đoạn gợi ý trong tin nhắn bàn giao).

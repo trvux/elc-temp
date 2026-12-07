@@ -68,7 +68,7 @@ Router của Next quyết redirect và 410 (server chạy `enforce` từ 07/12/2
 | `on` | chỉ ghi log quyết định |
 | `enforce` | trả 308, 410, 404 dò quét và chặn `/agent-md/*` gọi từ ngoài (server đang chạy chế độ này) |
 
-Chế độ nằm ở **biến Actions `ROUTING`** của repo (`off`, `on` hoặc `enforce`; giá trị khác thì deploy dừng trước `rsync`). Không đặt biến thì deploy ghi `on`, đúng trạng thái hiện tại; deploy không bao giờ tự bật `enforce`. Mỗi lần deploy ghi lại `ecosystem.config.js` từ biến này (`scripts/deploy/write-ecosystem.py`), kể cả nhánh `pm2 delete && pm2 start` khi reload lỗi, nên deploy không đổi chế độ mà không ai đặt. Cũng từ file đó: một tiến trình, fork, như server đang chạy (cluster 2 quyết riêng sau 1.5).
+Chế độ nằm ở **biến Actions `ROUTING`** của repo (`off`, `on` hoặc `enforce`; giá trị khác thì deploy dừng trước `rsync`). Không đặt biến thì deploy ghi `on`, tức là hạ router về chỉ ghi log; deploy không bao giờ tự bật `enforce`. Mỗi lần deploy ghi lại `ecosystem.config.js` từ biến này (`scripts/deploy/write-ecosystem.py`), kể cả nhánh `pm2 delete && pm2 start` khi reload lỗi, nên deploy không đổi chế độ mà không ai đặt. Cũng từ file đó: một tiến trình, fork, như server đang chạy (cluster 2 quyết riêng sau 1.5).
 
 Next nối `/routing-stream` ngay khi khởi động (`instrumentation.ts`, chạy ở runtime nodejs khi server lên, không chạy lúc `next build`), không đợi request đầu tiên: nếu không, sau `pm2 reload` ban đêm Go thấy không ai nghe quá 60 giây và báo `next_missing` giả (elc-temp#97). `ROUTING=off` hoặc thiếu `GO_API_URL` thì không nối.
 
