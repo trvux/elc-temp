@@ -147,3 +147,31 @@ Hệ quả cho ELC: ảnh sản phẩm nền trắng sẽ chói trên nền tố
 3. `theme-color` hai giá trị + favicon theo `media`: ELC chưa làm; ghi vào GAPS.
 4. Vùng chọn chữ có màu riêng theo chế độ.
 5. Mức đậm của gạch chân liên kết điều chỉnh theo loại trang (dày chữ, nền), nhưng **màu chữ luôn là ink**.
+
+## Đo lần 5: chế độ sáng và so sánh sáng/tối (2026-12-08)
+Cùng lần chạy Helium thật, giả lập `prefers-color-scheme: light`, 10 trang. Chỉ ghi những gì **khác** với tối hoặc chỉ thấy khi đặt cạnh nhau.
+
+### Sáng
+- Nền `#f5f5f4`, ink `#181d16`, muted `#b3b3b3`; ô thường `#f2f2f1` (chênh nền **rất nhẹ**, không viền); thân changelog và docs chữ muted đậm (~`#6f726c`, không phải `#b3b3b3`) để đọc được, `#b3b3b3` chỉ dùng cho nhãn phụ (ngày, nhãn nhóm).
+- **Khối "agents" và ô giới thiệu vẫn TỐI trong chế độ sáng** (nền `#191b17`/`#070708`, chữ sáng). Đây là cơ chế `.inverse`: một ô đảo màu làm điểm nhấn giữa trang sáng; nút bên trong cũng đảo (viên xám đậm). Không phải lỗi; ELC đã có `.inverse` trong tokens nên khớp.
+- Header (sau khi cuộn): xám mờ dày hơn ở sáng (thấy rõ phần nội dung mờ phía sau, dải nền ~`#c9c9c8`), nút Download nền ink chữ paper; ở tối thanh gần đen với đường chân mảnh.
+- Docs sáng: khối mã là **thẻ trắng có viền mảnh 1px** (bo 8px); ở tối là nền `#191b17` không viền. Ô Search của sidebar có viền mảnh ở cả hai. Chip mã nội tuyến nền ink 6%.
+- Changelog sáng: viên lọc đang chọn nền ink chữ paper; các viên còn lại **viền mảnh ink ~15%** (tối: viền sáng 15%).
+- Privacy sáng: nền `#f4f4f3`, mono 15px, gạch chân đặc; mục lục dấu "*" muted.
+- Logo: header trang Rex dùng **mark đơn sắc** (đen ở sáng, trắng ở tối); trang changelog dùng icon ứng dụng màu ở cả hai chế độ.
+
+### So sánh: cái gì đổi, cái gì không
+| Thành phần | Sáng | Tối |
+|---|---|---|
+| Nền / ink / muted | `#f5f5f4` / `#181d16` / `#b3b3b3` | `#10120f` / `#ececea` / `#737b6f` |
+| Ô thường | chênh nhẹ, không viền | chênh nhẹ, không viền |
+| Khối mã docs | trắng + viền mảnh | `#191b17`, không viền |
+| Ô đảo | tối giữa trang sáng | (vẫn tối, nên không thấy khác biệt) |
+| Ảnh hero, thiết bị | bản `*-light`/không hậu tố | bản `*-dark` |
+| Vòng focus docs | `#873ac2` | `#c989fe` |
+| Nút chính | nền ink, chữ paper | nền ink (sáng), chữ paper (tối) |
+| Gạch chân docs | `#b3b3b3` | `#737b6f` |
+| Chọn chữ | ink / paper | ink / paper (docs: cam nhạt) |
+| Bố cục, cỡ chữ, bo góc, khoảng cách, chuyển động | **giống hệt** | **giống hệt** |
+
+**Kết luận:** sáng và tối của Rex chỉ khác ở **màu và tệp ảnh**; mọi số đo hình học và chuyển động dùng chung một bộ. Mỗi màu là một cặp token, không có chỗ nào viết riêng một giá trị cho một chế độ trong thành phần. ELC đang làm đúng thế (token trên `:root/.dark`). Việc còn thiếu ở ELC theo Rex: `theme-color`/favicon theo chế độ, ảnh hai bản, vùng chọn chữ, khối `.inverse` có nút đảo đã chuẩn bị sẵn.
