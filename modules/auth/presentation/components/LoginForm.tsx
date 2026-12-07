@@ -20,6 +20,8 @@ export function LoginForm() {
   const google = useGoogleLogin();
   const requestLink = useRequestMagicLink();
   const shownError = error || google.result?.error || google.configError;
+  // Gõ email hợp lệ thì nút email thành nút chính, Google lùi xuống viền: chỉ một nút chính mỗi lúc.
+  const emailReady = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
   return (
     <>
@@ -27,6 +29,7 @@ export function LoginForm() {
       <Button
         type="button"
         size="lg"
+        variant={emailReady ? "outline" : "default"}
         className="w-full"
         disabled={!google.ready || google.isPending || !!google.configError}
         onClick={google.signIn}
@@ -42,6 +45,7 @@ export function LoginForm() {
         className="flex flex-col gap-3"
         onSubmit={(e) => {
           e.preventDefault();
+          if (!emailReady) return setError("Nhập email hợp lệ, ví dụ ten@gmail.com.");
           setError(null);
           requestLink.mutate(email, {
             onSuccess: (result) => {
@@ -56,7 +60,6 @@ export function LoginForm() {
           id="login-email"
           type="email"
           autoComplete="email"
-          required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           aria-invalid={!!shownError}
@@ -67,7 +70,7 @@ export function LoginForm() {
             {shownError}
           </p>
         )}
-        <Button type="submit" size="lg" variant="secondary" disabled={requestLink.isPending}>
+        <Button type="submit" size="lg" variant={emailReady ? "default" : "secondary"} disabled={requestLink.isPending}>
           {requestLink.isPending ? "Đang gửi mã..." : "Nhận mã đăng nhập"}
         </Button>
       </form>
