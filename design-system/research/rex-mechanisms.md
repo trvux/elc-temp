@@ -73,3 +73,43 @@ Phạm vi: `/rex`, `/rex/download`, `/rex/docs/what-is-rex`, `/rex/changelog`, `
 Học: (1) một biến hình học 14px + bo đồng tâm; (2) lưới ô một cột ≤ 768, nhiều cột từ 1024, `container-type` cho ô; (3) hover chỉ khi `(hover: hover)`; (4) menu điện thoại toàn màn, một nút đổi hình; (5) cỡ chữ chảy có chặn; (6) trang bài viết một cột ~760px; (7) lọc bằng liên kết `?param=` (không JS, chia sẻ được); (8) `alt` và `og` đầy đủ; (9) nút ⏸ cho mọi thứ tự chạy; (10) vạch chọn trượt bằng `left, width` có `linear()`.
 Không chép: gradient/hạt phim làm bản sắc, ảnh máy mô phỏng, "Meet X." làm tiêu đề, ô sát mép 6px (ELC có nhiều trang dày dữ liệu: cần lề an toàn), ẩn header ở màn đầu (ELC cần số điện thoại và tìm kiếm luôn trong tầm tay; chờ chủ dự án chốt).
 Chưa đo được: trang `/rex/changelog` dài 173.000px (2.363 mục) nên chỉ chụp từng đoạn và đọc cấu trúc; chưa đo hover trên trang docs; chưa đo hành vi kéo-thả/tab thật vì không có tài khoản.
+
+## Đo lần 3: trải nghiệm thật trong Helium (2026-12-08)
+Làm bằng cửa sổ Helium thật, chuột và bàn phím thật (không chỉ chụp): bấm tab, bấm accordion, ⌘K, Esc, Tab, bánh xe cuộn, lọc, neo, thử URL sai. Nền tối (hệ thống đang ở chế độ tối).
+
+### 404 (đã thử 5 URL sai)
+- Trả **HTTP 404 thật**, `<title>404 — Superlogical</title>`, `<meta name="robots" content="noindex">`. `/changlog`, `/rex/khong-co`, `/updates/xyz` cùng một trang.
+- Hình: **một canvas gradient (tím → hồng → cam → xanh rêu) có hạt phim**, bo 14px sát mép 12px; ba ký tự "4 0 4" là SVG `<g>` **tự rơi và xoay rồi dồn vào góc dưới phải** (mô phỏng vật lý; ban đầu đứng ở giữa, nghỉ ở góc). Chuột không tác động. Một câu duy nhất ở góc trên phải: "Sorry, this page doesn't exist."
+- Điện thoại: chỉ thấy một chữ "4" lớn (các chữ còn lại rơi ra ngoài khung).
+- **Điểm yếu, ELC không chép:** không có liên kết nào, không header, không nút về trang chủ, toàn bộ phần nghệ thuật `aria-hidden`; Tab không có gì để focus (đã thử: focus ở BODY). Khách lạc đường chỉ còn nút Back. ELC cần: câu trả lời thẳng, ô tìm model, 3–4 đường vào (Sản phẩm, Liên hệ, Trang chủ).
+- `/rex/docs/khong-co`: 404 **nằm trong khung docs** (giữ nguyên sidebar và ô tìm), chữ "404 Not found" nhỏ; tiêu đề trang trống. Tốt ở chỗ không đẩy người dùng ra khỏi ngữ cảnh.
+- `/rex/changelog?platform=amiga` (giá trị sai): **không lỗi**, rơi về "All".
+
+### Tương tác trang Rex
+- Hero: bốn tab trong cửa sổ mô phỏng là `role="tab"` thật (`aria-selected`), bấm thì đổi nội dung terminal và chuyển nền ô (xanh dương ở tab 2). Dock, thiết bị mô phỏng chỉ trang trí.
+- Accordion "A terminal your agents and scripts can drive": bấm một dòng thì dòng đó mở ra kèm ô mã, **và terminal bên phải chạy minh hoạ đúng lệnh đó** (gõ `rex wait t...` từng chữ, con trỏ nhấp nháy). Dòng đang mở sáng (ink), dòng còn lại muted. Mỗi dòng là `aria-expanded`. Đây là cơ chế đáng học nhất: **danh sách chữ điều khiển một minh hoạ**, không cần ảnh tĩnh.
+- Tab nền tảng Mac / Windows / iPhone & iPad: `role="tab"`, đổi nội dung cột phải.
+- Header hiện dần khi cuộn qua hero (đúng như đo lần 2); ở nền tối có đường chân mảnh dưới thanh, chữ ink.
+- Footer: logo Superlogical + một đường kẻ ngang kéo dài + 4 liên kết mono + © (mono, chữ nhỏ). Trên cùng là dải "Download your favorite new terminal" (logo + một câu + hai nút), mỗi trang kết bằng một lời kêu gọi duy nhất.
+- **Vòng focus ở trang marketing là mặc định của trình duyệt** (`outline: rgb(153,200,255) auto 1px`), KHÔNG phải màu `#873ac2/#c989fe` đo ở docs. Đính chính cho mục "Đính chính" phía trên: màu focus riêng chỉ có trong docs. ELC không học điểm này (giữ vòng focus riêng cho mọi trang).
+
+### Docs (⌘K, sidebar, điện thoại)
+- ⌘K mở **hộp thoại tìm kiếm** (`<dialog>`) ở giữa trên cùng: ô nhập lớn có kính lúp + nhãn `esc` bên phải; kết quả **nhóm theo trang** (nhãn nhóm nhỏ muted, tiêu đề, trích đoạn có chữ khớp được tô nền cam nhạt), mục đang chọn nền nâu nhạt kèm biểu tượng ↵. Mũi tên lên/xuống di chuyển; Esc đóng và **trả focus về nút Search ⌘K**.
+- Sidebar đóng băng: nhóm "Features/Customize/Automate" chữ muted nhỏ, mục đang xem sáng, **mục con của trang hiện tại thụt vào với đường nối** (What Rex Does, The Server...). Cuối sidebar có mờ mép (`scroll(self)`).
+- Chuyển trang docs: **328ms** (điều hướng phía khách, không tải lại).
+- Tiêu đề h2 có **biểu tượng neo xuất hiện khi rê chuột**.
+- Điện thoại: nút ☰ mở **lớp menu toàn màn** gồm logo + X, ô Search, cây mục lục đầy đủ (cỡ chữ lớn hơn, mục con có đường nối). Cùng cơ chế với menu trang Rex (nút đổi thành X, `aria-expanded`).
+
+### Vision, Privacy, Updates, Changelog
+- Vision: màn đầu hai cột: trái chữ, phải **một khối gradient cao nguyên (pane) bo 14px**; dòng "We are building the multiplexer for **all work.**" có **cụm cuối đổi liên tục** (local development, remote access, coding agents, production applications...) bằng một cột chữ cuộn mờ dần hai đầu quanh dòng chính; từ đang chọn màu cam. Thanh cuộn riêng `field-scrollbar` theo cuộn trang.
+- Privacy: **toàn trang chữ mono (JetBrains Mono) 15px**, cột hẹp ~540px, đậm cho tiêu đề; mục lục là danh sách liên kết `#neo` (14 liên kết), bấm thì cuộn tới đúng mục và đổi `location.hash`. Không header, không nav; chỉ logo Superlogical trái trên. Pháp lý có giọng riêng: đơn sắc, khô.
+- Updates: danh sách bài, mỗi bài có **"Previous article"**; bài có nút App Store, Get Rex Server, Download.
+- Changelog: lọc là liên kết `?platform=mac`, đổi trong ~0,9s, ra 40 bản Mac; neo `#mac-1.0.1-preview.1` đúng id.
+
+### Tổng kết cho ELC (những thứ chỉ thấy khi dùng thật)
+1. **Một nút/ một cơ chế dùng lại ở mọi nơi**: menu Rex, menu docs cùng cách mở (lớp toàn màn, X).
+2. **Danh sách điều khiển minh hoạ** (accordion → terminal chạy lệnh): ELC dùng được cho "chọn công suất → hiện bản vẽ/dàn máy tương ứng".
+3. **Hộp tìm kiếm là `<dialog>`** có nhóm, tô khớp, ↵, Esc trả focus: là mẫu cho ô tìm mã model của ELC.
+4. **Mỗi trang kết bằng một lời kêu gọi duy nhất**.
+5. **Trang lỗi nên đẹp nhưng ELC phải có đường đi tiếp** (Rex bỏ mặc người dùng).
+6. Trang pháp lý khác hẳn trang tiếp thị (mono, đơn sắc): tách "giọng" theo loại trang.
