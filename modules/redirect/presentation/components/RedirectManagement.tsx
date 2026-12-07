@@ -1,7 +1,7 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { PencilSimple, Plus, Trash } from "@phosphor-icons/react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { ClockCounterClockwise, PencilSimple, Plus, Trash } from "@phosphor-icons/react";
 import { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -15,14 +15,12 @@ import { DataTable } from "@/shared/components/ui/data-table";
 import { Field, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { Switch } from "@/shared/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 
+import { describeDraft } from "../../domain/release";
 import { Redirect, RedirectSource, SOURCE_LABEL } from "../../domain/types";
-import {
-  createRedirectAction,
-  deleteRedirectAction,
-  getRedirectsAction,
-  updateRedirectAction,
-} from "../actions";
+import { createRedirectAction, deleteRedirectAction, getRedirectsAction, updateRedirectAction } from "../actions";
+import { DraftPanel, HistoryDialog, useRedirectDraft, useRefreshRedirects, VersionList } from "./RedirectRelease";
 
 const PAGE_SIZE = 50;
 const SOURCES: Array<RedirectSource | "all"> = ["all", "manual", "auto", "import"];
@@ -30,13 +28,15 @@ const SOURCES: Array<RedirectSource | "all"> = ["all", "manual", "auto", "import
 type Editing = Redirect | "new" | null;
 
 export function RedirectManagement() {
-  const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [source, setSource] = useState<RedirectSource | "all">("all");
   const [page, setPage] = useState(0);
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Redirect | null>(null);
+  const [historyOf, setHistoryOf] = useState<string | null>(null);
+  const { data: drafts = [] } = useRedirectDraft();
+  const draftByPath = useMemo(() => new Map(drafts.map((d) => [d.fromPath, d])), [drafts]);
 
   // Search runs on the server (the table can hold hundreds of imported rows),
   // so wait for the typing to settle before asking.
@@ -66,14 +66,20 @@ export function RedirectManagement() {
   const total = data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["redirects"] });
+  const refresh = useRefreshRedirects();
 
   const toggleMutation = useMutation({
     mutationFn: async (r: Redirect) => {
-      const res = await updateRedirectAction({ id: r.id, isActive: !r.isActive });
+      const res = await updateRedirectAction({
+        id: r.id,
+        isActive: !r.isActive,
+      });
       if (res.error) throw new Error(res.error);
     },
-    onSuccess: refresh,
+    onSuccess: () => {
+      toast.success("Đã lưu vào nháp");
+      refresh();
+    },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -83,7 +89,7 @@ export function RedirectManagement() {
       if (res.error) throw new Error(res.error);
     },
     onSuccess: () => {
-      toast.success("Đã xóa chuyển hướng");
+      toast.success("Đã đưa việc xóa vào nháp");
       setDeleting(null);
       refresh();
     },
@@ -95,7 +101,19 @@ export function RedirectManagement() {
       {
         accessorKey: "fromPath",
         header: "Đường dẫn cũ",
-        cell: ({ row }) => <span className="type-mono break-all">{row.original.fromPath}</span>,
+        cell: ({ row }) => {
+          const pending = draftByPath.get(row.original.fromPath);
+          return (
+            <span className="break-all">
+              <span className="type-mono">{row.original.fromPath}</span>
+              {pending && (
+                <Badge variant="outline" className="ml-2">
+                  Nháp: {describeDraft(pending)}
+                </Badge>
+              )}
+            </span>
+          );
+        },
       },
       {
         accessorKey: "toPath",
@@ -128,6 +146,14 @@ export function RedirectManagement() {
         header: "",
         cell: ({ row }) => (
           <ButtonGroup>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              aria-label="Lịch sử"
+              onClick={() => setHistoryOf(row.original.fromPath)}
+            >
+              <ClockCounterClockwise />
+            </Button>
             <Button variant="outline" size="icon-sm" aria-label="Sửa" onClick={() => setEditing(row.original)}>
               <PencilSimple />
             </Button>
@@ -140,7 +166,7 @@ export function RedirectManagement() {
     ],
     // toggleMutation.mutate is stable; the row handlers only set state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+    [draftByPath],
   );
 
   return (
@@ -149,8 +175,9 @@ export function RedirectManagement() {
         <div>
           <h1 className="type-title">Chuyển hướng</h1>
           <p className="type-body-sm text-muted-foreground">
-            Khi một trang đổi địa chỉ, khách và Google được chuyển sang địa chỉ mới (mã 308, Google coi như 301).
-            Đổi slug của bài, sản phẩm, dịch vụ... sẽ tự tạo chuyển hướng. Thay đổi có hiệu lực sau tối đa 2 phút.
+            Khi một trang đổi địa chỉ, khách và Google được chuyển sang địa chỉ mới (mã 308, Google coi như 301). Thêm,
+            sửa, xóa ở đây được lưu vào nháp; bấm Đưa lên mới có hiệu lực, và mỗi lần đưa lên là một phiên bản khôi phục
+            được. Đổi slug của bài, sản phẩm, dịch vụ... tự tạo chuyển hướng, có hiệu lực ngay.
           </p>
         </div>
         <Button onClick={() => setEditing("new")} className="h-9">
@@ -158,43 +185,57 @@ export function RedirectManagement() {
         </Button>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-3 mb-4">
-        <Input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Tìm theo đường dẫn hoặc ghi chú..."
-          className="sm:max-w-sm"
-        />
-        <ButtonGroup>
-          {SOURCES.map((s) => (
-            <Button
-              key={s}
-              variant={source === s ? "default" : "outline"}
-              onClick={() => {
-                setSource(s);
-                setPage(0);
-              }}
-            >
-              {s === "all" ? "Tất cả" : SOURCE_LABEL[s]}
-            </Button>
-          ))}
-        </ButtonGroup>
-      </div>
+      <DraftPanel />
 
-      <DataTable columns={columns} data={items} isLoading={isLoading} getRowId={(r) => r.id} hideSearch />
+      <Tabs defaultValue="list">
+        <TabsList className="mb-4">
+          <TabsTrigger value="list">Chuyển hướng</TabsTrigger>
+          <TabsTrigger value="versions">Phiên bản</TabsTrigger>
+        </TabsList>
+        <TabsContent value="versions">
+          <VersionList />
+        </TabsContent>
+        <TabsContent value="list">
+          <div className="flex flex-col sm:flex-row gap-3 mb-4">
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Tìm theo đường dẫn hoặc ghi chú..."
+              className="sm:max-w-sm"
+            />
+            <ButtonGroup>
+              {SOURCES.map((s) => (
+                <Button
+                  key={s}
+                  variant={source === s ? "default" : "outline"}
+                  onClick={() => {
+                    setSource(s);
+                    setPage(0);
+                  }}
+                >
+                  {s === "all" ? "Tất cả" : SOURCE_LABEL[s]}
+                </Button>
+              ))}
+            </ButtonGroup>
+          </div>
 
-      <div className="flex items-center justify-between mt-4">
-        <span className="type-body-sm text-muted-foreground">{total} chuyển hướng</span>
-        <ButtonGroup>
-          <Button variant="outline" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
-            Trước
-          </Button>
-          <Button variant="outline" disabled={page + 1 >= pageCount} onClick={() => setPage((p) => p + 1)}>
-            Sau
-          </Button>
-        </ButtonGroup>
-      </div>
+          <DataTable columns={columns} data={items} isLoading={isLoading} getRowId={(r) => r.id} hideSearch />
 
+          <div className="flex items-center justify-between mt-4">
+            <span className="type-body-sm text-muted-foreground">{total} chuyển hướng</span>
+            <ButtonGroup>
+              <Button variant="outline" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
+                Trước
+              </Button>
+              <Button variant="outline" disabled={page + 1 >= pageCount} onClick={() => setPage((p) => p + 1)}>
+                Sau
+              </Button>
+            </ButtonGroup>
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      <HistoryDialog path={historyOf} onClose={() => setHistoryOf(null)} />
       <RedirectDialog editing={editing} onClose={() => setEditing(null)} onSaved={refresh} />
 
       <DeleteDialog
@@ -205,8 +246,8 @@ export function RedirectManagement() {
         description={
           deleting && (
             <>
-              Địa chỉ <span className="type-mono">{deleting.fromPath}</span> sẽ không còn chuyển hướng và sẽ trả lỗi
-              410 nếu không còn trang nào dùng địa chỉ này.
+              Việc xóa được lưu vào nháp. Khi đưa lên, địa chỉ <span className="type-mono">{deleting.fromPath}</span> sẽ
+              không còn chuyển hướng và sẽ trả lỗi 410 nếu không còn trang nào dùng địa chỉ này.
             </>
           )
         }
@@ -216,15 +257,7 @@ export function RedirectManagement() {
   );
 }
 
-function RedirectDialog({
-  editing,
-  onClose,
-  onSaved,
-}: {
-  editing: Editing;
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+function RedirectDialog({ editing, onClose, onSaved }: { editing: Editing; onClose: () => void; onSaved: () => void }) {
   const isNew = editing === "new";
   return (
     <AdminDialog
@@ -270,7 +303,7 @@ function RedirectForm({
       if (res.error) throw new Error(res.error);
     },
     onSuccess: () => {
-      toast.success(isNew ? "Đã thêm chuyển hướng" : "Đã cập nhật chuyển hướng");
+      toast.success("Đã lưu vào nháp. Bấm Xem trước và đưa lên để có hiệu lực.");
       onSaved();
       onClose();
     },
