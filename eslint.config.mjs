@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // v2/ là app riêng (có eslint và tsconfig riêng), xem design-system/ (ADR 0007).
+    "v2/**",
   ]),
   {
     files: ["**/*.test.ts", "**/__tests__/**/*"],
