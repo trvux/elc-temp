@@ -7,25 +7,25 @@ import Link from "next/link";
 export function AuthShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col gap-1.5 p-1.5 min-[56rem]:p-8 min-[56rem]:pb-4">
-      <main id="main" className="grid flex-1 gap-1.5 min-[56rem]:grid-cols-[3fr_2fr]">
+      <main id="main" className="flex flex-1 flex-col gap-1.5 min-[56rem]:grid min-[56rem]:grid-cols-[3fr_2fr]">
         <div
           aria-hidden="true"
-          className="mesh relative hidden flex-col justify-between overflow-hidden rounded-[22px] p-8 text-ink min-[56rem]:flex"
+          className="mesh relative flex min-h-44 flex-col justify-between gap-6 overflow-hidden rounded-[22px] p-6 text-ink min-[56rem]:p-8"
         >
           <span className="grain" />
           <span className="relative flex size-10 items-center justify-center rounded-xl bg-paper/80 font-mono text-sm backdrop-blur">
             ELC
           </span>
-          <p className="relative max-w-md text-3xl leading-tight font-normal tracking-tight">
+          <p className="relative max-w-md text-xl leading-tight font-normal tracking-tight min-[56rem]:text-3xl">
             Một chỗ cho mọi việc của ELC.
             <span className="block text-ink/60">Yêu cầu tư vấn, sản phẩm, dự án.</span>
           </p>
-          <span />
+          <span className="hidden min-[56rem]:block" />
         </div>
 
         <section
           aria-labelledby="auth-title"
-          className="flex flex-col justify-center rounded-[22px] bg-card p-8 min-[56rem]:p-12"
+          className="flex flex-1 flex-col items-center justify-center rounded-[22px] bg-card px-6 py-10 min-[56rem]:p-12"
         >
           <div className="flex w-full max-w-sm flex-col gap-5">
             <h1 id="auth-title" className="text-3xl leading-tight font-normal tracking-tight">
