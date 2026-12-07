@@ -1,5 +1,7 @@
 # RFC: Crawl budget cleanup - nginx 410 allowlist
 
+> **Lịch sử.** Từ 1.6 (08/12/2026, elc-temp#69) `live.py`, timer `elc-nginx-live`, map nginx và `install.sh` đã xoá; router của Next quyết 308/410 từ bảng `urls`. Cách làm hiện tại: `docs/redirects.md`.
+
 > Cập nhật: `next.config.ts`, `redirects-map.json` và `scripts/nginx-live/redirects.py` không còn chứa/sinh chuyển hướng. Cách làm hiện tại: `docs/redirects.md`.
 
 **Status:** Đã cài lên nginx production 2026-10-09 (allowlist 410 + chuẩn hoá URL). Timer refresh 2 phút đã chạy trên VPS. Còn mở: commit/deploy repo, theo dõi 2 tuần.

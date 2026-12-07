@@ -136,30 +136,13 @@ describe("routeRequest, log only", () => {
   });
 });
 
-describe("routeRequest, comparison marker", () => {
-  it("logs the elc_cmp marker of a request", () => {
-    routeRequest(request("/mat?elc_cmp=0a1b2c3d-17"));
-    routeRequest(request("/x.php?elc_cmp=0a1b2c3d-18"));
-    routeRequest(request("/cu?gclid=1&elc_cmp=0a1b2c3d-19"));
-    expect(lines().map((line: { mark?: string }) => line.mark)).toEqual(["0a1b2c3d-17", "0a1b2c3d-18", "0a1b2c3d-19"]);
-  });
-
-  it("ignores a marker that is not 8 hex digits, a dash and a number", () => {
-    for (const bad of ["", "x", "0A1B2C3D-1", "0a1b2c3d-", "0a1b2c3d-12345678", "0a1b2c3d-1%0A", "0a1b2c3d-1-2"]) {
-      routeRequest(request(`/mat?elc_cmp=${bad}`));
-    }
-    expect(lines().every((line: { mark?: string }) => !("mark" in line))).toBe(true);
-    expect(lines()).toHaveLength(7);
-  });
-
-  it("logs exactly the old JSON when there is no marker", () => {
+describe("routeRequest, log line", () => {
+  // compare.py (the only user of ?elc_cmp) was removed in 1.6, elc-temp#69: the query never reaches the log.
+  it("logs the same fields with or without an elc_cmp query", () => {
     routeRequest(request("/mat"));
-    expect(Object.keys(lines()[0])).toEqual(["time", "path", "decision", "rule", "version", "instance", "dryRun"]);
-  });
-
-  it("never throws because of a marker", () => {
-    expect(routeRequest(request("/mat?elc_cmp=%E0%A4%A&elc_cmp=0a1b2c3d-1"))).toBeNull();
-    expect(lines()).toHaveLength(1);
+    routeRequest(request("/mat?elc_cmp=0a1b2c3d-17"));
+    const keys = ["time", "path", "decision", "rule", "version", "instance", "dryRun"];
+    expect(lines().map((line: object) => Object.keys(line))).toEqual([keys, keys]);
   });
 });
 

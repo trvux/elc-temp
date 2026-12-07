@@ -7,20 +7,14 @@
 Reads the database over SSH (SELECT only), the sitemap,
 then sends HEAD requests. Writes nothing but the output file.
 """
-import argparse, csv, importlib.util, io, json, re, subprocess, sys, time
+import argparse, csv, io, json, re, subprocess, sys, time
 import urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
 SITE = "https://dienmayelc.com.vn"
 FIELDS = ["url", "db_status", "entity", "code", "location", "in_sitemap", "sources", "flags"]
 
-# Table -> URL prefix mapping, shared with live.py's --csv mode. The server builds nginx from the `urls`
-# ledger (elc-go redirect migrations), so a new content type has to be added in both places.
-_spec = importlib.util.spec_from_file_location("live", ROOT / "scripts/nginx-live/live.py")
-live = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(live)
 
 
 def to_path(url):
@@ -37,7 +31,7 @@ def clean(url):
 
 
 def collect(content, redirects, code_samples, sitemap, gsc):
-    """content: (table, slug, deleted, unpublished); redirects: (from, to, active)."""
+    """content: (table, path, deleted, unpublished); redirects: (from, to, active)."""
     known = {}
 
     def row(url):
@@ -50,10 +44,10 @@ def collect(content, redirects, code_samples, sitemap, gsc):
         if rank[value] > rank[r["db_status"]]:
             r["db_status"] = value
 
-    for table, slug, deleted, unpublished in content:
-        if not slug:
+    for table, path, deleted, unpublished in content:
+        if not path:
             continue
-        r = row(live.PREFIX[table] + slug)
+        r = row(path)
         r["sources"].add("db")
         r["entity"].add(table)
         status(r, "deleted" if deleted else "unpublished" if unpublished else "live")
@@ -129,15 +123,9 @@ def psql(host, query):
 
 
 def content_query():
-    parts = []
-    for table in live.PREFIX:
-        unpublished = "false"
-        if table in live.PUBLISHED:
-            unpublished = "is_published is false"
-        if table == "products":
-            unpublished = "status <> 'published'"
-        parts.append(f"select '{table}', slug, deleted_at is not null, {unpublished} from {table}")
-    return " union all ".join(parts)
+    # Every content path with its table, from the same database function that fills the `urls` ledger
+    # (elc-go internal/redirect/migrations/000003), so no prefix list is kept here.
+    return "select entity_table, path, deleted, not published from elc_content_urls()"
 
 
 class NoFollow(urllib.request.HTTPRedirectHandler):
@@ -181,8 +169,8 @@ def sitemap_paths():
 
 def samples(content):
     """Edge shapes derived from one live product, so the rules that match by shape are exercised."""
-    slug = min(s for t, s, deleted, unpub in content if t == "products" and not deleted and not unpub)
-    page = "/san-pham/" + slug
+    page = min(p for t, p, deleted, unpub in content if t == "products" and not deleted and not unpub)
+    slug = page.removeprefix("/san-pham/")
     return [page + "/", page + ".md", page + "/feed", page + ".html", "/san-pham/" + slug.upper(),
             "/san-pham/x/" + slug, "/chi-nhanh/khong-co-that", "/khong-co-that", "/khong-co-that.md"]
 

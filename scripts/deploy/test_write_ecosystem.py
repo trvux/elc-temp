@@ -92,7 +92,12 @@ class Workflow(unittest.TestCase):
     """deploy.yml reads ROUTING from the Actions variable and always starts pm2 from the written file."""
 
     def restart_script(self):
-        return DEPLOY_YML.split("- name: Restart PM2 on VPS", 1)[1].split("- name: Update live.py on VPS", 1)[0]
+        # From the restart step to the next step, or to the end of the file when it is the last one.
+        return DEPLOY_YML.split("- name: Restart PM2 on VPS", 1)[1].split("\n      - name: ", 1)[0]
+
+    def test_nothing_ships_or_tests_live_py(self):
+        # 1.6 (elc-temp#69): the nginx allowlist generator and its timer are gone; the router decides.
+        self.assertNotIn("nginx-live", DEPLOY_YML)
 
     def test_routing_comes_from_the_actions_variable(self):
         self.assertIn("ROUTING: ${{ vars.ROUTING }}", self.restart_script())

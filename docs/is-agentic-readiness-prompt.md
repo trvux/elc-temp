@@ -1,5 +1,7 @@
 # Is Agentic readiness: prompt gốc + trạng thái
 
+> **Lịch sử.** Từ 1.6 (08/12/2026, elc-temp#69) `live.py`, timer `elc-nginx-live`, map nginx và `install.sh` đã xoá; router của Next quyết 308/410 từ bảng `urls`. Cách làm hiện tại: `docs/redirects.md`.
+
 Status: code xong local (2026-10-28), CHƯA commit, CHƯA deploy. Xem "Trạng thái" ở cuối.
 
 Nguồn: https://is-agentic.com/scan/dienmayelc.com.vn (điểm 71/100, "Ready with a few material gaps", loại Commerce, snapshot 2026-10-28).

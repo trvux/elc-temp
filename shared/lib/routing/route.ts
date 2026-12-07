@@ -15,9 +15,6 @@ const GONE_HTML =
 // Next reaches itself under the name it listens on; nginx always sends the site's own Host.
 const isOwnCall = (host: string | null) => /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host ?? "");
 
-// `scripts/routing-compare` tags its requests with ?elc_cmp=<run>-<n> to match a decision to a request.
-const MARK = /^[0-9a-f]{8}-\d{1,7}$/;
-
 // Which rule of 03-thiet-ke.md "Quyết định cho một request" made the decision.
 const ruleOf = (verdict: Verdict): string =>
   verdict.decision === 308 ? "redirect" : verdict.decision === 410 ? "gone" : verdict.decision === 404 ? "probe" : verdict.reason;
@@ -31,7 +28,7 @@ const noteOf = (verdict: Verdict, version: string) => `${verdict.decision};${rul
 /** The note of a request the router let through, for a path Proxy then answers 400: the table version stays. */
 export const badEncoding = (note: string) => `400;bad-encoding;${note.slice(note.lastIndexOf(";") + 1)}`;
 
-function log(path: string, verdict: Verdict, version: string, dryRun: boolean, markParam: string | null) {
+function log(path: string, verdict: Verdict, version: string, dryRun: boolean) {
   if (verdict.decision === "pass" && verdict.reason !== "target-not-found") return;
   const detail =
     verdict.decision === 308
@@ -46,7 +43,6 @@ function log(path: string, verdict: Verdict, version: string, dryRun: boolean, m
       decision: verdict.decision,
       rule: ruleOf(verdict),
       ...detail,
-      ...(markParam !== null && MARK.test(markParam) ? { mark: markParam } : {}),
       version,
       instance: `${process.env.NODE_APP_INSTANCE ?? "0"}:${process.pid}`,
       dryRun,
@@ -127,7 +123,7 @@ export function routeWithNote(request: NextRequest): Routed {
     const table = ensureRoutingClient()?.table();
     if (!table) return NOTHING;
     const verdict = decide(table, build, pathname, search, request.headers.get("accept"));
-    log(pathname, verdict, table.version, !enforce, request.nextUrl.searchParams.get("elc_cmp"));
+    log(pathname, verdict, table.version, !enforce);
     count(pathname, verdict, table);
     if (!enforce) return NOTHING;
     const note = noteOf(verdict, table.version);

@@ -1,6 +1,6 @@
 # Chuyển hướng (redirect) 308
 
-**Status:** Đã triển khai 2026-11-06. Nguồn dữ liệu duy nhất là bảng `redirects` trong DB; quản lý ở **/admin/redirects**. `next.config.ts` không khai chuyển hướng: nginx trả 410 cho đường dẫn không sống trước khi tới Next.
+**Status:** Đã triển khai 2026-11-06; từ routing 1.5 (07/12/2026) router của Next trả 308/410/404 từ sổ URL `urls`, nginx chỉ còn chuẩn hoá `/` cuối và www. Bộ cũ (`live.py`, timer `elc-nginx-live`, map nginx) đã xoá ở 1.6 (elc-temp#69). Nguồn dữ liệu của chuyển hướng là bảng `redirects` trong DB; quản lý ở **/admin/redirects**. `next.config.ts` không khai chuyển hướng.
 
 ## Cách hoạt động
 
@@ -10,16 +10,15 @@ Admin /admin/redirects ----+
    đổi slug của bài, sản phẩm, dịch vụ... ---> trigger SQL tự thêm dòng (source = auto)
                            |
                            v
-                  bảng `redirects` -> sổ URL `urls` (Postgres)
-                           |
-        mỗi 2 phút: scripts/nginx-live/live.py (systemd timer trên VPS)
+                  bảng `redirects` -> sổ URL `urls` (Postgres, trigger)
+                           |  NOTIFY
                            v
-        /etc/nginx/conf.d/elc-redirects.conf  (map $uri $elc_redir)
+        elc-go đẩy bảng qua /routing-stream
                            v
-        nginx trả 308 trước cả allowlist 410 và trước Next.js
+        router của Next (giữ trong bộ nhớ, shared/lib/routing/) trả 308, 410 hoặc cho đi tiếp
 ```
 
-Hiệu lực sau tối đa 2 phút, không cần deploy. Mã trả về là **308** (vĩnh viễn, Google coi như 301).
+Hiệu lực sau vài giây, không cần deploy. Mã trả về là **308** (vĩnh viễn, Google coi như 301).
 
 ## Việc thường làm
 
@@ -28,15 +27,14 @@ Hiệu lực sau tối đa 2 phút, không cần deploy. Mã trả về là **30
 | Đổi địa chỉ một trang | Sửa slug trong admin của trang đó. Chuyển hướng tự được tạo. Sau đó sửa các link nội bộ trỏ vào địa chỉ cũ (xem mục dưới) |
 | Chuyển một địa chỉ cũ bất kỳ | /admin/redirects, "Thêm chuyển hướng" |
 | Tạm tắt một chuyển hướng | Gạt công tắc "Bật" |
-| Một địa chỉ cũ trả 410 mà muốn giữ | Thêm chuyển hướng cho nó (nginx trả 410 cho mọi đường dẫn không còn trong DB) |
+| Một địa chỉ cũ trả 410 mà muốn giữ | Thêm chuyển hướng cho nó (router trả 410 cho dòng `gone` của sổ URL) |
 
 ## Quy tắc tự bảo vệ
 
 - Chuỗi chuyển hướng được làm phẳng: A tới B, B tới C thì A tới C. Vòng lặp bị từ chối khi lưu.
 - Đổi slug rồi đổi ngược lại không tạo vòng lặp: dòng cũ bị xóa.
-- Dòng có địa chỉ nguồn là **trang đang sống** không được áp dụng (sổ URL ghi trang đó là `live`). `live.py` bỏ qua (và ghi log) dòng có đích **không sống** (sẽ chuyển vào 410), và dòng bị vòng lặp.
-- Nếu DB trả 0 chuyển hướng trong khi file cũ có hơn 50 dòng, `live.py` giữ file cũ thay vì xóa sạch.
-- Ghi file, `nginx -t`, reload, kiểm tra trang chủ trả 200; sai thì khôi phục cả hai file.
+- Dòng có địa chỉ nguồn là **trang đang sống** không được áp dụng (sổ URL ghi trang đó là `live`). Đích không trả lời thì router cho đi tiếp, không 308 (`pass;target-not-found`).
+- Mất kết nối tới elc-go thì router giữ bảng cuối cùng (bản lưu `~/.elc-routing/table.json`), không hết hạn.
 
 ## Sau khi đổi slug: sửa link nội bộ
 
@@ -45,61 +43,32 @@ Chuyển hướng giữ cho khách và Google không rơi vào 404, nhưng link 
 ## Chẩn đoán
 
 ```bash
-ssh vps-elc 'journalctl -u elc-nginx-live -n 20 --no-pager'        # lịch sử các lần chạy, dòng "skipped redirect ..."
-ssh vps-elc 'grep -c "\" \"" /etc/nginx/conf.d/elc-redirects.conf'  # số dòng đang áp dụng (mỗi quy tắc 2 dòng)
-curl -sI https://dienmayelc.com.vn/duong-dan-cu | grep -i "^HTTP\|^location"
+curl -sI https://dienmayelc.com.vn/duong-dan-cu | grep -i "^HTTP\|^location\|^x-elc-route"
 ```
 
-## So router của Next với nginx
+Trang **/admin/routing** có ô kiểm một URL và số đếm (elc-temp#67). Log quyết định: xem mục "Kiểm soát" bên dưới.
 
-Router trong Next mới chỉ ghi log. Lệnh sau chạy trên server, chỉ đọc: gửi mọi nguồn redirect đã biết qua nginx và Next, in từng chỗ lệch kèm lý do. Chạy giờ vắng.
+## Ma trận kiểm (sau khi đổi routing)
+
+Chạy trên server, chỉ đọc: so câu trả lời mong đợi (từ bảng `urls` và danh sách trang tĩnh của bản build) với câu trả lời thật qua nginx và qua Next. Lệnh đầy đủ ở comment chốt của elc-temp#68 (cần `--static-routes` tải từ artifact của lần deploy cuối).
 
 ```bash
-ssh vps-elc 'python3 -I - --approved <lý do,lý do>' < scripts/routing-compare/compare.py
+ssh vps-elc 'python3 -I - --stage after --static-routes /tmp/static-routes.txt ...' < scripts/routing-compare/matrix.py
 ```
 
-Exit 0: mọi chỗ lệch thuộc lý do đã duyệt. 1: còn lý do chưa duyệt. 2: không đo được.
-
-### Quét mọi URL (`sweep`)
-
-Gọi từng đường dẫn qua nginx rồi qua Next, hai kiểu `Accept` (`*/*`, `text/markdown`), đọc quyết định của router trong log pm2 theo mã `elc_cmp`. Nguồn đường dẫn: file kiểm kê (`scripts/url-inventory`), bảng `urls`, access log nginx (cần log phủ ít nhất 7 ngày). Chỉ đọc; chạy khi vắng khách, tối đa 4 luồng.
-
-```bash
-python3 scripts/url-inventory/inventory.py run --out /tmp/urls.csv
-scp /tmp/urls.csv vps-elc:/tmp/urls.csv
-ssh vps-elc 'python3 -I - sweep --inventory /tmp/urls.csv --approved <lý do,lý do>' < scripts/routing-compare/compare.py
-ssh vps-elc 'rm /tmp/urls.csv'
-```
-
-`--limit 200` chạy thử. `--pause` (mặc định 1 giây) nghỉ giữa các lô 200 đường dẫn; `--slow` (mặc định 2 giây) dừng khi Next trả lời chậm (trung vị của lô); `--breaker` dừng khi lỗi liên tiếp. Exit 0: mọi chỗ lệch thuộc lý do đã duyệt. 1: còn lý do chưa duyệt, hoặc có `live_broken`, `live_not_200`, `unexplained` (ba lý do này không duyệt được). 2: không đo được (log nginx ngắn, log pm2 bị xoay, router không ghi dòng đối chứng, nginx hay Next hỏng hoặc chậm, lỗi bất ngờ, hoặc hơn `--max-errors` request không đo được; các request lỗi lẻ vẫn được in).
-
-| Lý do | Nghĩa |
-|---|---|
-| `no_row` | nginx 410, router cho đi tiếp, Next 404: đường dẫn không có dòng nào trong `urls` |
-| `undecided`, `draft` | như trên, dòng `undecided`, hoặc `draft` không `keep_gone` |
-| `uppercase` | nginx 410 vì có chữ hoa; router không phân biệt, Next trả 404 |
-| `probe_pattern` | router trả 404 ngắn cho mẫu dò quét (`.php`, `.env`, `/.git/`, `wp-`) |
-| `static_route`, `slash_variant` | route của code (file `public/`, trang tĩnh, kể cả `/api/*`, `/admin/*`) hoặc dạng `/x/`, nginx 410 nhưng Next mở được. Hai nhóm này rộng: duyệt tên là duyệt cả nhóm, nên xem ví dụ in ra |
-| `admin_prefix` | đường dẫn bắt đầu bằng `/admin` nhưng không phải `/admin/...` (`/admin-sdk.json`, `/administrator/...`): nginx 410, Next chuyển về `/login` vì cổng phiên khớp mọi đường dẫn bắt đầu bằng `/admin` |
-| `double_slash` | đường dẫn có `//`: nginx 410, Next tự chuẩn hoá bằng 308 trước khi router thấy; hoặc đường bắt đầu bằng `//` mà router để qua (`pass`), nginx và Next cùng 3xx về đường đã gộp `//` (cùng query, khác nhau nhiều nhất ở `/` cuối) (nginx bỏ `/` cuối trước, Next gộp `//` trước) |
-| `agent_md_external` | `/agent-md/*` gọi từ ngoài: ở chế độ chỉ ghi log vẫn đi tiếp, ở `enforce` sẽ 404 |
-| `markdown_twin`, `alias_not_in_ledger`, `static_collision`, `image_extension` | như bước 0.3 (nguồn NFD còn lệch thì ra `unexplained`) |
-| `nginx_only` | nginx trả 400, 403, 405, 444 trước khi tới Next |
-| `server_error` | Next trả 5xx (ví dụ đường dẫn mã hoá hỏng, elc-temp#80) |
-| `live_broken` | nginx 200 mà router sẽ 308, 404 hoặc 410 |
-| `live_not_200` | nginx 200 mà Next không trả 200 |
+Exit 0: không dòng nào lệch. 1: có dòng `LỆCH`. 2: không đọc được bảng.
 
 ## Router của Next: chế độ, bản lưu, cách tắt
 
-nginx vẫn là bên quyết redirect và 410; router của Next hiện chỉ ghi log.
+Router của Next quyết redirect và 410 (server chạy `enforce` từ 07/12/2026).
 
 | `ROUTING` | Router làm gì |
 |---|---|
 | `off` | không làm gì, không mở kết nối |
-| `on` | chỉ ghi log quyết định (server đang chạy chế độ này) |
-| `enforce` | trả 308, 410, 404 dò quét và chặn `/agent-md/*` gọi từ ngoài. **Chưa đặt trên server trước bước 1.5** |
+| `on` | chỉ ghi log quyết định |
+| `enforce` | trả 308, 410, 404 dò quét và chặn `/agent-md/*` gọi từ ngoài (server đang chạy chế độ này) |
 
-Chế độ nằm ở **biến Actions `ROUTING`** của repo (`off`, `on` hoặc `enforce`; giá trị khác thì deploy dừng trước `rsync`). Không đặt biến thì deploy ghi `on`, đúng trạng thái hiện tại; deploy không bao giờ tự bật `enforce`. Mỗi lần deploy ghi lại `ecosystem.config.js` từ biến này (`scripts/deploy/write-ecosystem.py`), kể cả nhánh `pm2 delete && pm2 start` khi reload lỗi, nên deploy không đổi chế độ mà không ai đặt. Cũng từ file đó: một tiến trình, fork, như server đang chạy (cluster 2 quyết riêng sau 1.5).
+Chế độ nằm ở **biến Actions `ROUTING`** của repo (`off`, `on` hoặc `enforce`; giá trị khác thì deploy dừng trước `rsync`). Không đặt biến thì deploy ghi `on`, tức là hạ router về chỉ ghi log; deploy không bao giờ tự bật `enforce`. Mỗi lần deploy ghi lại `ecosystem.config.js` từ biến này (`scripts/deploy/write-ecosystem.py`), kể cả nhánh `pm2 delete && pm2 start` khi reload lỗi, nên deploy không đổi chế độ mà không ai đặt. Cũng từ file đó: một tiến trình, fork, như server đang chạy (cluster 2 quyết riêng sau 1.5).
 
 Next nối `/routing-stream` ngay khi khởi động (`instrumentation.ts`, chạy ở runtime nodejs khi server lên, không chạy lúc `next build`), không đợi request đầu tiên: nếu không, sau `pm2 reload` ban đêm Go thấy không ai nghe quá 60 giây và báo `next_missing` giả (elc-temp#97). `ROUTING=off` hoặc thiếu `GO_API_URL` thì không nối.
 
@@ -140,7 +109,6 @@ Giá trị: `<quyết định>;<luật>;v=<phiên bản bảng>`, một dòng AS
 - **Không có header** khi router không quyết gì: `ROUTING` là `off` hoặc `on`, chưa có bảng, không đọc được bản build, thiếu `GO_API_URL`, request có `x-elc-internal-md` (Markdown handler tự gọi chính nó), `/agent-md/*` gọi nội bộ (từ `localhost`), hoặc router gặp lỗi (khối `catch`, cho đi tiếp). Gắn header lỗi thì phản hồi vẫn đi tiếp không có header.
 - Nếu một lớp cache (Cloudflare) trả lại phản hồi thì header là của lần Next trả phản hồi đó, có thể mang phiên bản bảng cũ.
 - Log: mỗi quyết định không phải "cho đi tiếp" có một dòng JSON trên stdout (pm2), thêm trường `rule` (`redirect`, `gone`, `probe`, `target-not-found`) cùng `decision`, `version`, `instance`; `dryRun:false` ở `enforce`. Số dòng không đổi so với trước: không thêm dòng cho đường đi tiếp. Đường nội bộ bị che (`404;hidden`) chỉ có header, chưa có dòng log.
-- **Chưa làm** (#67 còn mở): trang `/admin/routing`, ô kiểm URL, 20 đường 410 nhiều nhất, bộ đếm theo phút.
 
 ## Cổng deploy: trang tĩnh bị mất
 
@@ -159,12 +127,10 @@ Mỗi lần deploy, trước `rsync`, `scripts/deploy/gate.sh` so danh sách tra
 | Module Go (domain, use-case, API `/admin/redirects`) | repo `elc-go`, `internal/redirect/` |
 | Bảng và trigger | `internal/redirect/migrations/` `000001` đến `000004`; sổ URL `urls` và luật “đường dẫn nào sống” ở `000003`, `000004` (chạy tự động khi deploy) |
 | Giao diện admin | `modules/redirect/`, `app/(admin)/admin/(dashboard)/redirects/` |
-| Sinh map nginx | `scripts/nginx-live/live.py` (`--redirects-out`), test: `python3 -m unittest scripts/nginx-live/test_live.py` |
-| Nhập file cũ vào DB (đã chạy một lần) | `scripts/nginx-live/import_legacy_redirects.py` |
-| Đưa `live.py` lên server | tự động khi deploy (`scripts/nginx-live/install-live.sh`, bản trước giữ ở `live.py.prev`). Timer `elc-nginx-live.timer` đã tắt hoặc mask thì deploy chỉ đặt file, không chạy service |
-| Cài timer | `deploy/nginx/install-timer.sh` |
+| Router (308, 410, 404) | `shared/lib/routing/`, gọi từ `proxy.ts` |
+| Cấu hình nginx (chỉ chuẩn hoá) | `deploy/nginx/after/`, thử bằng `deploy/nginx/test.sh` (Docker) |
 
-Repo không còn nguồn chuyển hướng nào khác: `next.config.ts` và `shared/proxy.ts` không chuyển hướng. Chạy local (không có nginx) thì URL cũ không được chuyển.
+Repo không còn nguồn chuyển hướng nào khác: `next.config.ts` và `shared/proxy.ts` không chuyển hướng. Chạy local thì URL cũ chỉ được chuyển khi có `GO_API_URL` và `ROUTING=enforce`.
 
 ## Kiểm kê URL
 

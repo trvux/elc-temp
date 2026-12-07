@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Thử cấu hình nginx "sau routing 1.5" (và bản hiện tại để so) trong Docker, không đụng server.
+# Thử cấu hình nginx "sau routing 1.5" trong Docker, không đụng server.
 #   deploy/nginx/test.sh          # cấu hình MỚI (after/)
-#   deploy/nginx/test.sh before   # cấu hình HIỆN TẠI (before/ + bảng giả thay phần live.py sinh)
 #   deploy/nginx/test.sh limit    # cấu hình MỚI + dự phòng tải after/optional/elc-limit.conf
 # Cần: docker, curl. Image nginx:1.24 (cùng 1.24.0 với server Ubuntu; đổi bằng NGINX_IMAGE=...).
 # Dựng nginx với cấu hình thật + Next giả ở localhost:3000 (test/test.d/fixtures.conf), chứng chỉ tự ký tạo lúc chạy.
@@ -21,8 +20,7 @@ trap 'docker rm -f "$NAME" >/dev/null 2>&1; docker run --rm -v "$WORK:/w" "$IMAG
 case $MODE in
 after) CONF=("$HERE/after/conf.d/elc-normalize.conf"); SITE=$HERE/after/sites-enabled/$D ;;
 limit) CONF=("$HERE/after/conf.d/elc-normalize.conf" "$HERE/after/optional/elc-limit.conf"); SITE=$HERE/after/sites-enabled/$D ;;
-before) CONF=("$HERE/elc-normalize.conf" "$HERE/test/before-generated.conf"); SITE=$HERE/before/$D ;;
-*) echo "dùng: test.sh [after|before|limit]" >&2; exit 2 ;;
+*) echo "dùng: test.sh [after|limit]" >&2; exit 2 ;;
 esac
 
 mkdir -p "$WORK/conf.d" "$WORK/sites-enabled" "$WORK/le/live/$D"
@@ -73,17 +71,8 @@ if [ "$MODE" = limit ]; then
   [ "$FAIL" = 0 ] && echo "TẤT CẢ ĐẠT ($PASS)" || { echo "$FAIL LỆCH / $((PASS+FAIL))"; exit 1; }
   exit 0
 fi
-if [ "$MODE" = before ]; then
-  echo "== cấu hình hiện tại (chỉ để so)"
-  req "$S/khong-co-trang"; ck "đường lạ: 410 ở nginx" "410" "$CODE"
-  req "$S/live"; ck "đường sống đi xuống Next" "200" "$CODE"
-  req "$S/old?a=1"; ck "308 từ map redirects" "308 $A/new?a=1" "$CODE $LOC"
-  req "$S/SAN-PHAM/x"; ck "chữ hoa: 410" "410" "$CODE"
-  [ "$FAIL" = 0 ] && echo "TẤT CẢ ĐẠT ($PASS)" || { echo "$FAIL LỆCH / $((PASS+FAIL))"; exit 1; }
-  exit 0
-fi
 
-echo "== không còn biến của live.py trong cấu hình mới"
+echo "== không còn biến của bộ nginx cũ (live.py, đã xoá ở 1.6)"
 n=$(grep -hE 'elc_(live|redir|upper|gone_md|wants_md|noslash)|\$elc_slash\b' "$HERE"/after/conf.d/* "$HERE/after/sites-enabled/$D" | grep -vc '^\s*#')
 ck "0 dòng dùng \$elc_live/\$elc_redir/\$elc_upper/\$elc_gone_md/\$elc_slash cũ" "0" "$n"
 

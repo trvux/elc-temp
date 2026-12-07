@@ -78,18 +78,9 @@ jobs:
             exit 1
           fi
 
-      # live.py sinh danh sách trang được mở ở nginx: hỏng thì không deploy.
-      - name: Test live.py
-        run: python3 -m unittest scripts/nginx-live/test_live.py
-
-      - name: Test routing comparison
-        run: python3 -m unittest scripts/routing-compare/test_compare.py
-
-      # Hai bước này quyết ROUTING, số instance và việc đụng timer nginx: hỏng thì không deploy.
+      # Quyết ROUTING và số instance: hỏng thì không deploy.
       - name: Test deploy scripts
-        run: |
-          python3 -m unittest scripts/deploy/test_write_ecosystem.py
-          python3 -m unittest scripts/nginx-live/test_install_live.py
+        run: python3 -m unittest scripts/deploy/test_write_ecosystem.py
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -153,7 +144,7 @@ jobs:
           ROUTING: ${{ vars.ROUTING }}
         run: python3 -I scripts/deploy/write-ecosystem.py --check
 
-      # Khoá SSH dùng cho cổng, rsync, và bước live.py. Mọi bước dùng khoá cùng nằm sau bước này.
+      # Khoá SSH dùng cho cổng và rsync. Mọi bước dùng khoá cùng nằm sau bước này.
       - name: Set up SSH key
         env:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
@@ -234,12 +225,3 @@ jobs:
             pm2 save || exit 1
             # pm2 save chep env (co secret) ra file dump.
             chmod 700 ~/.pm2 && chmod 600 ~/.pm2/dump.pm2*
-
-      # Sau khi app đã restart: route mới trong live.py chỉ mở khi app đã có nó.
-      # Khoá SSH đã được ghi ở bước "Set up SSH key".
-      - name: Update live.py on VPS
-        run: |
-          target=${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
-          opts="-i $HOME/.ssh/id_rsa -o StrictHostKeyChecking=no"
-          scp $opts scripts/nginx-live/live.py "$target:/tmp/live.py.new"
-          ssh $opts "$target" 'bash -s -- /tmp/live.py.new' < scripts/nginx-live/install-live.sh

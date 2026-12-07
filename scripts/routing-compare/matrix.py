@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Matrix of expected versus actual answers, through nginx and through Next (routing step 1.5, elc-temp#68).
 
-Read-only. Runs on the server, like compare.py:
+Read-only. Runs on the server:
   ssh vps-elc 'python3 -I - --stage nginx' < scripts/routing-compare/matrix.py
 Every URL below comes from the table of `urls` (first `table` event of the routing stream) or from the list of
 static pages of the build (static-routes.txt). The only paths written here are the few "special" ones (robots.txt,
