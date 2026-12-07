@@ -1,40 +1,184 @@
 {
   "files": {
+    "accordion.tsx": {
+      "hash": "fc5fc473604d5069",
+      "customized": ""
+    },
     "alert-dialog.tsx": {
       "hash": "83e59a0737a8854b",
       "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; thêm shadow-float; z-50 giữ vì là hộp thoại (ADR-0011)"
+    },
+    "alert.tsx": {
+      "hash": "ef4eea2e5a0dadf8",
+      "customized": ""
+    },
+    "aspect-ratio.tsx": {
+      "hash": "6df19df6b983c450",
+      "customized": ""
+    },
+    "attachment.tsx": {
+      "hash": "443fb2027867ed1e",
+      "customized": "z-20 thành z-raised (thang z ADR-0008)"
+    },
+    "avatar.tsx": {
+      "hash": "bff76087ea9af25c",
+      "customized": ""
     },
     "badge.tsx": {
       "hash": "d9fb280e266119c4",
       "customized": ""
     },
+    "breadcrumb.tsx": {
+      "hash": "f5ddc699d45cc6b8",
+      "customized": ""
+    },
+    "bubble.tsx": {
+      "hash": "cef49b9490c90d90",
+      "customized": ""
+    },
+    "button-group.tsx": {
+      "hash": "83ac239024a4d68d",
+      "customized": "bỏ shadow-xs (khối phẳng không bóng, ADR-0008)"
+    },
     "button.tsx": {
       "hash": "803713332a035e14",
       "customized": "rounded-full; thang cao 32/40/48/56 (xs/sm/default/lg) và icon cùng thang, tất cả viên thuốc; bỏ hover mờ và shadow-xs; easing token"
+    },
+    "calendar.tsx": {
+      "hash": "54507ebada11d3fc",
+      "customized": ""
     },
     "card.tsx": {
       "hash": "f30085348b2b4c52",
       "customized": "bỏ shadow và ring, rounded-lg, thêm prop as (section/article/aside)"
     },
+    "carousel.tsx": {
+      "hash": "7cb0820eb9765448",
+      "customized": ""
+    },
+    "chart.tsx": {
+      "hash": "0d0126bb382a3928",
+      "customized": "tooltip của biểu đồ: shadow-xl thành shadow-float"
+    },
     "checkbox.tsx": {
       "hash": "c42807c8406a064f",
       "customized": "bỏ shadow-xs (khối phẳng)"
+    },
+    "collapsible.tsx": {
+      "hash": "ead4349ff7b01d69",
+      "customized": ""
+    },
+    "combobox.tsx": {
+      "hash": "277ceb4aadf95045",
+      "customized": "z-50 thành z-popover (ADR-0011); shadow-md thành shadow-float, bỏ ring-1 chồng bóng; bỏ shadow-xs"
+    },
+    "command.tsx": {
+      "hash": "67b32edfa23e017a",
+      "customized": ""
+    },
+    "context-menu.tsx": {
+      "hash": "7f6238f8d71dca53",
+      "customized": "z-50 thành z-popover (ADR-0011); shadow-md/lg thành shadow-float, bỏ ring-1 chồng bóng"
     },
     "dialog.tsx": {
       "hash": "38fb44b6f62f047d",
       "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; thêm shadow-float; nhãn nút đóng \"Close\" thành \"Đóng\" (tiếng Việt)"
     },
+    "direction.tsx": {
+      "hash": "661ff5b9c0dc26ed",
+      "customized": ""
+    },
+    "drawer.tsx": {
+      "hash": "bafcc3a50b834582",
+      "customized": ""
+    },
     "dropdown-menu.tsx": {
       "hash": "8ecd577418994eb7",
       "customized": "shadow-md/lg -> shadow-float; z-50 -> z-popover (tầng riêng trên hộp thoại, ADR-0011)"
+    },
+    "empty.tsx": {
+      "hash": "2088b7fb1911caad",
+      "customized": ""
+    },
+    "field.tsx": {
+      "hash": "80a9e67e4ee032cf",
+      "customized": ""
+    },
+    "hover-card.tsx": {
+      "hash": "efeb8b281c20b2d4",
+      "customized": "z-50 thành z-popover (ADR-0011); shadow-md thành shadow-float, bỏ ring-1 chồng bóng"
+    },
+    "input-group.tsx": {
+      "hash": "2bcddd8d6ddaa94b",
+      "customized": "bỏ shadow-xs (khối phẳng không bóng, ADR-0008)"
+    },
+    "input-otp.tsx": {
+      "hash": "71ec9503f86dcabb",
+      "customized": "bỏ shadow-xs (khối phẳng không bóng, ADR-0008)"
     },
     "input.tsx": {
       "hash": "0abded9fd4bfe7b6",
       "customized": "h-12, bỏ shadow; read-only:bg-muted (trạng thái chỉ đọc nhìn khác ô sửa được)"
     },
+    "item.tsx": {
+      "hash": "b6dff726966a870d",
+      "customized": ""
+    },
+    "kbd.tsx": {
+      "hash": "d17724eb15923ea4",
+      "customized": ""
+    },
+    "label.tsx": {
+      "hash": "b3b7b21d2877838f",
+      "customized": ""
+    },
+    "marker.tsx": {
+      "hash": "6b0a6a0f510ac210",
+      "customized": ""
+    },
+    "menubar.tsx": {
+      "hash": "6fb0059e4e03f99d",
+      "customized": "shadow-md/lg thành shadow-float, bỏ ring-1 chồng bóng; bỏ shadow-xs"
+    },
+    "message-scroller.tsx": {
+      "hash": "928d59a0fae65824",
+      "customized": ""
+    },
+    "message.tsx": {
+      "hash": "64e9ae0f9d1e268b",
+      "customized": ""
+    },
+    "native-select.tsx": {
+      "hash": "d249d4e4267ad3b2",
+      "customized": "bỏ shadow-xs (khối phẳng không bóng, ADR-0008)"
+    },
     "navigation-menu.tsx": {
       "hash": "afa10838c410fe07",
       "customized": "z-50 thành z-popover (ADR-0011: menu mở từ header nằm trên trang); shadow-md/lg thành shadow-float; thêm prop anchor (bảng lớn bám vào header, cùng một vị trí cho mọi mục, không bám theo từng nút)"
+    },
+    "pagination.tsx": {
+      "hash": "394851241e610526",
+      "customized": ""
+    },
+    "popover.tsx": {
+      "hash": "e446c595e98be82a",
+      "customized": "z-50 thành z-popover (ADR-0011); shadow-md thành shadow-float, bỏ ring-1 chồng bóng"
+    },
+    "progress.tsx": {
+      "hash": "894878cd65f908a0",
+      "customized": ""
+    },
+    "radio-group.tsx": {
+      "hash": "9dcd71134f67b2a9",
+      "customized": ""
+    },
+    "resizable.tsx": {
+      "hash": "c45c4e1a32aefb83",
+      "customized": ""
+    },
+    "scroll-area.tsx": {
+      "hash": "829549f352f1e56d",
+      "customized": ""
     },
     "select.tsx": {
       "hash": "ab170cb9d8d99dd8",
@@ -48,13 +192,29 @@
       "hash": "63e513abfe88a989",
       "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; shadow-lg thành shadow-float; z-50 giữ vì là sheet (ADR-0011); nhãn nút đóng \"Close\" thành \"Đóng\" (tiếng Việt); góc bo (rounded-lg = 14px) ở các cạnh quay vào trang theo hướng mở (ADR-0001: khối 14)"
     },
+    "sidebar.tsx": {
+      "hash": "1ea8c91388d588e4",
+      "customized": "thanh kéo z-20 thành z-raised (thang z ADR-0008)"
+    },
     "skeleton.tsx": {
       "hash": "4c2af7fa9c645358",
+      "customized": ""
+    },
+    "slider.tsx": {
+      "hash": "d5cce0307dcc21fb",
       "customized": ""
     },
     "sonner.tsx": {
       "hash": "c8d98c1905824bdc",
       "customized": "toast có shadow-float; z-index ép về --z-toast bằng CSS toàn cục (sonner tự đặt 999999999)"
+    },
+    "spinner.tsx": {
+      "hash": "6916679a40ad1c76",
+      "customized": ""
+    },
+    "switch.tsx": {
+      "hash": "d232e2ffcfa122c5",
+      "customized": "bỏ shadow-xs (khối phẳng không bóng, ADR-0008)"
     },
     "table.tsx": {
       "hash": "749b0501e97591f8",
@@ -64,6 +224,10 @@
       "hash": "50954a06edb2b56a",
       "customized": ""
     },
+    "textarea.tsx": {
+      "hash": "19a615e1861ec68f",
+      "customized": "bỏ shadow-xs (khối phẳng không bóng, ADR-0008)"
+    },
     "toggle-group.tsx": {
       "hash": "2cf416634c5dc40a",
       "customized": ""
@@ -71,6 +235,10 @@
     "toggle.tsx": {
       "hash": "832e6ef03395a4ac",
       "customized": "bỏ shadow-xs"
+    },
+    "tooltip.tsx": {
+      "hash": "c2ec205d8add6a19",
+      "customized": "z-50 thành z-tooltip (ADR-0011)"
     }
   }
 }
