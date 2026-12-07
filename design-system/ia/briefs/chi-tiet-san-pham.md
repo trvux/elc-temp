@@ -73,3 +73,17 @@ Thứ tự khối đi theo nhiệm vụ 1 và 3 (xác nhận đúng model rồi 
 2. **Mô tả dài:** gập lại, hiện đoạn đầu và "Xem thêm"; toàn bộ vẫn nằm trong HTML (`<details>`).
 3. **Điểm nổi bật và câu hỏi thường gặp:** ELC sẽ sớm bổ sung đầy đủ. Dựng khối ngay, ẩn khi sản phẩm chưa có dữ liệu.
 4. **Ô số lượng:** chủ dự án chưa chắc (nhiều tệp khách, nhiều biến thể). Quyết tạm: KHÔNG làm ô số lượng riêng; form hồ sơ có một ô ghi chú tự do tùy chọn ("Số lượng, địa chỉ công trình, yêu cầu khác"). Đo GA4/nội dung ghi chú vài tuần rồi quyết lại; đổi sau này không đụng bố cục.
+
+## Ca khó thử bằng dữ liệu thật (2026-12-07, khung 320px)
+Đã thử trong Figma (trang "R1 Chi tiết sản phẩm", ba khung "Thử khung hẹp 320") bằng sản phẩm thật từ DB (chỉ đọc):
+- **A. Tên dài nhất (69 ký tự), chưa có giá, 3 thuộc tính:** "Máy lọc không khí và cấp khí tươi, khử nồm, thu hồi nhiệt Q6 (Menred)".
+- **B. Nhiều thuộc tính nhất (25), giá lớn 26.191.296đ, giá trị dài, mã dài:** "Máy lạnh âm trần cassette Daikin 2HP FCNQ18MV1" (có giá trị như "Không inverter (không tiết kiệm điện) - loại 1 chiều (chỉ làm lạnh)", "Từ 20 đến 30 m2 (Từ 60 đến 90 m3)", mã ghép "FCNQ18MV1 / RNQ18MV1 + BRC1E63 + BYCP125K-W18").
+- **C. Ít thuộc tính nhất (1), chưa có giá:** "Ống cấp gió tươi chuyên dụng HDPE 2 lớp (Menred)".
+
+**Lỗi bắt được và quy tắc rút ra (bắt buộc khi dựng `SpecTable`/`SpecRow`):**
+1. **Hàng thông số không được để nhãn và giá trị tranh một dòng.** Bản đầu (giá trị co theo nội dung) làm nhãn bị bóp còn một chữ mỗi dòng và giá trị tràn khung. Quy tắc: nhãn : giá trị chia 2 : 3, CẢ HAI xuống dòng được, giá trị căn phải, mã dài `overflow-wrap: anywhere`; hàng cao theo nội dung (không chiều cao cố định).
+2. **Nhãn nhóm** ("Dàn lạnh", "Dàn nóng"...) cần khoảng cách trên 20px và dưới 4px, không dính hàng đầu.
+3. **Tiêu đề `<h1>` sản phẩm: 24px trên điện thoại, 40px trên máy tính** (không dùng 40 và 56). Ở 40px tên 69 ký tự chiếm 5 dòng và đẩy nút hành động xuống dưới màn hình 320x568. Với 24px nút "Gửi bản vẽ" nằm ở khoảng y 540 đến 560; thêm thanh hành động dính ở đáy để AC1 (luôn có một hành động liên hệ trong màn đầu) đúng với mọi độ dài tên.
+4. **Chưa có giá** hiện chữ "Liên hệ báo giá" ngay dòng giá, chữ thường 16px (không mono), không làm lệch bố cục. Có giá thì mono 24px; số 8 chữ số vẫn vừa 320px.
+5. **Ít thuộc tính** (1 dòng): khối "Thông số chính" và "Bảng thông số đầy đủ" vẫn hiện được, không để khoảng trống lớn; khối nào không có dữ liệu thì ẩn (không hiện "—").
+Cách kiểm tự động khi dựng thật: thêm ba sản phẩm này vào mẫu đại diện của AC3 (`audit`, `audit-ux`, `audit-layout`, `contrast-stage` ở 320, 390, 820, 1440).
