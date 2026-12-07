@@ -56,3 +56,10 @@ Hiện có CI: CLS, viewport, ô nhập ≥16px, tabindex, z-index, focus bàn p
 | Giọng trang pháp lý (đơn sắc, một cột hẹp) | chính sách của ELC |
 | Bảy chốt chặn CI mới (`audit-motion/hover/nav/search/404`, `check-theme-assets`, đưa `audit-visual` vào) | `rules/interaction-motion.md` mục 11; mỗi cái một lát, kiểm hai chiều |
 | Nhóm sản phẩm, chi tiết sản phẩm, bộ lọc, bảng thông số, form báo giá | **Rex không có tham chiếu**; cần chọn nguồn tham chiếu khác |
+
+
+### Trang chi tiết sản phẩm (2026-12-08, review #144)
+| Thiếu | Ghi chú |
+|---|---|
+| Khối "Dịch vụ đi kèm" (lắp đặt, bảo trì) | dữ liệu `services` có trong fixture; chưa có mẫu nên chưa render, không có mục SectionNav |
+| Khối "Câu hỏi thường gặp" (accordion, JSON-LD FAQPage) | dữ liệu `faq` tùy chọn; chưa có mẫu nên chưa render |

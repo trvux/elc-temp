@@ -16,7 +16,7 @@ export default function DanhSach() {
       <PageMain>
         <Pane aria-labelledby="t-ds">
           <Label>Thí điểm R1</Label>
-          <TwoTone as="h1" id="t-ds" size="d" className="mt-4" lead="Chi tiết sản phẩm." rest="Ba ca khó, dữ liệu thật." />
+          <TwoTone as="h1" id="t-ds" size="d" className="mt-4" lead="Chi tiết sản phẩm." rest="Bốn ca khó, thông số thật." />
           <div className="mt-8">
             <RowList label="Sản phẩm mẫu">
               {products.map((p) => (<Row key={p.slug} title={p.name} meta={`${p.specGroups.reduce((n, g) => n + g.rows.length, 0)} thuộc tính · ${p.price ? "có giá" : "chưa có giá"}`} href={`/mau/san-pham/${p.slug}`} />))}

@@ -28,7 +28,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
   const nav = [
     ...(p.specGroups.length ? [{ id: "thong-so", label: "Thông số" }] : []),
     ...(p.accessories.length ? [{ id: "thiet-bi", label: "Thiết bị đi kèm" }] : []),
-    ...(p.services.length ? [{ id: "dich-vu", label: "Dịch vụ" }] : []),
+    // "Dịch vụ" và "Câu hỏi thường gặp" chưa có mẫu (design-system/GAPS.md): không có mục điều hướng, không render khối, cho tới khi dựng xong.
     ...(p.description.length ? [{ id: "mo-ta", label: "Mô tả" }] : []),
     ...(similar.length ? [{ id: "tuong-tu", label: "Tương tự" }] : []),
   ]
@@ -98,11 +98,6 @@ export function ProductDetail({ product: p }: { product: Product }) {
           </Pane>
         ) : null}
 
-        {p.faq?.length ? (
-          <Pane pad="compact" aria-labelledby="t-faq">
-            <TwoTone id="t-faq" lead="Câu hỏi" rest="thường gặp." size="h" />
-          </Pane>
-        ) : null}
       </PageMain>
       <SiteFooter columns={FOOTER} contact={[{ label: "Nhắn Zalo", href: ZALO }]} tagline="Thầu thi công điều hòa và thông gió cho công trình.">Trang mẫu, không lập chỉ mục.</SiteFooter>
       <ActionBar quoteHref={QUOTE} zaloHref={ZALO} />

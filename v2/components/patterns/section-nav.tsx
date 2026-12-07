@@ -3,6 +3,7 @@
 import { Link } from "@/components/patterns/link"
 
 export function SectionNav({ items }: { items: { id: string; label: string }[] }) {
+  if (!items.length) return null
   return (
     <nav aria-label="Trong trang" data-section-nav className="sticky top-0 z-header overflow-x-auto overscroll-x-contain bg-background md:hidden">
       <ul className="flex w-max gap-2 p-2">
