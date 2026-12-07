@@ -3,7 +3,7 @@
 import { spawn, spawnSync } from "node:child_process"
 import { createServer } from "node:net"
 
-const PORT = Number(process.env.VERIFY_PORT || 3299), BASE = `http://localhost:${PORT}`, PAGES = ["/", "/mau", "/mau/du-lieu"], REAL_PAGES = ["/"]
+const PORT = Number(process.env.VERIFY_PORT || 3299), BASE = `http://localhost:${PORT}`, PAGES = ["/", "/mau", "/mau/du-lieu", "/mau/trang-thai"], REAL_PAGES = ["/"]
 const STEP_TIMEOUT = 5 * 60 * 1000
 
 // Cổng phải trống: một máy chủ cũ còn sống (build cũ) sẽ trả lời thay, và các bộ đo chạy trên đúng thứ không phải bản vừa build.
@@ -23,7 +23,12 @@ for (let i = 0; ; i++) {
   await new Promise((r) => setTimeout(r, 500))
 }
 
+// Trang 404 thật của app (patterns/status-page.tsx) cũng phải sạch: phải trả đúng 404 và qua bộ đo như trang thường.
+const NF = "/khong-co-trang-nay"
+{ const r = await fetch(BASE + NF); if (r.status !== 404) { stop(); throw new Error(`${NF} phải trả 404, nhận ${r.status}`) } }
 const steps = [
+  ["audit trang 404 (ngữ nghĩa, kích thước)", "scripts/audit.mjs", [BASE, NF]],
+  ["tương phản trang 404", "scripts/contrast-stage.mjs", [BASE + NF]],
   ["audit (ngữ nghĩa, kích thước, overflow)", "scripts/audit.mjs", [BASE, ...PAGES]],
   ["audit-ux (CLS, bàn phím, giảm chuyển động, phóng chữ)", "scripts/audit-ux.mjs", [BASE, ...PAGES]],
   ...PAGES.map((p) => [`tương phản ${p}`, "scripts/contrast-stage.mjs", [BASE + p]]),

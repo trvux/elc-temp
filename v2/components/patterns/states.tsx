@@ -1,5 +1,5 @@
 // Trạng thái dữ liệu: đang tải, rỗng, lỗi; thông báo dưới ô nhập; chấm trạng thái. Giọng văn theo rules/voice.md.
-import { CircleAlert, Loader } from "lucide-react"
+import { CircleAlert, CircleCheck, Info, Loader, SearchX, TriangleAlert } from "lucide-react"
 import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -28,9 +28,10 @@ export function SubmitButton({ pending, pendingLabel, children }: { pending: boo
   )
 }
 
-function StateShell({ title, hint, action, alert }: { title: ReactNode; hint?: ReactNode; action?: ReactNode; alert?: boolean }) {
+function StateShell({ title, hint, action, alert, icon }: { title: ReactNode; hint?: ReactNode; action?: ReactNode; alert?: boolean; icon?: ReactNode }) {
   return (
     <div role={alert ? "alert" : undefined} className="flex flex-col items-start gap-2 py-8">
+      {icon}
       <p className="text-l">{alert ? <CircleAlert aria-hidden className="mr-2 inline size-5 align-text-bottom text-destructive" /> : null}{title}</p>
       {hint ? <p className="max-w-prose text-muted-foreground">{hint}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
@@ -41,12 +42,39 @@ function StateShell({ title, hint, action, alert }: { title: ReactNode; hint?: R
 export function EmptyState(props: { title: ReactNode; hint?: ReactNode; action?: ReactNode }) { return <StateShell {...props} /> }
 export function ErrorState(props: { title: ReactNode; hint?: ReactNode; action?: ReactNode }) { return <StateShell {...props} alert /> }
 
-/** Thông báo gắn với một ô nhập. Nối bằng aria-describedby={id} và aria-invalid khi lỗi. */
-export function FieldMessage({ id, kind = "help", children }: { id: string; kind?: "help" | "error"; children: ReactNode }) {
-  return <p id={id} role={kind === "error" ? "alert" : undefined} className={cn("mt-2 text-sm", kind === "error" ? "text-destructive" : "text-muted-foreground")}>{children}</p>
+/** Thông báo gắn với một ô nhập. Nối bằng aria-describedby={id}; aria-invalid khi lỗi. `ok` = đã hợp lệ/thành công (kèm chữ, không chỉ màu). */
+export function FieldMessage({ id, kind = "help", children }: { id: string; kind?: "help" | "error" | "ok"; children: ReactNode }) {
+  return <p id={id} role={kind === "error" ? "alert" : undefined} className={cn("mt-2 text-sm", kind === "error" ? "text-destructive" : "text-muted-foreground")}>{kind === "ok" ? <CircleCheck aria-hidden className="mr-1.5 inline size-4 align-text-bottom text-(--status-ok)" /> : null}{children}</p>
 }
 
-const tone = { new: "bg-(--status-new)", ok: "bg-(--status-ok)", warn: "bg-(--status-warn)", bad: "bg-(--status-bad)", neutral: "bg-muted-foreground" } as const
+/** Không có kết quả tìm/lọc (khác với "rỗng": ở đây người dùng đã yêu cầu và không có gì khớp). Luôn kèm lối thoát (xóa bộ lọc). */
+export function NoResults({ title = "Không có kết quả khớp.", hint, action }: { title?: ReactNode; hint?: ReactNode; action?: ReactNode }) {
+  return <StateShell title={title} hint={hint} action={action} icon={<SearchX aria-hidden className="size-6 text-muted-foreground" />} />
+}
+
+const banner = {
+  info: { icon: Info, wash: "bg-(--status-info-wash)", live: "status" },
+  ok: { icon: CircleCheck, wash: "bg-(--status-ok-wash)", live: "status" },
+  warn: { icon: TriangleAlert, wash: "bg-(--status-warn-wash)", live: "status" },
+  bad: { icon: CircleAlert, wash: "bg-(--status-bad-wash)", live: "alert" },
+} as const
+/** Thông báo cấp trang/khối (thông tin, thành công, cảnh báo, lỗi). Nền nhạt + biểu tượng + chữ: màu không là kênh duy nhất.
+ *  Lỗi dùng role="alert" (đọc ngay); còn lại role="status" (đọc lịch sự). Dữ liệu cũ, mất mạng, hết phiên đều dùng khối này. */
+export function Banner({ tone: t = "info", title, children, action }: { tone?: keyof typeof banner; title?: ReactNode; children?: ReactNode; action?: ReactNode }) {
+  const { icon: Icon, wash, live } = banner[t]
+  return (
+    <div role={live} className={cn("flex items-start gap-3 rounded-lg p-4", wash)}>
+      <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
+      <div className="min-w-0 flex-1">
+        {title ? <p className="font-medium">{title}</p> : null}
+        {children ? <p className={cn("text-sm", title && "mt-1 text-muted-foreground")}>{children}</p> : null}
+      </div>
+      {action ? <div className="shrink-0">{action}</div> : null}
+    </div>
+  )
+}
+
+const tone = { new: "bg-(--status-new)", info: "bg-(--status-info)", ok: "bg-(--status-ok)", warn: "bg-(--status-warn)", bad: "bg-(--status-bad)", neutral: "bg-muted-foreground" } as const
 /** Trạng thái = chấm màu + chữ. Màu không là kênh duy nhất truyền thông tin. */
 export function StatusDot({ tone: t = "neutral", children }: { tone?: keyof typeof tone; children: ReactNode }) {
   return <span className="inline-flex items-center gap-2 text-sm"><span aria-hidden className={cn("size-2 rounded-full", tone[t])} />{children}</span>

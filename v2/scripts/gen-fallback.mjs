@@ -5,10 +5,9 @@
 import puppeteer from "puppeteer-core"
 import { readFileSync, writeFileSync } from "node:fs"
 import { CHROME, launchArgs, profile, warm } from "./browser.mjs"
+import { TOKENS } from "./fallback-tokens.mjs"
 
 const url = process.argv[2], mode = process.argv[3]
-// Mọi token dẫn xuất bằng color-mix()/oklch() (xem app/globals.css, khối ":root, .dark, .inverse"). Thêm token mới dùng color-mix thì thêm vào đây.
-const TOKENS = ["card", "secondary", "secondary-foreground", "muted", "accent", "border", "input", "chart-2", "chart-3", "chart-4", "chart-5", "destructive", "status-ok", "status-warn", "status-bad", "focus-wash", "link-line", "muted-ink", "muted-foreground"]
 const b = await puppeteer.launch({ executablePath: CHROME, headless: true, userDataDir: profile("fb-profile"), args: launchArgs })
 await warm(b, url)
 const p = await b.newPage(); await p.goto(url, { waitUntil: "networkidle0" })
@@ -50,6 +49,10 @@ if (mode === "--write") {
   let g = readFileSync("app/globals.css", "utf8"); g = /FALLBACK:BEGIN/.test(g) ? g.replace(/\/\* FALLBACK:BEGIN[\s\S]*?FALLBACK:END \*\//, block) : g + "\n" + block + "\n"
   writeFileSync("app/globals.css", g); console.log("đã ghi khối dự phòng:", TOKENS.length, "token × (sáng, tối, đảo màu sáng, đảo màu tối)")
 } else if (mode === "--check") {
+  // Quét: token dẫn xuất nào trong globals dùng color-mix()/oklch() mà không có trong TOKENS thì trình duyệt cũ sẽ mất màu (không ai nhớ thêm tay).
+  const css = readFileSync("app/globals.css", "utf8"), dv = css.match(/:root, \.dark, \.inverse \{([\s\S]*?)\n\}/)?.[1] || ""
+  const missing = [...dv.matchAll(/^\s*--([a-z0-9-]+)\s*:([^;]*(?:;[^\n]*)?)$/gm)].filter((m) => /color-mix\(|oklch\(/.test(m[2])).map((m) => m[1]).filter((n) => !TOKENS.includes(n))
+  if (!dv || missing.length) { console.log(!dv ? "check-fallback: không tìm thấy khối dẫn xuất ':root, .dark, .inverse' trong globals.css" : `check-fallback: token dùng color-mix()/oklch() nhưng THIẾU trong scripts/fallback-tokens.mjs: ${missing.join(", ")}`); process.exit(1) }
   const cur = readFileSync("app/globals.css", "utf8").match(/\/\* FALLBACK:BEGIN[\s\S]*?FALLBACK:END \*\//)?.[0]
   // Mỗi màu thành mảng [r, g, b] hoặc [r, g, b, a]. Dung sai: kênh màu ±2 (làm tròn giữa các lần chạy lệch 1 bậc), alpha ±0,01 (KHÔNG dùng chung ±2: alpha 0,14 → 0,9 phải bị bắt).
   const cols = (t) => ((t || "").match(/#[0-9a-fA-F]{6}\b|rgba\([^)]*\)/g) || []).map((x) => x.startsWith("#") ? [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)) : x.match(/[\d.]+/g).map(Number))
