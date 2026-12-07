@@ -11,7 +11,8 @@ const rules = [
   ["bộ icon ngoài Lucide", /from ["'](?:@fortawesome|@phosphor-icons|@tabler|react-icons|@heroicons)/g],
   ["<Input> có text-sm/text-xs không kèm tiền tố md: (iOS zoom khi cỡ chữ < 16px)", /<Input\b[^>]*className="[^"]*(?<![:\w-])text-(?:sm|xs)\b/g],
   ["z-index ngoài thang (dùng z-raised/header/overlay/dialog/popover/tooltip/toast)", /(?:^|[\s"'`:!\[])-?z-(?:\d+|\[|\()/gm],
-  ["bóng ngoài shadow-float (khối phẳng; chỉ lớp nổi có bóng)", /(?:^|[\s"'`:])shadow-(?!float\b)[a-z0-9]+/gm],
+  ["bóng ngoài thang (shadow-surface / shadow-lift / shadow-float, ADR-0013; khối phẳng không bóng)", /(?:^|[\s"'`:])shadow-(?!(?:float|lift|surface)\b)[a-z0-9]+/gm],
+  ["thời lượng/đường cong ngoài token (duration-fast/base/morph/sheet/reveal, ease-sheet/morph/reveal/spring; rules/interaction-motion.md)", /(?:^|[\s"'`:])(?:duration-\d+|delay-\d+|ease-(?:linear|in|out|in-out)\b)/gm],
   ["định dạng số/ngày ngoài lib/format.ts (dùng formatVnd, formatNumber, formatDate, formatTime: vi-VN, Asia/Ho_Chi_Minh)", /\bIntl\.[A-Za-z]+|\.toLocale[A-Za-z]*String\s*\(/g],
   ["style inline cứng (width/height/margin/padding bằng px)", /style=\{\{[^}]*(?:width|height|margin|padding)\s*:\s*["']?\d+px/g],
 ]

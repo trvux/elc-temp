@@ -35,7 +35,7 @@ Tiêu chí thẩm mỹ: "từng mảnh là nghệ thuật". **Cập nhật 2026-
 | 6 | Khoảng cách | Lưới 4pt: 4/8/16/24/32/48/64; lề và khe giữa khối 8px | [đo] (Rex 6px) |
 | 7 | Bo góc | **Một biến `--radius: 14px`**; thang shadcn cho 8,4 / 11,2 / 14; nút 999; **quy luật đồng tâm**: bo trong = bo ngoài − khoảng đệm | [đo] |
 | 8 | Viền | 1px, màu = ink độ mờ 14% | [đo] |
-| 9 | Bóng | Khối phẳng không bóng; MỘT loại `shadow-float` cho lớp nổi | [đo] + Proposed (ADR 0008) |
+| 9 | Bóng | Khối phẳng không bóng; **ba bậc nhiều lớp** `shadow-surface` / `shadow-lift` / `shadow-float`; viền có hướng sáng `edge`; mảnh `Surface` (ADR-0013) | [đo] + [mày] |
 | 10 | Icon | **Lucide**, gỡ FontAwesome, Phosphor, Tabler | [mày] |
 | 11 | Chuyển động | **Một bộ hằng số** (ADR-0012, `rules/interaction-motion.md` mục 1): 0,1 / 0,15 / 0,28 / 0,32 / 0,6s; đường cong `sheet` `.32,.72,0,1` (trượt), `morph` `.2,.9,.3,1` (biến hình), `reveal` `.22,1,.36,1` (vào khung nhìn), `spring` (vạch chọn); header, menu, tìm kiếm, hover, tab theo luật mục 2 đến 8; tắt khi giảm chuyển động | [đo] + [mày] |
 | 12 | Breakpoint, lưới | Mốc chính **56rem (896px)** và 30rem; khối full / nửa / phần; mỗi khối một thông điệp | [đo] |

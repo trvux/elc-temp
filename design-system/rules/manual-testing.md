@@ -3,7 +3,7 @@ CI chỉ có Chromium. Danh sách này người thật phải thử một lần 
 
 ## Trình duyệt và máy thật
 - [ ] **Safari iOS** (iPhone thật): nhập form, hộp thoại, menu, toast, bàn phím ảo không che ô nhập, thanh địa chỉ co giãn không làm nhảy bố cục (`svh`), `env(safe-area-inset-*)` quanh tai thỏ.
-- [ ] **Safari macOS** và **Firefox**: focus ring, bóng nổi (`shadow-float`), kính (`.glass`), `color-mix` / bảng màu dự phòng, `<progress>`, bóng mép bảng cuộn.
+- [ ] **Safari macOS** và **Firefox**: focus ring, bóng nổi (`shadow-surface/lift/float`, viền `edge`), kính (`.glass`), `color-mix` / bảng màu dự phòng, `<progress>`, bóng mép bảng cuộn.
 - [ ] **Zalo, Messenger** (WebView): đã thử iPhone 2026-12-07; còn **Android thật** (xem `pending/DECISIONS.md` mục 4).
 - [ ] **Chrome Android** trên máy cấu hình thấp: cuộn mượt, bấm phản hồi dưới 200ms (INP).
 

@@ -5,6 +5,7 @@ import { Pane } from "@/components/patterns/pane"
 import { ChoiceGroup, ChoiceRow } from "@/components/patterns/rows"
 import { SiteFooter, SiteHeader, SkipLink } from "@/components/patterns/site-chrome"
 import { Split } from "@/components/patterns/split"
+import { Surface } from "@/components/patterns/surface"
 import { EmptyState, ErrorState, LoadingBlock, SubmitButton } from "@/components/patterns/states"
 import { Label, TwoTone } from "@/components/patterns/typography"
 import { Button } from "@/components/ui/button"
@@ -30,6 +31,15 @@ export default function Mau() {
             <section aria-labelledby="l-tai"><Label as="h3" id="l-tai">Đang tải</Label><div className="mt-4"><LoadingBlock label="Đang tải danh sách yêu cầu" /></div></section>
             <section aria-labelledby="l-rong"><Label as="h3" id="l-rong">Rỗng</Label><EmptyState title="Chưa có yêu cầu nào." hint="Yêu cầu mới sẽ hiện ở đây." action={<Button size="sm" variant="secondary">Gửi yêu cầu đầu tiên</Button>} /></section>
             <section aria-labelledby="l-loi"><Label as="h3" id="l-loi">Lỗi</Label><ErrorState title="Chưa tải được danh sách." hint="Kiểm tra kết nối rồi thử lại." action={<Button size="sm" variant="secondary">Thử lại</Button>} /></section>
+          </Split>
+        </Pane>
+
+        <Pane aria-labelledby="t-noi">
+          <TwoTone id="t-noi" lead="Độ nổi" rest="ba bậc bóng, viền có hướng sáng." size="h" />
+          <Split cols={3}>
+            <section aria-labelledby="l-surface"><Label as="h3" id="l-surface">surface</Label><div className="mt-4"><Surface level="surface">Ô nhập, khối mã nổi nhẹ.</Surface></div></section>
+            <section aria-labelledby="l-lift"><Label as="h3" id="l-lift">lift</Label><div className="mt-4"><Surface level="lift">Nút, biểu tượng nổi.</Surface></div></section>
+            <section aria-labelledby="l-float"><Label as="h3" id="l-float">float</Label><div className="mt-4"><Surface level="float" edge={false}>Menu, hộp thoại, hộp tìm.</Surface></div></section>
           </Split>
         </Pane>
 
