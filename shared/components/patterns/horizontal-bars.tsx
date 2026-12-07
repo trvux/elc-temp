@@ -38,7 +38,7 @@ export function HorizontalBars({
       <ChartContainer config={config} className="aspect-auto w-full" style={{ height: items.length * ROW + 24 }}>
         <BarChart data={items} layout="vertical" margin={{ left: 0, right: 16, top: 0, bottom: 0 }} accessibilityLayer>
           <defs>
-            <DitherPattern id={id} density={9} color="var(--color-count)" drift={3.5} />
+            <DitherPattern id={id} density={34} color="var(--color-count)" drift={3.5} />
           </defs>
           <CartesianGrid horizontal={false} />
           <XAxis type="number" hide />

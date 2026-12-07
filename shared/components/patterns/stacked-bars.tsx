@@ -12,7 +12,7 @@ import {
 } from "@/shared/components/ui/chart";
 
 // Mật độ dither theo thứ tự nhóm: nhóm đầu đặc nhất. Phân biệt nhóm bằng mật độ, không bằng màu.
-const DENSITIES = [16, 11, 8, 5];
+const DENSITIES = [64, 44, 30, 18];
 
 /** Cột xếp chồng theo nhóm (vd. kênh liên hệ). Mỗi nhóm một mật độ dither. `data[].week` là nhãn trục X. */
 export function StackedBars({

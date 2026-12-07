@@ -1,5 +1,10 @@
-import { Rebuilding } from "@/shared/components/rebuilding";
+import { LoginForm } from "@/modules/auth/presentation/components/LoginForm";
+import { AuthShell } from "@/shared/components/patterns/auth-shell";
 
 export default function LoginPage() {
-  return <Rebuilding name="Đăng nhập" />;
+  return (
+    <AuthShell title="Đăng nhập">
+      <LoginForm />
+    </AuthShell>
+  );
 }

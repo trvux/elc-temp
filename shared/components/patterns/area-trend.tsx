@@ -35,7 +35,7 @@ export function AreaTrend({
       <ChartContainer config={CONFIG} className="dither-fade aspect-auto h-64 w-full">
         <AreaChart data={data} margin={{ left: 0, right: 8, top: 8 }} accessibilityLayer>
           <defs>
-            <DitherPattern id={id} density={10} color="var(--color-count)" drift={4} />
+            <DitherPattern id={id} density={36} color="var(--color-count)" drift={4} />
           </defs>
           <CartesianGrid vertical={false} />
           <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={8} minTickGap={32} tickFormatter={dm} />
