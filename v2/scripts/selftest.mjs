@@ -118,7 +118,9 @@ const page = (html, name = "p.html") => { const d = tmp("elc-pg-"); writeFileSyn
 // ===== 9) audit-env: luật ổn định theo môi trường người dùng =====
 { const base = pathToFileURL(fx).href
   green("audit-env (fixture đúng)", run(v2, "audit-env.mjs", [base, "/good.html"]))
-  red("audit-env (fixture hỏng)", run(v2, "audit-env.mjs", [base, "/bad-env.html"]), ["không có outline khi focus", "cố định/dính còn hiện", "cuộn ngang", "thanh cố định/dính chiếm", "chữ bị cắt khi tăng khoảng cách chữ", "ellipsis nhưng không có title", "ảnh không tải được", "chưa bị vô hiệu (gửi hai lần được)", "> 200ms", "liên kết #khong-co-o-nay không trỏ tới phần tử nào", "không phải ô nhập có thể focus"])
+  red("audit-env (fixture hỏng)", run(v2, "audit-env.mjs", [base, "/bad-env.html"]), ["không có outline khi focus", "cố định/dính còn hiện", "cuộn ngang", "thanh cố định/dính chiếm", "chữ bị cắt khi tăng khoảng cách chữ", "ellipsis nhưng không có title", "ảnh không tải được", "chưa bị vô hiệu (gửi hai lần được)", "> 200ms", "liên kết #khong-co-o-nay không trỏ tới phần tử nào", "không phải ô nhập có thể focus", "thiếu autocomplete", "chỉ có icon, không có nhãn", "phóng 400% (320x256): LỖI"])
+  red("audit-env (thanh dính che focus)", run(v2, "audit-env.mjs", [base, "/bad-sticky.html"]), ["focus bị che bởi thanh dính/cố định"])
+  red("audit-env (tiêu đề trang trùng)", run(v2, "audit-env.mjs", [base, "/good.html", "/good.html"]), ["tiêu đề trang trùng với /good.html"])
   red("audit-env (bàn phím ảo che ô nhập)", run(v2, "audit-env.mjs", [base, "/bad-kb.html"]), ["bị che bởi", "khi focus ở cửa sổ 320px"]) }
 
 // ===== 10) audit-dialog: bẫy focus, tầng lớp nổi, Esc, trả focus =====
