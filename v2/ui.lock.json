@@ -41,8 +41,8 @@
       "customized": "bỏ shadow-xs (khối phẳng không bóng, ADR-0008)"
     },
     "button.tsx": {
-      "hash": "df5c7a7b0b112489",
-      "customized": "rounded-full; thang cao 32/40/48/56 (xs/sm/default/lg) và icon cùng thang, tất cả viên thuốc; bỏ hover mờ và shadow-xs; easing token; hover/nhấn/focus theo Rex (rules/interaction-motion.md mục 5, ADR-0014): nút chính opacity 1→0,82 (duration-base), nút phụ nền wash 5%→secondary 9%, ghost/icon muted→ink (duration-fast), outline nền wash; bỏ dịch 1px khi nhấn; focus outline 2px --focus offset 2 thay ring; thời lượng đặt theo từng biến thể (cn không gộp lớp như tailwind-merge: duration ở lớp gốc sẽ đè duration-fast của ghost)"
+      "hash": "1730cb7c0c39da1c",
+      "customized": "rounded-full; thang cao 32/40/48/56 (xs/sm/default/lg) và icon cùng thang, tất cả viên thuốc; bỏ hover mờ và shadow-xs; easing token; hover/nhấn/focus theo Rex (rules/interaction-motion.md mục 5, ADR-0014): nút chính opacity 1→0,82 (duration-base), nút phụ nền wash 5%→secondary 9%, ghost/icon muted→ink (duration-fast), outline nền wash; bỏ dịch 1px khi nhấn; focus outline 2px --focus offset 2 thay ring; thời lượng đặt theo từng biến thể (cn không gộp lớp như tailwind-merge: duration ở lớp gốc sẽ đè duration-fast của ghost); focus-visible:outline-solid (outline-none ở lớp gốc đặt kiểu viền none nên outline-2 một mình không hiện)"
     },
     "calendar.tsx": {
       "hash": "54507ebada11d3fc",
@@ -233,8 +233,8 @@
       "customized": ""
     },
     "toggle.tsx": {
-      "hash": "6c5f31df47978682",
-      "customized": "bỏ shadow-xs; viên lọc theo Rex (mục 5): nghỉ muted, hover nền wash + chữ ink (duration-base), đang chọn chữ ink; focus outline 2px --focus offset 2"
+      "hash": "31a75dcf7f0ec96c",
+      "customized": "bỏ shadow-xs; viên lọc theo Rex (mục 5): nghỉ muted, hover nền wash + chữ ink (duration-base), đang chọn chữ ink; focus outline 2px --focus offset 2; focus-visible:outline-solid"
     },
     "tooltip.tsx": {
       "hash": "c2ec205d8add6a19",
