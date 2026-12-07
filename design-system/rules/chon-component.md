@@ -1,60 +1,59 @@
 # Chọn component theo tình huống
-Trang **không** import `components/ui` (shadcn) trực tiếp: trang ghép **pattern** (`components/patterns/`, ADR-0005); pattern mới được dùng shadcn bên trong.
-Cột "shadcn" là lớp bên dưới pattern; mô tả công dụng theo tài liệu shadcn (ui.shadcn.com, tra qua shadcn MCP/Context7, 2026-12-08). Hành vi và chuyển động theo `rules/interaction-motion.md`.
-Chưa có pattern cho tình huống: **tạo pattern** (một PR, có mẫu ở `/mau`), không để trang gọi thẳng shadcn.
+Theo ADR-0014: **control đơn lẻ** dùng thẳng `components/ui` (shadcn đã sửa theo token Rex); **khối ghép** nhiều thứ dùng pattern (`components/patterns/`). Không tạo vỏ bọc 1-1.
+Công dụng theo tài liệu shadcn (ui.shadcn.com, tra qua shadcn MCP/Context7, 2026-12-08). Hành vi và chuyển động theo `rules/interaction-motion.md`. Cột "Dùng" ghi `ui/x` (dùng thẳng) hoặc tên pattern; **cần tạo** chỉ cho khối ghép chưa có.
 
 ## Lớp nổi: chọn theo việc người dùng phải làm
-| Tình huống | Pattern ELC | shadcn bên dưới | Không dùng khi |
+| Tình huống | Dùng | shadcn | Không dùng khi |
 |---|---|---|---|
-| Hỏi một câu buộc trả lời, nhất là việc không hoàn tác (xoá, huỷ hồ sơ) | **cần tạo** `ConfirmDialog` | `alert-dialog` | việc hoàn tác được: làm luôn, báo bằng `notify` có nút Hoàn tác |
-| Việc phụ có biểu mẫu ngắn, phải xong mới quay lại trang (sửa nhanh một dòng) | **cần tạo** `TaskDialog` | `dialog` | nội dung dài hoặc cần cuộn nhiều: mở trang riêng |
-| Nội dung bổ trợ cạnh trang, giữ ngữ cảnh (bộ lọc trên điện thoại, chi tiết dòng ở admin) | **cần tạo** `SidePanel` | `sheet` (máy tính), `drawer` (điện thoại, kéo từ đáy) | là điều hướng chính: dùng `MobileNav` |
+| Hỏi một câu buộc trả lời, nhất là việc không hoàn tác (xoá, huỷ hồ sơ) | `ui/alert-dialog` | `alert-dialog` | việc hoàn tác được: làm luôn, báo bằng `notify` có nút Hoàn tác |
+| Việc phụ có biểu mẫu ngắn, phải xong mới quay lại trang (sửa nhanh một dòng) | `ui/dialog` | `dialog` | nội dung dài hoặc cần cuộn nhiều: mở trang riêng |
+| Nội dung bổ trợ cạnh trang, giữ ngữ cảnh (bộ lọc trên điện thoại, chi tiết dòng ở admin) | `ui/sheet` (máy tính), `ui/drawer` (điện thoại) | `sheet`, `drawer` | là điều hướng chính: dùng `MobileNav` |
 | Menu điện thoại | `MobileNav` | `sheet` (`SheetPopup` trần) | |
 | Menu lớn của header | `MegaMenu` | `navigation-menu` | |
-| Danh sách hành động của một mục (sửa, nhân bản, xoá) | **cần tạo** `RowActions` | `dropdown-menu` | chỉ 1–2 hành động: hiện nút thẳng |
-| Nội dung giàu bấm mới mở (giải thích thông số, chọn ngày) | **cần tạo** `InfoPopover` | `popover` | chỉ một câu ngắn: `tooltip` |
-| Một câu gọi tên nút chỉ có icon | **cần tạo** `IconHint` | `tooltip` | thông tin bắt buộc phải đọc: viết thẳng ra trang (tooltip không có trên cảm ứng) |
+| Danh sách hành động của một mục (sửa, nhân bản, xoá) | `ui/dropdown-menu` | `dropdown-menu` | chỉ 1–2 hành động: hiện nút thẳng |
+| Nội dung giàu bấm mới mở (giải thích thông số, chọn ngày) | `ui/popover` | `popover` | chỉ một câu ngắn: `tooltip` |
+| Một câu gọi tên nút chỉ có icon | `ui/tooltip` | `tooltip` | thông tin bắt buộc phải đọc: viết thẳng ra trang (tooltip không có trên cảm ứng) |
 | Xem trước khi rê vào liên kết | không dùng ở public | `hover-card` | khách ELC đa số dùng điện thoại, không có hover |
 | Thông báo kết quả thao tác | `notify` | `sonner` | lỗi biểu mẫu: `ErrorSummary` ngay trên form |
 
 ## Tìm và chọn
-| Tình huống | Pattern ELC | shadcn bên dưới |
+| Tình huống | Dùng | shadcn |
 |---|---|---|
 | Tìm toàn site theo mã model/tên (nút bung thành hộp, ⌘K) | `HeaderSearch` → **cần tạo** `SiteSearch` | `command` trong `dialog`, `kbd` |
-| Ô nhập có gợi ý từ danh sách dài (chọn thương hiệu, danh mục ở admin) | **cần tạo** `Combobox` | `combobox` |
+| Ô nhập có gợi ý từ danh sách dài (chọn thương hiệu, danh mục ở admin) | `ui/combobox` | `combobox` |
 | Chọn một trong danh sách ngắn (≤ 7) | `ChoiceGroup`/`ChoiceRow` (`rows`) | `radio-group` |
 | Chọn một trong danh sách vừa, trong form | `Field` + select | `select`; trên điện thoại cần chọn nhanh: `native-select` |
-| Bật/tắt có hiệu lực ngay | **cần tạo** `SettingSwitch` | `switch` |
+| Bật/tắt có hiệu lực ngay | `ui/switch` | `switch` |
 | Nhiều lựa chọn độc lập | `Field` + checkbox | `checkbox` |
-| Lọc theo nhãn | **cần tạo** `FilterChips` | `toggle-group` |
+| Lọc theo nhãn | `ui/toggle-group` | `toggle-group` |
 
 ## Biểu mẫu
-| Tình huống | Pattern ELC | shadcn bên dưới |
+| Tình huống | Dùng | shadcn |
 |---|---|---|
 | Một trường có nhãn, mô tả, lỗi | `Field` | `field`, `label`, `input`, `textarea` |
-| Ô nhập kèm icon/nút/tiền tố (tìm kiếm, đơn vị tiền) | **cần tạo** trong `Field` | `input-group` |
-| Mã một lần (đăng nhập) | **cần tạo** `OtpField` | `input-otp` |
+| Ô nhập kèm icon/nút/tiền tố (tìm kiếm, đơn vị tiền) | `Field` + `ui/input-group` | `input-group` |
+| Mã một lần (đăng nhập) | `Field` + `ui/input-otp` | `input-otp` |
 | Tải tệp (bản vẽ) | `UploadRow` | |
 | Trạng thái lưu | `SaveStatus` | `spinner` |
 
 ## Hiển thị nội dung
-| Tình huống | Pattern ELC | shadcn bên dưới |
+| Tình huống | Dùng | shadcn |
 |---|---|---|
 | Một khối của trang | `Pane` | `card` |
 | Dòng có icon, tiêu đề, mô tả, hành động (danh sách liên hệ, tệp) | `rows` | `item` |
-| Hỏi đáp, thông số gập theo nhóm | `SpecTable`; **cần tạo** `Faq` | `accordion`, `collapsible` |
-| Chia nội dung cùng cấp thành tab | **cần tạo** `TabsBlock` | `tabs` |
+| Hỏi đáp, thông số gập theo nhóm | `SpecTable`; hỏi đáp: `ui/accordion` | `accordion`, `collapsible` |
+| Chia nội dung cùng cấp thành tab | `ui/tabs` | `tabs` |
 | Không có dữ liệu, không có kết quả, 404 | `states`, `StatusPage` | `empty` |
 | Đang tải | `states` | `skeleton` |
 | Bảng dữ liệu admin | **cần tạo** `DataTable` | `table`, `pagination` |
-| Phân trang danh sách public | **cần tạo** `Pager` | `pagination` |
+| Phân trang danh sách public | `ui/pagination` | `pagination` |
 | Ảnh sản phẩm, bộ ảnh | `Gallery`, `Media` | `carousel`, `aspect-ratio` |
-| Biểu đồ (admin) | **cần tạo** | `chart` |
+| Biểu đồ (admin) | `ui/chart` | `chart` |
 | Đường dẫn vị trí | `Breadcrumb` | `breadcrumb` |
 | Nhãn trạng thái | trong `rows`/`states` | `badge` |
 
 ## Khung
-| Tình huống | Pattern ELC | shadcn bên dưới |
+| Tình huống | Dùng | shadcn |
 |---|---|---|
 | Header, chân trang public | `SiteHeader`, `SiteFooter` | `navigation-menu`, `separator` |
 | Khung admin | **cần tạo** `AdminShell` | `sidebar` |
