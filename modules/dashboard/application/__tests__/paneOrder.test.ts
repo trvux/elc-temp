@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { resolvePaneOrder } from "../paneOrder";
+import { resolvePaneOrder, swapPanes } from "../paneOrder";
 
 const DEFAULTS = ["a", "b", "c", "d"];
 
@@ -13,5 +13,15 @@ describe("resolvePaneOrder", () => {
   });
   it("bỏ id lạ và id trùng; pane mới (chưa có trong bản lưu) nối vào đúng chỗ mặc định cuối", () => {
     expect(resolvePaneOrder("c,x,c,a", DEFAULTS)).toEqual(["c", "a", "b", "d"]);
+  });
+});
+
+describe("swapPanes", () => {
+  it("đổi chỗ hai pane, các pane khác đứng yên", () => {
+    expect(swapPanes(["a", "b", "c", "d"], "a", "c")).toEqual(["c", "b", "a", "d"]);
+  });
+  it("thả vào chính nó hoặc id lạ thì giữ nguyên", () => {
+    expect(swapPanes(["a", "b"], "a", "a")).toEqual(["a", "b"]);
+    expect(swapPanes(["a", "b"], "a", "x")).toEqual(["a", "b"]);
   });
 });

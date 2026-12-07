@@ -16,3 +16,13 @@ export function resolvePaneOrder(saved: string | undefined, defaults: readonly s
 }
 
 export const PANE_ORDER_COOKIE = "elc_tong_quan_thu_tu";
+
+/** Đổi chỗ hai pane (thả pane `from` lên pane `to`). Các pane khác giữ nguyên vị trí. */
+export function swapPanes(order: readonly string[], from: string, to: string): string[] {
+  const a = order.indexOf(from);
+  const b = order.indexOf(to);
+  if (a < 0 || b < 0 || a === b) return [...order];
+  const next = [...order];
+  [next[a], next[b]] = [next[b], next[a]];
+  return next;
+}
