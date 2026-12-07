@@ -5,6 +5,7 @@ import { CHROME, launchArgs, profile, retry, warm } from "./browser.mjs"
 const [base, ...paths] = process.argv.slice(2)
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, userDataDir: profile("env-profile"), args: launchArgs })
 await warm(browser, base + (paths[0] || "/"))
+const titles = new Map()
 let bad = 0; const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const report = (p, name, issues) => { bad += issues.length; console.log(`${p} ${name}: ${issues.length ? "LỖI\n  - " + issues.join("\n  - ") : "sạch"}`) }
 const open = async (p, vp, media = {}) => { const page = await browser.newPage(); await page.setViewport(vp); if (media.type) await page.emulateMediaType(media.type); if (media.features) await page.emulateMediaFeatures(media.features); await page.goto(base + p, { waitUntil: "networkidle0" }); await sleep(500); return page }
@@ -16,6 +17,18 @@ for (const p of paths.length ? paths : ["/"]) { await retry(p, async () => {
   let page = await open(p, { width: 1280, height: 800 }, { features: [{ name: "forced-colors", value: "active" }] }); let issues = []
   for (let i = 0; i < 40; i++) { await page.keyboard.press("Tab"); const r = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body || e.tagName === "NEXTJS-PORTAL") return null; const s = getComputedStyle(e); return { id: e.tagName + " " + (e.getAttribute("aria-label") || e.textContent || e.name || "").trim().slice(0, 24), ok: s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0, radio: e.matches("input[type=radio],input[type=checkbox]") } }); if (!r) break; if (!r.ok && !r.radio) issues.push(`tương phản cao: không có outline khi focus: ${r.id}`) }
   report(p, "tương phản cao (forced-colors)", [...new Set(issues)]); await page.close()
+
+  // 1b) focus không bị thanh dính/cố định che (WCAG 2.4.11): Tab xuôi rồi Shift+Tab ngược (ngược mới đưa phần tử lên mép trên, sát thanh dính)
+  for (const vp of [{ width: 1280, height: 800 }, { width: 390, height: 600, isMobile: true, hasTouch: true }]) {
+    page = await open(p, vp); const hid = new Set()
+    const probe = async () => { await sleep(60); const r = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body || e.tagName === "NEXTJS-PORTAL") return null; const b = e.getBoundingClientRect(); if (b.width === 0 || b.height === 0) return { ok: true }; const t = document.elementFromPoint(Math.min(Math.max(b.x + b.width / 2, 1), innerWidth - 1), Math.min(Math.max(b.y + Math.min(b.height / 2, 12), 1), innerHeight - 1)); return { ok: !!t && (e === t || e.contains(t) || t.contains(e) || !!e.closest("label")?.contains(t)), id: e.tagName + " " + (e.getAttribute("aria-label") || e.textContent || e.name || "").trim().slice(0, 24) } }); if (r && !r.ok) hid.add(r.id) }
+    for (let i = 0; i < 40; i++) { await page.keyboard.press("Tab"); await probe() }
+    for (let i = 0; i < 40; i++) { await page.keyboard.down("Shift"); await page.keyboard.press("Tab"); await page.keyboard.up("Shift"); await probe() }
+    report(p, `focus không bị thanh dính che (${vp.width}px)`, [...hid].map((x) => `focus bị che bởi thanh dính/cố định: ${x}`)); await page.close()
+  }
+
+  // 1c) phóng 400% (WCAG 1.4.10 reflow): cửa sổ 320x256 không cuộn ngang (bảng và code được cuộn riêng trong khung)
+  page = await open(p, { width: 320, height: 256 }); report(p, "phóng 400% (320x256)", await hscroll(page)); await page.close()
 
   // 2) in: không cuộn ngang, không còn thanh cố định/dính
   page = await open(p, { width: 794, height: 1123 }, { type: "print" })
@@ -40,10 +53,14 @@ for (const p of paths.length ? paths : ["/"]) { await retry(p, async () => {
   const misc = await page.evaluate(() => { const out = []
     for (const e of document.querySelectorAll("body *")) { const s = getComputedStyle(e); if (s.textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth + 1 && !(e.title || e.getAttribute("aria-label") || e.closest("[title]"))) out.push(`chữ bị cắt bằng ellipsis nhưng không có title/aria-label để xem đủ: "${e.textContent.trim().slice(0, 30)}"`) }
     for (const a of document.querySelectorAll('[data-error-summary] a[href^="#"]')) { const t = document.getElementById(a.getAttribute("href").slice(1)); if (!t) out.push(`tóm tắt lỗi: liên kết ${a.getAttribute("href")} không trỏ tới phần tử nào`); else if (!t.matches("input,select,textarea,button,[tabindex]")) out.push(`tóm tắt lỗi: ${a.getAttribute("href")} không phải ô nhập có thể focus`) }
+    const PERSONAL = /(họ và tên|họ tên|tên của bạn|điện thoại|số điện thoại|sđt|email|địa chỉ)/i
+    for (const i of document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]), textarea")) { const lab = i.labels?.[0]?.textContent || i.getAttribute("aria-label") || ""; const need = i.type === "tel" || i.type === "email" || PERSONAL.test(lab) || /^(name|phone|tel|email|address|sdt)$/i.test(i.name || ""); if (need && !i.getAttribute("autocomplete") && !i.disabled && !i.readOnly) out.push(`ô nhập cá nhân "${lab.trim().slice(0, 24) || i.name}" thiếu autocomplete (WCAG 1.3.5: giúp điền nhanh trên điện thoại)`) }
+    for (const e of document.querySelectorAll("button, a[href], [role=button]")) { if (e.closest(".sr-only") || getComputedStyle(e).display === "none") continue; const name = (e.getAttribute("aria-label") || e.getAttribute("aria-labelledby") || e.getAttribute("title") || [...e.childNodes].map((n) => n.textContent).join("").trim() || e.querySelector("img[alt]:not([alt=''])")?.alt || ""); if (!name.trim()) out.push("nút/liên kết chỉ có icon, không có nhãn (aria-label hoặc chữ ẩn sr-only)") }
     for (const i of document.querySelectorAll("img")) if (i.complete && i.naturalWidth === 0) out.push(`ảnh không tải được: ${(i.getAttribute("src") || "").slice(0, 60)}`)
     for (const b of document.querySelectorAll("button[type=submit],input[type=submit]")) if ((b.getAttribute("aria-busy") === "true" || /^Đang /.test(b.textContent.trim())) && !b.disabled) out.push(`nút đang xử lý nhưng chưa bị vô hiệu (gửi hai lần được): "${b.textContent.trim().slice(0, 30)}"`)
     return out })
-  report(p, "ellipsis, ảnh hỏng, chống gửi hai lần", misc)
+  const ttl = await page.title(); if (!ttl.trim()) misc.push("trang không có <title>"); else { if (titles.has(ttl)) misc.push(`tiêu đề trang trùng với ${titles.get(ttl)}: \"${ttl}\" (mỗi trang một tiêu đề riêng)`); else titles.set(ttl, p) }
+  report(p, "ellipsis, ảnh hỏng, chống gửi hai lần, tự điền, nhãn nút, tiêu đề", misc)
   // vùng bấm < 44px (WCAG 2.5.5 AAA, khuyến nghị cảm ứng): CHỈ báo cáo, vì thang nút xs 32 / sm 40 là quyết định thiết kế
   const small = await page.evaluate(() => [...document.querySelectorAll("a[href],button,input:not([type=hidden]),select,textarea,[role=button]")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.height < 44 || r.width < 44) && !e.closest("p,li,td,th") && !e.matches(".sr-only,.sr-only *") }).length)
   console.log(`${p} vùng bấm < 44px (chỉ báo cáo): ${small}`); await page.close()
