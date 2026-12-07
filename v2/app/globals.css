@@ -4,6 +4,16 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+    --breakpoint-md: 56rem;
+    /* độ nổi: khối phẳng không bóng; CHỈ lớp nổi (menu, popover, hộp thoại) dùng shadow-float. Khai báo trong @theme để Tailwind ghép
+       với ring (--tw-shadow); khai báo @utility box-shadow thô sẽ đè mất vòng ring-1. */
+    --shadow-float: 0 0 0 0.5px rgb(0 0 0 / var(--shadow-ring)), 0 12px 32px -8px rgb(0 0 0 / var(--shadow-wide)), 0 2px 6px rgb(0 0 0 / var(--shadow-tight));
+    --text-d: 3.5rem;  --text-d--line-height: 1.25; --text-d--letter-spacing: -0.035em;
+    --text-h: 2.5rem;  --text-h--line-height: 1.25;  --text-h--letter-spacing: -0.03em;
+    --text-l: 1.5rem;  --text-l--line-height: 1.25;  --text-l--letter-spacing: -0.02em;
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: var(--font-sans);
@@ -47,75 +57,86 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* ===== ELC: 4 biến gốc. Mọi token shadcn khác là phép pha từ 4 biến này ===== */
+/* ===== Giá trị GỐC (thô). Chế độ tối chỉ đổi các biến --c-*; khối .inverse hoán đổi chúng. ===== */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --c-paper: #ffffff; --c-ink: #141412; --c-muted: #62645e;
+    /* màu focus: token riêng, tách khỏi brand (số đo từ Rex, chủ dự án chốt "theo Rex" 2026-12-07); -alt là bản dùng trên nền ngược */
+    --c-focus: #873ac2; --c-focus-alt: #c989fe;
+    --c-bad: oklch(0.5 0.2 27); --c-bad-alt: oklch(0.78 0.15 22);
+    --c-ok: oklch(0.58 0.14 150); --c-ok-alt: oklch(0.75 0.15 150);
+    --c-warn: oklch(0.7 0.15 75); --c-warn-alt: oklch(0.8 0.14 80);
+    --g1: #a9c4ff; --g2: #dcc9ff;
+    /* lớp phủ hộp thoại: LUÔN làm tối nền (sáng hay tối) */
+    --scrim: rgb(0 0 0 / 0.2);
+    /* độ đậm của bóng nổi: LUÔN màu đen (không dùng ink: ở nền tối ink là màu sáng nên bóng thành quầng sáng). Cơ chế đo từ Rex: viền mảnh + một lớp rộng âm + một lớp sát; nền tối đậm hơn */
+    --shadow-ring: 0.14; --shadow-wide: 0.22; --shadow-tight: 0.08;
+    /* bo góc: một biến. sm/md/lg = 8 / 11 / 14, giống 14px khối, 11px điều khiển của Rex */
+    --radius: 14px;
+    /* chuyển động */
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --ease-sheet: cubic-bezier(.32, .72, 0, 1);
+    --stagger: 40ms;
+    /* z-index: thang DUY NHẤT. shadcn dùng z-10 và z-50, nằm trong thang. Kiểm bởi audit-ux.mjs */
+    --z-raised: 10; --z-header: 20; --z-overlay: 40; --z-dialog: 50; --z-toast: 60;
 }
-
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --c-paper: #10120f; --c-ink: #ececea; --c-muted: #959a91;
+    --c-focus: #c989fe; --c-focus-alt: #873ac2;
+    --c-bad: oklch(0.78 0.15 22); --c-bad-alt: oklch(0.5 0.2 27);
+    --c-ok: oklch(0.75 0.15 150); --c-ok-alt: oklch(0.58 0.14 150);
+    --c-warn: oklch(0.8 0.14 80); --c-warn-alt: oklch(0.7 0.15 75);
+    --g1: #27327a; --g2: #4a2f8f;
+    --scrim: rgb(0 0 0 / 0.55);
+    --shadow-ring: 0.6; --shadow-wide: 0.5; --shadow-tight: 0.2;
 }
-
+/* Token DẪN XUẤT: tính lại trên chính phần tử (:root, .dark, và mọi khối .inverse), vì biến dùng var() được thay giá trị tại
+   phần tử khai báo rồi mới kế thừa. Không khai báo lại ở .inverse thì thẻ, viền, chữ phụ trong khối đảo màu vẫn là bản sáng. */
+:root, .dark, .inverse {
+    --paper: var(--c-paper); --ink: var(--c-ink); --muted-ink: var(--c-muted); --brand: var(--ink);
+    --focus: var(--c-focus);
+    --background: var(--paper);
+    --foreground: var(--ink);
+    --card: color-mix(in srgb, var(--ink) 5.5%, var(--paper));
+    --card-foreground: var(--ink);
+    --popover: var(--paper);
+    --popover-foreground: var(--ink);
+    --primary: var(--ink);
+    --primary-foreground: var(--paper);
+    --secondary: color-mix(in srgb, var(--ink) 9%, var(--paper));
+    --secondary-foreground: color-mix(in srgb, var(--ink) 70%, var(--paper));
+    --muted: color-mix(in srgb, var(--ink) 9%, var(--paper));
+    --muted-foreground: var(--muted-ink);
+    --accent: color-mix(in srgb, var(--ink) 9%, var(--paper));
+    --accent-foreground: var(--ink);
+    --destructive: var(--c-bad);
+    --border: color-mix(in srgb, var(--ink) 14%, transparent);
+    --input: color-mix(in srgb, var(--ink) 14%, transparent);
+    --ring: var(--focus);
+    --focus-wash: color-mix(in srgb, var(--focus) 14%, transparent);
+    --chart-1: var(--brand);
+    --chart-2: color-mix(in srgb, var(--brand) 70%, var(--paper));
+    --chart-3: color-mix(in srgb, var(--brand) 45%, var(--paper));
+    --chart-4: color-mix(in srgb, var(--ink) 55%, var(--paper));
+    --chart-5: color-mix(in srgb, var(--ink) 30%, var(--paper));
+    --sidebar: var(--card);
+    --sidebar-foreground: var(--ink);
+    --sidebar-primary: var(--ink);
+    --sidebar-primary-foreground: var(--paper);
+    --sidebar-accent: var(--muted);
+    --sidebar-accent-foreground: var(--ink);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+    /* liên kết: chữ luôn là ink, GẠCH CHÂN đổi từ xám sang ink khi hover (cơ chế đo từ Rex, đậm hơn một chút để đạt tương phản) */
+    --link-line: color-mix(in srgb, var(--ink) 45%, var(--paper));
+    /* trạng thái: chỉ dùng cho chấm màu (chữ vẫn là ink) nên không phụ thuộc tương phản chữ */
+    --status-new: var(--brand); --status-ok: var(--c-ok); --status-warn: var(--c-warn); --status-bad: var(--destructive);
+}
+/* Khối đảo màu: hoán đổi giấy và mực (và các màu có bản "alt"). Phải đứng SAU khối dẫn xuất ở trên. */
+.inverse {
+    --paper: var(--c-ink); --ink: var(--c-paper); --muted-ink: color-mix(in srgb, var(--c-paper) 62%, var(--c-ink));
+    --focus: var(--c-focus-alt); --destructive: var(--c-bad-alt); --status-ok: var(--c-ok-alt); --status-warn: var(--c-warn-alt);
+}
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -127,3 +148,68 @@
     @apply font-sans;
     }
 }
+@layer base { body { letter-spacing: -0.01em; } }
+@layer components {
+  .glass { background: color-mix(in srgb, var(--paper) 55%, transparent); border: 1px solid color-mix(in srgb, var(--paper) 70%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent); backdrop-filter: blur(24px) saturate(1.5); }
+  main > * { animation: rise 600ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+  main > :nth-child(2) { --i: 1; } main > :nth-child(3) { --i: 2; } main > :nth-child(4) { --i: 3; } main > :nth-child(5) { --i: 4; }
+}
+@layer utilities {
+  .inverse { background: var(--paper); color: var(--ink); }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(12px); filter: blur(3px); } }
+@media (prefers-reduced-motion: reduce) { main > * { animation: none; } }
+
+/* giảm hiệu ứng nặng: người dùng bật "giảm trong suốt" hoặc máy được đánh dấu yếu (html.lite) */
+@media (prefers-reduced-transparency: reduce) { .glass { backdrop-filter: none; background: var(--paper); } }
+.lite .glass { backdrop-filter: none; background: var(--paper); }
+
+@utility z-raised { z-index: var(--z-raised); }
+@utility z-header { z-index: var(--z-header); }
+@utility z-overlay { z-index: var(--z-overlay); }
+@utility z-dialog { z-index: var(--z-dialog); }
+@utility z-toast { z-index: var(--z-toast); }
+
+/* vệ sinh nền: những thứ nhỏ phá UX nếu quên */
+@layer base {
+  a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+  .nav-link:focus-visible { outline-offset: -2px; background-color: var(--focus-wash); color: var(--foreground); }
+  html { scrollbar-gutter: stable; color-scheme: light; -webkit-text-size-adjust: 100%; }
+  html.dark { color-scheme: dark; }
+  body { overflow-wrap: break-word; -webkit-tap-highlight-color: transparent; }
+  img, video { max-width: 100%; height: auto; }
+  ::selection { background: color-mix(in srgb, var(--focus) 30%, transparent); }
+  [id] { scroll-margin-top: calc(var(--header-h, 0px) + var(--spacing) * 4); }
+}
+
+/* nội dung rich-text từ DB: bảng, ảnh, code, iframe không được phá khung */
+@layer components {
+  .prose-elc { max-width: 70ch; font-size: var(--text-base, 1rem); line-height: 1.6; }
+  .prose-elc > * + * { margin-top: calc(var(--spacing) * 4); }
+  .prose-elc h2 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.02em; margin-top: calc(var(--spacing) * 10); text-wrap: balance; }
+  .prose-elc h3 { font-size: 1.125rem; line-height: 1.35; font-weight: 500; margin-top: calc(var(--spacing) * 8); text-wrap: balance; }
+  .prose-elc ul, .prose-elc ol { padding-left: calc(var(--spacing) * 6); } .prose-elc ul { list-style: disc; } .prose-elc ol { list-style: decimal; }
+  .prose-elc li + li { margin-top: calc(var(--spacing) * 2); }
+  .link, .prose-elc a { text-decoration: underline; text-decoration-color: var(--link-line); text-underline-offset: 3px; transition: text-decoration-color 100ms ease; }
+  .link:hover, .prose-elc a:hover { text-decoration-color: currentColor; }
+  .prose-elc blockquote { border-left: 2px solid var(--border); padding-left: calc(var(--spacing) * 4); color: var(--muted-foreground); }
+  .prose-elc table { display: block; max-width: 100%; overflow-x: auto; font-size: 0.875rem; }
+  .prose-elc th, .prose-elc td { padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3); border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  .prose-elc th { color: var(--muted-foreground); font-weight: 400; white-space: nowrap; }
+  .prose-elc img, .prose-elc video { border-radius: var(--radius-md); height: auto; }
+  .prose-elc iframe { width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: var(--radius-md); }
+  .prose-elc code { font-family: var(--font-mono); font-size: 0.875em; background: var(--muted); padding: 0.1em 0.35em; border-radius: var(--radius-sm); }
+  .prose-elc pre { overflow-x: auto; padding: calc(var(--spacing) * 4); background: var(--muted); border-radius: var(--radius-md); } .prose-elc pre code { background: none; padding: 0; }
+  .prose-elc figcaption { color: var(--muted-foreground); font-size: 0.875rem; margin-top: calc(var(--spacing) * 2); }
+}
+@media (prefers-reduced-motion: reduce) { .animate-spin, .animate-pulse { animation: none; } }
+
+/* FALLBACK:BEGIN (sinh bằng scripts/gen-fallback.mjs, đừng sửa tay) */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  :root { --card: #f2f2f2; --secondary: #eaeaea; --secondary-foreground: #5b5b59; --muted: #eaeaea; --accent: #eaeaea; --border: rgba(20, 20, 18, 0.14); --input: rgba(20, 20, 18, 0.14); --chart-2: #5b5b59; --chart-3: #959594; --chart-4: #7e7e7d; --chart-5: #b8b8b8; --destructive: #bb0916; --status-ok: #2a914b; --status-warn: #d48e00; --status-bad: #bb0916; --focus-wash: rgba(135, 58, 194, 0.14); --link-line: #959594; --muted-ink: #62645e; --muted-foreground: #62645e; }
+  .dark { --card: #1c1e1b; --secondary: #242623; --secondary-foreground: #aaaba8; --muted: #242623; --accent: #242623; --border: rgba(236, 236, 234, 0.14); --input: rgba(236, 236, 234, 0.14); --chart-2: #aaaba8; --chart-3: #737472; --chart-4: #898a87; --chart-5: #525351; --destructive: #ff8d8b; --status-ok: #5dc87a; --status-warn: #eeb345; --status-bad: #ff8d8b; --focus-wash: rgba(201, 137, 254, 0.14); --link-line: #737472; --muted-ink: #959a91; --muted-foreground: #959a91; }
+  .inverse { --card: #21211f; --secondary: #292927; --secondary-foreground: #b8b8b8; --muted: #292927; --accent: #292927; --border: rgba(255, 255, 255, 0.14); --input: rgba(255, 255, 255, 0.14); --chart-2: #b8b8b8; --chart-3: #7e7e7d; --chart-4: #959594; --chart-5: #5b5b59; --destructive: #ff8d8b; --status-ok: #5dc87a; --status-warn: #eeb345; --status-bad: #ff8d8b; --focus-wash: rgba(201, 137, 254, 0.14); --link-line: #7e7e7d; --muted-ink: #a6a6a5; --muted-foreground: #a6a6a5; }
+  .dark .inverse { --card: #e0e0de; --secondary: #d8d8d6; --secondary-foreground: #525351; --muted: #d8d8d6; --accent: #d8d8d6; --border: rgba(16, 18, 15, 0.14); --input: rgba(16, 18, 15, 0.14); --chart-2: #525351; --chart-3: #898a87; --chart-4: #737472; --chart-5: #aaaba8; --destructive: #bb0916; --status-ok: #2a914b; --status-warn: #d48e00; --status-bad: #bb0916; --focus-wash: rgba(135, 58, 194, 0.14); --link-line: #898a87; --muted-ink: #646562; --muted-foreground: #646562; }
+}
+/* FALLBACK:END */

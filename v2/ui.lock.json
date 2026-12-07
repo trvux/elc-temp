@@ -1,0 +1,60 @@
+{
+  "files": {
+    "badge.tsx": {
+      "hash": "d9fb280e266119c4",
+      "customized": ""
+    },
+    "button.tsx": {
+      "hash": "803713332a035e14",
+      "customized": "rounded-full; thang cao 32/40/48/56 (xs/sm/default/lg) và icon cùng thang, tất cả viên thuốc; bỏ hover mờ và shadow-xs; easing token"
+    },
+    "card.tsx": {
+      "hash": "f30085348b2b4c52",
+      "customized": "bỏ shadow và ring, rounded-lg, thêm prop as (section/article/aside)"
+    },
+    "checkbox.tsx": {
+      "hash": "c42807c8406a064f",
+      "customized": "bỏ shadow-xs (khối phẳng)"
+    },
+    "dialog.tsx": {
+      "hash": "a73453bd6b82f26d",
+      "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; thêm shadow-float"
+    },
+    "dropdown-menu.tsx": {
+      "hash": "97d04efb9cfe9239",
+      "customized": "shadow-md/lg -> shadow-float"
+    },
+    "input.tsx": {
+      "hash": "53785da973fd22fc",
+      "customized": "h-12, bỏ shadow"
+    },
+    "select.tsx": {
+      "hash": "9b96e3e6b7dfed42",
+      "customized": "shadow-md -> shadow-float, bỏ shadow-xs; ô chọn cao 48/40 để khớp Input"
+    },
+    "separator.tsx": {
+      "hash": "9a80ff8c110e0c55",
+      "customized": ""
+    },
+    "skeleton.tsx": {
+      "hash": "4c2af7fa9c645358",
+      "customized": ""
+    },
+    "table.tsx": {
+      "hash": "749b0501e97591f8",
+      "customized": ""
+    },
+    "tabs.tsx": {
+      "hash": "50954a06edb2b56a",
+      "customized": ""
+    },
+    "toggle-group.tsx": {
+      "hash": "2cf416634c5dc40a",
+      "customized": ""
+    },
+    "toggle.tsx": {
+      "hash": "832e6ef03395a4ac",
+      "customized": "bỏ shadow-xs"
+    }
+  }
+}
