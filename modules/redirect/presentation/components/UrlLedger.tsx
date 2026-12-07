@@ -14,7 +14,15 @@ import { Field, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 
-import { ENTITY_LABEL, LedgerPage, LedgerUrl, NOINDEX_LABEL, URL_STATUS_LABEL, UrlDecision, UrlStatus } from "../../domain/types";
+import {
+  ENTITY_LABEL,
+  LedgerPage,
+  LedgerUrl,
+  NOINDEX_LABEL,
+  URL_STATUS_LABEL,
+  UrlDecision,
+  UrlStatus,
+} from "../../domain/types";
 import { createRedirectAction } from "../actions";
 import { decideUrlAction, getUrlsAction } from "../url-actions";
 
@@ -135,7 +143,12 @@ export function UrlLedger() {
         cell: ({ row }) => (
           <ButtonGroup>
             {actionsFor(row.original).map((action) => (
-              <Button key={action} variant="outline" size="sm" onClick={() => setPending({ url: row.original, action })}>
+              <Button
+                key={action}
+                variant="outline"
+                size="sm"
+                onClick={() => setPending({ url: row.original, action })}
+              >
                 {ACTION_TEXT[action].button}
               </Button>
             ))}
@@ -156,8 +169,8 @@ export function UrlLedger() {
       <div className="mb-8">
         <h1 className="type-title">Đường dẫn</h1>
         <p className="type-body-sm text-muted-foreground">
-          Mọi địa chỉ website từng có và trạng thái hiện tại. Máy chủ web đọc sổ này; “Gỡ 410” chỉ ghi lại quyết định, vì địa chỉ không hoạt động và không
-          chuyển hướng vốn đã trả 410.
+          Mọi địa chỉ website từng có và trạng thái hiện tại. Máy chủ web đọc sổ này; “Gỡ 410” chỉ ghi lại quyết định,
+          vì địa chỉ không hoạt động và không chuyển hướng vốn đã trả 410.
         </p>
       </div>
 
@@ -192,7 +205,13 @@ export function UrlLedger() {
           </TabsList>
         </div>
         <TabsContent value={status}>
-          <DataTable columns={columns} data={data?.items ?? []} isLoading={isLoading} getRowId={(u) => u.path} hideSearch />
+          <DataTable
+            columns={columns}
+            data={data?.items ?? []}
+            isLoading={isLoading}
+            getRowId={(u) => u.path}
+            hideSearch
+          />
         </TabsContent>
       </Tabs>
 
