@@ -1,5 +1,5 @@
 # Luật tương tác và chuyển động (theo Rex, ADR-0012)
-Nguồn số đo: `research/rex-mechanisms.md` (Đo lần 2 đến 6, 2026-12-08). Đây là **nguồn duy nhất** cho hằng số chuyển động và hành vi tương tác; trang và component không tự đặt thời lượng hay đường cong. Mọi số là token trong `v2/app/globals.css`. Chữ "Kiểm" ở cuối mỗi mục là chốt chặn CI (danh sách ở mục 11); chữ **chưa có** nghĩa là phải viết (lát riêng).
+Nguồn số đo: `research/rex-mechanisms.md` (Đo lần 2 đến 6, 2026-12-08) và `research/rex-source.md` (đọc CSS thật: token, viền có hướng sáng, bóng nhiều lớp, mã header/menu, keyframes). Đây là **nguồn duy nhất** cho hằng số chuyển động và hành vi tương tác; trang và component không tự đặt thời lượng hay đường cong. Mọi số là token trong `v2/app/globals.css`. Chữ "Kiểm" ở cuối mỗi mục là chốt chặn CI (danh sách ở mục 11); chữ **chưa có** nghĩa là phải viết (lát riêng).
 
 ## 1. Hằng số (token)
 | Token | Giá trị | Dùng cho | Đo ở Rex |
