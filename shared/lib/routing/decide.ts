@@ -29,8 +29,14 @@ export const isProbe = (key: string): boolean => {
   return /\.(?:php|env)$/.test(path) || path.includes("/.git/") || path.startsWith("/wp-");
 };
 
-const inTable = (table: RoutingTable, key: string) =>
+export const inTable = (table: RoutingTable, key: string) =>
   table.live.has(key) || table.redirects.has(key) || table.gone.has(key);
+
+/** The row a request key is looked up under: a twin without a row of its own follows its page's row. */
+export function rowOf(table: RoutingTable, key: string): string {
+  const base = basePage(key);
+  return base !== null && !inTable(table, key) ? base : key;
+}
 
 // A redirect is only worth sending to somewhere that answers.
 function reaches(table: RoutingTable, statics: StaticRoutes, target: string): boolean {
@@ -51,8 +57,7 @@ export function decide(
   const base = basePage(key);
   if (statics.has(key) || (base !== null && statics.has(base))) return { decision: "pass", reason: "static" };
 
-  // A twin without a row of its own follows its page's row.
-  const row = base !== null && !inTable(table, key) ? base : key;
+  const row = rowOf(table, key);
   if (table.live.has(row)) return { decision: "pass", reason: "live" };
   const target = table.redirects.get(row);
   if (target !== undefined) {

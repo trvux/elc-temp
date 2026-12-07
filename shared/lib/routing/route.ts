@@ -2,7 +2,10 @@
 import { MARKDOWN_HEADERS, buildGoneMarkdown } from "@/shared/lib/agent-markdown/render";
 import { NextResponse, type NextRequest } from "next/server";
 import { decide, type Verdict } from "./decide";
+import { routeKey, type RoutingTable } from "./table";
+import { hasRow } from "./explain";
 import { ensureRoutingClient, statics } from "./start";
+import { routingStats } from "./stats";
 
 export const ROUTE_HEADER = "x-elc-route";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -76,6 +79,16 @@ function respond(request: NextRequest, verdict: Verdict, note: string): NextResp
   return null;
 }
 
+// Counted in both modes: in log only they say what enforce would answer. Never stops a request.
+function count(pathname: string, verdict: Verdict, table: RoutingTable) {
+  try {
+    const hidden = verdict.decision === "pass" && verdict.reason === "static" && hasRow(table, pathname);
+    routingStats().record(routeKey(pathname), verdict, hidden);
+  } catch (error) {
+    console.error("[routing] cannot count:", error);
+  }
+}
+
 export type Routed = {
   /** The router's own answer; null lets the request go on as if there were no router. */
   response: NextResponse | null;
@@ -115,6 +128,7 @@ export function routeWithNote(request: NextRequest): Routed {
     if (!table) return NOTHING;
     const verdict = decide(table, build, pathname, search, request.headers.get("accept"));
     log(pathname, verdict, table.version, !enforce, request.nextUrl.searchParams.get("elc_cmp"));
+    count(pathname, verdict, table);
     if (!enforce) return NOTHING;
     const note = noteOf(verdict, table.version);
     const response = respond(request, verdict, note);
