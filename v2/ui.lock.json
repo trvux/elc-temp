@@ -32,6 +32,10 @@
       "hash": "0abded9fd4bfe7b6",
       "customized": "h-12, bỏ shadow; read-only:bg-muted (trạng thái chỉ đọc nhìn khác ô sửa được)"
     },
+    "navigation-menu.tsx": {
+      "hash": "3a0f58c608a039f4",
+      "customized": "z-50 thành z-popover (ADR-0011: menu mở từ header nằm trên trang); shadow-md/lg thành shadow-float"
+    },
     "select.tsx": {
       "hash": "ab170cb9d8d99dd8",
       "customized": "shadow-md -> shadow-float, bỏ shadow-xs; ô chọn cao 48/40 để khớp Input; z-50 -> z-popover (tầng riêng trên hộp thoại, ADR-0011)"
