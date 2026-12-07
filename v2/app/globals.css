@@ -87,7 +87,7 @@
     /* chuyển động: thời lượng (rules/interaction-motion.md mục 1). fast: hover nhỏ · base: hover nút · morph: nút bung thành hộp ·
        sheet: trượt (menu, header, nút ☰) · reveal: vào khung nhìn. --ease-out giữ làm tên cũ của ease-reveal. */
     --dur-fast: 100ms; --dur-base: 150ms; --dur-morph: 280ms; --dur-sheet: 320ms; --dur-reveal: 600ms;
-    --ease-out: var(--ease-reveal);
+    --ease-reveal: cubic-bezier(.22, 1, .36, 1); --ease-out: var(--ease-reveal); /* khai cả ở :root: Tailwind chỉ xuất biến @theme khi có chỗ dùng */
     --stagger: 40ms;
     /* z-index: thang DUY NHẤT theo vai trò (ADR-0011). Hộp thoại/sheet/drawer/alert-dialog = dialog; mọi lớp nổi mở từ trang HOẶC từ trong hộp thoại
        (menu, select, popover, hover-card, context-menu, combobox, menu điều hướng) = popover, nằm trên dialog; tooltip trên popover; toast trên hết. Kiểm bởi check-design + audit-ux. */
@@ -164,16 +164,18 @@
     --paper: var(--c-ink); --ink: var(--c-paper); --muted-ink: color-mix(in srgb, var(--c-paper) 62%, var(--c-ink));
     --focus: var(--c-focus-alt); --destructive: var(--c-bad-alt); --status-ok: var(--c-ok-alt); --status-warn: var(--c-warn-alt); --status-info: var(--c-info-alt);
 }
-/* Tối: đảo hướng viền (đỉnh sáng hơn) và bề mặt nổi sáng hơn nền một bậc. Đặt sau khối dẫn xuất. */
+/* Tối (và khối đảo màu trong trang sáng): đảo hướng viền (đỉnh sáng hơn), bề mặt nổi sáng hơn nền một bậc, bóng đậm + viền mảnh sáng. Đặt sau khối dẫn xuất. */
 .dark, .inverse:not(.dark .inverse) {
     --edge-top: color-mix(in srgb, var(--ink) 18%, transparent);
     --edge-bottom: color-mix(in srgb, var(--ink) 5%, transparent);
     --surface: color-mix(in srgb, var(--ink) 10%, var(--paper));
+    --sh-lo: 0.2; --sh-mid: 0.3; --sh-hi: 0.4; --sh-ring: 0.1; --sh-ring-rgb: 236 236 234;
 }
 .dark .inverse {
     --edge-top: color-mix(in srgb, var(--ink) 6%, transparent);
     --edge-bottom: color-mix(in srgb, var(--ink) 16%, transparent);
     --surface: color-mix(in srgb, var(--ink) 3%, var(--paper));
+    --sh-lo: 0.03; --sh-mid: 0.05; --sh-hi: 0.1; --sh-ring: 0.07; --sh-ring-rgb: 0 0 0;
 }
 @layer base {
   * {

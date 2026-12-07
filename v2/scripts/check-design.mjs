@@ -11,8 +11,8 @@ const rules = [
   ["bộ icon ngoài Lucide", /from ["'](?:@fortawesome|@phosphor-icons|@tabler|react-icons|@heroicons)/g],
   ["<Input> có text-sm/text-xs không kèm tiền tố md: (iOS zoom khi cỡ chữ < 16px)", /<Input\b[^>]*className="[^"]*(?<![:\w-])text-(?:sm|xs)\b/g],
   ["z-index ngoài thang (dùng z-raised/header/overlay/dialog/popover/tooltip/toast)", /(?:^|[\s"'`:!\[])-?z-(?:\d+|\[|\()/gm],
-  ["bóng ngoài thang (shadow-surface / shadow-lift / shadow-float, ADR-0013; khối phẳng không bóng)", /(?:^|[\s"'`:])shadow-(?!(?:float|lift|surface)\b)[a-z0-9]+/gm],
-  ["thời lượng/đường cong ngoài token (duration-fast/base/morph/sheet/reveal, ease-sheet/morph/reveal/spring; rules/interaction-motion.md)", /(?:^|[\s"'`:])(?:duration-\d+|delay-\d+|ease-(?:linear|in|out|in-out)\b)/gm],
+  ["bóng ngoài thang (shadow-surface / shadow-lift / shadow-float, ADR-0013; khối phẳng không bóng)", /(?:^|[\s"'`:!])shadow-(?!(?:float|lift|surface)\b)[a-z0-9]+/gm],
+  ["thời lượng/đường cong ngoài token (duration-fast/base/morph/sheet/reveal, ease-sheet/morph/reveal/spring; rules/interaction-motion.md)", /(?:^|[\s"'`:!])(?:duration-\d+|delay-\d+|ease-(?:linear|in|out|in-out)\b)/gm],
   ["định dạng số/ngày ngoài lib/format.ts (dùng formatVnd, formatNumber, formatDate, formatTime: vi-VN, Asia/Ho_Chi_Minh)", /\bIntl\.[A-Za-z]+|\.toLocale[A-Za-z]*String\s*\(/g],
   ["style inline cứng (width/height/margin/padding bằng px)", /style=\{\{[^}]*(?:width|height|margin|padding)\s*:\s*["']?\d+px/g],
 ]
@@ -23,7 +23,10 @@ if (files.length === 0) { console.log(`check-design: KHÔNG QUÉT ĐƯỢC FILE 
 let bad = 0
 for (const f of files) {
   const rel = relative(root, f), text = readFileSync(f, "utf8"), lines = text.split("\n")
-  for (const [name, re] of rules) for (const m of text.matchAll(re)) {
+  // chú thích (// và /* */) không phải mã: thay bằng khoảng trắng (giữ số dòng) cho luật bóng và chuyển động, để câu chữ mô tả không bị báo nhầm.
+  // Giới hạn đã biết: chữ "ease-in-out" nằm trong CHUỖI văn bản (title, nhãn) vẫn bị báo; viết lại câu chữ (vd "mượt dần") thay vì nới luật.
+  const code = text.replace(/\/\*[\s\S]*?\*\/|(^|[^:"'`])\/\/[^\n]*/g, (m) => m.replace(/[^\n]/g, " "))
+  for (const [name, re] of rules) for (const m of (/^(bóng|thời lượng)/.test(name) ? code : text).matchAll(re)) {
     const line = text.slice(0, m.index).split("\n").length, src = lines[line - 1]
     if (rel === "app/layout.tsx" && name.startsWith("màu viết thẳng") && hexInLayoutOk.test(src)) continue
     bad++; console.log(`${rel}:${line}  ${name}\n    ${src.trim().slice(0, 110)}`)
