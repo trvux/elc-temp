@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nhìn được hỏng</title>
+<style>:root{--paper:#fff;--ink:#141412}@media (prefers-color-scheme:dark){:root{--paper:#10120f;--ink:#ececea}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px system-ui}
+/* lỗi thật đã lọt: header kính mờ cùng màu nền, viền cùng màu nền, không bo; sheet và bảng menu vuông góc, cùng màu nền, không viền */
+header{margin:8px;display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 20px;border-radius:0;background:var(--paper);border:1px solid var(--paper)}
+button{min-height:40px;border:0;padding:0 16px;background:transparent;color:inherit;font:inherit}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:290px;background:var(--paper);border-radius:0;display:none}
+.panel{position:absolute;top:70px;left:200px;width:600px;height:200px;background:var(--paper);border-radius:0;display:none}
+body.s .sheet,body.p .panel{display:block}</style></head>
+<body><header data-site-header><span>ELC</span><span><button data-slot="navigation-menu-trigger" onclick="document.body.classList.toggle('p')">Sản phẩm</button><button onclick="document.body.classList.toggle('s')">Menu</button></span></header>
+<main><h1>Nhìn được hỏng</h1><p>Bề mặt cùng màu nền, không viền, không bo góc.</p></main>
+<div class="sheet" data-slot="sheet-content" data-side="right" role="dialog" aria-label="Menu"><p style="padding:20px">Mục menu</p></div>
+<div class="panel" data-slot="navigation-menu-content"><p style="padding:20px">Bảng menu lớn</p></div>
+</body></html>

@@ -140,6 +140,11 @@ const page = (html, name = "p.html") => { const d = tmp("elc-pg-"); writeFileSyn
   red("audit-dialog (hộp xác nhận nguy hiểm mở sai focus)", run(v2, "audit-dialog.mjs", [base, "/bad-alert.html"]), ["focus rơi đúng vào nút nguy hiểm"])
   red("audit-dialog (hộp thoại hỏng)", run(v2, "audit-dialog.mjs", [base, "/bad-dialog.html"]), ["focus chưa vào trong", "không bẫy focus", "sai tầng z-index", "Esc không đóng được hộp thoại", "toast có z-index 999999999, phải là 60"]) }
 
+// ===== 10b) audit-visual: bề mặt nổi tách khỏi nền, có bo góc (lỗi thật: kính mờ trắng trên trắng, sheet vuông) =====
+{ const base = pathToFileURL(fx).href
+  green("audit-visual (header, sheet, bảng menu đúng)", run(v2, "audit-visual.mjs", [base, "/good-visual.html"]))
+  red("audit-visual (bề mặt cùng màu nền, vuông góc)", run(v2, "audit-visual.mjs", [base, "/bad-visual.html"]), ["header không tách khỏi nền", "header không bo góc", "không bo góc phía quay vào trang", "bảng menu lớn không bo góc", "bảng menu lớn không tách khỏi nền"]) }
+
 // ===== 11) audit-layout: toàn vẹn bố cục (khối tràn, khối lệch, cuộn lồng, kéo cả trang) =====
 { const base = pathToFileURL(fx).href, W = { AUDIT_WIDTHS: "820" }
   green("audit-layout (fixture đúng)", run(v2, "audit-layout.mjs", [base, "/good.html"], W))

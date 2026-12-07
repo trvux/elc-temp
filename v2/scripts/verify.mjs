@@ -39,6 +39,7 @@ const steps = [
   ["toàn vẹn bố cục (khối tràn, lệch, cuộn lồng, kéo cả trang)", "scripts/audit-layout.mjs", [BASE, ...PAGES, ...ERR_PAGES]],
   ["hộp thoại và lớp nổi (bẫy focus, tầng z, Esc)", "scripts/audit-dialog.mjs", [BASE, "/mau/lop-noi", "--require-menu"]],
   ["menu điện thoại (sheet: bẫy focus, Esc, trả focus)", "scripts/audit-dialog.mjs", [BASE, HEAVY, "--mobile"]],
+  ["nhìn được (header tách nền, bo góc; sheet, bảng menu)", "scripts/audit-visual.mjs", [BASE, "/mau/khung"]],
   ["thông báo mất mạng (gắn ở layout)", "scripts/audit-offline.mjs", [BASE, "/"]],
   ["dấu chồng tiếng Việt", "scripts/check-diacritics.mjs", [BASE + "/mau"]],
   // Ba hàng rào chỉ ép buộc ở TRANG THẬT. /mau là thư viện cố ý có chấm đỏ/xanh/vàng nên chỉ báo cáo.

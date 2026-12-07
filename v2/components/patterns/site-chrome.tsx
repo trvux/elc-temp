@@ -1,24 +1,40 @@
 // Đầu trang, skip link, chân trang: một nơi duy nhất cho mọi trang public và admin.
 import NextLink from "next/link"
 import { Logo } from "@/components/patterns/logo"
+import { HeaderSearch } from "@/components/patterns/header-search"
+import { MegaMenu } from "@/components/patterns/mega-menu"
 import { MobileNav } from "@/components/patterns/mobile-nav"
+import { MobileSearch } from "@/components/patterns/mobile-search"
+import { buttonVariants } from "@/components/ui/button"
+import type { MenuGroup } from "@/lib/menu"
+import { cn } from "cn"
 import type { ReactNode } from "react"
 
 export function SkipLink() {
   return <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-dialog focus:rounded-full focus:bg-primary focus:px-6 focus:py-2 focus:text-primary-foreground">Bỏ qua điều hướng</a>
 }
 
-export function SiteHeader({ nav, action, current, cta }: { nav: [string, string][]; action?: ReactNode; current?: string; cta?: { label: string; href: string } }) {
+/** Đầu trang: logo, menu chính (menu lớn từ md, drill-down trong sheet trên điện thoại), ô tìm kiếm (tùy chọn), nút hành động chính (tùy chọn).
+ *  Truyền `menu` (có cột) HOẶC `nav` (liên kết phẳng). */
+export function SiteHeader({ nav, menu, action, current, cta, search }: { nav?: [string, string][]; menu?: MenuGroup[]; action?: ReactNode; current?: string; cta?: { label: string; href: string }; search?: boolean }) {
+  const groups: MenuGroup[] = menu ?? (nav ?? []).map(([label, href]) => ({ label, href }))
   return (
-    <header className="flex items-center justify-between gap-4 p-2 pl-6">
+    <header data-site-header className="glass z-header m-2 flex items-center justify-between gap-4 rounded-full py-1 pr-2 pl-5 md:sticky md:top-2">
       <Logo />
-      <nav aria-label="Điều hướng chính" className="flex items-center gap-2">
-        <ul className="flex items-center gap-6 text-sm text-muted-foreground">
-          {nav.map(([t, h]) => (<li key={t} className="hidden md:block"><NextLink href={h} aria-current={current === t ? "page" : undefined} className="nav-link inline-flex min-h-8 items-center rounded-md px-2 py-1 hover:text-foreground aria-[current=page]:text-foreground">{t}</NextLink></li>))}
-          {action ? <li>{action}</li> : null}
-        </ul>
-        <MobileNav nav={nav} current={current} cta={cta} />
-      </nav>
+      <div className="flex shrink-0 items-center gap-2">
+        {groups.some((g) => g.columns) ? <MegaMenu menu={groups} current={current} /> : (
+          <nav aria-label="Điều hướng chính" className="hidden md:block">
+            <ul className="flex items-center gap-6 text-sm text-muted-foreground">
+              {groups.map((g) => (<li key={g.label}><NextLink href={g.href} aria-current={current === g.label ? "page" : undefined} className="nav-link inline-flex min-h-8 items-center rounded-md px-2 py-1 hover:text-foreground aria-[current=page]:text-foreground">{g.label}</NextLink></li>))}
+            </ul>
+          </nav>
+        )}
+        {search ? <HeaderSearch /> : null}
+        {cta ? <NextLink href={cta.href} prefetch={false} className={cn(buttonVariants({ size: "sm" }), "hidden md:inline-flex")}>{cta.label}</NextLink> : null}
+        {action}
+        {search ? <MobileSearch /> : null}
+        <MobileNav menu={groups} current={current} cta={cta} />
+      </div>
     </header>
   )
 }
@@ -41,15 +57,18 @@ function FooterGroup({ title, asNav, children }: { title: string; asNav?: boolea
 export type FooterColumn = { title: string; links: [string, string][] }
 
 /** Chân trang: thương hiệu + các cột liên kết + liên hệ + dòng pháp lý (`children`). Nội dung cột/liên hệ lấy từ DB (cấu hình, chi nhánh) khi nối dữ liệu. */
-export function SiteFooter({ children, columns, contact, tagline }: { children: ReactNode; columns?: FooterColumn[]; contact?: { label: string; href: string }[]; tagline?: string }) {
+export function SiteFooter({ children, columns, contact, tagline, branches }: { children: ReactNode; columns?: FooterColumn[]; contact?: { label: string; href: string }[]; tagline?: string; branches?: { name: string; address: string }[] }) {
   return (
     <footer className="grid gap-8 p-2 pb-8 pl-6">
-      {columns?.length || contact?.length ? (
-        <div className="grid gap-8 pt-6 md:grid-cols-4">
+      {columns?.length || contact?.length || branches?.length ? (
+        <div className="grid gap-8 pt-6 md:grid-cols-3 lg:grid-cols-5">
           <div className="grid min-w-0 content-start gap-3"><Logo />{tagline ? <p className="text-sm text-muted-foreground">{tagline}</p> : null}</div>
           {columns?.map((c) => (
             <FooterGroup key={c.title} title={c.title} asNav><FooterLinks links={c.links} /></FooterGroup>
           ))}
+          {branches?.length ? (
+            <FooterGroup title="Địa chỉ"><ul className="grid gap-2">{branches.map((b) => (<li key={b.name} className="text-sm"><span className="block">{b.name}</span><span className="text-muted-foreground">{b.address}</span></li>))}</ul></FooterGroup>
+          ) : null}
           {contact?.length ? (
             <FooterGroup title="Liên hệ"><FooterLinks links={contact.map((c) => [c.label, c.href] as [string, string])} external /></FooterGroup>
           ) : null}
