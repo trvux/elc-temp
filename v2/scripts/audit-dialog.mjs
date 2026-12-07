@@ -3,7 +3,7 @@
 // (thứ tự chồng lớp thật, đo bằng elementFromPoint); Esc đóng từng lớp và trả focus về nút đã mở.
 import puppeteer from "puppeteer-core"
 import { CHROME, launchArgs, profile, retry, warm } from "./browser.mjs"
-const [base, ...paths] = process.argv.slice(2)
+const args = process.argv.slice(2), requireMenu = args.includes("--require-menu"), [base, ...paths] = args.filter((a) => !a.startsWith("--"))
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, userDataDir: profile("dlg-profile"), args: launchArgs })
 await warm(browser, base + (paths[0] || "/"))
 let bad = 0; const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -26,11 +26,20 @@ for (const p of paths.length ? paths : ["/"]) { await retry(p, async () => {
     for (let i = 0; i < 14; i++) { await page.keyboard.press("Tab"); await sleep(80) /* thư viện chuyển qua phần tử gác focus rồi đưa về: đợi nó ổn định */; if (!(await inside())) { issues.push(`"${name}": Tab đi ra ngoài hộp thoại (không bẫy focus) ở lần ${i + 1}`); break } }
     // lớp nổi mở từ trong hộp thoại phải nằm trên hộp thoại
     const sub = await page.$('[role="dialog"] [aria-haspopup="menu"], [role="dialog"] [role="combobox"], [role="dialog"] [aria-haspopup="listbox"]')
+    if (!sub && requireMenu) issues.push(`"${name}": hộp thoại không có menu/select để kiểm tầng z-index (trang này bắt buộc có: --require-menu)`)
     if (sub) {
       await sub.click(); await sleep(400)
-      const z = await page.evaluate(() => { const m = document.querySelector('[role="menu"],[role="listbox"]'); if (!m) return { none: true }; const r = m.getBoundingClientRect(), top = document.elementFromPoint(r.x + r.width / 2, r.y + Math.min(r.height / 2, 20)); const d = document.querySelector('[role="dialog"]'); return { onTop: !!top && (m.contains(top) || top === m), overDialog: !!d && !d.contains(m) || true, zm: getComputedStyle(m.closest("[style*=z-index], [data-slot]") || m).zIndex } })
+      const z = await page.evaluate(() => {
+        const m = document.querySelector('[role="menu"],[role="listbox"]'), d = document.querySelector('[role="dialog"]'); if (!m || !d) return { none: true }
+        // z-index THẬT của lớp: tổ tiên gần nhất (kể cả chính nó) có position khác static và z-index khác auto. Portal luôn nằm sau trong DOM nên chỉ so thứ tự DOM thì z-50 cũng "thắng": phải so số.
+        const zOf = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) { const s = getComputedStyle(x); if (s.position !== "static" && s.zIndex !== "auto") return +s.zIndex } return 0 }
+        const r = m.getBoundingClientRect(), top = document.elementFromPoint(r.x + r.width / 2, r.y + Math.min(r.height / 2, 20))
+        return { onTop: !!top && m.contains(top), zm: zOf(m), zd: zOf(d) } })
       if (z.none) issues.push(`"${name}": bấm nút menu trong hộp thoại mà menu không mở`)
-      else if (!z.onTop) issues.push(`"${name}": menu mở từ trong hộp thoại bị hộp thoại che (sai tầng z-index: menu phải dùng z-popover)`)
+      else {
+        if (!z.onTop) issues.push(`"${name}": menu mở từ trong hộp thoại bị hộp thoại che (sai tầng z-index: menu phải dùng z-popover)`)
+        else if (z.zm <= z.zd) issues.push(`"${name}": tầng z-index của menu (${z.zm}) không lớn hơn hộp thoại (${z.zd}): menu mở từ trong hộp thoại phải dùng z-popover`)
+      }
       await page.keyboard.press("Escape"); await sleep(300)
       const stillDialog = await page.evaluate(() => (() => { const d = document.querySelector('[role="dialog"]'); return !!d && d.getBoundingClientRect().width > 0 })())
       if (!stillDialog) issues.push(`"${name}": Esc lần 1 phải đóng menu trước, chưa đóng hộp thoại`)

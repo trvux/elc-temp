@@ -44,6 +44,8 @@ const steps = [
 const failed = []
 for (const [name, script, args] of steps) {
   console.log(`\n=== ${name}`)
+  await new Promise((r) => setImmediate(r)) /* spawnSync chặn vòng lặp sự kiện: nhường một nhịp để sự kiện exit của máy chủ được xử lý */
+  if (exited) { failed.push(name + " (máy chủ đã tắt trước bước này)"); console.log(`máy chủ next đã tắt (mã ${exited.c}/${exited.s}) trước bước này; log gần nhất:\n${log.slice(-600)}`); continue }
   const r = spawnSync("node", [script, ...args], { stdio: "inherit", timeout: STEP_TIMEOUT })
   if (r.status !== 0) { failed.push(name + (r.error ? ` (${r.error.code || r.error.message})` : r.signal ? ` (signal ${r.signal})` : "")) }
 }

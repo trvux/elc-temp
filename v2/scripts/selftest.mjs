@@ -37,6 +37,7 @@ const page = (html, name = "p.html") => { const d = tmp("elc-pg-"); writeFileSyn
     'export const I = () => <p>{"#000"}</p>',
     'export const J = () => <p>{new Intl.NumberFormat("en-US").format(5)}</p>',
     'export const K = () => <p>{(5).toLocaleString()} {new Date().toLocaleDateString("vi-VN")}</p>',
+    'export const L = () => <p>{new Intl.DateTimeFormat("vi-VN").format(new Date())} {new Date().toLocaleTimeString ()} {Intl.ListFormat}</p>',
   ].join("\n") + "\n")
   red("check-design", run(d, "check-design.mjs"), ["giá trị Tailwind tùy ý", "màu viết thẳng", "bộ icon ngoài Lucide", "<Input> có text-sm", "z-index ngoài thang", "bóng ngoài shadow-float", "style inline cứng", "định dạng số/ngày ngoài lib/format.ts"])
   const out = run(d, "check-design.mjs").stdout; ok(/bad\.tsx:(8|9|10)\b/.test(out), "check-design: bắt JSX bị xuống dòng (className ở dòng riêng)"); ok(/bad\.tsx:11\b/.test(out) && /bad\.tsx:12\b/.test(out), "check-design: bắt -z-10 và hex dạng chuỗi '#000'")
@@ -117,7 +118,7 @@ const page = (html, name = "p.html") => { const d = tmp("elc-pg-"); writeFileSyn
 // ===== 9) audit-env: luật ổn định theo môi trường người dùng =====
 { const base = pathToFileURL(fx).href
   green("audit-env (fixture đúng)", run(v2, "audit-env.mjs", [base, "/good.html"]))
-  red("audit-env (fixture hỏng)", run(v2, "audit-env.mjs", [base, "/bad-env.html"]), ["không có outline khi focus", "cố định/dính còn hiện", "cuộn ngang", "thanh cố định/dính chiếm", "chữ bị cắt khi tăng khoảng cách chữ", "ellipsis nhưng không có title", "ảnh không tải được", "chưa bị vô hiệu (gửi hai lần được)", "INP"])
+  red("audit-env (fixture hỏng)", run(v2, "audit-env.mjs", [base, "/bad-env.html"]), ["không có outline khi focus", "cố định/dính còn hiện", "cuộn ngang", "thanh cố định/dính chiếm", "chữ bị cắt khi tăng khoảng cách chữ", "ellipsis nhưng không có title", "ảnh không tải được", "chưa bị vô hiệu (gửi hai lần được)", "> 200ms"])
   red("audit-env (bàn phím ảo che ô nhập)", run(v2, "audit-env.mjs", [base, "/bad-kb.html"]), ["bị che bởi", "khi focus ở cửa sổ 320px"]) }
 
 // ===== 10) audit-dialog: bẫy focus, tầng lớp nổi, Esc, trả focus =====
