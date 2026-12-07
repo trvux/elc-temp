@@ -95,6 +95,7 @@ function Carousel({
 
   React.useEffect(() => {
     if (!api) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- đồng bộ trạng thái cuộn ban đầu từ API embla (mã shadcn)
     onSelect(api)
     api.on("reInit", onSelect)
     api.on("select", onSelect)

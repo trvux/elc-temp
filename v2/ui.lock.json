@@ -53,8 +53,8 @@
       "customized": "bỏ shadow và ring, rounded-lg, thêm prop as (section/article/aside)"
     },
     "carousel.tsx": {
-      "hash": "7cb0820eb9765448",
-      "customized": ""
+      "hash": "804322b13bb9bc94",
+      "customized": "eslint-disable react-hooks/set-state-in-effect cho lần đồng bộ ban đầu (lint v2 chặn)"
     },
     "chart.tsx": {
       "hash": "0d0126bb382a3928",
