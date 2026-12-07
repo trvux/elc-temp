@@ -48,6 +48,7 @@ export default function MauDuLieu() {
           <TwoTone id="t-hinh" lead="Ảnh và hoạt ảnh vào khung nhìn" rest="kể cả khối rất cao." size="h" />
           <Split>
             <figure><Media src="/mau-anh.svg" alt="Ảnh minh họa màu xám" width={800} height={600} aspect="wide" /><figcaption className="mt-2 text-sm text-muted-foreground">Ảnh có khung tỉ lệ cố định.</figcaption></figure>
+            <figure><Media src="/khong-co-anh.jpg" alt="Ảnh công trình không tải được" width={800} height={600} aspect="wide" /><figcaption className="mt-2 text-sm text-muted-foreground">Ảnh lỗi: khung giữ nguyên, hiện chữ thay thế.</figcaption></figure>
             <InView><div className="min-h-svh rounded-md border border-dashed p-6"><Label>Khối cao hơn một màn hình: InView vẫn phải bật</Label></div></InView>
           </Split>
         </Pane>
