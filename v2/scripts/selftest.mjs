@@ -42,6 +42,8 @@ const page = (html, name = "p.html") => { const d = tmp("elc-pg-"); writeFileSyn
   ].join("\n") + "\n")
   red("check-design", run(d, "check-design.mjs"), ["giá trị Tailwind tùy ý", "màu viết thẳng", "bộ icon ngoài Lucide", "<Input> có text-sm", "z-index ngoài thang", "bóng ngoài thang", "thời lượng/đường cong ngoài token", "style inline cứng", "định dạng số/ngày ngoài lib/format.ts"])
   writeFileSync(join(d, "app/good-motion.tsx"), '// hiệu ứng ease-out giống Rex, không phải shadow-md\nexport const N = () => <div className="shadow-lift shadow-surface shadow-float transition-opacity duration-base ease-sheet edge">x</div>\n')
+  writeFileSync(join(d, "app/trap.tsx"), 'export const B = () => <input accept="image/*" />\nexport const C = () => <div className="shadow-md duration-300">x</div>\nexport const E = () => <a href="https://a.vn/b//c" className="ease-in">y</a>\n')
+  { const o = run(d, "check-design.mjs").stdout; ok(/trap\.tsx:2\b/.test(o) && /trap\.tsx:3\b/.test(o), "check-design: chuỗi giống chú thích (image/*, a//b) không làm mất vi phạm phía sau"); rmSync(join(d, "app/trap.tsx")) }
   ok(!/good-motion\.tsx/.test(run(d, "check-design.mjs").stdout), "check-design: token bóng/chuyển động mới (shadow-lift, duration-base, ease-sheet, edge) không bị báo")
   const out = run(d, "check-design.mjs").stdout; ok(/bad\.tsx:(8|9|10)\b/.test(out), "check-design: bắt JSX bị xuống dòng (className ở dòng riêng)"); ok(/bad\.tsx:11\b/.test(out) && /bad\.tsx:12\b/.test(out), "check-design: bắt -z-10 và hex dạng chuỗi '#000'")
   rmSync(d, { recursive: true })

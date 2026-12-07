@@ -25,7 +25,9 @@ for (const f of files) {
   const rel = relative(root, f), text = readFileSync(f, "utf8"), lines = text.split("\n")
   // chú thích (// và /* */) không phải mã: thay bằng khoảng trắng (giữ số dòng) cho luật bóng và chuyển động, để câu chữ mô tả không bị báo nhầm.
   // Giới hạn đã biết: chữ "ease-in-out" nằm trong CHUỖI văn bản (title, nhãn) vẫn bị báo; viết lại câu chữ (vd "mượt dần") thay vì nới luật.
-  const code = text.replace(/\/\*[\s\S]*?\*\/|(^|[^:"'`])\/\/[^\n]*/g, (m) => m.replace(/[^\n]/g, " "))
+  // CHỈ bỏ dạng chú thích chắc chắn: {/* */} của JSX, /* */ mở ở đầu dòng, // ở đầu dòng hoặc sau khoảng trắng. Chuỗi như accept="image/*"
+  // hay "a//b" KHÔNG được làm mất vi phạm phía sau (selftest có ca đỏ cho cả hai).
+  const code = text.replace(/\{\/\*[\s\S]*?\*\/\}|^[ \t]*\/\*[\s\S]*?\*\/|(?:^|[ \t])\/\/[^\n]*/gm, (m) => m.replace(/[^\n]/g, " "))
   for (const [name, re] of rules) for (const m of (/^(bóng|thời lượng)/.test(name) ? code : text).matchAll(re)) {
     const line = text.slice(0, m.index).split("\n").length, src = lines[line - 1]
     if (rel === "app/layout.tsx" && name.startsWith("màu viết thẳng") && hexInLayoutOk.test(src)) continue
