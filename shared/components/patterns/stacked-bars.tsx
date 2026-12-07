@@ -12,7 +12,7 @@ import {
 } from "@/shared/components/ui/chart";
 
 // Mật độ dither theo thứ tự nhóm: nhóm đầu đặc nhất. Phân biệt nhóm bằng mật độ, không bằng màu.
-const DENSITIES = [16, 11, 7, 3];
+const DENSITIES = [16, 11, 8, 5];
 
 /** Cột xếp chồng theo nhóm (vd. kênh liên hệ). Mỗi nhóm một mật độ dither. `data[].week` là nhãn trục X. */
 export function StackedBars({
@@ -26,7 +26,7 @@ export function StackedBars({
 }) {
   const id = useDitherId();
   const config: ChartConfig = Object.fromEntries(
-    series.map((s) => [s.key, { label: s.label, color: "var(--chart-1)" }]),
+    series.map((s, i) => [s.key, { label: s.label, color: `var(--chart-${(i % 5) + 1})` }]),
   );
   const pid = (i: number) => `${id}-${i}`;
   const total = data.reduce((s, d) => s + series.reduce((a, k) => a + Number(d[k.key] ?? 0), 0), 0);
@@ -41,7 +41,7 @@ export function StackedBars({
         <BarChart data={data} margin={{ left: 0, right: 8, top: 8 }} accessibilityLayer>
           <defs>
             {series.map((s, i) => (
-              <DitherPattern key={s.key} id={pid(i)} density={DENSITIES[i % DENSITIES.length]} color="var(--chart-1)" />
+              <DitherPattern key={s.key} id={pid(i)} density={DENSITIES[i % DENSITIES.length]} color={`var(--chart-${(i % 5) + 1})`} drift={2.5 + i * 0.7} />
             ))}
           </defs>
           <CartesianGrid vertical={false} />
@@ -49,7 +49,7 @@ export function StackedBars({
           <YAxis tickLine={false} axisLine={false} width={28} allowDecimals={false} />
           <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
           {series.map((s, i) => (
-            <Bar key={s.key} dataKey={s.key} stackId="a" fill={`url(#${pid(i)})`} stroke="var(--chart-1)" strokeWidth={0.5} />
+            <Bar key={s.key} dataKey={s.key} stackId="a" fill={`url(#${pid(i)})`} stroke={`var(--chart-${(i % 5) + 1})`} strokeWidth={1} />
           ))}
         </BarChart>
       </ChartContainer>

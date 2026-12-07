@@ -212,7 +212,7 @@ export default async function AdminOverviewPage({
       <div className="grid min-w-0 gap-1.5 min-[56rem]:grid-cols-2">
         {stats.data && stats.data.topViewedProducts.length > 0 && (
           <Pane title="Sản phẩm được xem nhiều" description="Theo lượt xem trang sản phẩm.">
-            <HorizontalBars label="Sản phẩm được xem nhiều nhất" unit="lượt xem" items={stats.data.topViewedProducts.slice(0, 8)} />
+            <HorizontalBars label="Sản phẩm được xem nhiều nhất" unit="lượt xem" tone={3} items={stats.data.topViewedProducts.slice(0, 8)} />
           </Pane>
         )}
         {stats.data && stats.data.categoryDistribution.length > 0 && (
@@ -220,6 +220,7 @@ export default async function AdminOverviewPage({
             <HorizontalBars
               label="Số sản phẩm theo danh mục"
               unit="sản phẩm"
+              tone={2}
               items={[...stats.data.categoryDistribution].sort((a, b) => b.count - a.count).slice(0, 8)}
             />
           </Pane>

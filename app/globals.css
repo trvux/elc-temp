@@ -77,11 +77,12 @@
     --border: color-mix(in oklab, var(--ink) 12%, transparent);
     --input: color-mix(in oklab, var(--ink) 12%, transparent);
     --ring: color-mix(in oklab, var(--ink) 40%, transparent);
-    --chart-1: var(--ink);
-    --chart-2: color-mix(in oklab, var(--ink) 70%, transparent);
-    --chart-3: color-mix(in oklab, var(--ink) 50%, transparent);
-    --chart-4: color-mix(in oklab, var(--ink) 35%, transparent);
-    --chart-5: color-mix(in oklab, var(--ink) 20%, transparent);
+    /* Màu biểu đồ (ADR-0015, bổ sung 2026-12-08): họ cam của Rex + 4 màu cùng độ sáng. Nhóm còn khác nhau bằng mật độ dither, không chỉ bằng màu. */
+    --chart-1: oklch(0.72 0.17 45);
+    --chart-2: oklch(0.62 0.12 165);
+    --chart-3: oklch(0.6 0.14 255);
+    --chart-4: oklch(0.78 0.14 90);
+    --chart-5: oklch(0.6 0.1 320);
     --radius: 0.875rem;
     --sidebar: var(--paper);
     --sidebar-foreground: var(--ink);
@@ -100,6 +101,11 @@
     --destructive: oklch(0.704 0.191 22.216);
     --border: color-mix(in oklab, var(--ink) 14%, transparent);
     --input: color-mix(in oklab, var(--ink) 14%, transparent);
+    --chart-1: oklch(0.78 0.15 45);
+    --chart-2: oklch(0.74 0.12 165);
+    --chart-3: oklch(0.72 0.12 255);
+    --chart-4: oklch(0.84 0.13 90);
+    --chart-5: oklch(0.72 0.1 320);
 }
 
 @layer base {
@@ -112,4 +118,8 @@
   html {
     @apply font-sans;
     }
+}
+/* Vùng tô dither mờ dần từ đường xuống đáy (Area chart). */
+.dither-fade .recharts-area-area {
+  mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
 }

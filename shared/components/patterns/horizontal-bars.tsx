@@ -11,7 +11,6 @@ import {
   type ChartConfig,
 } from "@/shared/components/ui/chart";
 
-const CONFIG = { count: { label: "Số lượng", color: "var(--chart-1)" } } satisfies ChartConfig;
 const ROW = 32; // px mỗi hàng
 
 /** Thanh ngang xếp hạng, một màu, tô dither. Chiều cao theo số hàng. */
@@ -19,12 +18,16 @@ export function HorizontalBars({
   label,
   unit,
   items,
+  tone = 1,
 }: {
   label: string;
   unit: string;
   items: { name: string; count: number }[];
+  /** Màu biểu đồ: số 1 đến 5 ứng với `--chart-1`…`--chart-5`. */
+  tone?: 1 | 2 | 3 | 4 | 5;
 }) {
   const id = useDitherId();
+  const config = { count: { label: unit, color: `var(--chart-${tone})` } } satisfies ChartConfig;
   return (
     <ChartFigure
       label={label}
@@ -32,10 +35,10 @@ export function HorizontalBars({
       columns={["Tên", unit]}
       rows={items.map((i) => [i.name, i.count])}
     >
-      <ChartContainer config={CONFIG} className="aspect-auto w-full" style={{ height: items.length * ROW + 24 }}>
+      <ChartContainer config={config} className="aspect-auto w-full" style={{ height: items.length * ROW + 24 }}>
         <BarChart data={items} layout="vertical" margin={{ left: 0, right: 16, top: 0, bottom: 0 }} accessibilityLayer>
           <defs>
-            <DitherPattern id={id} density={9} color="var(--color-count)" />
+            <DitherPattern id={id} density={9} color="var(--color-count)" drift={3.5} />
           </defs>
           <CartesianGrid horizontal={false} />
           <XAxis type="number" hide />
