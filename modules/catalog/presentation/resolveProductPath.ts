@@ -7,7 +7,7 @@ import { getBrandByIdAction } from "@/modules/brand/presentation/actions";
 import { HpPage } from "@/modules/hp-page/domain/types";
 import { getHpPageByIdAction } from "@/modules/hp-page/presentation/actions";
 import { getProductByIdAction } from "./actions";
-import { getSlugRegistryEntry } from "@/shared/lib/go-api";
+import { getLiveEntityByPath } from "@/shared/lib/go-api";
 
 export type ResolvedEntity =
   | { type: "group"; data: Group }
@@ -18,11 +18,11 @@ export type ResolvedEntity =
   | null;
 
 /**
- * Tra cuu loai thuc the tu slug_registry (qua Go API), roi dispatch sang
- * action Go-backed tuong ung cua tung entity.
+ * Tra loai thuc the cua duong dan /san-pham/{slug} trong bang urls (qua Go API,
+ * chi dong live), roi dispatch sang action Go-backed tuong ung cua tung entity.
  */
 export async function resolveProductPathFromDb(slug: string): Promise<ResolvedEntity> {
-  const registryItem = await getSlugRegistryEntry(slug);
+  const registryItem = await getLiveEntityByPath(`/san-pham/${slug}`);
   if (!registryItem) {
     return null;
   }

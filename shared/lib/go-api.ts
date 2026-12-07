@@ -57,24 +57,23 @@ export async function clientIpHeaders(): Promise<Record<string, string>> {
   }
 }
 
-export interface SlugRegistryEntry {
+export interface LiveEntity {
   entityType: string;
   entityId: string;
 }
 
 /**
- * Resolves a public URL slug to the entity type/id it currently points to,
- * via the shared slug_registry table (enforces slug uniqueness across
- * products, projects, categories, brands, groups, project_type — no single
- * module owns it, hence living here rather than in one domain module).
- * Used by resolveProductPath/resolveProjectPath before dispatching to that
- * entity's own Go-backed action.
+ * Asks the URL ledger in Go (urls, the one routing table) which content a public path
+ * points to: only a live row, matched exactly (an upper-case path is not found).
+ * Pages call this to learn the type and ID, so they build without the router —
+ * `ROUTING=off`, an empty table or a slug published a second ago still render.
+ * Used by resolveProductPath/resolveProjectPath before dispatching to the entity's own Go action.
  */
-export async function getSlugRegistryEntry(slug: string): Promise<SlugRegistryEntry | null> {
+export async function getLiveEntityByPath(path: string): Promise<LiveEntity | null> {
   const GO_API_URL = process.env.GO_API_URL;
   if (!GO_API_URL) return null;
   try {
-    const res = await fetch(`${GO_API_URL}/slug-registry/${encodeURIComponent(slug)}`, {
+    const res = await fetch(`${GO_API_URL}/urls/resolve?path=${encodeURIComponent(path)}`, {
       cache: "no-store",
     });
     if (!res.ok) return null;
@@ -82,7 +81,7 @@ export async function getSlugRegistryEntry(slug: string): Promise<SlugRegistryEn
     const row = (await res.json()) as { entity_type: string; entity_id: string };
     return { entityType: row.entity_type, entityId: row.entity_id };
   } catch (error) {
-    console.error("getSlugRegistryEntry error:", error);
+    console.error("getLiveEntityByPath error:", error);
     return null;
   }
 }
