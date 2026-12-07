@@ -91,9 +91,12 @@
     --stagger: 40ms;
     /* z-index: thang DUY NHẤT theo vai trò (ADR-0011). Hộp thoại/sheet/drawer/alert-dialog = dialog; mọi lớp nổi mở từ trang HOẶC từ trong hộp thoại
        (menu, select, popover, hover-card, context-menu, combobox, menu điều hướng) = popover, nằm trên dialog; tooltip trên popover; toast trên hết. Kiểm bởi check-design + audit-ux. */
+    /* header (rules/interaction-motion.md mục 2): cao 56px (lưới 4pt; Rex 54px); kính theo Rex: sáng 76% giấy blur 10, tối 86% blur 20, saturate 1,4. */
+    --header-h: 3.5rem; --bar-mix: 76%; --bar-blur: 10px;
     --z-raised: 10; --z-header: 20; --z-overlay: 40; --z-dialog: 50; --z-popover: 55; --z-tooltip: 58; --z-toast: 60;
 }
 .dark {
+    --bar-mix: 86%; --bar-blur: 20px;
     --c-paper: #10120f; --c-ink: #ececea; --c-muted: #959a91;
     --c-focus: #c989fe; --c-focus-alt: #873ac2;
     --c-bad: oklch(0.78 0.15 22); --c-bad-alt: oklch(0.5 0.2 27);
@@ -190,10 +193,23 @@
 }
 @layer base { body { letter-spacing: -0.01em; } }
 @layer components {
-  /* Kính: bề mặt NỔI phải TÁCH được khỏi nền ở cả sáng và tối. Nền là màu thẻ (hơi lệch giấy) 72%, viền ink 10%, bóng nổi; KHÔNG dùng vạch sáng cố định
-     (từng làm cung trắng chói ở chế độ tối). Kiểm bởi scripts/audit-visual.mjs. */
-  .glass { background: color-mix(in srgb, var(--card) 72%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-    box-shadow: var(--shadow-float); backdrop-filter: blur(20px) saturate(1.4); }
+  /* Header: THANH tràn ngang (ADR-0012, rules/interaction-motion.md mục 2; mã Rex: research/rex-source.md §4). Kính nằm ở ::before để cả thanh (kính, logo,
+     liên kết) trượt như một khối; đường chân 1px ink 14% (DESIGN.md mục 8) vẽ bằng box-shadow, có ở cả sáng và tối. Kiểm bởi scripts/audit-visual.mjs. */
+  .site-bar { position: sticky; top: 0; height: var(--header-h); isolation: isolate; }
+  .site-bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--paper) var(--bar-mix), transparent);
+    backdrop-filter: blur(var(--bar-blur)) saturate(1.4); box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 14%, transparent); }
+  /* Trang có hero: ẩn ở màn đầu, trượt xuống khi cuộn qua hero (data-shown do HeroWatch đặt). Ẩn thì không bắt chuột; focus bàn phím vào thì hiện (WCAG 2.4.11). */
+  .site-bar[data-hero] { position: fixed; inset: 0 0 auto; transition: transform var(--dur-sheet) var(--ease-sheet); }
+  .site-bar[data-hero]:not([data-shown]):not(:focus-within) { transform: translateY(calc(-100% - 2px)); pointer-events: none; }
+  /* Menu điện thoại toàn màn hình (mục 3): lớp ngoài không trượt; khi đóng giữ visibility suốt --dur-sheet rồi mới ẩn (Base UI đợi xong mới gỡ; mẹo visibility của Rex). Khi mở thì hiện ngay để focus vào được;
+     lớp trong trượt translateX(100% → 0); nút ☰ (hai vạch) xoay ±45° thành X cùng đường cong, cùng thời lượng. */
+  .menu-layer[data-ending-style] { visibility: hidden; transition: visibility 0s linear var(--dur-sheet); }
+  .menu-slide { transition: transform var(--dur-sheet) var(--ease-sheet); }
+  .menu-layer[data-starting-style] .menu-slide, .menu-layer[data-ending-style] .menu-slide { transform: translateX(100%); }
+  .burger line { transform-box: fill-box; transform-origin: center; transition: transform var(--dur-sheet) var(--ease-sheet); }
+  .burger[data-x] line:first-child { transform: translateY(3.5px) rotate(45deg); }
+  .burger[data-x] line:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+  .menu-layer[data-starting-style] .burger line, .menu-layer[data-ending-style] .burger line { transform: none; }
   main > * { animation: rise var(--dur-reveal) var(--ease-reveal) backwards; animation-delay: calc(var(--i, 0) * var(--stagger)); }
   main > :nth-child(2) { --i: 1; } main > :nth-child(3) { --i: 2; } main > :nth-child(4) { --i: 3; } main > :nth-child(5) { --i: 4; }
 }
@@ -204,9 +220,10 @@
 @media (prefers-reduced-motion: reduce) { main > * { animation: none; } }
 
 /* giảm hiệu ứng nặng: người dùng bật "giảm trong suốt" hoặc máy được đánh dấu yếu (html.lite) */
-@media (prefers-reduced-transparency: reduce) { .glass { backdrop-filter: none; background: var(--card); } }
-.lite .glass { backdrop-filter: none; background: var(--card); }
-@supports not (color: color-mix(in srgb, red 50%, blue)) { .glass { background: var(--card); border-color: var(--border); } }
+.lite .site-bar::before { backdrop-filter: none; background: var(--paper); }
+@supports not (color: color-mix(in srgb, red 50%, blue)) { .site-bar::before { background: var(--paper); box-shadow: 0 1px 0 var(--border); } }
+/* Giảm chuyển động: header, menu, nút ☰ hiện/ẩn tức thì (rules/interaction-motion.md mục 10). */
+@media (prefers-reduced-motion: reduce) { .site-bar[data-hero], .menu-layer, .menu-slide, .burger line { transition: none; } }
 
 /* Viền gradient có hướng sáng (research/rex-source.md §2): nền --fill (mặc định --surface) trong padding-box, gradient trên/dưới trong border-box. */
 @utility edge {
@@ -222,6 +239,7 @@
 /* Khung không hỗ trợ color-mix: viền .edge thành viền đơn màu border. */
 @supports not (color: color-mix(in srgb, red 50%, blue)) { .edge { border-color: var(--border); background: var(--surface); } }
 
+@utility h-header { height: var(--header-h); }
 @utility z-raised { z-index: var(--z-raised); }
 @utility z-header { z-index: var(--z-header); }
 @utility z-overlay { z-index: var(--z-overlay); }
@@ -285,23 +303,26 @@ progress.elc-progress:indeterminate::-webkit-progress-bar { background: transpar
 /* Thanh dính che focus/neo: trang có thanh nhảy nhanh (trên) hoặc thanh hành động (dưới) chừa vùng khi trình duyệt cuộn phần tử vào khung nhìn (WCAG 2.4.11). */
 html:has([data-section-nav]) { scroll-padding-top: 4.5rem; }
 /* Header dính trên máy tính (kính mờ, nổi): chừa vùng khi cuộn neo/focus để tiêu đề không bị che. */
-@media (min-width: 56rem) { html:has([data-site-header]) { scroll-padding-top: 5rem; --header-h: 5rem; } }
+html:has([data-site-header]) { scroll-padding-top: calc(var(--header-h) + 1rem); } /* cả trang có hero: header hiện khi cuộn qua hero hoặc khi focus vào */
 html:has([data-action-bar]) { scroll-padding-bottom: 6rem; }
 /* Điện thoại nằm ngang (thấp): thanh nhảy nhanh không dính nữa, để hai thanh dính không chiếm quá 30% chiều cao. */
-@media (max-height: 480px) and (orientation: landscape) { [data-section-nav] { position: static; } }
+/* Header dính ở mọi cỡ màn (#152): thanh nhảy nhanh dính NGAY DƯỚI header (không chồng lên che focus); chừa vùng cho cả hai khi cuộn tới neo/focus. */
+html:has([data-site-header]:not([data-hero])) [data-section-nav] { top: var(--header-h); }
+html:has([data-section-nav]):has([data-site-header]:not([data-hero])) { scroll-padding-top: calc(var(--header-h) + 4.5rem); }
+@media (max-height: 480px) and (orientation: landscape) { [data-section-nav], .site-bar:not([data-hero]) { position: static; } }
 
 /* ===== Môi trường người dùng (ADR-0008 mục 6; kiểm bởi scripts/audit-env.mjs) ===== */
 /* Tương phản cao (Windows): box-shadow bị bỏ nên vòng focus kiểu ring biến mất. Ép viền outline thật bằng màu hệ thống. */
 @media (forced-colors: active) {
   :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
 }
-/* Giảm độ trong suốt: kính (.glass) thành nền đặc. */
+/* Giảm độ trong suốt: kính header thành nền đặc. */
 @media (prefers-reduced-transparency: reduce) {
-  .glass { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--card) !important; }
+  .site-bar::before { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--paper) !important; }
 }
 /* In: bỏ điều hướng, thanh cố định, nền; chữ đen trên giấy trắng; hiện địa chỉ của liên kết ngoài. */
 @media print {
-  header, [data-print="hide"], .sr-only-skip, [data-section-nav], [data-action-bar] { display: none !important; }
+  header, .menu-layer, [data-print="hide"], .sr-only-skip, [data-section-nav], [data-action-bar] { display: none !important; }
   body { background: #fff !important; color: #000 !important; }
   main, section { background: none !important; box-shadow: none !important; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }

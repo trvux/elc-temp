@@ -2,9 +2,9 @@
 import NextLink from "next/link"
 import { Logo } from "@/components/patterns/logo"
 import { HeaderSearch } from "@/components/patterns/header-search"
+import { HeroWatch } from "@/components/patterns/hero-watch"
 import { MegaMenu } from "@/components/patterns/mega-menu"
 import { MobileNav } from "@/components/patterns/mobile-nav"
-import { MobileSearch } from "@/components/patterns/mobile-search"
 import { buttonVariants } from "@/components/ui/button"
 import type { MenuGroup } from "@/lib/menu"
 import { cn } from "cn"
@@ -14,12 +14,14 @@ export function SkipLink() {
   return <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-dialog focus:rounded-full focus:bg-primary focus:px-6 focus:py-2 focus:text-primary-foreground">Bỏ qua điều hướng</a>
 }
 
-/** Đầu trang: logo, menu chính (menu lớn từ md, drill-down trong sheet trên điện thoại), ô tìm kiếm (tùy chọn), nút hành động chính (tùy chọn).
- *  Truyền `menu` (có cột) HOẶC `nav` (liên kết phẳng). */
-export function SiteHeader({ nav, menu, action, current, cta, search }: { nav?: [string, string][]; menu?: MenuGroup[]; action?: ReactNode; current?: string; cta?: { label: string; href: string }; search?: boolean }) {
+/** Đầu trang: THANH tràn ngang dính trên cùng (rules/interaction-motion.md mục 2): logo trái; menu chính (menu lớn từ md), ô tìm, nút chính phải;
+ *  điện thoại chỉ logo + ☰ (tìm kiếm nằm trong menu). Truyền `menu` (có cột) HOẶC `nav` (liên kết phẳng).
+ *  `hero`: trang có hero `[data-hero-section]` thì header ẩn ở màn đầu, trượt xuống khi cuộn qua hero. */
+export function SiteHeader({ nav, menu, action, current, cta, search, hero }: { nav?: [string, string][]; menu?: MenuGroup[]; action?: ReactNode; current?: string; cta?: { label: string; href: string }; search?: boolean; hero?: boolean }) {
   const groups: MenuGroup[] = menu ?? (nav ?? []).map(([label, href]) => ({ label, href }))
   return (
-    <header data-site-header className="glass z-header m-2 flex items-center justify-between gap-4 rounded-full py-1 pr-2 pl-5 md:sticky md:top-2">
+    <header data-site-header data-hero={hero ? "" : undefined} className="site-bar z-header flex items-center justify-between gap-4 px-4 md:px-6">
+      {hero ? <HeroWatch /> : null}
       <Logo />
       <div className="flex shrink-0 items-center gap-2">
         {groups.some((g) => g.columns) ? <MegaMenu menu={groups} current={current} /> : (
@@ -32,8 +34,7 @@ export function SiteHeader({ nav, menu, action, current, cta, search }: { nav?: 
         {search ? <HeaderSearch /> : null}
         {cta ? <NextLink href={cta.href} prefetch={false} className={cn(buttonVariants({ size: "sm" }), "hidden md:inline-flex")}>{cta.label}</NextLink> : null}
         {action}
-        {search ? <MobileSearch /> : null}
-        <MobileNav menu={groups} current={current} cta={cta} />
+        <MobileNav menu={groups} current={current} cta={cta} search={search} />
       </div>
     </header>
   )

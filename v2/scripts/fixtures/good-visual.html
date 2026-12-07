@@ -2,13 +2,15 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nhìn được đúng</title>
 <style>:root{--paper:#fff;--card:#f2f2f2;--ink:#141412;--line:#cfcfcf}@media (prefers-color-scheme:dark){:root{--paper:#10120f;--card:#1c1e1b;--ink:#ececea;--line:#3a3d38}}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px system-ui}
-header{margin:8px;display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 20px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px -12px rgba(0,0,0,.35)}
+/* thanh tràn ngang theo Rex: không bo, kính gần màu nền, đường chân 1px */
+header{position:sticky;top:0;height:56px;display:flex;justify-content:space-between;align-items:center;padding:0 16px;background:var(--paper);box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
 button{min-height:40px;border-radius:999px;border:0;padding:0 16px;background:transparent;color:inherit;font:inherit}
-.sheet{position:fixed;top:0;right:0;bottom:0;width:290px;background:var(--card);border-left:1px solid var(--line);border-radius:14px 0 0 14px;box-shadow:0 8px 24px -12px rgba(0,0,0,.5);display:none}
+.t{width:40px;padding:0}
+.menu{position:fixed;inset:0;background:var(--paper);display:none}.menu .x{position:absolute;top:8px;right:16px;width:40px;padding:0}
 .panel{position:absolute;top:70px;left:200px;width:600px;height:200px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px -8px rgba(0,0,0,.4);display:none}
-body.s .sheet,body.p .panel{display:block}</style></head>
-<body><header data-site-header><span>ELC</span><span><button data-slot="navigation-menu-trigger" onclick="document.body.classList.toggle('p')">Sản phẩm</button><button onclick="document.body.classList.toggle('s')">Menu</button></span></header>
-<main><h1>Nhìn được đúng</h1><p>Header nổi bo tròn có màu bề mặt, viền và bóng; sheet và bảng menu bo góc, có viền.</p></main>
-<div class="sheet" data-slot="sheet-content" data-side="right" role="dialog" aria-label="Menu"><p style="padding:20px">Mục menu</p></div>
+body.s .menu,body.p .panel{display:block}</style></head>
+<body><header data-site-header><span>ELC</span><span><button data-slot="navigation-menu-trigger" onclick="document.body.classList.toggle('p')">Sản phẩm</button><button class="t" data-mobile-menu-trigger aria-label="Mở menu" onclick="document.body.classList.toggle('s')">☰</button></span></header>
+<main><h1>Nhìn được đúng</h1><p>Header là thanh tràn ngang có đường chân; menu điện thoại phủ toàn màn hình, nút đóng đúng chỗ nút mở; bảng menu lớn bo góc, có viền.</p></main>
+<div class="menu" data-mobile-menu role="dialog" aria-label="Menu"><button class="x" data-mobile-menu-close aria-label="Đóng menu" onclick="document.body.classList.remove('s')">✕</button><p style="padding:72px 20px">Mục menu</p></div>
 <div class="panel" data-slot="navigation-menu-content"><p style="padding:20px">Bảng menu lớn</p></div>
 </body></html>

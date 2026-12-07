@@ -23,6 +23,11 @@ function SheetPortal({ ...props }: SheetPrimitive.Portal.Props) {
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
 }
 
+/** Lớp popup trần (không kiểu dáng): cho bề mặt toàn màn hình tự dựng như menu điện thoại (rules/interaction-motion.md mục 3). */
+function SheetPopup({ ...props }: SheetPrimitive.Popup.Props) {
+  return <SheetPrimitive.Popup data-slot="sheet-popup" {...props} />
+}
+
 function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   return (
     <SheetPrimitive.Backdrop
@@ -127,6 +132,8 @@ export {
   Sheet,
   SheetTrigger,
   SheetClose,
+  SheetPortal,
+  SheetPopup,
   SheetContent,
   SheetHeader,
   SheetFooter,

@@ -18,11 +18,12 @@ Token đã có trong `globals.css` (ADR-0013): `--dur-*` + tiện ích `duration
 Kiểm: `check-design` chặn `duration-<số>`, `delay-<số>`, `ease-linear/in/out/in-out` ngoài `components/ui` (có, thử hai chiều); đo bằng trình duyệt thật (`audit-motion`) **chưa có**.
 
 ## 2. Header
-- **Thanh tràn ngang**, cao `--header-h` **56px (ELC tự chọn theo lưới 4pt; Rex 54px; token `--header-h` chưa có trong `globals.css`, phải thêm)**, kính mờ dùng `.glass` (đã có; ở `main` là 55% paper, blur 24, saturate 1,5, viền paper 70%, **lệch** kính của Rex: sáng 76% paper blur 10, tối 86% blur 20, saturate 1,4: chỉnh theo Rex khi làm lát header), **không bo góc**, đường chân mảnh ở cả hai chế độ: Rex vẽ bằng `box-shadow: 0 .5px 0` ink 12% trên lớp kính `::before` (đọc mã, `research/rex-source.md` §4); ELC dùng cùng cách nhưng dày 1px, màu ink 14% theo `DESIGN.md` mục 8 (đổi sang 0,5px cần ADR); trên máy tính và trên điện thoại cùng một thanh (logo trái; liên kết và nút chính phải; điện thoại chỉ logo + ☰).
+- **Thanh tràn ngang**, cao `--header-h` **56px (ELC tự chọn theo lưới 4pt; Rex 54px)**, kính theo Rex ở lớp `::before` của `.site-bar` (sáng 76% paper blur 10, tối 86% blur 20, saturate 1,4; token `--bar-mix`, `--bar-blur`), **không bo góc**, đường chân mảnh ở cả hai chế độ: Rex vẽ bằng `box-shadow: 0 .5px 0` ink 12% trên lớp kính `::before` (đọc mã, `research/rex-source.md` §4); ELC dùng cùng cách nhưng dày 1px, màu ink 14% theo `DESIGN.md` mục 8 (đổi sang 0,5px cần ADR); trên máy tính và trên điện thoại cùng một thanh (logo trái; liên kết và nút chính phải; điện thoại chỉ logo + ☰).
 - **Trang có hero** (trang chủ, trang giới thiệu dạng ô lớn): header **ẩn ở màn đầu** (`translateY(-100%)`), hero tự chứa nút hành động chính. Khi cuộn qua hero (đã đo giữa 400 và 800px ở Rex; ELC: khi đáy hero lên khỏi mép trên) thêm `data-shown` thì header trượt xuống **`--dur-sheet` + `--ease-sheet`**; cuộn ngược về đầu trang thì trượt lên cùng đường cong. Logo và liên kết trượt **cùng nhau**, không đổi nền, bóng, opacity trong lúc trượt.
 - **Trang nội dung** (sản phẩm, tin, tài liệu, chính sách): header **luôn hiện**, không trượt. (Rex ở trang changelog/docs để header không nền, chỉ mờ khi cuộn; ELC cho header luôn có kính vì cần tách khỏi nội dung dày, là điểm khác ghi ở ADR-0012 mục 9.)
 - Liên kết văn bản không đổi gì khi hover; **nút chính đổi opacity 1 → 0,82** (`--dur-base`). Mục đang ở có `aria-current="page"`.
-- Kiểm: `audit-visual` (có, nhánh feat/114: tách nền, bo/không bo) + **chưa có** `audit-nav` (ngưỡng ẩn/hiện, trượt cùng nhau, `prefers-reduced-motion` thì hiện ngay không trượt).
+- Đã làm (#152): `SiteHeader` (`.site-bar`, prop `hero` + `HeroWatch`, trang có hero đánh dấu `[data-hero-section]`); khi ẩn mà focus bàn phím vào header thì header hiện (WCAG 2.4.11).
+- Kiểm: `audit-visual` (có: thanh tràn ngang, không bo, có đường chân; trang có hero thì cuộn qua hero rồi đo) + **chưa có** `audit-nav` (ngưỡng ẩn/hiện, trượt cùng nhau, `prefers-reduced-motion` thì hiện ngay không trượt).
 
 ## 3. Menu điện thoại (dưới `md` = 56rem)
 - Nút ☰ 40x40 bo 999 cố định ở mép phải thanh; hai thanh SVG nét 1,5 xoay **±45° thành X** tại chỗ, `--dur-sheet` `--ease-sheet`, `aria-expanded` + `aria-controls`, `aria-label` đổi "Mở menu"/"Đóng menu". Nút không dịch chỗ (logo và nút luôn đúng vị trí khi menu mở).
@@ -30,7 +31,8 @@ Kiểm: `check-design` chặn `duration-<số>`, `delay-<số>`, `ease-linear/in
 - Nội dung: hàng logo + X, ô tìm kiếm, liên kết **22px** muted xếp dọc (hover/đang ở: ink), nút chính ở đáy; mục có cấp con đi sâu một cấp bằng trượt ngang cùng đường cong (đã có ở `MobileNav`, nằm ở PR #144, chưa vào `main`).
 - Khoá cuộn trang khi mở; **Esc đóng**; chạm liên kết trong menu thì điều hướng và menu đóng.
 - **Khác Rex (ADR-0012 mục 1):** khi mở, focus **vào** menu (nút X hoặc ô tìm), Tab **bị nhốt** trong menu, phần còn lại của trang `inert`; đóng thì **trả focus** về nút ☰.
-- Kiểm: `audit-dialog` hiện chỉ kiểm hộp thoại mở bằng `aria-haspopup=dialog` (bẫy focus, Esc, trả focus); **chưa có** kiểm menu toàn màn hình, đồng bộ nút/lớp menu và `inert` (phải viết; nhánh feat/114 có thêm cờ `--mobile` chưa vào `main`).
+- Đã làm (#152): `MobileNav` dùng Base UI Dialog (`SheetPopup` trần): lớp ngoài `.menu-layer` không trượt, lớp trong `.menu-slide` trượt; nút đóng `[data-mobile-menu-close]` nằm đúng chỗ nút ☰ và xoay thành X (`Burger`).
+- Kiểm: `audit-dialog --mobile` (có: bẫy focus, Esc, trả focus) + `audit-visual` (có: phủ toàn màn hình, nền đặc, nút đóng đúng chỗ nút mở ±2px); **chưa có** kiểm đồng bộ từng khung nút/lớp menu và `inert` (thuộc `audit-nav`).
 
 ## 4. Tìm kiếm
 - Máy tính: nút "Tìm" (kính lúp + chữ + phím tắt `⌘K`/`Ctrl K`) ở header và đầu menu; **bấm thì nút bung ra thành hộp** bằng View Transition (`view-transition-name: search`; `::view-transition-group(search)` bo `1.5rem`, `--dur-morph` `--ease-morph`, `overflow: clip`; `old/new` `object-fit: none; object-position: left top`). Trình duyệt không có View Transition: hộp hiện ngay không hiệu ứng (không dùng thay thế khác).
@@ -96,4 +98,4 @@ Con trỏ `pointer` cho mọi thứ bấm được; ô và nhãn `default`. Khô
 | 4 | `audit-search` | thiếu ARIA combobox, Esc không trả focus, `↑↓` không đổi `aria-activedescendant` | `div` thay `dialog` |
 | 5 | `audit-404` | không trả 404, thiếu noindex, không có đường đi tiếp | 404 chỉ có một câu |
 | 6 | `check-theme-assets` | thiếu cặp `theme-color`/favicon/ảnh tối; dùng `filter: invert` | ảnh tối thiếu |
-| 7 | `audit-visual` (đang ở nhánh feat/114) | bề mặt nổi không tách nền, không bo góc | đã có ca đúng/sai |
+| 7 | `audit-visual` (có) | header không phải thanh tràn ngang/không có đường chân; menu điện thoại không toàn màn hình, nút đóng lệch chỗ; bảng menu không bo/không tách nền | đã có ca đúng/sai |
