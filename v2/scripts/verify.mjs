@@ -1,0 +1,44 @@
+// Một lệnh chạy mọi chốt chặn: `bun run verify` (cần đã `bun run build`). Dùng chung cho máy dev và CI.
+// Khởi động bản build ở cổng riêng (phải còn trống), chạy lần lượt các bộ kiểm, tắt máy chủ, thoát 1 nếu có bất kỳ bộ nào đỏ.
+import { spawn, spawnSync } from "node:child_process"
+import { createServer } from "node:net"
+
+const PORT = Number(process.env.VERIFY_PORT || 3299), BASE = `http://localhost:${PORT}`, PAGES = ["/", "/mau", "/mau/du-lieu"], REAL_PAGES = ["/"]
+const STEP_TIMEOUT = 5 * 60 * 1000
+
+// Cổng phải trống: một máy chủ cũ còn sống (build cũ) sẽ trả lời thay, và các bộ đo chạy trên đúng thứ không phải bản vừa build.
+await new Promise((resolve, reject) => { const t = createServer(); t.once("error", () => reject(new Error(`cổng ${PORT} đang bị chiếm (máy chủ cũ?): tắt nó rồi chạy lại, hoặc đặt VERIFY_PORT`))); t.once("listening", () => t.close(resolve)); t.listen(PORT) })
+
+const server = spawn("node_modules/.bin/next", ["start", "-p", String(PORT)], { stdio: ["ignore", "pipe", "pipe"], detached: false })
+let log = "", exited = null; server.stdout.on("data", (d) => (log += d)); server.stderr.on("data", (d) => (log += d)); server.on("exit", (c, s) => (exited = { c, s }))
+const stop = () => { if (!exited) server.kill("SIGTERM") }
+for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(sig, () => { stop(); process.exit(130) })
+process.on("exit", stop)
+
+// Máy chủ phải lên VÀ trả 200 cho mọi trang sẽ đo (404/500 của Next cũng là HTML, các bộ đo sẽ đo nhầm).
+for (let i = 0; ; i++) {
+  if (exited) throw new Error(`máy chủ tự tắt (mã ${exited.c}/${exited.s}):\n${log}`)
+  if (i > 80) throw new Error("máy chủ không lên sau 40 giây:\n" + log)
+  try { const rs = await Promise.all(PAGES.map((p) => fetch(BASE + p))); if (rs.every((r) => r.status === 200)) break; if (rs.some((r) => r.status >= 400 && i > 10)) throw new Error("trang trả " + rs.map((r) => r.status).join(",")) } catch (e) { if (/trang trả/.test(String(e))) throw e }
+  await new Promise((r) => setTimeout(r, 500))
+}
+
+const steps = [
+  ["audit (ngữ nghĩa, kích thước, overflow)", "scripts/audit.mjs", [BASE, ...PAGES]],
+  ["audit-ux (CLS, bàn phím, giảm chuyển động, phóng chữ)", "scripts/audit-ux.mjs", [BASE, ...PAGES]],
+  ...PAGES.map((p) => [`tương phản ${p}`, "scripts/contrast-stage.mjs", [BASE + p]]),
+  ["dấu chồng tiếng Việt", "scripts/check-diacritics.mjs", [BASE + "/mau"]],
+  // Ba hàng rào chỉ ép buộc ở TRANG THẬT. /mau là thư viện cố ý có chấm đỏ/xanh/vàng nên chỉ báo cáo.
+  ["cân bằng màu (ba hàng rào), trang thật", "scripts/check-balance.mjs", [BASE, ...REAL_PAGES, "--enforce"]],
+  ["cân bằng màu, thư viện /mau (chỉ báo cáo)", "scripts/check-balance.mjs", [BASE, "/mau"]],
+  ["bảng màu dự phòng khớp token", "scripts/gen-fallback.mjs", [BASE + "/", "--check"]],
+]
+const failed = []
+for (const [name, script, args] of steps) {
+  console.log(`\n=== ${name}`)
+  const r = spawnSync("node", [script, ...args], { stdio: "inherit", timeout: STEP_TIMEOUT })
+  if (r.status !== 0) { failed.push(name + (r.error ? ` (${r.error.code || r.error.message})` : r.signal ? ` (signal ${r.signal})` : "")) }
+}
+stop()
+console.log(failed.length ? `\nĐỎ: ${failed.length}/${steps.length}\n - ${failed.join("\n - ")}` : `\nverify: ${steps.length}/${steps.length} xanh`)
+process.exit(failed.length ? 1 : 0)
