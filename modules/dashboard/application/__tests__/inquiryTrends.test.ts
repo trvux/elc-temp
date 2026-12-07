@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import { dailyCounts, periodSummary, statusFunnel, weeklyByChannel } from "../inquiryTrends";
+import {
+  dailyCounts,
+  periodSummary,
+  statusFunnel,
+  weeklyByChannel,
+} from "../inquiryTrends";
 
 // 2026-12-08 12:00 giờ Việt Nam
 const NOW = Date.parse("2026-12-08T05:00:00Z");
-const row = (iso: string, status = "new", channel: "form" | "zalo" | "messenger" | "hotline" = "form") => ({
+const row = (
+  iso: string,
+  status = "new",
+  channel: "form" | "zalo" | "messenger" | "hotline" = "form",
+) => ({
   createdAt: iso,
   status,
   channel,
@@ -12,7 +21,11 @@ const row = (iso: string, status = "new", channel: "form" | "zalo" | "messenger"
 
 describe("dailyCounts", () => {
   it("Given 3 yêu cầu trong 2 ngày When đếm 3 ngày Then ngày trống là 0 và ngày cũ nhất đứng trước", () => {
-    const rows = [row("2026-12-08T01:00:00Z"), row("2026-12-08T02:00:00Z"), row("2026-12-06T10:00:00Z")];
+    const rows = [
+      row("2026-12-08T01:00:00Z"),
+      row("2026-12-08T02:00:00Z"),
+      row("2026-12-06T10:00:00Z"),
+    ];
     expect(dailyCounts(rows, 3, NOW)).toEqual([
       { date: "2026-12-06", count: 1 },
       { date: "2026-12-07", count: 0 },
@@ -21,7 +34,9 @@ describe("dailyCounts", () => {
   });
 
   it("Given yêu cầu lúc 18:00 UTC (01:00 hôm sau ở Việt Nam) When đếm Then tính vào ngày Việt Nam", () => {
-    expect(dailyCounts([row("2026-12-07T18:00:00Z")], 1, NOW)).toEqual([{ date: "2026-12-08", count: 1 }]);
+    expect(dailyCounts([row("2026-12-07T18:00:00Z")], 1, NOW)).toEqual([
+      { date: "2026-12-08", count: 1 },
+    ]);
   });
 });
 
@@ -44,7 +59,10 @@ describe("periodSummary", () => {
 
 describe("weeklyByChannel", () => {
   it("Given yêu cầu nhiều kênh When gom theo tuần Then tuần mới nhất đứng cuối", () => {
-    const rows = [row("2026-12-08T01:00:00Z", "new", "zalo"), row("2026-12-01T01:00:00Z", "new", "form")];
+    const rows = [
+      row("2026-12-08T01:00:00Z", "new", "zalo"),
+      row("2026-12-01T01:00:00Z", "new", "form"),
+    ];
     const w = weeklyByChannel(rows, 2, NOW);
     expect(w).toHaveLength(2);
     expect(w[1]).toMatchObject({ zalo: 1, form: 0 });

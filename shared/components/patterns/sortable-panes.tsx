@@ -1,28 +1,44 @@
 "use client";
 
-import { Feedback } from "@dnd-kit/dom";
-import { DragDropProvider, useDraggable, useDroppable } from "@dnd-kit/react";
+import {
+  DragDropProvider,
+  DragOverlay,
+  useDraggable,
+  useDroppable,
+} from "@dnd-kit/react";
 import { GripHorizontal } from "lucide-react";
 import { useState } from "react";
 
-import { swapPanes } from "@/modules/dashboard/application/paneOrder";
+import {
+  slotSpans,
+  swapPanes,
+} from "@/modules/dashboard/application/paneOrder";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
+
+type Span = 1 | 2 | 3;
 
 export type SortablePaneItem = {
   id: string;
   /** Tên pane, đọc cho nút kéo ("Kéo pane Cần xử lý"). */
   title: string;
-  /** Số cột chiếm trên màn rộng (lưới 3 cột từ 56rem). Màn hẹp luôn 1 cột. */
-  span: 1 | 2 | 3;
+  /** Khổ của pane ở vị trí mặc định (số cột trên lưới 3 cột từ 56rem). Kéo sang ô khác thì nhận khổ ô đó. */
+  span: Span;
   node: React.ReactNode;
 };
 
-const SPAN = { 1: "", 2: "min-[56rem]:col-span-2", 3: "min-[56rem]:col-span-3" } as const;
+const SPAN = {
+  1: "",
+  2: "min-[56rem]:col-span-2",
+  3: "min-[56rem]:col-span-3",
+} as const;
 
 /**
  * Lưới pane kéo thả đổi chỗ. Trong lúc kéo lưới ĐỨNG YÊN (không xếp lại liên tục, vì pane rộng hẹp khác nhau
- * làm cả lưới chảy và nhảy): pane gốc mờ tại chỗ, bản sao theo con trỏ, pane đang trỏ vào hiện viền + "Thả để đổi chỗ".
+ * làm cả lưới chảy và nhảy): pane gốc mờ tại chỗ, một thẻ nhỏ mang tên pane theo con trỏ (không che đích),
+ * pane đang trỏ vào hiện viền + "Thả để đổi chỗ".
+ * Bố cục là khung ô cố định (`slotSpans`): pane thả vào ô nào nhận khổ ô đó. Lưới luôn kín, thứ tự DOM = thứ tự nhìn.
+ * Nội dung pane phải chịu được mọi khổ: dùng container query (`@container` trên ô), không dùng breakpoint màn hình.
  * Thả thì hai pane đổi chỗ cho nhau. Bàn phím: Tab tới nút kéo, Space nhấc, mũi tên di, Space thả, Esc huỷ.
  * Thứ tự lưu cookie để server vẽ đúng ngay lần tải sau.
  */
@@ -40,6 +56,8 @@ export function SortablePanes({
   const [order, setOrder] = useState(initialOrder);
   const changed = order.join(",") !== defaultOrder.join(",");
   const byId = new Map(items.map((i) => [i.id, i]));
+  const slots = slotSpans(defaultOrder, (id) => byId.get(id)?.span);
+  const visible = order.filter((id) => byId.has(id));
   const save = (next: string[]) => {
     document.cookie = `${cookieName}=${next.join(",")}; path=/admin; max-age=31536000; samesite=lax`;
     setOrder(next);
@@ -52,12 +70,20 @@ export function SortablePanes({
         save(swapPanes(order, String(source.id), String(target.id)));
       }}
     >
-      <div className="grid min-w-0 grid-flow-dense gap-1.5 min-[56rem]:grid-cols-3">
-        {order.map((id) => {
-          const item = byId.get(id);
-          return item ? <PaneCell key={id} item={item} /> : null;
-        })}
+      <div className="grid min-w-0 gap-1.5 min-[56rem]:grid-cols-3">
+        {visible.map((id, i) => (
+          <PaneCell key={id} item={byId.get(id)!} span={slots[i] ?? 1} />
+        ))}
       </div>
+      {/* dnd-kit ép khung thẻ bằng đúng cỡ nút kéo (40×20); thẻ nằm tuyệt đối giữa khung đó và tự giãn theo tên. */}
+      <DragOverlay dropAnimation={null}>
+        {(source) => (
+          <span className="absolute top-1/2 left-1/2 flex w-max -translate-1/2 cursor-grabbing items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-sm whitespace-nowrap text-primary-foreground shadow-lg">
+            <GripHorizontal aria-hidden="true" className="size-4" />
+            {byId.get(String(source.id))?.title}
+          </span>
+        )}
+      </DragOverlay>
       {changed && (
         <div className="flex justify-end">
           <Button
@@ -76,22 +102,22 @@ export function SortablePanes({
   );
 }
 
-function PaneCell({ item }: { item: SortablePaneItem }) {
+function PaneCell({ item, span }: { item: SortablePaneItem; span: Span }) {
   const drop = useDroppable({ id: item.id });
-  const drag = useDraggable({
-    id: item.id,
-    plugins: [Feedback.configure({ feedback: "clone" })],
-  });
+  // Phần kéo là chính nút nhỏ (không phải cả pane), nên thẻ kéo hiện ngay dưới con trỏ.
+  const drag = useDraggable({ id: item.id });
   const target = drop.isDropTarget && !drag.isDragSource;
   return (
-    <div ref={drop.ref} className={cn("relative grid min-w-0", SPAN[item.span])}>
+    <div ref={drop.ref} className={cn("relative grid min-w-0", SPAN[span])}>
       <div
-        ref={drag.ref}
-        className={cn("group relative grid min-w-0 transition-opacity", drag.isDragSource && "opacity-40")}
+        className={cn(
+          "group @container relative grid min-w-0 transition-opacity",
+          drag.isDragSource && "opacity-40",
+        )}
       >
         {item.node}
         <button
-          ref={drag.handleRef}
+          ref={drag.ref}
           type="button"
           aria-label={`Kéo để đổi chỗ pane ${item.title}`}
           className={cn(
@@ -108,7 +134,9 @@ function PaneCell({ item }: { item: SortablePaneItem }) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-background/70 ring-2 ring-ring"
         >
-          <span className="rounded-full bg-primary px-3 py-1 text-sm text-primary-foreground">Thả để đổi chỗ</span>
+          <span className="rounded-full bg-primary px-3 py-1 text-sm text-primary-foreground">
+            Thả để đổi chỗ
+          </span>
         </div>
       )}
     </div>
