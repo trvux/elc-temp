@@ -84,6 +84,10 @@ const page = (html, name = "p.html") => { const d = tmp("elc-pg-"); writeFileSyn
 { const mk = (fg) => page(`<!DOCTYPE html><html lang="vi"><body style="margin:0;background:#fff"><main><p style="font:20px system-ui;color:${fg}">Văn bản thử độ tương phản</p></main></body></html>`)
   let p = mk("#111111"); green("contrast-stage", run(v2, "contrast-stage.mjs", [p.url])); rmSync(p.dir, { recursive: true })
   p = mk("#aaaaaa"); red("contrast-stage (chữ nhạt)", run(v2, "contrast-stage.mjs", [p.url]), ["LỖI"]); rmSync(p.dir, { recursive: true })
+  // thanh dính đáy (nền đậm) nằm ngoài main trên trang dài: nội dung đen trên trắng phía sau thanh KHÔNG được báo lỗi (ca thật từng đỏ nhầm ở #144)
+  const long = (barFg) => page(`<!DOCTYPE html><html lang="vi"><body style="margin:0;background:#fff;font:16px system-ui"><main>${Array.from({ length: 60 }, (_, i) => `<p style="color:#111;margin:0;padding:8px 16px">Dòng nội dung ${i}</p>`).join("")}</main><div style="position:fixed;left:0;right:0;bottom:0;height:72px;background:#111"><a href="#" style="color:${barFg};display:block;padding:24px 16px">Gửi bản vẽ</a></div></body></html>`)
+  p = long("#ffffff"); green("contrast-stage (thanh dính đè nội dung, chữ trong thanh rõ)", run(v2, "contrast-stage.mjs", [p.url])); rmSync(p.dir, { recursive: true })
+  p = long("#222222"); red("contrast-stage (chữ trong thanh dính mờ vẫn bị bắt)", run(v2, "contrast-stage.mjs", [p.url.replace(/$/, "")], { SEL: "main *, div a" }), ["LỖI"]); rmSync(p.dir, { recursive: true })
   p = page('<!DOCTYPE html><html lang="vi"><body><p>không có main</p></body></html>'); red("contrast-stage (không có <main>)", run(v2, "contrast-stage.mjs", [p.url]), ["KHÔNG ĐO ĐƯỢC chữ nào"]); rmSync(p.dir, { recursive: true }) }
 
 // ===== 6) check-diacritics: dòng cách đủ / chặt / lớp chưa áp =====
