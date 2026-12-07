@@ -26,7 +26,7 @@ import NextLink from "next/link"
 export function ProductDetail({ product: p }: { product: Product }) {
   const similar = products.filter((x) => x.slug !== p.slug)
   const nav = [
-    { id: "thong-so", label: "Thông số" },
+    ...(p.specGroups.length ? [{ id: "thong-so", label: "Thông số" }] : []),
     ...(p.accessories.length ? [{ id: "thiet-bi", label: "Thiết bị đi kèm" }] : []),
     ...(p.services.length ? [{ id: "dich-vu", label: "Dịch vụ" }] : []),
     ...(p.description.length ? [{ id: "mo-ta", label: "Mô tả" }] : []),
@@ -58,22 +58,26 @@ export function ProductDetail({ product: p }: { product: Product }) {
           </div>
         </Pane>
 
-        <Pane pad="compact" aria-labelledby="t-thong-so" id="thong-so">
-          <Split cols={2}>
-            <Stack>
-              <TwoTone id="t-thong-so" lead="Bảng thông số" rest="đầy đủ." size="h" />
-              <SpecTable caption="Bảng thông số đầy đủ" groups={p.specGroups} />
-            </Stack>
-            {p.accessories.length ? (
-              <Stack id="thiet-bi">
-                <TwoTone lead="Thiết bị" rest="đi kèm." size="h" />
-                <RowList label="Thiết bị đi kèm">
-                  {p.accessories.map((a) => (<Row key={a.code} title={a.label} meta={a.code} href={a.href} />))}
-                </RowList>
-              </Stack>
-            ) : <div />}
-          </Split>
-        </Pane>
+        {p.specGroups.length || p.accessories.length ? (
+          <Pane pad="compact" aria-labelledby={p.specGroups.length ? "t-thong-so" : "t-thiet-bi"} id="thong-so">
+            <Split cols={2}>
+              {p.specGroups.length ? (
+                <Stack>
+                  <TwoTone id="t-thong-so" lead="Bảng thông số" rest="đầy đủ." size="h" />
+                  <SpecTable caption="Bảng thông số đầy đủ" groups={p.specGroups} />
+                </Stack>
+              ) : null}
+              {p.accessories.length ? (
+                <Stack id="thiet-bi">
+                  <TwoTone id="t-thiet-bi" lead="Thiết bị" rest="đi kèm." size="h" />
+                  <RowList label="Thiết bị đi kèm">
+                    {p.accessories.map((a) => (<Row key={a.code} title={a.label} meta={a.code} href={a.href} />))}
+                  </RowList>
+                </Stack>
+              ) : null}
+            </Split>
+          </Pane>
+        ) : null}
 
         {p.description.length ? (
           <Pane pad="compact" aria-labelledby="t-mo-ta" id="mo-ta">

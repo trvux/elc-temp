@@ -31,6 +31,7 @@ export function SpecTable({ groups, caption }: { groups: SpecGroup[]; caption: s
     const apply = () => refs.current.forEach((d, i) => { if (d) d.open = mq.matches || i === 0 })
     apply(); mq.addEventListener("change", apply); return () => mq.removeEventListener("change", apply)
   }, [])
+  if (!groups.length) return null
   let k = -1
   return (
     <div className="grid min-w-0 gap-2">
