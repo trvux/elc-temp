@@ -1,0 +1,39 @@
+name: v2 CI
+
+# Chạy riêng cho v2/ (app mới, chưa chạy thật, ADR 0007). Chốt chặn thiết kế: token, component dùng chung,
+# HTML ngữ nghĩa, kích thước, UX, tương phản. Không deploy gì: deploy.yml bỏ qua v2/**.
+# Luật và lý do: design-system/ (PRINCIPLES.md mục 8: mọi chốt chặn phải thử hai chiều, nên có bước selftest).
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["v2/**", ".github/workflows/v2-ci.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["v2/**", ".github/workflows/v2-ci.yml"]
+
+jobs:
+  v2:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+
+      # Tĩnh, nhanh: dừng sớm nếu vỡ.
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run check:ui        # file shadcn đã sửa phải khai báo trong ui.lock.json
+      - run: bun run check:design    # không màu/giá trị tùy ý, không icon ngoài Lucide, thang z-index, theme-color khớp token
+      - run: bun run check:reuse     # trang chỉ ghép patterns, không tự dựng khối
+      - run: bun run selftest        # mỗi chốt chặn phải đỏ trên ca cố ý sai
+
+      # Động: dựng bản thật rồi đo bằng trình duyệt (Chrome có sẵn trên runner).
+      - run: bun run build
+      - run: bun run verify
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
