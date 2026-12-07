@@ -10,6 +10,8 @@ on:
       - "docs/**"
       # v2/ là app mới chưa chạy thật (ADR 0007): đổi v2 không được deploy app cũ.
       - "v2/**"
+      # design-system/ chỉ là tài liệu và logo gốc của app mới: đổi nó không được deploy app cũ.
+      - "design-system/**"
       - ".github/workflows/v2-ci.yml"
   # Lối thoát khi bị chốt chặn: chạy tay thì không kiểm PR. Xem CONTRIBUTING.md.
   workflow_dispatch:
