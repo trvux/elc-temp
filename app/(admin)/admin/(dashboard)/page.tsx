@@ -3,9 +3,13 @@ import Link from "next/link";
 import { getDashboardStatsAction } from "@/modules/dashboard/presentation/actions";
 import { PRODUCT_STATUS } from "@/modules/catalog/domain";
 import { getProductsAction } from "@/modules/catalog/presentation/actions";
-import { getInquiriesAction, INQUIRY_STATUSES } from "@/modules/inquiry";
+import { dailyCounts, periodSummary, weeklyByChannel } from "@/modules/dashboard/application/inquiryTrends";
+import { CHANNEL_LABEL, getInquiriesAction, INQUIRY_STATUSES } from "@/modules/inquiry";
 import { getNewsAction } from "@/modules/news/presentation/actions";
 import { getProjectsAdminAction } from "@/modules/project/presentation/actions";
+import { AreaTrend } from "@/shared/components/patterns/area-trend";
+import { Stat } from "@/shared/components/patterns/stat";
+import { StackedBars } from "@/shared/components/patterns/stacked-bars";
 import { BarList } from "@/shared/components/patterns/bar-list";
 import { LinkRow } from "@/shared/components/patterns/link-row";
 import { Pane } from "@/shared/components/patterns/pane";
@@ -41,16 +45,23 @@ function waited(iso: string): string {
 }
 
 export default async function AdminOverviewPage() {
-  const [stats, inquiries, products, draftProjects, draftNews] = await Promise.all([
+  const [stats, allInquiries, products, draftProjects, draftNews] = await Promise.all([
     getDashboardStatsAction(),
-    getInquiriesAction({ status: "new" }),
+    getInquiriesAction(),
     getProductsAction({ status: PRODUCT_STATUS.PUBLISHED }),
     getProjectsAdminAction({ isPublished: false }),
     getNewsAction({ isPublished: false }),
   ]);
 
   const counts = stats.data?.counts;
-  const newInquiries = inquiries.data;
+  const everyInquiry = allInquiries.data;
+  const newInquiries = everyInquiry.filter((i) => i.status === "new");
+
+  const now = Date.now();
+  const month = periodSummary(everyInquiry, 30, now);
+  const today = dailyCounts(everyInquiry, 1, now)[0].count;
+  const delta = month.current - month.previous;
+  const channelKeys = Object.keys(CHANNEL_LABEL) as (keyof typeof CHANNEL_LABEL)[];
 
   const published = products.data;
   const noPrice = published.filter((p) => !p.displayPrice || p.displayPrice <= 0).length;
@@ -79,6 +90,21 @@ export default async function AdminOverviewPage() {
   return (
     <>
       <h1 className="px-3 pt-2 pb-3 text-3xl font-normal tracking-tight">Tổng quan</h1>
+
+      <div className="grid min-w-0 grid-cols-2 gap-1.5 min-[56rem]:grid-cols-4">
+        <Stat label="Mới hôm nay" value={today} />
+        <Stat label="Chưa xử lý" value={newInquiries.length} note="Yêu cầu tư vấn trạng thái Mới" />
+        <Stat
+          label="30 ngày qua"
+          value={month.current}
+          note={`${delta >= 0 ? "+" : ""}${delta} so với 30 ngày trước`}
+        />
+        <Stat
+          label="Tỷ lệ chốt (30 ngày)"
+          value={month.convertedRate === null ? "–" : `${Math.round(month.convertedRate * 100)}%`}
+          note="Yêu cầu đã chốt / tổng"
+        />
+      </div>
 
       <div className="grid min-w-0 gap-1.5 min-[56rem]:grid-cols-3">
         <Pane
@@ -154,6 +180,18 @@ export default async function AdminOverviewPage() {
         </Pane>
       </div>
 
+      <div className="grid min-w-0 gap-1.5 min-[56rem]:grid-cols-2">
+        <Pane title="Yêu cầu theo ngày" description="30 ngày gần nhất.">
+          <AreaTrend data={dailyCounts(everyInquiry, 30, now)} />
+        </Pane>
+        <Pane title="Yêu cầu theo kênh" description="8 tuần gần nhất.">
+          <StackedBars
+            data={weeklyByChannel(everyInquiry, 8, now)}
+            series={channelKeys.map((key) => ({ key, label: CHANNEL_LABEL[key] }))}
+          />
+        </Pane>
+      </div>
+
       <Pane title="Nội dung">
         <div className="grid gap-x-6 sm:grid-cols-2 min-[56rem]:grid-cols-3">
           {content.map((c) => (
@@ -162,11 +200,20 @@ export default async function AdminOverviewPage() {
         </div>
       </Pane>
 
-      {stats.data && stats.data.topViewedProducts.length > 0 && (
-        <Pane title="Sản phẩm được xem nhiều" description="Theo lượt xem trang sản phẩm.">
-          <BarList items={stats.data.topViewedProducts.slice(0, 8)} />
-        </Pane>
-      )}
+      <div className="grid min-w-0 gap-1.5 min-[56rem]:grid-cols-2">
+        {stats.data && stats.data.topViewedProducts.length > 0 && (
+          <Pane title="Sản phẩm được xem nhiều" description="Theo lượt xem trang sản phẩm.">
+            <BarList items={stats.data.topViewedProducts.slice(0, 8)} />
+          </Pane>
+        )}
+        {stats.data && stats.data.categoryDistribution.length > 0 && (
+          <Pane title="Sản phẩm theo danh mục" description="10 danh mục nhiều sản phẩm nhất.">
+            <BarList
+              items={[...stats.data.categoryDistribution].sort((a, b) => b.count - a.count).slice(0, 10)}
+            />
+          </Pane>
+        )}
+      </div>
     </>
   );
 }
