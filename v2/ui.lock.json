@@ -41,8 +41,8 @@
       "customized": "bỏ shadow-xs (khối phẳng không bóng, ADR-0008)"
     },
     "button.tsx": {
-      "hash": "a7fc2f850df05c3b",
-      "customized": "rounded-full; thang cao 32/40/48/56 (xs/sm/default/lg) và icon cùng thang, tất cả viên thuốc; bỏ hover mờ và shadow-xs; easing token; hover/nhấn/focus theo Rex (rules/interaction-motion.md mục 5, ADR-0014): nút chính opacity 1→0,82 (duration-base), nút phụ nền wash 5%→secondary 9%, ghost/icon muted→ink (duration-fast), outline nền wash; bỏ dịch 1px khi nhấn; focus outline 2px --focus offset 2 thay ring"
+      "hash": "df5c7a7b0b112489",
+      "customized": "rounded-full; thang cao 32/40/48/56 (xs/sm/default/lg) và icon cùng thang, tất cả viên thuốc; bỏ hover mờ và shadow-xs; easing token; hover/nhấn/focus theo Rex (rules/interaction-motion.md mục 5, ADR-0014): nút chính opacity 1→0,82 (duration-base), nút phụ nền wash 5%→secondary 9%, ghost/icon muted→ink (duration-fast), outline nền wash; bỏ dịch 1px khi nhấn; focus outline 2px --focus offset 2 thay ring; thời lượng đặt theo từng biến thể (cn không gộp lớp như tailwind-merge: duration ở lớp gốc sẽ đè duration-fast của ghost)"
     },
     "calendar.tsx": {
       "hash": "54507ebada11d3fc",
@@ -89,8 +89,8 @@
       "customized": ""
     },
     "drawer.tsx": {
-      "hash": "bafcc3a50b834582",
-      "customized": ""
+      "hash": "1a0876ac467571e5",
+      "customized": "z-50 thành z-dialog (cùng giá trị, đúng tên tầng ADR-0011)"
     },
     "dropdown-menu.tsx": {
       "hash": "8ecd577418994eb7",
