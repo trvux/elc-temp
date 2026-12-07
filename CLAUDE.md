@@ -21,3 +21,12 @@ Làm theo [CONTRIBUTING.md](CONTRIBUTING.md). Thêm:
 6. Đổi tiền tố hay route: kèm migration và redirect trong cùng thay đổi.
 
 Tới khi xong bước 1.6, `live.py` và nginx vẫn chạy thật: sửa lỗi được, không thêm tính năng. Muốn làm khác: viết ADR mới, chờ chủ dự án duyệt.
+
+## Thiết kế lại frontend: nguồn sự thật là `design-system/`
+
+Mọi việc giao diện của app mới `v2/` (trang, component, màu, chữ, layout, giọng văn UI) bắt đầu bằng đọc `design-system/README.md`, rồi `PRINCIPLES.md`, `DESIGN.md`, `rules/`. Mã và token ở `v2/` (`v2/app/globals.css` là nguồn duy nhất của token).
+
+1. Học cơ chế của trang tham chiếu, không sao chép bố cục (`PRINCIPLES.md` mục 1, ADR 0006).
+2. Dùng `v2/components/patterns/`; trang chỉ ghép, không tự dựng khối bằng className (ADR 0005). Token là luật: không màu viết thẳng, không giá trị Tailwind tùy ý, không icon ngoài Lucide.
+3. HTML ngữ nghĩa, kích thước, overflow bắt buộc. Trước khi xin review chạy `cd v2 && bun run verify` và `bun run selftest`.
+4. Đổi quyết định hay token: viết ADR mới trong `design-system/adr/`, chờ chủ dự án duyệt. Thiếu thứ gì trong `design-system/` thì dừng, ghi vào `GAPS.md` rồi ngồi lại với chủ dự án.

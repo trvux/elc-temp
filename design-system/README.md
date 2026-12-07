@@ -1,0 +1,31 @@
+# design-system: nguồn sự thật duy nhất cho frontend ELC
+
+**Mọi việc về giao diện (trang, component, màu, chữ, layout, nội dung giao diện) phải bắt đầu bằng việc đọc thư mục này.** Không có nguồn thứ hai. Nếu code và thư mục này mâu thuẫn, thư mục này đúng, trừ khi có ADR mới được duyệt thay đổi nó.
+
+## Đọc theo thứ tự
+1. `PRINCIPLES.md`: các nguyên tắc không thương lượng (học cơ chế không sao chép; một nguồn duy nhất; token là luật).
+2. `DESIGN.md`: bản thiết kế hiện hành (khách hàng, ngôn ngữ thiết kế 17 mục, kiến trúc, quy trình, lát cắt, việc còn mở).
+3. `rules/`: luật bắt buộc chi tiết, CI chặn (nhớ `ui-stability.md`: các thứ ngoài kích thước cũng phá UI; `color-balance.md`: ba hàng rào màu, đã chốt theo Rex).
+4. `v2/app/globals.css`: giá trị thật của ngôn ngữ thiết kế. **Đây là file duy nhất định nghĩa màu, bo góc, thang chữ, chuyển động.**
+5. `adr/`: lý do của từng quyết định lớn. Muốn đổi quyết định thì viết ADR mới.
+6. `v2/`: mã chạy được chứng minh thiết kế khả thi, và chứa các chốt chặn CI. Cách dùng component dùng chung nằm ở đây.
+7. `ia/`: kiến trúc thông tin (trạng thái: chưa xong, xem file).
+8. `pending/DECISIONS.md`: những gì đang chờ chủ dự án quyết. **Không tự quyết thay.** `GAPS.md`: những gì chưa có; **gặp thứ không có thì dừng và ngồi lại** (PRINCIPLES mục 7).
+9. `research/`: bằng chứng và nghiên cứu (khách hàng, GA4/GSC, cơ chế Rex, bản xem trước HTML). Chỉ để tham khảo, không phải đặc tả.
+10. `history/`: nhật ký quyết định theo thời gian. Chỉ để truy vết.
+
+## Trước khi viết một dòng frontend
+- Đã đọc mục 1–4 chưa? Việc bạn sắp làm có sẵn component trong `v2/components/patterns/` chưa? **Có thì dùng, không tự dựng.**
+- Cần thứ mới: thêm vào `patterns/` (một nơi), không viết tại trang.
+- Chạy các chốt chặn trước khi xin review: `check-design`, `check-reuse`, `check-ui-drift`, `check-diacritics`, `audit`, `audit-ux`, `contrast-stage`, `check-balance`. Trong `v2/` gom thành `bun run verify` (đo trên bản dựng thật), và `bun run selftest` chứng minh từng chốt chặn đỏ đúng luật trên ca sai (PRINCIPLES mục 8).
+- **Mã và token nằm ở `v2/`** (repo elc-temp): `v2/app/globals.css` là nguồn duy nhất của màu, bo góc, thang chữ, chuyển động; `v2/components/patterns/` là tầng component dùng chung; `v2/scripts/` là các chốt chặn CI (`bun run verify`, `bun run selftest`). Thư mục này chỉ giữ LUẬT và LÝ DO (tài liệu), không giữ bản sao mã.
+- Đụng file trong `components/ui/` hoặc `tokens/`: phải cập nhật `ui.lock.json`/ADR, và PR phải nói rõ.
+
+## Quy trình (trích `ELC/CLAUDE.md`)
+Issue → branch ngắn → PR nhỏ (`Closes #N`, `Part of #<epic>`) → agent review đạt → chủ dự án bảo mới squash merge. Việc phát sinh là sub-issue của task đang làm.
+
+## Theo dõi công việc
+Epic **trvux/elc-temp#111** (sub-issue #112–#121) và GitHub Project **https://github.com/users/trvux/projects/6** là nơi duy nhất quản lý tiến độ; không tạo bảng khác. Mỗi PR ghi `Part of #111`.
+
+## Trạng thái
+Nền móng đã khóa v1 (token, luật, chốt chặn). **Bố cục từng trang chưa khóa**: phải rút từ IA, xem `ia/README.md`.

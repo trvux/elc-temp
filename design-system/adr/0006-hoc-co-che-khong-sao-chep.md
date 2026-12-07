@@ -1,0 +1,8 @@
+# ADR-0006: Học cơ chế, không sao chép
+- **Trạng thái:** Accepted (chủ dự án, 2026-12-07)
+## Bối cảnh
+Khi học từ Rex, bản thử đã bê nguyên bố cục hero (ô chữ trái + ô gradient chứa cửa sổ phần mềm + ô đen + ô nửa), cặp nút đặc/xám, hàng nhãn dưới nút. Chủ dự án chỉ ra: học cơ chế, mô hình, cách tổ chức, không clone.
+## Quyết định
+Xem `PRINCIPLES.md` mục 1 (bảng được học / cấm chép + bài kiểm tra che logo). Bố cục ELC rút từ IA và nhiệm vụ khách (`ia/`). Bản thay thế: khối đầu = tiêu đề + ô nhận hồ sơ cạnh nhau, rồi "từ bản vẽ đến báo giá", rồi quy trình (khối đảo màu), cuối là công trình và đường phụ cho gia đình. Bỏ gradient stage và hạt phim trang trí.
+## Hệ quả
+Mọi PR có phần bố cục phải nêu bố cục được rút từ nhiệm vụ nào; reviewer áp bài kiểm tra che logo.
