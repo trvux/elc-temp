@@ -190,8 +190,10 @@
 }
 @layer base { body { letter-spacing: -0.01em; } }
 @layer components {
-  .glass { background: color-mix(in srgb, var(--paper) 55%, transparent); border: 1px solid color-mix(in srgb, var(--paper) 70%, transparent);
-    box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent); backdrop-filter: blur(24px) saturate(1.5); }
+  /* Kính: bề mặt NỔI phải TÁCH được khỏi nền ở cả sáng và tối. Nền là màu thẻ (hơi lệch giấy) 72%, viền ink 10%, bóng nổi; KHÔNG dùng vạch sáng cố định
+     (từng làm cung trắng chói ở chế độ tối). Kiểm bởi scripts/audit-visual.mjs. */
+  .glass { background: color-mix(in srgb, var(--card) 72%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+    box-shadow: var(--shadow-float); backdrop-filter: blur(20px) saturate(1.4); }
   main > * { animation: rise var(--dur-reveal) var(--ease-reveal) backwards; animation-delay: calc(var(--i, 0) * var(--stagger)); }
   main > :nth-child(2) { --i: 1; } main > :nth-child(3) { --i: 2; } main > :nth-child(4) { --i: 3; } main > :nth-child(5) { --i: 4; }
 }
@@ -202,8 +204,9 @@
 @media (prefers-reduced-motion: reduce) { main > * { animation: none; } }
 
 /* giảm hiệu ứng nặng: người dùng bật "giảm trong suốt" hoặc máy được đánh dấu yếu (html.lite) */
-@media (prefers-reduced-transparency: reduce) { .glass { backdrop-filter: none; background: var(--paper); } }
-.lite .glass { backdrop-filter: none; background: var(--paper); }
+@media (prefers-reduced-transparency: reduce) { .glass { backdrop-filter: none; background: var(--card); } }
+.lite .glass { backdrop-filter: none; background: var(--card); }
+@supports not (color: color-mix(in srgb, red 50%, blue)) { .glass { background: var(--card); border-color: var(--border); } }
 
 /* Viền gradient có hướng sáng (research/rex-source.md §2): nền --fill (mặc định --surface) trong padding-box, gradient trên/dưới trong border-box. */
 @utility edge {
@@ -294,7 +297,7 @@ html:has([data-action-bar]) { scroll-padding-bottom: 6rem; }
 }
 /* Giảm độ trong suốt: kính (.glass) thành nền đặc. */
 @media (prefers-reduced-transparency: reduce) {
-  .glass { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--paper) !important; }
+  .glass { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--card) !important; }
 }
 /* In: bỏ điều hướng, thanh cố định, nền; chữ đen trên giấy trắng; hiện địa chỉ của liên kết ngoài. */
 @media print {

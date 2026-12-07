@@ -45,8 +45,8 @@
       "customized": ""
     },
     "sheet.tsx": {
-      "hash": "cc5c40ac8bae5aed",
-      "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; shadow-lg thành shadow-float; z-50 giữ vì là sheet (ADR-0011); nhãn nút đóng \"Close\" thành \"Đóng\" (tiếng Việt)"
+      "hash": "63e513abfe88a989",
+      "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; shadow-lg thành shadow-float; z-50 giữ vì là sheet (ADR-0011); nhãn nút đóng \"Close\" thành \"Đóng\" (tiếng Việt); góc bo (rounded-lg = 14px) ở các cạnh quay vào trang theo hướng mở (ADR-0001: khối 14)"
     },
     "skeleton.tsx": {
       "hash": "4c2af7fa9c645358",
