@@ -1,5 +1,5 @@
 # ADR-0015: Làm lại UI tại chỗ, bỏ `v2/`, shadcn cài mới rồi áp Rex
-- **Trạng thái:** Proposed (chờ chủ dự án duyệt). Duyệt miệng phần "bỏ v2, xoá UI cũ" 2026-12-08; các số token ở mục 4 chưa duyệt.
+- **Trạng thái:** Accepted (chủ dự án, 2026-12-08: "làm đi", sau khi trình ADR; chủ dự án xem bản dựng rồi chỉnh số token sau).
 - **Thay:** ADR-0007 (app mới `v2/`, đổi một lần). Giữ ADR-0012 (theo Rex) và ADR-0014 (ui sửa thẳng, patterns chỉ để ghép).
 - **Issue:** #168. Tag quay lại: `pre-ui-reset` (= bed67d3c).
 

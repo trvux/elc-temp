@@ -4,6 +4,8 @@ import { Suspense } from "react";
 
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
+import { countInquiriesAction } from "@/modules/inquiry";
+import { AdminShell } from "@/shared/components/patterns/admin-shell";
 
 export default async function AdminLayout({
   children,
@@ -20,6 +22,20 @@ export default async function AdminLayout({
   // the whole dashboard tree instead of per-page.
   if (user.role === "member") redirect("/");
 
-  // Khung admin (sidebar, topbar) dựng lại ở bước sau của #168.
-  return <Suspense fallback={null}>{children}</Suspense>;
+  const { data: newInquiries } = await countInquiriesAction({ status: "new" });
+
+  return (
+    <AdminShell
+      user={{
+        // username is empty for any account created via Google/magic link.
+        name: user.name || user.username || user.email,
+        email: user.email,
+        avatar: user.avatarUrl,
+        role: user.role,
+      }}
+      newInquiries={newInquiries ?? 0}
+    >
+      <Suspense fallback={null}>{children}</Suspense>
+    </AdminShell>
+  );
 }

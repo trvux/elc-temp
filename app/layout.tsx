@@ -1,3 +1,4 @@
+import { ThemeProvider } from "@/shared/components/theme-provider";
 import { Toaster } from "@/shared/components/ui/sonner";
 import { TooltipProvider } from "@/shared/components/ui/tooltip";
 import { cn } from "@/shared/lib/utils";
@@ -106,10 +107,12 @@ export default function RootLayout({
         className={cn("min-h-full flex flex-col text-foreground")}
       >
         <TooltipProvider>
-          <QueryProvider>
-            {children}
-            <Toaster position="top-center" richColors />
-          </QueryProvider>
+          <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+            <QueryProvider>
+              {children}
+              <Toaster position="top-center" richColors />
+            </QueryProvider>
+          </ThemeProvider>
         </TooltipProvider>
       </body>
     </html>
