@@ -21,16 +21,16 @@
       "customized": "lớp phủ bg-(--scrim) (luôn làm tối nền) thay bg-black/10; thêm shadow-float"
     },
     "dropdown-menu.tsx": {
-      "hash": "97d04efb9cfe9239",
-      "customized": "shadow-md/lg -> shadow-float"
+      "hash": "8ecd577418994eb7",
+      "customized": "shadow-md/lg -> shadow-float; z-50 -> z-popover (tầng riêng trên hộp thoại, ADR-0011)"
     },
     "input.tsx": {
       "hash": "53785da973fd22fc",
       "customized": "h-12, bỏ shadow"
     },
     "select.tsx": {
-      "hash": "9b96e3e6b7dfed42",
-      "customized": "shadow-md -> shadow-float, bỏ shadow-xs; ô chọn cao 48/40 để khớp Input"
+      "hash": "ab170cb9d8d99dd8",
+      "customized": "shadow-md -> shadow-float, bỏ shadow-xs; ô chọn cao 48/40 để khớp Input; z-50 -> z-popover (tầng riêng trên hộp thoại, ADR-0011)"
     },
     "separator.tsx": {
       "hash": "9a80ff8c110e0c55",

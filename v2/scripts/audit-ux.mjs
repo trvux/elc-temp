@@ -2,7 +2,7 @@
 import puppeteer from "puppeteer-core"
 import { CHROME, launchArgs, profile, retry, warm } from "./browser.mjs"
 const [base, ...paths] = process.argv.slice(2); const exe = CHROME
-const Z = [0, 10, 20, 40, 50, 60]  // thang z-index (tokens/globals.css)
+const Z = [0, 10, 20, 40, 50, 55, 58, 60]  // thang z-index (tokens/globals.css)
 const browser = await puppeteer.launch({ executablePath: exe, headless: true, userDataDir: profile("ux-profile"), args: launchArgs })
 await warm(browser, base + (paths[0] || "/"))
 let bad = 0; const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
