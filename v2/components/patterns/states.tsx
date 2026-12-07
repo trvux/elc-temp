@@ -1,6 +1,7 @@
 // Trạng thái dữ liệu: đang tải, rỗng, lỗi; thông báo dưới ô nhập; chấm trạng thái. Giọng văn theo rules/voice.md.
 import { CircleAlert, Loader } from "lucide-react"
 import type { ReactNode } from "react"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "cn"
 
@@ -8,16 +9,22 @@ import { cn } from "cn"
 export function LoadingBlock({ label = "Đang tải", lines = 3, className }: { label?: string; lines?: number; className?: string }) {
   const w = ["w-full", "w-4/5", "w-3/5"]
   return (
-    <div role="status" aria-live="polite" aria-busy="true" className={cn("grid gap-3", className)}>
+    <div role="status" aria-live="polite" className={cn("grid gap-3", className)}>
       <span className="sr-only">{label}</span>
       {Array.from({ length: lines }, (_, n) => (<Skeleton key={n} className={cn("h-5", w[n % w.length])} />))}
     </div>
   )
 }
 
-/** Đang xử lý một hành động (gửi form...). Nút kèm trạng thái này phải bị vô hiệu để không gửi hai lần. */
-export function Busy({ children }: { children: ReactNode }) {
-  return <span role="status" className="inline-flex items-center gap-2"><Loader aria-hidden className="size-4 animate-spin" />{children}</span>
+/** Nút gửi: đang xử lý thì bị vô hiệu (không gửi hai lần) và có chỉ báo. Vùng thông báo `status` đặt NGOÀI nút: con của <button> bị coi là
+ *  presentational nên máy đọc màn hình không đọc vùng live nằm trong nút. */
+export function SubmitButton({ pending, pendingLabel, children }: { pending: boolean; pendingLabel: string; children: ReactNode }) {
+  return (
+    <>
+      <Button type="submit" disabled={pending}>{pending ? <Loader aria-hidden className="size-4 animate-spin" /> : null}{pending ? pendingLabel : children}</Button>
+      <span role="status" className="sr-only">{pending ? pendingLabel : ""}</span>
+    </>
+  )
 }
 
 function StateShell({ title, hint, action, alert }: { title: ReactNode; hint?: ReactNode; action?: ReactNode; alert?: boolean }) {

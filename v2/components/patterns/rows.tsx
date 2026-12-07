@@ -1,45 +1,32 @@
-// Hàng danh sách (tên + nhãn phụ + hành động), danh sách bước, bảng báo giá, hình có chú thích.
+// Hàng danh sách (tên + nhãn phụ + hành động), nhóm lựa chọn, danh sách bước, bảng báo giá.
+import NextLink from "next/link"
 import type { ReactNode } from "react"
 import { Label } from "@/components/patterns/typography"
 import { Separator } from "@/components/ui/separator"
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
+// role="list": Tailwind đưa list-style về none, và Safari/VoiceOver bỏ ngữ nghĩa danh sách nếu không có role này.
 export function RowList({ children, label }: { children: ReactNode; label?: string }) {
-  return <ul aria-label={label}>{children}</ul>
+  return <ul role="list" aria-label={label}>{children}</ul>
 }
 
 export function Row({ title, meta, href, trailing }: { title: ReactNode; meta?: ReactNode; href?: string; trailing?: ReactNode }) {
   const inner = (<><span className="text-l break-words">{title}</span>{meta ? <Label as="span" className="shrink-0">{meta}</Label> : null}{trailing}</>)
   return (
     <li>
-      {href ? <a href={href} className="flex items-baseline justify-between gap-4 py-4 hover:text-muted-foreground">{inner}</a> : <div className="flex items-baseline justify-between gap-4 py-4">{inner}</div>}
+      {href ? <NextLink href={href} className="flex items-baseline justify-between gap-4 py-4 hover:text-muted-foreground">{inner}</NextLink> : <div className="flex items-baseline justify-between gap-4 py-4">{inner}</div>}
       <Separator />
     </li>
   )
 }
 
-export function StepList({ steps }: { steps: string[] }) {
+/** Nhóm lựa chọn (radio): BẮT BUỘC có legend (rules/html-semantic.md), nếu không người dùng đọc màn hình chỉ nghe tên từng lựa chọn mà không biết câu hỏi. */
+export function ChoiceGroup({ legend, children }: { legend: string; children: ReactNode }) {
   return (
-    <ol className="grid gap-6 md:grid-cols-5">
-      {steps.map((s, n) => (<li key={s} className="min-w-0 border-t pt-4"><Label>0{n + 1}</Label><h3 className="break-words">{s}</h3></li>))}
-    </ol>
-  )
-}
-
-export function QuoteTable({ caption, rows }: { caption: ReactNode; rows: [string, string][] }) {
-  return (
-    <Table>
-      <TableCaption className="sr-only">{caption}</TableCaption>
-      <TableHeader className="sr-only"><TableRow><TableHead scope="col">Hạng mục</TableHead><TableHead scope="col">Thành tiền</TableHead></TableRow></TableHeader>
-      <TableBody>
-        {rows.map(([t, d]) => (
-          <TableRow key={t}>
-            <TableHead scope="row" className="h-auto min-w-0 py-4 font-normal whitespace-normal"><span className="block text-foreground">{t}</span><Label as="span" className="block">{d}</Label></TableHead>
-            <TableCell className="text-right"><Label as="span">— tr</Label></TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <fieldset className="min-w-0">
+      <legend className="sr-only">{legend}</legend>
+      <ul role="list">{children}</ul>
+    </fieldset>
   )
 }
 
@@ -53,5 +40,37 @@ export function ChoiceRow({ name, value, title, meta, defaultChecked }: { name: 
       </label>
       <Separator />
     </li>
+  )
+}
+
+/** Danh sách bước có thứ tự. Số bước tùy ý (cột tự chia đều); `as` chọn cấp tiêu đề để không nhảy cấp (h2 → h3, hoặc h3 → h4 tùy chỗ đặt). */
+export function StepList({ steps, as: Heading = "h3" }: { steps: string[]; as?: "h2" | "h3" | "h4" }) {
+  return (
+    <ol role="list" className="grid gap-6 md:auto-cols-fr md:grid-flow-col">
+      {steps.map((s, n) => (
+        <li key={`${n}-${s}`} className="min-w-0 border-t pt-4">
+          <Label as="span" className="block">{String(n + 1).padStart(2, "0")}</Label>
+          <Heading className="break-words">{s}</Heading>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** Bảng báo giá tách phần. `amount` do nơi gọi cấp (đã có đơn vị đầy đủ, vd "12.000.000đ"); chưa có thì hiện "Sau khảo sát", KHÔNG bịa số. */
+export function QuoteTable({ caption, rows }: { caption: ReactNode; rows: { name: string; detail: string; amount?: string }[] }) {
+  return (
+    <Table>
+      <TableCaption className="sr-only">{caption}</TableCaption>
+      <TableHeader><TableRow className="sr-only"><TableHead scope="col">Hạng mục</TableHead><TableHead scope="col">Thành tiền</TableHead></TableRow></TableHeader>
+      <TableBody>
+        {rows.map((r) => (
+          <TableRow key={r.name}>
+            <TableHead scope="row" className="h-auto min-w-0 py-4 font-normal whitespace-normal"><span className="block text-foreground">{r.name}</span><Label as="span" className="block">{r.detail}</Label></TableHead>
+            <TableCell className="text-right"><Label as="span">{r.amount ?? "Sau khảo sát"}</Label></TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   )
 }

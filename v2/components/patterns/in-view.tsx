@@ -6,7 +6,7 @@ export function InView({ children, className }: { children: ReactNode; className
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = ref.current; if (!el) return
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.dataset.in = ""; io.disconnect() } }, { threshold: 0.3 })
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.dataset.in = ""; io.disconnect() } }, { threshold: 0, rootMargin: "0px 0px -10% 0px" }  /* threshold 0: phần tử cao hơn khung nhìn không bao giờ đạt 30% giao nhau */)
     io.observe(el); return () => io.disconnect()
   }, [])
   return <div ref={ref} className={className}>{children}</div>
