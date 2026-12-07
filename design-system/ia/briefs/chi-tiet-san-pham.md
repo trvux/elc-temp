@@ -25,8 +25,8 @@ Thuộc tính phổ biến (số SP có): tình trạng 196, trọng lượng 15
 
 ## 5. Phân cấp nội dung (khối theo thứ tự ưu tiên) [đề xuất]
 Mỗi khối một thông điệp (quy tắc `PRINCIPLES.md`). Bố cục thật chốt ở tầng wireframe.
-1. **Đầu trang: nhận diện sản phẩm.** `<h1>` tên + mã model (mono); thương hiệu, danh mục; ảnh chính (`Media`, khung cố định). Không quảng cáo.
-2. **Thông số chính** (4–6 dòng, mono): công suất, loại máy, phạm vi làm lạnh, loại gas, Inverter, độ ồn. Chọn theo danh mục (máy lạnh khác máy khí tươi).
+1. **Đầu trang: nhận diện sản phẩm.** `<h1>` tên + mã model (Geist Mono); thương hiệu, danh mục; ảnh chính (`Media`, khung cố định). Không quảng cáo.
+2. **Thông số chính** (4–6 dòng, Geist Mono): công suất, loại máy, phạm vi làm lạnh, loại gas, Inverter, độ ồn. Chọn theo danh mục (máy lạnh khác máy khí tươi).
 3. **Hành động:** giá (nếu có) + "Gửi bản vẽ / nhờ báo giá" + "Nhắn Zalo (soạn sẵn tên + mã model)". Với người mua thiết bị: ô "số lượng" tùy chọn trong hồ sơ. **[hỏi]** có niêm yết giá hay không, xem mục 6.
 4. **Bảng thông số đầy đủ** (`<table>` có `<caption>`, `<th scope>`; nhóm theo `group_label`), hiện toàn bộ nhưng nằm sau khối 3.
 5. **Thiết bị đi kèm:** mã dàn lạnh / dàn nóng / mặt nạ (đã có thuộc tính) kèm liên kết sang sản phẩm đó nếu có trong DB.
@@ -54,12 +54,12 @@ Breadcrumb: Sản phẩm > Danh mục > Sản phẩm. Lên danh mục; ngang: s�
 
 ## 10. Thành phần dùng lại và thiếu
 Có sẵn: `Pane`, `TwoTone`, `Label`, `QuoteTable` (cùng họ với bảng thông số), `Media`, `Prose`, `Link`, `LoadingBlock`/`EmptyState`/`ErrorState`, `SiteHeader/Footer`, `IntakeForm`.
-**Thiếu, phải ngồi lại tạo (ghi vào `GAPS.md`) trước khi dựng:** (a) bảng thông số có nhóm (`SpecTable`) và hàng thông số chính (`SpecRow`) bằng mono; (b) thư viện ảnh sản phẩm (ảnh chính + ảnh nhỏ); (c) thanh hành động dính trên điện thoại; (d) breadcrumb; (e) thẻ sản phẩm tương tự; (f) JSON-LD Product helper.
+**Thiếu, phải ngồi lại tạo (ghi vào `GAPS.md`) trước khi dựng:** (a) bảng thông số có nhóm (`SpecTable`) và hàng thông số chính (`SpecRow`) bằng Geist Mono; (b) thư viện ảnh sản phẩm (ảnh chính + ảnh nhỏ); (c) thanh hành động dính trên điện thoại; (d) breadcrumb; (e) thẻ sản phẩm tương tự; (f) JSON-LD Product helper.
 
 ## 11. Tiêu chí hoàn thành (AC), Given/When/Then
 - **AC1** Given sản phẩm xuất bản có đủ dữ liệu, When mở trang ở 320px và 390px, Then thấy trong màn đầu: tên, mã model, công suất, và một hành động liên hệ; không cuộn ngang.
 - **AC2** Given sản phẩm không có giá, When mở trang, Then không có số "0" hay "—" ở chỗ giá; hiện "Liên hệ báo giá".
-- **AC3** Given 195 sản phẩm, When chạy `audit.mjs`, `audit-ux.mjs`, `audit-env.mjs`, `audit-layout.mjs`, `contrast-stage.mjs` (trong `v2/scripts/`) trên mẫu đại diện (1 sản phẩm mỗi danh mục, gồm tên dài nhất và ít thuộc tính nhất), Then sạch ở 4 độ rộng, sáng và tối.
+- **AC3** Given 195 sản phẩm, When chạy `audit.mjs`, `audit-ux.mjs`, `audit-env.mjs`, `audit-layout.mjs` (đang ở PR #140, chưa vào main), `contrast-stage.mjs` (trong `v2/scripts/`) trên mẫu đại diện (1 sản phẩm mỗi danh mục, gồm tên dài nhất và ít thuộc tính nhất), Then sạch ở 4 độ rộng, sáng và tối.
 - **AC4** Given bảng thông số, Then `<table>` có `<caption>` và `<th scope>`; JSON-LD `Product` hợp lệ.
 - **AC5** Given trang cũ và trang mới, When so URL, Then **không URL nào đổi**, ma trận `scripts/routing-compare/matrix.py` không lệch.
 - **AC6** Given bấm "Nhắn Zalo", Then phát `click_zalo` kèm mã model; Given gửi hồ sơ, Then `generate_lead`/`qualify_lead` như hiện tại.
@@ -81,7 +81,7 @@ Thứ tự khối đi theo nhiệm vụ 1 và 3 (xác nhận đúng model rồi 
 - **C. Ít thuộc tính nhất (1), chưa có giá:** "Ống cấp gió tươi chuyên dụng HDPE 2 lớp (Menred)".
 
 **Lỗi bắt được và quy tắc rút ra (bắt buộc khi dựng `SpecTable`/`SpecRow`):**
-1. **Hàng thông số không được để nhãn và giá trị tranh một dòng.** Bản đầu (giá trị co theo nội dung) làm nhãn bị bóp còn một chữ mỗi dòng và giá trị tràn khung. Quy tắc: cột nhãn chiếm 2 phần, cột giá trị chiếm 3 phần (bằng nhau theo tỉ lệ, không theo nội dung), CẢ HAI xuống dòng được, giá trị căn phải, mã dài `overflow-wrap: anywhere`; hàng cao theo nội dung (không chiều cao cố định).
+1. **Hàng thông số không được để nhãn và giá trị tranh một dòng.** Bản đầu (giá trị co theo nội dung) làm nhãn bị bóp còn một chữ mỗi dòng và giá trị tràn khung. Quy tắc: cột nhãn chiếm 2 phần, cột giá trị chiếm 3 phần (tỉ lệ 2:3 cố định, không theo nội dung), CẢ HAI xuống dòng được, giá trị căn phải, mã dài `overflow-wrap: anywhere`; hàng cao theo nội dung (không chiều cao cố định).
 2. **Nhãn nhóm** ("Dàn lạnh", "Dàn nóng"...) cần khoảng cách trên 24px và dưới 4px (theo lưới 4pt), không dính hàng đầu.
 3. **Tiêu đề `<h1>` sản phẩm: 24px trên điện thoại, 40px trên máy tính** (không dùng 40 và 56). Ở 40px tên 69 ký tự chiếm 5 dòng và đẩy nút hành động xuống dưới màn hình 320x568. Với 24px nút "Gửi bản vẽ" nằm ở khoảng y 540 đến 560; thêm thanh hành động dính ở đáy để AC1 (luôn có một hành động liên hệ trong màn đầu) đúng với mọi độ dài tên. **AC1 áp dụng ở cả 320px và 390px.**
 4. **Chưa có giá** hiện chữ "Liên hệ báo giá" ngay dòng giá, chữ Geist 16px (không dùng Geist Mono), không làm lệch bố cục. Có giá thì Geist Mono 24px; số 8 chữ số vẫn vừa 320px.
