@@ -2,38 +2,65 @@
 
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
+import { ChartFigure } from "@/shared/components/patterns/chart-figure";
+import { DitherPattern, DitherSwatch, useDitherId } from "@/shared/components/patterns/dither";
 import {
   ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
 } from "@/shared/components/ui/chart";
 
-/** Cột xếp chồng theo nhóm (vd. kênh liên hệ), mỗi nhóm một mức đậm của ink. */
+// Mật độ dither theo thứ tự nhóm: nhóm đầu đặc nhất. Phân biệt nhóm bằng mật độ, không bằng màu.
+const DENSITIES = [16, 11, 7, 3];
+
+/** Cột xếp chồng theo nhóm (vd. kênh liên hệ). Mỗi nhóm một mật độ dither. `data[].week` là nhãn trục X. */
 export function StackedBars({
+  label,
   data,
   series,
 }: {
+  label: string;
   data: Record<string, string | number>[];
   series: { key: string; label: string }[];
 }) {
+  const id = useDitherId();
   const config: ChartConfig = Object.fromEntries(
-    series.map((s, i) => [s.key, { label: s.label, color: `var(--chart-${i + 1})` }]),
+    series.map((s) => [s.key, { label: s.label, color: "var(--chart-1)" }]),
   );
+  const pid = (i: number) => `${id}-${i}`;
+  const total = data.reduce((s, d) => s + series.reduce((a, k) => a + Number(d[k.key] ?? 0), 0), 0);
   return (
-    <ChartContainer config={config} className="aspect-auto h-56 w-full">
-      <BarChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
-        <CartesianGrid vertical={false} />
-        <XAxis dataKey="week" tickLine={false} axisLine={false} tickMargin={8} />
-        <YAxis tickLine={false} axisLine={false} width={28} allowDecimals={false} />
-        <ChartTooltip content={<ChartTooltipContent />} />
-        <ChartLegend content={<ChartLegendContent />} />
-        {series.map((s) => (
-          <Bar key={s.key} dataKey={s.key} stackId="a" fill={`var(--color-${s.key})`} />
+    <ChartFigure
+      label={label}
+      summary={`${total} yêu cầu trong ${data.length} tuần, chia theo ${series.map((s) => s.label).join(", ")}.`}
+      columns={["Tuần bắt đầu", ...series.map((s) => s.label)]}
+      rows={data.map((d) => [String(d.week), ...series.map((s) => Number(d[s.key] ?? 0))])}
+    >
+      <ChartContainer config={config} className="aspect-auto h-64 w-full">
+        <BarChart data={data} margin={{ left: 0, right: 8, top: 8 }} accessibilityLayer>
+          <defs>
+            {series.map((s, i) => (
+              <DitherPattern key={s.key} id={pid(i)} density={DENSITIES[i % DENSITIES.length]} color="var(--chart-1)" />
+            ))}
+          </defs>
+          <CartesianGrid vertical={false} />
+          <XAxis dataKey="week" tickLine={false} axisLine={false} tickMargin={8} />
+          <YAxis tickLine={false} axisLine={false} width={28} allowDecimals={false} />
+          <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+          {series.map((s, i) => (
+            <Bar key={s.key} dataKey={s.key} stackId="a" fill={`url(#${pid(i)})`} stroke="var(--chart-1)" strokeWidth={0.5} />
+          ))}
+        </BarChart>
+      </ChartContainer>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-hidden="true">
+        {series.map((s, i) => (
+          <li key={s.key} className="flex items-center gap-1.5">
+            <DitherSwatch patternId={pid(i)} />
+            {s.label}
+          </li>
         ))}
-      </BarChart>
-    </ChartContainer>
+      </ul>
+    </ChartFigure>
   );
 }

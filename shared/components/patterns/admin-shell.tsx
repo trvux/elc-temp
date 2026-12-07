@@ -54,7 +54,6 @@ import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
-  SidebarInset,
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuButton,
@@ -168,6 +167,7 @@ export function AdminShell({
         </SidebarHeader>
 
         <SidebarContent>
+          <nav aria-label="Menu quản trị" className="flex flex-col gap-2">
           <SidebarGroup>
             <SidebarMenu>
               <SidebarMenuItem>
@@ -204,6 +204,7 @@ export function AdminShell({
               </SidebarMenu>
             </SidebarGroup>
           ))}
+          </nav>
         </SidebarContent>
 
         <SidebarFooter>
@@ -238,7 +239,13 @@ export function AdminShell({
         <SidebarRail />
       </Sidebar>
 
-      <SidebarInset className="min-w-0">
+      <div className="relative flex min-w-0 flex-1 flex-col bg-background">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground"
+        >
+          Bỏ qua menu, tới nội dung
+        </a>
         <header className="flex h-14 shrink-0 items-center gap-2 px-4">
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
@@ -250,8 +257,10 @@ export function AdminShell({
             </BreadcrumbList>
           </Breadcrumb>
         </header>
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5 pt-0">{children}</div>
-      </SidebarInset>
+        <main id="main" className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5 pt-0">
+          {children}
+        </main>
+      </div>
     </SidebarProvider>
   );
 }
