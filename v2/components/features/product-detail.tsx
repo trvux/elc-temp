@@ -18,13 +18,10 @@ import { SpecTable } from "@/components/patterns/spec-table"
 import { Label, TwoTone } from "@/components/patterns/typography"
 import { buttonVariants } from "@/components/ui/button"
 import { products, type Product } from "@/lib/fixtures/san-pham"
+import { FOOTER, NAV, QUOTE, ZALO } from "@/lib/site"
 import { cn } from "cn"
 import NextLink from "next/link"
 
-const NAV: [string, string][] = [["Sản phẩm", "/mau/san-pham"], ["Dịch vụ", "/mau"], ["Dự án", "/mau"], ["Tin tức", "/mau"]]
-const FOOTER = [{ title: "Sản phẩm", links: [["Máy lạnh", "/mau/san-pham"], ["Cấp khí tươi", "/mau/san-pham"]] }, { title: "Công ty", links: [["Giới thiệu", "/mau"], ["Dự án", "/mau"]] }] as { title: string; links: [string, string][] }[]
-const ZALO = "https://zalo.me/0789978898"  // số công khai của ELC (lấy từ cấu hình app cũ); khi nối dữ liệu thì đọc từ bảng liên hệ
-const QUOTE = "/form"                       // trang nhận hồ sơ; chưa có trong v2 (R1b)
 
 export function ProductDetail({ product: p }: { product: Product }) {
   const similar = products.filter((x) => x.slug !== p.slug)
@@ -42,7 +39,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
       <SectionNav items={nav} />
       <PageMain>
         <Pane pad="compact" aria-labelledby="t-sp">
-          <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Sản phẩm", href: "/mau/san-pham" }, { label: p.category }, { label: p.brand }]} />
+          <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Sản phẩm", href: "/mau/san-pham" }, { label: p.category }, { label: p.name }]} />
           <div className="mt-4">
             <Split cols={2}>
               <Gallery images={p.images} />
@@ -50,11 +47,11 @@ export function ProductDetail({ product: p }: { product: Product }) {
                 <Label>{p.brand} · {p.category}</Label>
                 <h1 id="t-sp" className="text-l md:text-h break-words">{p.name}</h1>
                 {p.model ? <p className="font-mono text-base break-words wrap-anywhere">{p.model}</p> : null}
-                <SpecTable caption="Thông số chính" groups={[{ rows: p.keySpecs }]} />
+                {p.keySpecs.length ? <SpecTable caption="Thông số chính" groups={[{ rows: p.keySpecs }]} /> : null}
                 <div className="grid min-w-0 gap-3">
                   <PriceLine amount={p.price} />
                   <NextLink href={QUOTE} prefetch={false} className={cn(buttonVariants({ size: "lg" }), "h-auto min-h-14 py-3 text-center whitespace-normal")}>Gửi bản vẽ / nhờ báo giá</NextLink>
-                  <a href={ZALO} className={cn(buttonVariants({ size: "lg", variant: "secondary" }), "h-auto min-h-14 py-3 text-center whitespace-normal")}>Nhắn Zalo (soạn sẵn tên và mã model)</a>
+                  <a href={ZALO} className={cn(buttonVariants({ size: "lg", variant: "secondary" }), "h-auto min-h-14 py-3 text-center whitespace-normal")}>Nhắn Zalo</a>
                 </div>
               </Stack>
             </Split>
@@ -103,7 +100,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
           </Pane>
         ) : null}
       </PageMain>
-      <SiteFooter columns={FOOTER} contact={[{ label: "Nhắn Zalo", href: ZALO }]}>Trang mẫu, không lập chỉ mục.</SiteFooter>
+      <SiteFooter columns={FOOTER} contact={[{ label: "Nhắn Zalo", href: ZALO }]} tagline="Thầu thi công điều hòa và thông gió cho công trình.">Trang mẫu, không lập chỉ mục.</SiteFooter>
       <ActionBar quoteHref={QUOTE} zaloHref={ZALO} />
     </>
   )

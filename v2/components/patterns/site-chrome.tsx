@@ -41,12 +41,12 @@ function FooterGroup({ title, asNav, children }: { title: string; asNav?: boolea
 export type FooterColumn = { title: string; links: [string, string][] }
 
 /** Chân trang: thương hiệu + các cột liên kết + liên hệ + dòng pháp lý (`children`). Nội dung cột/liên hệ lấy từ DB (cấu hình, chi nhánh) khi nối dữ liệu. */
-export function SiteFooter({ children, columns, contact }: { children: ReactNode; columns?: FooterColumn[]; contact?: { label: string; href: string }[] }) {
+export function SiteFooter({ children, columns, contact, tagline }: { children: ReactNode; columns?: FooterColumn[]; contact?: { label: string; href: string }[]; tagline?: string }) {
   return (
     <footer className="grid gap-8 p-2 pb-8 pl-6">
       {columns?.length || contact?.length ? (
         <div className="grid gap-8 pt-6 md:grid-cols-4">
-          <div className="grid min-w-0 content-start gap-3"><Logo /><p className="text-sm text-muted-foreground">Thầu thi công điều hòa và thông gió cho công trình.</p></div>
+          <div className="grid min-w-0 content-start gap-3"><Logo />{tagline ? <p className="text-sm text-muted-foreground">{tagline}</p> : null}</div>
           {columns?.map((c) => (
             <FooterGroup key={c.title} title={c.title} asNav><FooterLinks links={c.links} /></FooterGroup>
           ))}

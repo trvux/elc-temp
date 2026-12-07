@@ -1,5 +1,8 @@
-// DỮ LIỆU MẪU cho trang mẫu /mau/san-pham: ba sản phẩm THẬT lấy từ DB (đọc 2026-12-07, chỉ đọc) làm ca khó: tên dài nhất, nhiều thuộc tính nhất
-// (kèm giá lớn, giá trị dài, mã ghép dài), ít thuộc tính nhất. Chưa nối DB (việc của bước dữ liệu); ảnh là ảnh xám mẫu.
+// DỮ LIỆU MẪU cho trang mẫu /mau/san-pham. Bốn sản phẩm THẬT từ DB (đọc 2026-12-07, chỉ đọc) làm ca khó: tên dài nhất; nhiều thuộc tính nhất (giá lớn, giá trị dài);
+// ít thuộc tính nhất; mã model ghép dài nhất. Tên, giá, mã model (`variant_mpns`), thuộc tính và nhãn nhóm (`group_label`) là dữ liệu thật; những chỗ DƯỚI ĐÂY do tôi dựng:
+//  - tiêu đề nhóm "Thông số chung" (các thuộc tính không có nhãn nhóm trong DB) và việc chia `keySpecs` (6 thuộc tính chính) ra khỏi bảng đầy đủ;
+//  - ảnh (ảnh xám mẫu), mô tả (chữ mẫu), danh sách thiết bị đi kèm (mã lấy từ thuộc tính "Mã model dàn lạnh/dàn nóng/mặt nạ").
+// Sản phẩm "mã dài" chỉ có tên và mã vì chưa lấy thuộc tính của nó (kiểm luôn ca "không có thuộc tính nào"). Chưa nối DB (việc của bước dữ liệu).
 import type { SpecGroup, SpecRow } from "@/components/patterns/spec-table"
 
 export type Product = {
@@ -27,7 +30,7 @@ const ong = "Ống cấp gió tươi chuyên dụng HDPE 2 lớp (Menred)"
 export const products: Product[] = [
   {
     slug: "may-lanh-am-tran-cassette-daikin-fcnq18mv1-2hp-loai-khong-inverter",
-    name: cassette, brand: "Daikin", category: "Máy lạnh âm trần", model: "FCNQ18MV1 / RNQ18MV1 + BYCP125K-W18", price: 26191296,
+    name: cassette, brand: "Daikin", category: "Máy lạnh âm trần", model: "FCNQ18MV1", price: 26191296,
     images: img(cassette, 3),
     keySpecs: [
       { label: "Công suất làm lạnh (BTU/h)", value: "18000" }, { label: "Phân khúc công suất", value: "2 HP" },
@@ -56,11 +59,17 @@ export const products: Product[] = [
   },
   {
     slug: "ong-cap-gio-tuoi-chuyen-dung-hpde-2-lop-khang-khuan-khang-nam-menred",
-    name: ong, brand: "Menred", category: "Phụ kiện", model: "",
+    name: ong, brand: "Menred", category: "Phụ kiện", model: "ONGGIO",
     images: img(ong, 5),
     keySpecs: [{ label: "Tình trạng sản phẩm", value: "Mới" }],
     specGroups: [{ rows: [{ label: "Tình trạng sản phẩm", value: "Mới" }] }],
     accessories: [], services: [], description: [],
+  },
+  {
+    slug: "may-lanh-am-tran-cassette-daikin-inverter-4hp-fcfc100dvm",
+    name: "Máy lạnh âm trần cassette Daikin Inverter 4HP FCFC100DVM", brand: "Daikin", category: "Máy lạnh âm trần", model: "FCFC100DVM / RZFC100EY1 + BRC2E61 + BYCQ125EAF8",
+    images: img("Máy lạnh âm trần cassette Daikin Inverter 4HP FCFC100DVM", 1),
+    keySpecs: [], specGroups: [], accessories: [], services: [], description: [],
   },
 ]
 

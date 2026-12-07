@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { ProductDetail } from "@/components/features/product-detail"
 import { bySlug, products } from "@/lib/fixtures/san-pham"
+import { jsonLd } from "@/lib/json-ld"
 
 export const dynamicParams = false
 export function generateStaticParams() { return products.map((p) => ({ slug: p.slug })) }
@@ -17,7 +18,7 @@ export default async function SanPham({ params }: { params: Promise<{ slug: stri
   const ld = { "@context": "https://schema.org", "@type": "Product", name: p.name, brand: { "@type": "Brand", name: p.brand }, ...(p.model ? { mpn: p.model } : {}), ...(p.price ? { offers: { "@type": "Offer", priceCurrency: "VND", price: p.price } } : {}) }
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
       <ProductDetail product={p} />
     </>
   )
