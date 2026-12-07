@@ -108,6 +108,8 @@ export function DraftPanel() {
         title="Bỏ toàn bộ nháp?"
         description="Các thay đổi chưa đưa lên sẽ mất. Chuyển hướng đang chạy không đổi."
         isLoading={discard.isPending}
+        confirmLabel="Vâng, bỏ nháp"
+        loadingLabel="Đang bỏ..."
       />
     </section>
   );
@@ -313,6 +315,8 @@ export function VersionList() {
         title={`Khôi phục về bản ${restoring}?`}
         description="Các chuyển hướng bị đổi sau bản này sẽ được đưa về như lúc đó, vào nháp. Chưa có hiệu lực cho tới khi bạn xem trước và đưa lên. Chuyển hướng tự động do đổi slug được giữ nguyên."
         isLoading={restore.isPending}
+        confirmLabel="Vâng, khôi phục"
+        loadingLabel="Đang khôi phục..."
       />
     </>
   );

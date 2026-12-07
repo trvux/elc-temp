@@ -35,6 +35,9 @@ interface DeleteDialogProps {
   title?: string;
   description?: ReactNode;
   isLoading?: boolean;
+  // Button text; the defaults are for deleting.
+  confirmLabel?: string;
+  loadingLabel?: string;
   
   // Reusable warning logic
   entityType?: DeleteEntityType;
@@ -52,6 +55,8 @@ export function DeleteDialog({
   title = "Xác nhận xóa?",
   description,
   isLoading = false,
+  confirmLabel = "Vâng, Xóa ngay",
+  loadingLabel = "Đang xóa...",
   entityType,
   entityId,
   affectedSections = [],
@@ -234,7 +239,7 @@ export function DeleteDialog({
             variant="destructive"
             disabled={isLoading}
           >
-            {isLoading ? "Đang xóa..." : "Vâng, Xóa ngay"}
+            {isLoading ? loadingLabel : confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
