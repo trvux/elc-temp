@@ -13,4 +13,5 @@
 | 0010 | Dòng cách bậc lớn d/h 1,25 (đo Linux) | Accepted |
 | 0011 | Thêm tầng z-index popover và tooltip | Accepted |
 | 0012 | Làm giống Rex về cơ chế và cấu trúc (thay một phần 0006) | Accepted (chủ dự án, 2026-12-08) |
+| 0013 | Bóng ba bậc, viền hướng sáng, màu phụ, token chuyển động (thay mục bóng của 0008) | Accepted (2026-12-08) |
 Mẫu: `0000-mau.md`. Muốn đổi một quyết định: viết ADR mới, ghi "Superseded by", chờ chủ dự án duyệt.

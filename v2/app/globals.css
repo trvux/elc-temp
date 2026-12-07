@@ -6,9 +6,18 @@
 
 @theme {
     --breakpoint-md: 56rem;
-    /* độ nổi: khối phẳng không bóng; CHỈ lớp nổi (menu, popover, hộp thoại) dùng shadow-float. Khai báo trong @theme để Tailwind ghép
-       với ring (--tw-shadow); khai báo @utility box-shadow thô sẽ đè mất vòng ring-1. */
-    --shadow-float: 0 0 0 0.5px rgb(0 0 0 / var(--shadow-ring)), 0 12px 32px -8px rgb(0 0 0 / var(--shadow-wide)), 0 2px 6px rgb(0 0 0 / var(--shadow-tight));
+    /* độ nổi: BA bậc (ADR-0013, cơ chế đọc từ mã Rex): chồng nhiều lớp, khoảng cách và độ nhòe nhân đôi (1,2,4,8,16,32,48),
+       spread âm = nửa độ nhòe để bóng nằm DƯỚI vật; lớp đầu là viền mảnh thay cho border. Khối phẳng (ô, thẻ) vẫn KHÔNG bóng.
+       surface: bề mặt thấp (ô nhập, khối mã nổi nhẹ) · lift: nút/biểu tượng nổi, nút ☰ khi cuộn · float: lớp nổi lớn (menu, popover, hộp thoại, hộp tìm).
+       Khai báo trong @theme để Tailwind ghép với ring (--tw-shadow). Không dùng color-mix trong bóng: trình duyệt cũ bỏ cả khai báo. */
+    --shadow-surface: 0 1px 1px rgb(0 0 0 / var(--sh-lo)), 0 2px 2px -1px rgb(0 0 0 / var(--sh-lo)), 0 4px 6px -3px rgb(0 0 0 / var(--sh-mid));
+    --shadow-lift: 0 0 0 0.5px rgb(var(--sh-ring-rgb) / var(--sh-ring)), 0 1px 1px -0.5px rgb(0 0 0 / var(--sh-mid)), 0 2px 2px -1px rgb(0 0 0 / var(--sh-mid)), 0 4px 4px -2px rgb(0 0 0 / var(--sh-mid)), 0 8px 8px -4px rgb(0 0 0 / var(--sh-lo)), 0 12px 12px -6px rgb(0 0 0 / var(--sh-lo));
+    --shadow-float: 0 0 0 1px rgb(var(--sh-ring-rgb) / var(--sh-ring)), 0 1px 1px rgb(0 0 0 / var(--sh-lo)), 0 2px 2px -1px rgb(0 0 0 / var(--sh-lo)), 0 4px 4px -2px rgb(0 0 0 / var(--sh-lo)), 0 8px 8px -4px rgb(0 0 0 / var(--sh-mid)), 0 16px 16px -8px rgb(0 0 0 / var(--sh-mid)), 0 32px 32px -16px rgb(0 0 0 / var(--sh-mid)), 0 48px 64px -24px rgb(0 0 0 / var(--sh-hi));
+    /* chuyển động: MỘT bộ đường cong (rules/interaction-motion.md mục 1). Sinh tiện ích ease-sheet / ease-morph / ease-reveal / ease-spring. */
+    --ease-sheet: cubic-bezier(.32, .72, 0, 1);
+    --ease-morph: cubic-bezier(.2, .9, .3, 1);
+    --ease-reveal: cubic-bezier(.22, 1, .36, 1);
+    --ease-spring: linear(0, 0.0229 2.5%, 0.0788 5%, 0.1532 7.5%, 0.2361 10%, 0.3208 12.5%, 0.403 15%, 0.4802 17.5%, 0.5509 20%, 0.6146 22.5%, 0.6711 25%, 0.7638 30%, 0.8329 35%, 0.8832 40%, 0.9192 45%, 0.9445 50%, 0.9621 55%, 0.9743 60%, 0.9827 65%, 0.9884 70%, 0.9922 75%, 0.9948 80%, 0.9965 85%, 0.9977 90%, 0.9985 95%, 1);
     --text-d: 3.5rem;  --text-d--line-height: 1.25; --text-d--letter-spacing: -0.035em;
     --text-h: 2.5rem;  --text-h--line-height: 1.25;  --text-h--letter-spacing: -0.03em;
     --text-l: 1.5rem;  --text-l--line-height: 1.25;  --text-l--letter-spacing: -0.02em;
@@ -71,12 +80,14 @@
     /* lớp phủ hộp thoại: LUÔN làm tối nền (sáng hay tối) */
     --scrim: rgb(0 0 0 / 0.2);
     /* độ đậm của bóng nổi: LUÔN màu đen (không dùng ink: ở nền tối ink là màu sáng nên bóng thành quầng sáng). Cơ chế đo từ Rex: viền mảnh + một lớp rộng âm + một lớp sát; nền tối đậm hơn */
-    --shadow-ring: 0.14; --shadow-wide: 0.22; --shadow-tight: 0.08;
+    /* độ đậm từng lớp bóng (ADR-0013): lớp nhòe LUÔN màu đen; viền mảnh đầu tiên là đen ở sáng, TRẮNG ở tối (mép sáng trên nền tối, đo từ Rex) */
+    --sh-lo: 0.03; --sh-mid: 0.05; --sh-hi: 0.1; --sh-ring: 0.07; --sh-ring-rgb: 0 0 0;
     /* bo góc: một biến. sm/md/lg = 8 / 11 / 14, giống 14px khối, 11px điều khiển của Rex */
     --radius: 14px;
-    /* chuyển động */
-    --ease-out: cubic-bezier(.22, 1, .36, 1);
-    --ease-sheet: cubic-bezier(.32, .72, 0, 1);
+    /* chuyển động: thời lượng (rules/interaction-motion.md mục 1). fast: hover nhỏ · base: hover nút · morph: nút bung thành hộp ·
+       sheet: trượt (menu, header, nút ☰) · reveal: vào khung nhìn. --ease-out giữ làm tên cũ của ease-reveal. */
+    --dur-fast: 100ms; --dur-base: 150ms; --dur-morph: 280ms; --dur-sheet: 320ms; --dur-reveal: 600ms;
+    --ease-reveal: cubic-bezier(.22, 1, .36, 1); --ease-out: var(--ease-reveal); /* khai cả ở :root: Tailwind chỉ xuất biến @theme khi có chỗ dùng */
     --stagger: 40ms;
     /* z-index: thang DUY NHẤT theo vai trò (ADR-0011). Hộp thoại/sheet/drawer/alert-dialog = dialog; mọi lớp nổi mở từ trang HOẶC từ trong hộp thoại
        (menu, select, popover, hover-card, context-menu, combobox, menu điều hướng) = popover, nằm trên dialog; tooltip trên popover; toast trên hết. Kiểm bởi check-design + audit-ux. */
@@ -91,7 +102,7 @@
     --c-info: oklch(0.78 0.11 250); --c-info-alt: oklch(0.52 0.14 255);
     --g1: #27327a; --g2: #4a2f8f;
     --scrim: rgb(0 0 0 / 0.55);
-    --shadow-ring: 0.6; --shadow-wide: 0.5; --shadow-tight: 0.2;
+    --sh-lo: 0.2; --sh-mid: 0.3; --sh-hi: 0.4; --sh-ring: 0.1; --sh-ring-rgb: 236 236 234;
 }
 /* Token DẪN XUẤT: tính lại trên chính phần tử (:root, .dark, và mọi khối .inverse), vì biến dùng var() được thay giá trị tại
    phần tử khai báo rồi mới kế thừa. Không khai báo lại ở .inverse thì thẻ, viền, chữ phụ trong khối đảo màu vẫn là bản sáng. */
@@ -130,6 +141,15 @@
     --sidebar-accent-foreground: var(--ink);
     --sidebar-border: var(--border);
     --sidebar-ring: var(--ring);
+    /* lớp màu phụ (cơ chế đọc từ mã Rex, research/rex-source.md §1): soft = chữ phụ đậm (nút ☰, nhãn), faint = rất nhạt,
+       wash = nền rửa (hover, chip), surface = bề mặt nổi (hộp tìm, khối mã, ô nhập nổi) */
+    --soft: color-mix(in srgb, var(--ink) 62%, var(--paper));
+    --faint: color-mix(in srgb, var(--muted-ink) 55%, var(--paper));
+    --wash: color-mix(in srgb, var(--ink) 5%, transparent);
+    --surface: color-mix(in srgb, var(--ink) 3%, var(--paper));
+    /* viền có hướng sáng (.edge): sáng = đáy đậm hơn (vật nằm trên mặt), tối = đỉnh sáng hơn (ánh sáng chiếu mép trên) */
+    --edge-top: color-mix(in srgb, var(--ink) 6%, transparent);
+    --edge-bottom: color-mix(in srgb, var(--ink) 16%, transparent);
     /* liên kết: chữ luôn là ink, GẠCH CHÂN đổi từ xám sang ink khi hover (cơ chế đo từ Rex, đậm hơn một chút để đạt tương phản) */
     --link-line: color-mix(in srgb, var(--ink) 45%, var(--paper));
     /* trạng thái: chỉ dùng cho chấm màu (chữ vẫn là ink) nên không phụ thuộc tương phản chữ */
@@ -143,6 +163,19 @@
 .inverse {
     --paper: var(--c-ink); --ink: var(--c-paper); --muted-ink: color-mix(in srgb, var(--c-paper) 62%, var(--c-ink));
     --focus: var(--c-focus-alt); --destructive: var(--c-bad-alt); --status-ok: var(--c-ok-alt); --status-warn: var(--c-warn-alt); --status-info: var(--c-info-alt);
+}
+/* Tối (và khối đảo màu trong trang sáng): đảo hướng viền (đỉnh sáng hơn), bề mặt nổi sáng hơn nền một bậc, bóng đậm + viền mảnh sáng. Đặt sau khối dẫn xuất. */
+.dark, .inverse:not(.dark .inverse) {
+    --edge-top: color-mix(in srgb, var(--ink) 18%, transparent);
+    --edge-bottom: color-mix(in srgb, var(--ink) 5%, transparent);
+    --surface: color-mix(in srgb, var(--ink) 10%, var(--paper));
+    --sh-lo: 0.2; --sh-mid: 0.3; --sh-hi: 0.4; --sh-ring: 0.1; --sh-ring-rgb: 236 236 234;
+}
+.dark .inverse {
+    --edge-top: color-mix(in srgb, var(--ink) 6%, transparent);
+    --edge-bottom: color-mix(in srgb, var(--ink) 16%, transparent);
+    --surface: color-mix(in srgb, var(--ink) 3%, var(--paper));
+    --sh-lo: 0.03; --sh-mid: 0.05; --sh-hi: 0.1; --sh-ring: 0.07; --sh-ring-rgb: 0 0 0;
 }
 @layer base {
   * {
@@ -159,7 +192,7 @@
 @layer components {
   .glass { background: color-mix(in srgb, var(--paper) 55%, transparent); border: 1px solid color-mix(in srgb, var(--paper) 70%, transparent);
     box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent); backdrop-filter: blur(24px) saturate(1.5); }
-  main > * { animation: rise 600ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+  main > * { animation: rise var(--dur-reveal) var(--ease-reveal) backwards; animation-delay: calc(var(--i, 0) * var(--stagger)); }
   main > :nth-child(2) { --i: 1; } main > :nth-child(3) { --i: 2; } main > :nth-child(4) { --i: 3; } main > :nth-child(5) { --i: 4; }
 }
 @layer utilities {
@@ -171,6 +204,20 @@
 /* giảm hiệu ứng nặng: người dùng bật "giảm trong suốt" hoặc máy được đánh dấu yếu (html.lite) */
 @media (prefers-reduced-transparency: reduce) { .glass { backdrop-filter: none; background: var(--paper); } }
 .lite .glass { backdrop-filter: none; background: var(--paper); }
+
+/* Viền gradient có hướng sáng (research/rex-source.md §2): nền --fill (mặc định --surface) trong padding-box, gradient trên/dưới trong border-box. */
+@utility edge {
+  border: 1px solid transparent;
+  background: linear-gradient(var(--fill, var(--surface)), var(--fill, var(--surface))) padding-box,
+              linear-gradient(to bottom, var(--edge-top), var(--edge-bottom)) border-box;
+}
+@utility duration-fast { transition-duration: var(--dur-fast); }
+@utility duration-base { transition-duration: var(--dur-base); }
+@utility duration-morph { transition-duration: var(--dur-morph); }
+@utility duration-sheet { transition-duration: var(--dur-sheet); }
+@utility duration-reveal { transition-duration: var(--dur-reveal); }
+/* Khung không hỗ trợ color-mix: viền .edge thành viền đơn màu border. */
+@supports not (color: color-mix(in srgb, red 50%, blue)) { .edge { border-color: var(--border); background: var(--surface); } }
 
 @utility z-raised { z-index: var(--z-raised); }
 @utility z-header { z-index: var(--z-header); }
@@ -200,7 +247,7 @@
   .prose-elc h3 { font-size: 1.125rem; line-height: 1.35; font-weight: 500; margin-top: calc(var(--spacing) * 8); text-wrap: balance; }
   .prose-elc ul, .prose-elc ol { padding-left: calc(var(--spacing) * 6); } .prose-elc ul { list-style: disc; } .prose-elc ol { list-style: decimal; }
   .prose-elc li + li { margin-top: calc(var(--spacing) * 2); }
-  .link, .prose-elc a { text-decoration: underline; text-decoration-color: var(--link-line); text-underline-offset: 3px; transition: text-decoration-color 100ms ease; }
+  .link, .prose-elc a { text-decoration: underline; text-decoration-color: var(--link-line); text-underline-offset: 3px; transition: text-decoration-color var(--dur-fast) ease; }
   .link:hover, .prose-elc a:hover { text-decoration-color: currentColor; }
   .prose-elc blockquote { border-left: 2px solid var(--border); padding-left: calc(var(--spacing) * 4); color: var(--muted-foreground); }
   .prose-elc table { display: block; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; font-size: 0.875rem; }
@@ -220,7 +267,7 @@
 /* Thanh tiến trình (patterns/progress.tsx): <progress> gốc, rãnh muted, phần chạy ink; không xác định thì chạy ngang (tắt khi giảm chuyển động). */
 progress.elc-progress { appearance: none; width: 100%; height: 0.5rem; border: 0; border-radius: 999px; overflow: hidden; background: var(--muted); color: var(--ink); }
 progress.elc-progress::-webkit-progress-bar { background: var(--muted); }
-progress.elc-progress::-webkit-progress-value { background: var(--ink); border-radius: 999px; transition: width 300ms var(--ease-out); }
+progress.elc-progress::-webkit-progress-value { background: var(--ink); border-radius: 999px; transition: width var(--dur-sheet) var(--ease-reveal); }
 progress.elc-progress::-moz-progress-bar { background: var(--ink); border-radius: 999px; }
 progress.elc-progress:indeterminate { background: linear-gradient(90deg, var(--muted) 0 30%, var(--ink) 30% 60%, var(--muted) 60% 100%) 0 0 / 200% 100%; animation: elc-indeterminate 1.4s linear infinite; }
 progress.elc-progress:indeterminate::-webkit-progress-bar { background: transparent; }
@@ -257,9 +304,9 @@ progress.elc-progress:indeterminate::-webkit-progress-bar { background: transpar
 
 /* FALLBACK:BEGIN (sinh bằng scripts/gen-fallback.mjs, đừng sửa tay) */
 @supports not (color: color-mix(in srgb, red 50%, blue)) {
-  :root { --card: #f2f2f2; --secondary: #eaeaea; --secondary-foreground: #5b5b59; --muted: #eaeaea; --accent: #eaeaea; --border: rgba(20, 20, 18, 0.14); --input: rgba(20, 20, 18, 0.14); --chart-2: #5b5b59; --chart-3: #959594; --chart-4: #7e7e7d; --chart-5: #b8b8b8; --destructive: #bb0916; --status-ok: #29914b; --status-warn: #d48e00; --status-bad: #bb0916; --focus-wash: rgba(135, 58, 194, 0.14); --link-line: #959594; --muted-ink: #62645e; --muted-foreground: #62645e; --status-info: #2769b7; --status-ok-wash: #e1f0e6; --status-warn-wash: #f8edd4; --status-bad-wash: #f7e1e3; --status-info-wash: #e5edf6; }
-  .dark { --card: #1c1e1b; --secondary: #242623; --secondary-foreground: #aaaba8; --muted: #242623; --accent: #242623; --border: rgba(236, 236, 234, 0.14); --input: rgba(236, 236, 234, 0.14); --chart-2: #aaaba8; --chart-3: #737472; --chart-4: #898a87; --chart-5: #525351; --destructive: #ff8d8b; --status-ok: #5dc879; --status-warn: #edb345; --status-bad: #ff8d8b; --focus-wash: rgba(201, 137, 254, 0.14); --link-line: #737472; --muted-ink: #959a91; --muted-foreground: #959a91; --status-info: #80bdfb; --status-ok-wash: #1b2b1e; --status-warn-wash: #332c18; --status-bad-wash: #2e211e; --status-info-wash: #1d262b; }
-  .inverse { --card: #21211f; --secondary: #292927; --secondary-foreground: #b8b8b8; --muted: #292927; --accent: #292927; --border: rgba(255, 255, 255, 0.14); --input: rgba(255, 255, 255, 0.14); --chart-2: #b8b8b8; --chart-3: #7e7e7d; --chart-4: #959594; --chart-5: #5b5b59; --destructive: #ff8d8b; --status-ok: #5dc879; --status-warn: #edb345; --status-bad: #ff8d8b; --focus-wash: rgba(201, 137, 254, 0.14); --link-line: #7e7e7d; --muted-ink: #a6a6a5; --muted-foreground: #a6a6a5; --status-info: #80bdfb; --status-ok-wash: #1e2d20; --status-warn-wash: #372d1a; --status-bad-wash: #312321; --status-info-wash: #21282e; }
-  .dark .inverse { --card: #e0e0de; --secondary: #d8d8d6; --secondary-foreground: #525351; --muted: #d8d8d6; --accent: #d8d8d6; --border: rgba(16, 18, 15, 0.14); --input: rgba(16, 18, 15, 0.14); --chart-2: #525351; --chart-3: #898a87; --chart-4: #737472; --chart-5: #aaaba8; --destructive: #bb0916; --status-ok: #29914b; --status-warn: #d48e00; --status-bad: #bb0916; --focus-wash: rgba(135, 58, 194, 0.14); --link-line: #898a87; --muted-ink: #646562; --muted-foreground: #646562; --status-info: #2769b7; --status-ok-wash: #d1dfd4; --status-warn-wash: #e8ddc3; --status-bad-wash: #e6d1d1; --status-info-wash: #d4dce4; }
+  :root { --card: #f2f2f2; --secondary: #eaeaea; --secondary-foreground: #5b5b59; --muted: #eaeaea; --accent: #eaeaea; --border: rgba(20, 20, 18, 0.14); --input: rgba(20, 20, 18, 0.14); --chart-2: #5b5b59; --chart-3: #959594; --chart-4: #7e7e7d; --chart-5: #b8b8b8; --destructive: #bb0916; --status-ok: #29914b; --status-warn: #d48e00; --status-bad: #bb0916; --focus-wash: rgba(135, 58, 194, 0.14); --link-line: #959594; --muted-ink: #62645e; --muted-foreground: #62645e; --status-info: #2769b7; --status-ok-wash: #e1f0e6; --status-warn-wash: #f8edd4; --status-bad-wash: #f7e1e3; --status-info-wash: #e5edf6; --soft: #6d6d6c; --faint: #a9aaa6; --wash: rgba(20, 20, 18, 0.05); --surface: #f8f8f8; --edge-top: rgba(20, 20, 18, 0.06); --edge-bottom: rgba(20, 20, 18, 0.16); }
+  .dark { --card: #1c1e1b; --secondary: #242623; --secondary-foreground: #aaaba8; --muted: #242623; --accent: #242623; --border: rgba(236, 236, 234, 0.14); --input: rgba(236, 236, 234, 0.14); --chart-2: #aaaba8; --chart-3: #737472; --chart-4: #898a87; --chart-5: #525351; --destructive: #ff8d8b; --status-ok: #5dc879; --status-warn: #edb345; --status-bad: #ff8d8b; --focus-wash: rgba(201, 137, 254, 0.14); --link-line: #737472; --muted-ink: #959a91; --muted-foreground: #959a91; --status-info: #80bdfb; --status-ok-wash: #1b2b1e; --status-warn-wash: #332c18; --status-bad-wash: #2e211e; --status-info-wash: #1d262b; --soft: #989997; --faint: #595d57; --wash: rgba(236, 236, 234, 0.05); --surface: #262825; --edge-top: rgba(236, 236, 234, 0.18); --edge-bottom: rgba(236, 236, 234, 0.05); }
+  .inverse { --card: #21211f; --secondary: #292927; --secondary-foreground: #b8b8b8; --muted: #292927; --accent: #292927; --border: rgba(255, 255, 255, 0.14); --input: rgba(255, 255, 255, 0.14); --chart-2: #b8b8b8; --chart-3: #7e7e7d; --chart-4: #959594; --chart-5: #5b5b59; --destructive: #ff8d8b; --status-ok: #5dc879; --status-warn: #edb345; --status-bad: #ff8d8b; --focus-wash: rgba(201, 137, 254, 0.14); --link-line: #7e7e7d; --muted-ink: #a6a6a5; --muted-foreground: #a6a6a5; --status-info: #80bdfb; --status-ok-wash: #1e2d20; --status-warn-wash: #372d1a; --status-bad-wash: #312321; --status-info-wash: #21282e; --soft: #a6a6a5; --faint: #646463; --wash: rgba(255, 255, 255, 0.05); --surface: #2b2b2a; --edge-top: rgba(255, 255, 255, 0.18); --edge-bottom: rgba(255, 255, 255, 0.05); }
+  .dark .inverse { --card: #e0e0de; --secondary: #d8d8d6; --secondary-foreground: #525351; --muted: #d8d8d6; --accent: #d8d8d6; --border: rgba(16, 18, 15, 0.14); --input: rgba(16, 18, 15, 0.14); --chart-2: #525351; --chart-3: #898a87; --chart-4: #737472; --chart-5: #aaaba8; --destructive: #bb0916; --status-ok: #29914b; --status-warn: #d48e00; --status-bad: #bb0916; --focus-wash: rgba(135, 58, 194, 0.14); --link-line: #898a87; --muted-ink: #646562; --muted-foreground: #646562; --status-info: #2769b7; --status-ok-wash: #d1dfd4; --status-warn-wash: #e8ddc3; --status-bad-wash: #e6d1d1; --status-info-wash: #d4dce4; --soft: #646562; --faint: #a1a29f; --wash: rgba(16, 18, 15, 0.05); --surface: #e5e5e3; --edge-top: rgba(16, 18, 15, 0.06); --edge-bottom: rgba(16, 18, 15, 0.16); }
 }
 /* FALLBACK:END */

@@ -46,7 +46,7 @@ Hiện có CI: CLS, viewport, ô nhập ≥16px, tabindex, z-index, focus bàn p
 ### Theo Rex (ADR-0012, 2026-12-08): chưa có, chờ làm
 | Thiếu | Ghi chú |
 |---|---|
-| Token chuyển động mới (`--dur-fast/base/morph/sheet/reveal`, `--ease-sheet/morph/reveal/spring`) | `rules/interaction-motion.md` mục 1; thêm vào `globals.css` và `fallback-tokens.mjs` |
+| ~~Token chuyển động mới~~ **xong (ADR-0013, #150)**; kèm bóng ba bậc, viền `edge`, màu phụ, mảnh `Surface` | |
 | Header tràn ngang theo hero (ẩn ở màn đầu, trượt vào), thay bản viên thuốc | lát header (issue riêng) |
 | Menu điện thoại toàn màn hình, nút ☰ thành X, bẫy focus + `inert` | thay sheet hiện có |
 | Nút tìm bung thành hộp (View Transition) + hộp tìm combobox | cần tìm kiếm máy chủ theo mã model để chạy thật |
