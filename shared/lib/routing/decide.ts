@@ -11,7 +11,7 @@ export type Verdict =
   | { decision: "pass"; reason: "target-not-found"; wanted: string };
 
 // `/x.md` is the Markdown twin of `/x`.
-function basePage(key: string): string | null {
+export function basePage(key: string): string | null {
   if (!key.endsWith(".md") || key === "/.md") return null;
   const base = key.slice(0, -3);
   return base === "/index" ? "/" : base;

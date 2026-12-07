@@ -1,6 +1,6 @@
 // The URL check of /admin/routing: what the Proxy decides for one path, and why (elc-temp#67).
 // It calls the Proxy's own decide() on the table the Proxy holds: never a second copy of the rules.
-import { decide, inTable, rowOf, type Verdict } from "./decide";
+import { basePage, decide, inTable, rowOf, type Verdict } from "./decide";
 import type { StaticRoutes } from "./static-routes";
 import { routeKey, type RoutingTable } from "./table";
 
@@ -37,7 +37,8 @@ function parse(input: string): URL {
   const text = input.trim();
   if (!text) throw new Error("Chưa nhập đường dẫn");
   if (/^https?:\/\//i.test(text)) return new URL(text);
-  return new URL(text.startsWith("/") ? text : `/${text}`, "http://elc.invalid");
+  // Joined as text, not resolved: "//cu" is the path //cu here, as in a request, never a host.
+  return new URL(`http://elc.invalid${text.startsWith("/") ? text : `/${text}`}`);
 }
 
 function reasonOf(verdict: Verdict, row: Row | null): string {
@@ -75,7 +76,9 @@ export function explain(
   const skipped = skippedByMatcher(url.pathname);
   const reason = skipped
     ? "Proxy không chạy cho đường này (matcher của proxy.ts bỏ qua): bảng không được xét, Next hay tệp tĩnh trả lời thẳng."
-    : reasonOf(verdict, row);
+    : url.pathname.startsWith("/agent-md/")
+      ? "/agent-md/ là đường nội bộ của bản Markdown: bảng không xét, khách gõ thẳng thì Proxy trả 404 (enforce)."
+      : reasonOf(verdict, row);
   return { path: url.pathname, version: table.version, verdict, row, skipped, reason };
 }
 
@@ -94,7 +97,12 @@ const bare = ({ key, list }: Row): Row => ({ key, list });
 
 /** Rows a static route hides, live rows (pages, products...) included. */
 export const hiddenRows = (table: RoutingTable, statics: StaticRoutes): Row[] =>
-  rows(table).filter((row) => statics.has(row.key)).map(bare);
+  rows(table)
+    .filter((row) => {
+      const base = basePage(row.key);
+      return statics.has(row.key) || (base !== null && statics.has(base));
+    })
+    .map(bare);
 
 /** Rows the Proxy never sees because its matcher skips them. */
 export const unreachedRows = (table: RoutingTable): Row[] =>

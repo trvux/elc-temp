@@ -55,9 +55,12 @@ export function startRoutingClient({
     }
     const isNew = parsed.table.version !== current?.version;
     current = parsed.table;
-    if (isNew) {
+    // After a restart the disk copy comes first, then Go sends the same version: say the stream holds it now.
+    if (isNew || (from === "stream" && state.from === "disk")) {
       state.loadedAt = new Date().toISOString();
       state.from = from;
+    }
+    if (isNew) {
       try {
         onTable?.(parsed.table, parsed.conflicts);
       } catch (error) {

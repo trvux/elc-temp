@@ -306,3 +306,16 @@ describe("routing stats from requests", () => {
     expect(routingStats().read().gone).toBe(0);
   });
 });
+
+describe("routing stats never get in the way", () => {
+  it("lets the request through unchanged when counting throws", () => {
+    vi.stubEnv("ROUTING", "enforce");
+    const stats = routingStats();
+    vi.spyOn(stats, "record").mockImplementation(() => {
+      throw new Error("boom");
+    });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(routeRequest(request("/cu"))?.status).toBe(308);
+    expect(routeWithNote(request("/moi")).note).toBe("pass;live;v=v1");
+  });
+});

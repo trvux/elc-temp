@@ -26,6 +26,7 @@ export const canSeeRouting = (role: string) => role === "admin" || role === "sup
 function problemOf(mode: string, table: RoutingTable | null, statics: StaticRoutes | null): string | null {
   if (mode === "off") return "ROUTING=off: router tắt, không quyết, không đếm.";
   if (!statics) return "Không đọc được bản build: router cho mọi request đi tiếp.";
+  if (!process.env.GO_API_URL) return "Thiếu GO_API_URL: router không nối Go, cho mọi request đi tiếp.";
   if (!table) return "Chưa có bảng (Go chưa gửi, không có bản lưu đĩa): router cho mọi request đi tiếp.";
   return null;
 }

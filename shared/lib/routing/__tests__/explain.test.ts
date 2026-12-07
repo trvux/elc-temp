@@ -18,7 +18,7 @@ const parsed = parseTable(
       { from: "/images/cu.png", to: "/moi" },
     ],
     live: ["/moi", "/gioi-thieu", "/brands/daikin"],
-    gone: ["/mat", "/admin/urls"],
+    gone: ["/mat", "/admin/urls", "/gioi-thieu.md"],
   }),
 );
 if ("error" in parsed) throw new Error(parsed.error);
@@ -71,6 +71,15 @@ describe("explain: the URL check box", () => {
     expect(result.reason).toContain("không chạy");
   });
 
+  it("keeps a path that starts with two slashes as a path", () => {
+    expect(check("//cu").path).toBe("//cu");
+    expect(check("//cu").verdict).toEqual({ decision: "pass", reason: "unknown" });
+  });
+
+  it("says the Proxy hides /agent-md from visitors", () => {
+    expect(check("/agent-md/gone").reason).toContain("/agent-md");
+  });
+
   it("refuses what is not a path", () => {
     expect(() => check("")).toThrow();
     expect(() => check("https://")).toThrow();
@@ -83,6 +92,7 @@ describe("rows that no request reaches", () => {
       { key: "/gioi-thieu", list: "live" },
       { key: "/robots.txt", list: "redirect" },
       { key: "/admin/urls", list: "gone" },
+      { key: "/gioi-thieu.md", list: "gone" },
     ]);
   });
 

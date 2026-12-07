@@ -82,7 +82,10 @@ export default async function RoutingPage({ searchParams }: { searchParams: Prom
       <Card>
         <CardHeader>
           <CardTitle>Kiểm một đường dẫn</CardTitle>
-          <CardDescription>Gọi đúng hàm quyết định của Proxy trên bảng đang chạy.</CardDescription>
+          <CardDescription>
+            Gọi đúng hàm quyết định của Proxy trên bảng đang chạy.
+            {mode !== "enforce" && " Chế độ chỉ ghi log: đây là việc router sẽ làm khi bật enforce; hiện nginx vẫn trả lời 308 và 410."}
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <form method="get" className="flex min-w-0 flex-wrap gap-2">
@@ -146,7 +149,7 @@ export default async function RoutingPage({ searchParams }: { searchParams: Prom
       <Card>
         <CardHeader>
           <CardTitle>Số đếm</CardTitle>
-          <CardDescription>Từ {time(stats.since)}. Khởi động lại thì về 0.</CardDescription>
+          <CardDescription>Đếm từ {time(stats.since)} (request đầu tiên sau khi khởi động). Khởi động lại thì về 0.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <dl className="grid gap-3 sm:grid-cols-5">

@@ -411,3 +411,16 @@ describe("routing client: status for /admin/routing", () => {
     expect(client(api.url, { snapshot: file }).status().rejection).not.toBeNull();
   });
 });
+
+describe("routing client: status after a restart", () => {
+  it("says stream once Go sends the version already loaded from disk", async () => {
+    const file = path.join(folder(), "table.json");
+    writeFileSync(file, saved("v1"));
+    const api = await startApi(stream(`event: table\ndata: ${saved("v1")}\n\n`));
+    const c = client(api.url, { snapshot: file });
+    expect(c.status().from).toBe("disk");
+    const fromDisk = c.status().loadedAt;
+    await vi.waitFor(() => expect(c.status().from).toBe("stream"), { timeout: 2000, interval: 5 });
+    expect(Date.parse(c.status().loadedAt ?? "")).toBeGreaterThanOrEqual(Date.parse(fromDisk ?? ""));
+  });
+});
