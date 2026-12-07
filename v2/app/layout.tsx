@@ -1,15 +1,22 @@
-import { Geist, Geist_Mono, Inter } from "next/font/google"
+import type { Viewport } from "next"
+import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils";
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
+const geist = Geist({ subsets: ["latin", "latin-ext", "vietnamese"], variable: "--font-sans" })
 
 const fontMono = Geist_Mono({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext", "vietnamese"],
   variable: "--font-mono",
 })
+
+// theme-color phải là giá trị tĩnh; scripts/check-design.mjs kiểm nó khớp --paper trong globals.css.
+export const viewport: Viewport = {
+  width: "device-width", initialScale: 1, viewportFit: "cover", colorScheme: "light dark",
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#10120f" }],
+}
 
 export default function RootLayout({
   children,
@@ -18,9 +25,9 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="vi"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable)}
+      className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
     >
       <body>
         <ThemeProvider>{children}</ThemeProvider>

@@ -1,0 +1,60 @@
+{
+  "files": {
+    "badge.tsx": {
+      "hash": "d9fb280e266119c4",
+      "customized": ""
+    },
+    "button.tsx": {
+      "hash": "8a8bf88813b74030",
+      "customized": "rounded-full, h-12, text-base, bỏ hover mờ, easing token"
+    },
+    "card.tsx": {
+      "hash": "f30085348b2b4c52",
+      "customized": "bỏ shadow và ring, rounded-lg, thêm prop as (section/article/aside)"
+    },
+    "checkbox.tsx": {
+      "hash": "c42807c8406a064f",
+      "customized": "bỏ shadow-xs (khối phẳng)"
+    },
+    "dialog.tsx": {
+      "hash": "f439583aeb9f70d2",
+      "customized": "lớp phủ bg-foreground/10 thay bg-black/10; thêm shadow-float"
+    },
+    "dropdown-menu.tsx": {
+      "hash": "97d04efb9cfe9239",
+      "customized": "shadow-md/lg -> shadow-float"
+    },
+    "input.tsx": {
+      "hash": "53785da973fd22fc",
+      "customized": "h-12, bỏ shadow"
+    },
+    "select.tsx": {
+      "hash": "be16ea1669743a20",
+      "customized": "shadow-md -> shadow-float, bỏ shadow-xs"
+    },
+    "separator.tsx": {
+      "hash": "9a80ff8c110e0c55",
+      "customized": ""
+    },
+    "skeleton.tsx": {
+      "hash": "4c2af7fa9c645358",
+      "customized": ""
+    },
+    "table.tsx": {
+      "hash": "749b0501e97591f8",
+      "customized": ""
+    },
+    "tabs.tsx": {
+      "hash": "50954a06edb2b56a",
+      "customized": ""
+    },
+    "toggle-group.tsx": {
+      "hash": "2cf416634c5dc40a",
+      "customized": ""
+    },
+    "toggle.tsx": {
+      "hash": "832e6ef03395a4ac",
+      "customized": "bỏ shadow-xs"
+    }
+  }
+}
