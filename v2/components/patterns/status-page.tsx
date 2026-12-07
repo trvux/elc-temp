@@ -10,6 +10,9 @@ const copy = {
   "500": { label: "Lỗi hệ thống", lead: "Có lỗi ở phía chúng tôi.", rest: "Bạn thử lại sau ít phút." },
   "403": { label: "Không có quyền", lead: "Bạn chưa có quyền xem trang này.", rest: "Đăng nhập bằng tài khoản phù hợp hoặc liên hệ quản trị." },
   session: { label: "Hết phiên", lead: "Phiên đăng nhập đã hết.", rest: "Đăng nhập lại để tiếp tục, thay đổi chưa lưu có thể cần nhập lại." },
+  "503": { label: "Bảo trì", lead: "Hệ thống đang bảo trì.", rest: "Chúng tôi sẽ quay lại sớm. Bạn có thể nhắn Zalo nếu cần gấp." },
+  "429": { label: "Quá nhanh", lead: "Bạn gửi quá nhanh.", rest: "Đợi một phút rồi thử lại." },
+  expired: { label: "Liên kết hết hạn", lead: "Liên kết này đã hết hạn.", rest: "Yêu cầu một liên kết mới hoặc quay về trang chủ." },
   offline: { label: "Mất kết nối", lead: "Không có kết nối mạng.", rest: "Kiểm tra mạng rồi thử lại, trang sẽ tự cập nhật khi có mạng." },
 } as const
 export type StatusKind = keyof typeof copy

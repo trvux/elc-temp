@@ -25,10 +25,13 @@ for (let i = 0; ; i++) {
 
 // Trang 404 thật của app (patterns/status-page.tsx) cũng phải sạch: phải trả đúng 404 và qua bộ đo như trang thường.
 const NF = "/khong-co-trang-nay"
+const ERR_PAGES = ["/mau/loi/403", "/mau/loi/session", "/mau/loi/503", "/mau/loi/429", "/mau/loi/expired", "/mau/loi/offline"]
 { const r = await fetch(BASE + NF); if (r.status !== 404) { stop(); throw new Error(`${NF} phải trả 404, nhận ${r.status}`) } }
 const steps = [
   ["audit trang 404 (ngữ nghĩa, kích thước)", "scripts/audit.mjs", [BASE, NF]],
   ["tương phản trang 404", "scripts/contrast-stage.mjs", [BASE + NF]],
+  ["audit các trang lỗi (403, hết phiên, 503, 429, hết hạn, mất mạng)", "scripts/audit.mjs", [BASE, ...ERR_PAGES]],
+  ...ERR_PAGES.map((p) => [`tương phản ${p}`, "scripts/contrast-stage.mjs", [BASE + p]]),
   ["audit (ngữ nghĩa, kích thước, overflow)", "scripts/audit.mjs", [BASE, ...PAGES]],
   ["audit-ux (CLS, bàn phím, giảm chuyển động, phóng chữ)", "scripts/audit-ux.mjs", [BASE, ...PAGES]],
   ...PAGES.map((p) => [`tương phản ${p}`, "scripts/contrast-stage.mjs", [BASE + p]]),

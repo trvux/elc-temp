@@ -224,6 +224,9 @@ progress.elc-progress:indeterminate::-webkit-progress-bar { background: transpar
 @keyframes elc-indeterminate { from { background-position: 200% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { progress.elc-progress:indeterminate { animation: none; } }
 
+/* Sonner tự đặt z-index 999999999 trong CSS riêng: ép về thang (z-toast). */
+[data-sonner-toaster] { z-index: var(--z-toast) !important; }
+
 /* ===== Môi trường người dùng (ADR-0008 mục 6; kiểm bởi scripts/audit-env.mjs) ===== */
 /* Tương phản cao (Windows): box-shadow bị bỏ nên vòng focus kiểu ring biến mất. Ép viền outline thật bằng màu hệ thống. */
 @media (forced-colors: active) {

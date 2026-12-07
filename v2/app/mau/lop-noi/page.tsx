@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
+import { ToastTriggers } from "@/components/patterns/demo-triggers"
 import { PageMain } from "@/components/patterns/page"
 import { Pane } from "@/components/patterns/pane"
 import { SiteFooter, SiteHeader, SkipLink } from "@/components/patterns/site-chrome"
 import { Label, TwoTone } from "@/components/patterns/typography"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -39,6 +41,30 @@ export default function MauLopNoi() {
               </DialogContent>
             </Dialog>
           </div>
+        </Pane>
+
+        <Pane aria-labelledby="t-xn">
+          <TwoTone id="t-xn" lead="Xác nhận" rest="hành động không hoàn tác được." size="h" />
+          <div className="mt-8">
+            <AlertDialog>
+              <AlertDialogTrigger render={<Button variant="destructive" />}>Xoá dự án</AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Xoá dự án này?</AlertDialogTitle>
+                  <AlertDialogDescription>Dự án sẽ biến khỏi trang công khai. Bạn khôi phục được trong 30 ngày.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Giữ lại</AlertDialogCancel>
+                  <AlertDialogAction variant="destructive">Xoá dự án</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        </Pane>
+
+        <Pane aria-labelledby="t-ts">
+          <TwoTone id="t-ts" lead="Thông báo nổi" rest="kết quả của hành động đã xong." size="h" />
+          <div className="mt-8"><ToastTriggers /></div>
         </Pane>
       </PageMain>
       <SiteFooter>Trang mẫu, không lập chỉ mục.</SiteFooter>
