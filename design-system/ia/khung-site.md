@@ -1,7 +1,17 @@
 # IA khung site (shell): bản nháp để chủ dự án sửa
-Trạng thái: **nháp chờ chủ dự án duyệt** · 2026-12-07 · người viết: Claude. Nhãn: **[đo]** số liệu thật (DB, đọc chỉ đọc) · **[app cũ]** lấy từ mã app hiện tại · **[đề xuất]** Claude đặt, chưa duyệt · **[hỏi]** cần chủ dự án quyết.
+Trạng thái: **nháp, đã có quyết định ở mục 0 (2026-12-08)** · 2026-12-07 · người viết: Claude. Nhãn: **[đo]** số liệu thật (DB, đọc chỉ đọc) · **[app cũ]** lấy từ mã app hiện tại · **[đề xuất]** Claude đặt, chưa duyệt · **[hỏi]** cần chủ dự án quyết.
 
 Khung (shell) là phần bọc quanh `<main>` và có mặt ở mọi trang cùng khung: header, menu, chân trang, thanh hành động toàn site, thông báo chung. Quyết MỘT LẦN ở đây, rồi IA từng trang chỉ lo phần `<main>`. Trong code mỗi khung là một Next `layout`; trang không tự chèn header/footer.
+
+## 0. Đã chốt (2026-12-08, ADR-0012: "làm giống Rex")
+Các câu [hỏi] bên dưới đã được chủ dự án trả lời (menu **Gọn**, nút chính trong header **có**, tìm kiếm theo mã model **có**, chân trang hiện **cả 4 chi nhánh**) và bổ sung: **làm giống Rex**. Hệ quả cho khung Public, theo `rules/interaction-motion.md`:
+- **Header:** thanh tràn ngang, kính mờ, không bo, cao 56px, đường chân 1px. Trang có hero (trang chủ): ẩn ở màn đầu, trượt xuống khi cuộn qua hero; trang nội dung: luôn hiện. Bản "viên thuốc" bo tròn ở bản xem thử đầu **bị thay** (nó là lựa chọn của Claude, không phải của Rex).
+- **Menu lớn chỉ ở Sản phẩm** (đã chốt Gọn); Dịch vụ, Dự án, Tin tức, Giới thiệu là liên kết thẳng.
+- **Điện thoại:** menu **toàn màn hình** trượt từ phải (thay sheet bên phải), nút ☰ thành X tại chỗ; ELC bẫy focus và `inert` phần còn lại (khác Rex).
+- **Tìm kiếm:** nút bung thành hộp (View Transition); mã model là kiểu tìm chính; bản xem thử chưa nối máy chủ.
+- **404/lỗi:** trang riêng, 404 thật, có đường đi tiếp; hình do ELC làm.
+- **Khung Toàn màn và Đăng nhập** giữ như bảng dưới; header chỉ logo giữ thanh tràn ngang cùng kiểu.
+- Chưa chốt (ghi ở `pending/DECISIONS.md`): hình 404 của ELC; header ẩn ở màn đầu có đúng cho trang chủ ELC không (đề xuất: có, vì hero tự chứa nút "Gửi bản vẽ").
 
 ## 1. Bốn khung
 App cũ đã chia sẵn bốn route group **[app cũ]**. Giữ nguyên bốn khung này.

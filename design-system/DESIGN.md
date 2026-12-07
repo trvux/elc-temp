@@ -9,7 +9,7 @@ Nhãn: **[mày]** chủ dự án đã chốt · **[đo]** đo từ nguồn thậ
 ## 1. Vì sao và làm gì
 UI hiện tại làm theo cảm tính nên không nhất quán; khách thấy khó dùng, admin làm việc khổ, code UI rối. Bỏ hết, dựng lại có hệ thống: định nghĩa ngôn ngữ thiết kế trước, trang chỉ là kết quả của ngôn ngữ đó. **[mày]**
 
-Tiêu chí thẩm mỹ: "từng mảnh là nghệ thuật" (học từ Rex của Superlogical), lấy cơ chế chứ không chép bề mặt. **[mày]**
+Tiêu chí thẩm mỹ: "từng mảnh là nghệ thuật". **Cập nhật 2026-12-08 (ADR-0012, [mày]): làm giống Rex về cơ chế và cấu trúc, giữ tài sản và nội dung của ELC.** Số đo: `rules/interaction-motion.md`, `research/rex-mechanisms.md`.
 
 ## 2. Khách hàng và vai trò
 - ELC là nhà thầu EPC điều hòa và thông gió, làm in-house từ tư vấn tới bàn giao. Không phải siêu thị điện máy. **[mày]**
@@ -37,7 +37,7 @@ Tiêu chí thẩm mỹ: "từng mảnh là nghệ thuật" (học từ Rex của
 | 8 | Viền | 1px, màu = ink độ mờ 14% | [đo] |
 | 9 | Bóng | Khối phẳng không bóng; MỘT loại `shadow-float` cho lớp nổi | [đo] + Proposed (ADR 0008) |
 | 10 | Icon | **Lucide**, gỡ FontAwesome, Phosphor, Tabler | [mày] |
-| 11 | Chuyển động | Công thức xuất hiện: trồi 12px + mờ 3px + so le 40ms + 0,6s, easing `.22,1,.36,1` / `.32,.72,0,1`; mốc 150/300/600ms; tắt khi giảm chuyển động | [đo] |
+| 11 | Chuyển động | **Một bộ hằng số** (ADR-0012, `rules/interaction-motion.md` mục 1): 0,1 / 0,15 / 0,28 / 0,32 / 0,6s; đường cong `sheet` `.32,.72,0,1` (trượt), `morph` `.2,.9,.3,1` (biến hình), `reveal` `.22,1,.36,1` (vào khung nhìn), `spring` (vạch chọn); header, menu, tìm kiếm, hover, tab theo luật mục 2 đến 8; tắt khi giảm chuyển động | [đo] + [mày] |
 | 12 | Breakpoint, lưới | Mốc chính **56rem (896px)** và 30rem; khối full / nửa / phần; mỗi khối một thông điệp | [đo] |
 | 13 | Focus, trợ năng | Viền focus 2–3px màu brand; tương phản AA; vùng bấm tối thiểu 24px (WCAG 2.5.8), khuyến nghị 44px cảm ứng | [đề xuất] + đã kiểm |
 | 14 | Trạng thái | Nút (hover/bấm/vô hiệu/focus) + `LoadingBlock`, `EmptyState`, `ErrorState`, `Busy`, `FieldMessage`, `StatusDot` | Proposed (ADR 0008); mất mạng/404/500 còn thiếu (GAPS) |
@@ -56,6 +56,8 @@ Các chốt chặn đã viết và kiểm hai chiều (chạy đúng trên code 
 `check-design.mjs` (lint thiết kế) · `check-reuse.mjs` (chống lặp, ép dùng patterns) · `check-ui-drift.mjs` (file shadcn lệch) · `audit.mjs` (ngữ nghĩa + kích thước + overflow, 4 độ rộng, thoát mã ≠ 0 khi lỗi) · `contrast-stage.mjs` (tương phản chữ trên gradient bằng điểm ảnh thật) · (perf: chưa có trong v2) (khung hình với CPU chậm) · (interact: chưa có trong v2).
 
 ## 6. Cơ chế học được và ranh giới sao chép
+**Cập nhật 2026-12-08 (ADR-0012):** làm giống Rex về cơ chế và cấu trúc, cấm chép tài sản và nội dung; ELC cố ý khác Rex ở 8 chỗ (menu bẫy focus, 404 có đường đi tiếp, focus riêng, lưới 4pt, nút hành động luôn trong tầm tay, menu lớn chỉ ở Sản phẩm, tìm theo mã model, nhóm sản phẩm không có tham chiếu). Đoạn dưới là phần lịch sử của ADR-0006.
+
 Học **cơ chế** từ Rex (khối cùng bo góc và khe, một công thức xuất hiện, bộ easing ít, bo góc đồng tâm, màu pha từ bốn biến gốc, hai tông chữ, sản phẩm thật làm nhân vật, kính chỉ ở lớp nổi). **Không** sao chép bố cục, hình ảnh, cách xếp hay thành phần đặc trưng. Bảng ranh giới và bài kiểm tra che logo: `PRINCIPLES.md` mục 1; ADR 0006. Bản thử đầu đã sao chép hero của Rex; đã thay bằng bố cục rút từ nhiệm vụ của ELC.
 
 ## 7. Giọng văn UI (đã duyệt)

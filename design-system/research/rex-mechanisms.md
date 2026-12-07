@@ -1,4 +1,6 @@
-# Cơ chế học được từ Rex (đo 2026-12-07)
+# Cơ chế học được từ Rex (đo 2026-12-07, bổ sung 2026-12-08)
+**Quyết định dùng kết quả này: `adr/0012-theo-rex.md`. Luật rút ra (hằng số, header, menu, tìm kiếm, hover, 404, sáng/tối): `rules/interaction-motion.md`.** Tài liệu này là bằng chứng đo, không phải luật.
+
 Nguồn: computed style và stylesheet của superlogical.com/rex (SvelteKit + Tailwind). **Đây là nghiên cứu cơ chế, không phải đặc tả để chép.** Ranh giới: `PRINCIPLES.md` mục 1.
 
 | Cơ chế | Số đo | Cách ELC dùng (không chép bề mặt) |
@@ -14,7 +16,7 @@ Nguồn: computed style và stylesheet của superlogical.com/rex (SvelteKit + T
 | Kính chỉ ở lớp nổi | thanh điều hướng: 76% paper, blur 10px, saturate 1,4 | `.glass` cho lớp nổi |
 | Breakpoint | 56rem chính; 30/40/48/64/80rem | `md` = 56rem |
 
-**Không chép (đã từng chép nhầm, đã sửa):** chia hero ô chữ + ô gradient + ô thiết bị, cửa sổ phần mềm + dock + điện thoại, cặp nút đặc/xám + hàng biểu tượng, hạt phim và gradient làm bản sắc.
+**Không chép (đã từng chép nhầm, đã sửa; từ 2026-12-08 chỉ còn áp cho tài sản và nội dung, xem ADR-0012):** chia hero ô chữ + ô gradient + ô thiết bị, cửa sổ phần mềm + dock + điện thoại, cặp nút đặc/xám + hàng biểu tượng, hạt phim và gradient làm bản sắc.
 Hạn chế khi đào: nhiều lệnh đọc bị chặn (dữ liệu có query/cookie), nên không xác định được thư viện JS.
 
 ## Đính chính (2026-12-07, đo trên trang docs của Rex, sáng và tối)

@@ -1,5 +1,5 @@
 # ADR-0006: Học cơ chế, không sao chép
-- **Trạng thái:** Accepted (chủ dự án, 2026-12-07)
+- **Trạng thái:** Accepted (chủ dự án, 2026-12-07). **Thay một phần bởi ADR-0012 (2026-12-08):** được làm giống Rex về cơ chế và cấu trúc; phần cấm chép tài sản và nội dung của Rex vẫn giữ.
 ## Bối cảnh
 Khi học từ Rex, bản thử đã bê nguyên bố cục hero (ô chữ trái + ô gradient chứa cửa sổ phần mềm + ô đen + ô nửa), cặp nút đặc/xám, hàng nhãn dưới nút. Chủ dự án chỉ ra: học cơ chế, mô hình, cách tổ chức, không clone.
 ## Quyết định

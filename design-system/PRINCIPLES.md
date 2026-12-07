@@ -1,6 +1,8 @@
 # Nguyên tắc không thương lượng
 
-## 1. Học cơ chế, không sao chép (chủ dự án yêu cầu 2026-12-07)
+## 1. Học cơ chế, không sao chép (chủ dự án yêu cầu 2026-12-07; **cập nhật 2026-12-08 bởi ADR-0012**)
+**Cập nhật 2026-12-08:** chủ dự án chốt "làm giống Rex luôn" (ADR-0012). Từ nay **được làm giống Rex về cơ chế và cấu trúc** (khung ô, header, menu, tìm kiếm, hover, chuyển động, trang lỗi, sáng/tối; số đo ở `rules/interaction-motion.md`). **Vẫn cấm chép tài sản và nội dung** của Rex: logo, mascot, ảnh ứng dụng và thiết bị, gradient và hạt phim, font Suisse, câu chữ, hình 404. Bài kiểm tra che logo bên dưới nay chỉ áp cho **tài sản và câu chữ**. Bảng dưới là lịch sử và phần còn hiệu lực ở cột "Cấm chép" về tài sản.
+
 Khi lấy cảm hứng từ một sản phẩm khác (Rex, Vercel, Linear...), được phép học **cơ chế, mô hình, cách tổ chức**. **Cấm** bê nguyên bố cục, hình ảnh, cách xếp, văn bản, hay thành phần đặc trưng của họ.
 
 | Được học (cơ chế) | Cấm chép (bề mặt) |
