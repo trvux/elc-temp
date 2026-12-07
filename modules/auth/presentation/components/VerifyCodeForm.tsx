@@ -2,19 +2,30 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { CircleCheck } from "lucide-react";
 
 import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { Spinner } from "@/shared/components/ui/spinner";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/shared/components/ui/input-otp";
 
 import { useRequestMagicLink, useVerifyMagicLinkCode } from "../hooks/useMagicLink";
+
+const COOLDOWN = 30;
 
 /** Nhập mã 6 số gửi qua email. Thành công thì server chuyển trang (như bản cũ). */
 export function VerifyCodeForm() {
   const email = useSearchParams().get("email") ?? "";
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
+  // Đếm ngược chống bấm liên tục; mã vừa gửi khi vào trang nên bắt đầu luôn.
+  const [cooldown, setCooldown] = useState(COOLDOWN);
+  const [notice, setNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
   const verify = useVerifyMagicLinkCode();
   const resend = useRequestMagicLink();
 
@@ -66,7 +77,8 @@ export function VerifyCodeForm() {
           </p>
         )}
         <Button type="submit" size="lg" variant={code.length === 6 ? "default" : "secondary"} disabled={verify.isPending}>
-          {verify.isPending ? "Đang kiểm tra..." : "Đăng nhập"}
+          {verify.isPending && <Spinner />}
+          {verify.isPending ? "Đang kiểm tra" : "Đăng nhập"}
         </Button>
         <p className="flex items-center justify-between text-sm text-muted-foreground">
           <Link href="/login" className="transition-opacity hover:opacity-60">
@@ -74,12 +86,32 @@ export function VerifyCodeForm() {
           </Link>
           <button
             type="button"
-            className="transition-opacity hover:opacity-60 disabled:opacity-40"
-            disabled={resend.isPending}
-            onClick={() => resend.mutate(email, { onSuccess: () => setSent(true) })}
+            className="inline-flex items-center gap-1.5 tabular-nums transition-opacity hover:opacity-60 disabled:pointer-events-none disabled:opacity-50"
+            disabled={resend.isPending || cooldown > 0}
+            onClick={() => {
+              setNotice(null);
+              setError(null);
+              resend.mutate(email, {
+                onSuccess: (r) => {
+                  if (r.error) return setError(r.error);
+                  setCode("");
+                  setCooldown(COOLDOWN);
+                  setNotice(`Đã gửi mã mới tới ${email}.`);
+                },
+              });
+            }}
           >
-            {resend.isPending ? "Đang gửi..." : sent ? "Đã gửi lại" : "Gửi lại mã"}
+            {resend.isPending && <Spinner className="size-3.5" />}
+            {resend.isPending ? "Đang gửi" : cooldown > 0 ? `Gửi lại sau ${cooldown}s` : "Gửi lại mã"}
           </button>
+        </p>
+        <p role="status" aria-live="polite" className="flex min-h-5 items-center gap-1.5 text-sm text-muted-foreground">
+          {notice && (
+            <>
+              <CircleCheck aria-hidden="true" className="size-4 text-chart-2" />
+              {notice}
+            </>
+          )}
         </p>
       </form>
     </>

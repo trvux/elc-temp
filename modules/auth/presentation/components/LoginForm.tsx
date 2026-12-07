@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
+import { Spinner } from "@/shared/components/ui/spinner";
 import { Separator } from "@/shared/components/ui/separator";
 
 import { useGoogleLogin } from "../hooks/useGoogleLogin";
@@ -34,7 +35,8 @@ export function LoginForm() {
         disabled={!google.ready || google.isPending || !!google.configError}
         onClick={google.signIn}
       >
-        {google.isPending ? "Đang đăng nhập..." : !google.ready && !google.configError ? "Đang tải Google..." : "Tiếp tục với Google"}
+        {google.isPending && <Spinner />}
+        {google.isPending ? "Đang đăng nhập" : !google.ready && !google.configError ? "Đang tải Google..." : "Tiếp tục với Google"}
       </Button>
       <div className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
         <Separator className="flex-1" />
@@ -72,7 +74,8 @@ export function LoginForm() {
           </p>
         )}
         <Button type="submit" size="lg" variant={emailReady ? "default" : "secondary"} disabled={requestLink.isPending}>
-          {requestLink.isPending ? "Đang gửi mã..." : "Nhận mã đăng nhập"}
+          {requestLink.isPending && <Spinner />}
+          {requestLink.isPending ? "Đang gửi mã" : "Nhận mã đăng nhập"}
         </Button>
       </form>
     </>
