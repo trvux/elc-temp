@@ -35,8 +35,11 @@ const page = (html, name = "p.html") => { const d = tmp("elc-pg-"); writeFileSyn
     'export const G = () => <div\n  className="bg-[#fff]"\n>x</div>',
     'export const H = () => <div className="-z-10">x</div>',
     'export const I = () => <p>{"#000"}</p>',
+    'export const J = () => <p>{new Intl.NumberFormat("en-US").format(5)}</p>',
+    'export const K = () => <p>{(5).toLocaleString()} {new Date().toLocaleDateString("vi-VN")}</p>',
+    'export const L = () => <p>{new Intl.DateTimeFormat("vi-VN").format(new Date())} {new Date().toLocaleTimeString ()} {Intl.ListFormat}</p>',
   ].join("\n") + "\n")
-  red("check-design", run(d, "check-design.mjs"), ["giá trị Tailwind tùy ý", "màu viết thẳng", "bộ icon ngoài Lucide", "<Input> có text-sm", "z-index ngoài thang", "bóng ngoài shadow-float", "style inline cứng"])
+  red("check-design", run(d, "check-design.mjs"), ["giá trị Tailwind tùy ý", "màu viết thẳng", "bộ icon ngoài Lucide", "<Input> có text-sm", "z-index ngoài thang", "bóng ngoài shadow-float", "style inline cứng", "định dạng số/ngày ngoài lib/format.ts"])
   const out = run(d, "check-design.mjs").stdout; ok(/bad\.tsx:(8|9|10)\b/.test(out), "check-design: bắt JSX bị xuống dòng (className ở dòng riêng)"); ok(/bad\.tsx:11\b/.test(out) && /bad\.tsx:12\b/.test(out), "check-design: bắt -z-10 và hex dạng chuỗi '#000'")
   rmSync(d, { recursive: true })
   const d2 = sandbox(); writeFileSync(join(d2, "app/layout.tsx"), readFileSync(join(d2, "app/layout.tsx"), "utf8").replace(/color: "#10120f"/, 'color: "#000000"'))
@@ -112,6 +115,16 @@ const page = (html, name = "p.html") => { const d = tmp("elc-pg-"); writeFileSyn
 { const base = pathToFileURL(fx).href
   green("audit-offline (có thông báo)", run(v2, "audit-offline.mjs", [base, "/good-offline.html"]))
   red("audit-offline (không có thông báo)", run(v2, "audit-offline.mjs", [base, "/bad-offline.html"]), ["không hiện thông báo khi mất mạng"]) }
+// ===== 9) audit-env: luật ổn định theo môi trường người dùng =====
+{ const base = pathToFileURL(fx).href
+  green("audit-env (fixture đúng)", run(v2, "audit-env.mjs", [base, "/good.html"]))
+  red("audit-env (fixture hỏng)", run(v2, "audit-env.mjs", [base, "/bad-env.html"]), ["không có outline khi focus", "cố định/dính còn hiện", "cuộn ngang", "thanh cố định/dính chiếm", "chữ bị cắt khi tăng khoảng cách chữ", "ellipsis nhưng không có title", "ảnh không tải được", "chưa bị vô hiệu (gửi hai lần được)", "> 200ms"])
+  red("audit-env (bàn phím ảo che ô nhập)", run(v2, "audit-env.mjs", [base, "/bad-kb.html"]), ["bị che bởi", "khi focus ở cửa sổ 320px"]) }
+
+// ===== 10) audit-dialog: bẫy focus, tầng lớp nổi, Esc, trả focus =====
+{ const base = pathToFileURL(fx).href
+  green("audit-dialog (hộp thoại đúng)", run(v2, "audit-dialog.mjs", [base, "/good-dialog.html"]))
+  red("audit-dialog (hộp thoại hỏng)", run(v2, "audit-dialog.mjs", [base, "/bad-dialog.html"]), ["focus chưa vào trong", "không bẫy focus", "sai tầng z-index", "Esc không đóng được hộp thoại"]) }
 
 console.log(bad ? `\nselftest: ${bad} kiểm tra SAI (chốt chặn không còn bắt được lỗi, hoặc báo sai lý do)` : "\nselftest: mọi chốt chặn xanh trên ca đúng, đỏ trên ca sai và in đúng luật")
 process.exit(bad ? 1 : 0)
