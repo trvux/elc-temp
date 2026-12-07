@@ -1,5 +1,6 @@
 // Dữ liệu menu và chi nhánh MẪU cho bản xem thử khung site (/mau/khung). Tên và đường dẫn nhóm, danh mục, thương hiệu, dịch vụ, loại công trình, chi nhánh
 // là dữ liệu thật từ DB (đọc 2026-12-07, chỉ đọc). Thứ tự nhóm theo `buildNavGroups` của app cũ. Đường dẫn trỏ về /mau vì v2 chưa có các route thật.
+// Nhãn trong menu là nhãn NGẮN (tên đầy đủ nằm ở trang); khi nối dữ liệu cần trường nhãn menu riêng (hoặc rút gọn) cho dịch vụ, danh mục, loại công trình.
 // Khi nối dữ liệu: đọc từ DB một lần ở layout của khung (xem design-system/ia/khung-site.md).
 export type MenuLink = { label: string; href: string }
 export type MenuColumn = { heading: string; big?: boolean; links: MenuLink[] }
@@ -10,17 +11,17 @@ const L = (label: string, href = "/mau/san-pham"): MenuLink => ({ label, href })
 export const menuFull: MenuGroup[] = [
   { label: "Sản phẩm", href: "/mau/san-pham", columns: [
     { heading: "Khám phá", big: true, links: [L("Tất cả sản phẩm"), L("Máy lạnh"), L("Cấp khí tươi thu hồi nhiệt"), L("Nhà thông minh"), L("Máy lọc nước")] },
-    { heading: "Máy lạnh", links: [L("Máy lạnh treo tường"), L("Máy lạnh âm trần đa hướng thổi"), L("Máy lạnh giấu trần nối ống gió"), L("Máy lạnh áp trần"), L("Máy lạnh tủ đứng")] },
+    { heading: "Máy lạnh", links: [L("Treo tường"), L("Âm trần đa hướng thổi"), L("Giấu trần nối ống gió"), L("Áp trần"), L("Tủ đứng")] },
     { heading: "Thương hiệu", links: [L("Daikin"), L("Menred"), L("Acis"), L("LG")] },
   ] },
   { label: "Dịch vụ", href: "/mau", columns: [
-    { heading: "Thi công hệ thống", big: true, links: [L("Điều hòa trung tâm VRV: thiết kế và thi công trọn gói", "/mau"), L("Điều hòa trung tâm VRV cho biệt thự và nhà ở", "/mau"), L("Điều hòa trung tâm VRV cho công trình thương mại và công nghiệp", "/mau"), L("Hệ thống cấp gió tươi thu hồi nhiệt", "/mau"), L("Lắp đặt máy lạnh", "/mau")] },
-    { heading: "Dịch vụ máy lạnh", links: [L("Vệ sinh bảo trì máy lạnh", "/mau"), L("Sửa chữa máy lạnh", "/mau"), L("Thu cũ đổi mới và thanh lý máy lạnh", "/mau"), L("Cho thuê máy lạnh", "/mau")] },
+    { heading: "Thi công hệ thống", big: true, links: [L("VRV trọn gói", "/mau"), L("VRV cho biệt thự, nhà ở", "/mau"), L("VRV cho thương mại, công nghiệp", "/mau"), L("Cấp gió tươi thu hồi nhiệt", "/mau"), L("Lắp đặt máy lạnh", "/mau")] },
+    { heading: "Dịch vụ máy lạnh", links: [L("Vệ sinh bảo trì", "/mau"), L("Sửa chữa", "/mau"), L("Thu cũ đổi mới, thanh lý", "/mau"), L("Cho thuê", "/mau")] },
     { heading: "Xem thêm", links: [L("Tất cả dịch vụ", "/mau")] },
   ] },
   { label: "Dự án", href: "/mau", columns: [
     { heading: "Nhà ở", big: true, links: [L("Biệt thự", "/mau"), L("Nhà phố", "/mau"), L("Chung cư", "/mau"), L("Căn hộ dịch vụ", "/mau")] },
-    { heading: "Thương mại", links: [L("Văn phòng", "/mau"), L("Nhà hàng / Trung tâm tiệc cưới", "/mau"), L("Cơ sở kinh doanh", "/mau"), L("Showroom", "/mau"), L("Vui chơi giải trí", "/mau")] },
+    { heading: "Thương mại", links: [L("Văn phòng", "/mau"), L("Nhà hàng, tiệc cưới", "/mau"), L("Cơ sở kinh doanh", "/mau"), L("Showroom", "/mau"), L("Vui chơi giải trí", "/mau")] },
     { heading: "Công cộng", links: [L("Y tế", "/mau"), L("Cơ sở giáo dục", "/mau"), L("Trụ sở cơ quan", "/mau")] },
     { heading: "Công nghiệp", links: [L("Công trình công nghiệp", "/mau")] },
     { heading: "Xem thêm", links: [L("Tất cả dự án", "/mau")] },

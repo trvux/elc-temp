@@ -33,8 +33,8 @@
       "customized": "h-12, bỏ shadow; read-only:bg-muted (trạng thái chỉ đọc nhìn khác ô sửa được)"
     },
     "navigation-menu.tsx": {
-      "hash": "3a0f58c608a039f4",
-      "customized": "z-50 thành z-popover (ADR-0011: menu mở từ header nằm trên trang); shadow-md/lg thành shadow-float"
+      "hash": "afa10838c410fe07",
+      "customized": "z-50 thành z-popover (ADR-0011: menu mở từ header nằm trên trang); shadow-md/lg thành shadow-float; thêm prop anchor (bảng lớn bám vào header, cùng một vị trí cho mọi mục, không bám theo từng nút)"
     },
     "select.tsx": {
       "hash": "ab170cb9d8d99dd8",

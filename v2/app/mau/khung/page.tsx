@@ -30,8 +30,8 @@ export default async function XemThuKhung({ searchParams }: { searchParams: Sp }
           <form method="get" className="mt-8 grid gap-8">
             <Split cols={2}>
               <ChoiceGroup legend="Menu chính">
-                <ChoiceRow name="menu" value="slim" title="Gọn" meta="Menu lớn chỉ cho Sản phẩm" defaultChecked={menuKey === "slim"} />
-                <ChoiceRow name="menu" value="full" title="Đầy đủ như app cũ" meta="Menu lớn cho Sản phẩm, Dịch vụ, Dự án" defaultChecked={menuKey === "full"} />
+                <ChoiceRow name="menu" value="slim" title="Gọn (đề xuất)" meta="Bảng lớn chỉ cho Sản phẩm" defaultChecked={menuKey === "slim"} />
+                <ChoiceRow name="menu" value="full" title="Đầy đủ" meta="Bảng lớn cho Sản phẩm, Dịch vụ, Dự án" defaultChecked={menuKey === "full"} />
                 <ChoiceRow name="menu" value="flat" title="Phẳng" meta="Mọi mục là liên kết thẳng" defaultChecked={menuKey === "flat"} />
               </ChoiceGroup>
               <ChoiceGroup legend="Nút Gửi bản vẽ trong header (máy tính)">

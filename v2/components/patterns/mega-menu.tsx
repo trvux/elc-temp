@@ -7,8 +7,9 @@ import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMe
 import type { MenuGroup } from "@/lib/menu"
 
 export function MegaMenu({ menu, current }: { menu: MenuGroup[]; current?: string }) {
+  // Bảng lớn bám vào cả <header>, không bám theo nút: mọi mục mở ra cùng một vị trí và cùng bề rộng (không nhảy, không đổi hướng).
   return (
-    <NavigationMenu aria-label="Điều hướng chính" className="hidden md:flex">
+    <NavigationMenu aria-label="Điều hướng chính" align="center" anchor={() => document.querySelector("header")} className="hidden md:flex">
       <NavigationMenuList className="gap-1">
         {menu.map((g) => (
           <NavigationMenuItem key={g.label}>
@@ -16,7 +17,7 @@ export function MegaMenu({ menu, current }: { menu: MenuGroup[]; current?: strin
               <>
                 <NavigationMenuTrigger>{g.label}</NavigationMenuTrigger>
                 <NavigationMenuContent>
-                  <div className="grid w-max max-w-5xl auto-cols-fr grid-flow-col gap-8 p-6">
+                  <div className="grid w-4xl max-w-full auto-cols-fr grid-flow-col gap-8 p-6">
                     {g.columns.map((c) => (
                       <div key={c.heading} className="grid min-w-0 content-start gap-1">
                         <Label>{c.heading}</Label>

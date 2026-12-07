@@ -31,7 +31,7 @@ export function SiteHeader({ nav, menu, action, current, cta, search }: { nav?: 
         {search ? <HeaderSearch /> : null}
         {cta ? <NextLink href={cta.href} prefetch={false} className={cn(buttonVariants({ size: "sm" }), "hidden md:inline-flex")}>{cta.label}</NextLink> : null}
         {action}
-        <MobileNav menu={groups} current={current} cta={cta} />
+        <MobileNav menu={groups} current={current} cta={cta} search={search} />
       </div>
     </header>
   )
