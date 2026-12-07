@@ -29,7 +29,7 @@ export function MobileNav({ menu, current, cta }: { menu: MenuGroup[]; current?:
           <SheetDescription className="sr-only">Các mục chính của trang</SheetDescription>
         </SheetHeader>
         <nav aria-label="Điều hướng chính (điện thoại)" className="relative min-h-0 flex-1 overflow-hidden">
-          <div className="flex h-full w-full transition-transform duration-300 ease-out motion-reduce:transition-none" style={{ transform: sub ? "translateX(-100%)" : "translateX(0)" }}>
+          <div className="flex h-full w-full transition-transform duration-sheet ease-sheet motion-reduce:transition-none" style={{ transform: sub ? "translateX(-100%)" : "translateX(0)" }}>
             <ul inert={sub} className="grid h-full min-w-full content-start gap-1 overflow-y-auto overscroll-y-contain px-4">
               {menu.map((g) => (
                 <li key={g.label}>
