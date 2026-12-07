@@ -8,7 +8,7 @@ import {
 } from "@/shared/lib/home-content";
 import { BASE_URL, ORGANIZATION_DESCRIPTION } from "@/shared/lib/seo-schema";
 
-// Canonical targets of the /about, /contact, /privacy aliases (nginx, scripts/nginx-live/live.py).
+// Canonical targets of the /about, /contact, /privacy aliases (rows of the `urls` table, elc-go migration 000007).
 // Link these directly so agents don't spend a redirect hop.
 export const TRUST_PAGES = {
   about: `${BASE_URL}/gioi-thieu-ve-dien-may-elc`,
