@@ -203,7 +203,10 @@
   .link, .prose-elc a { text-decoration: underline; text-decoration-color: var(--link-line); text-underline-offset: 3px; transition: text-decoration-color 100ms ease; }
   .link:hover, .prose-elc a:hover { text-decoration-color: currentColor; }
   .prose-elc blockquote { border-left: 2px solid var(--border); padding-left: calc(var(--spacing) * 4); color: var(--muted-foreground); }
-  .prose-elc table { display: block; max-width: 100%; overflow-x: auto; font-size: 0.875rem; }
+  .prose-elc table { display: block; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; font-size: 0.875rem; }
+  /* Mọi vùng cuộn ngang trong khối phải chặn kéo cả trang khi cuộn tới mép (scroll chaining); kiểm bởi audit-layout. */
+  .prose-elc pre { overscroll-behavior-x: contain; }
+  [data-slot="table-container"] { overscroll-behavior-x: contain; }
   .prose-elc th, .prose-elc td { padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3); border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
   .prose-elc th { color: var(--muted-foreground); font-weight: 400; white-space: nowrap; }
   .prose-elc img, .prose-elc video { border-radius: var(--radius-md); height: auto; }

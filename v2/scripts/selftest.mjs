@@ -131,5 +131,10 @@ const page = (html, name = "p.html") => { const d = tmp("elc-pg-"); writeFileSyn
   red("audit-dialog (hộp xác nhận nguy hiểm mở sai focus)", run(v2, "audit-dialog.mjs", [base, "/bad-alert.html"]), ["focus rơi đúng vào nút nguy hiểm"])
   red("audit-dialog (hộp thoại hỏng)", run(v2, "audit-dialog.mjs", [base, "/bad-dialog.html"]), ["focus chưa vào trong", "không bẫy focus", "sai tầng z-index", "Esc không đóng được hộp thoại", "toast có z-index 999999999, phải là 60"]) }
 
+// ===== 11) audit-layout: toàn vẹn bố cục (khối tràn, khối lệch, cuộn lồng, kéo cả trang) =====
+{ const base = pathToFileURL(fx).href, W = { AUDIT_WIDTHS: "820" }
+  green("audit-layout (fixture đúng)", run(v2, "audit-layout.mjs", [base, "/good.html"], W))
+  red("audit-layout (fixture hỏng)", run(v2, "audit-layout.mjs", [base, "/bad-layout.html"], W), ["tràn khỏi khung cha", "khung cắt mất nội dung ngang", "khối cùng cấp lệch độ rộng", "thiếu overscroll-behavior-x: contain", "vùng cuộn lồng nhau cùng chiều", "làm dịch cả trang"]) }
+
 console.log(bad ? `\nselftest: ${bad} kiểm tra SAI (chốt chặn không còn bắt được lỗi, hoặc báo sai lý do)` : "\nselftest: mọi chốt chặn xanh trên ca đúng, đỏ trên ca sai và in đúng luật")
 process.exit(bad ? 1 : 0)
