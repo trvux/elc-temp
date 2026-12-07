@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { InView } from "@/components/patterns/in-view"
 import { Link } from "@/components/patterns/link"
-import { Media } from "@/components/patterns/media"
+import { MediaFigure } from "@/components/patterns/media"
 import { PageMain } from "@/components/patterns/page"
 import { Pane } from "@/components/patterns/pane"
 import { Prose } from "@/components/patterns/prose"
@@ -47,7 +47,8 @@ export default function MauDuLieu() {
         <Pane aria-labelledby="t-hinh">
           <TwoTone id="t-hinh" lead="Ảnh và hoạt ảnh vào khung nhìn" rest="kể cả khối rất cao." size="h" />
           <Split>
-            <figure><Media src="/mau-anh.svg" alt="Ảnh minh họa màu xám" width={800} height={600} aspect="wide" /><figcaption className="mt-2 text-sm text-muted-foreground">Ảnh có khung tỉ lệ cố định.</figcaption></figure>
+            <MediaFigure src="/mau-anh.svg" alt="Ảnh minh họa màu xám" width={800} height={600} aspect="wide" caption="Ảnh có khung tỉ lệ cố định." />
+            <MediaFigure src="/khong-co-anh.jpg" alt="Ảnh công trình không tải được" width={800} height={600} aspect="wide" caption="Ảnh lỗi: khung giữ nguyên, hiện chữ thay thế." />
             <InView><div className="min-h-svh rounded-md border border-dashed p-6"><Label>Khối cao hơn một màn hình: InView vẫn phải bật</Label></div></InView>
           </Split>
         </Pane>
