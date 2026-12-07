@@ -5,7 +5,7 @@
 
 Khi lấy cảm hứng từ một sản phẩm khác (Rex, Vercel, Linear...), được phép học **cơ chế, mô hình, cách tổ chức**. **Cấm** bê nguyên bố cục, hình ảnh, cách xếp, văn bản, hay thành phần đặc trưng của họ.
 
-| Được học (cơ chế) | Cấm chép (bề mặt) |
+| Được học (cơ chế) | Cấm chép (bề mặt): **từ ADR-0012 chỉ còn hiệu lực cho tài sản và câu chữ; hàng về "bố cục, cách xếp, cấu trúc trang" không còn cấm** |
 |---|---|
 | Các khối cùng bo góc, cùng khe, mỗi khối một thông điệp | Chia hero thành ô chữ + ô gradient + ô thiết bị đúng như họ |
 | Một công thức xuất hiện cho mọi thứ; bộ easing ít | Cùng cặp "nút đặc + nút xám chìm" kèm hàng biểu tượng bên dưới |

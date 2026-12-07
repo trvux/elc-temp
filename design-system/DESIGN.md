@@ -56,7 +56,7 @@ Các chốt chặn đã viết và kiểm hai chiều (chạy đúng trên code 
 `check-design.mjs` (lint thiết kế) · `check-reuse.mjs` (chống lặp, ép dùng patterns) · `check-ui-drift.mjs` (file shadcn lệch) · `audit.mjs` (ngữ nghĩa + kích thước + overflow, 4 độ rộng, thoát mã ≠ 0 khi lỗi) · `contrast-stage.mjs` (tương phản chữ trên gradient bằng điểm ảnh thật) · (perf: chưa có trong v2) (khung hình với CPU chậm) · (interact: chưa có trong v2).
 
 ## 6. Cơ chế học được và ranh giới sao chép
-**Cập nhật 2026-12-08 (ADR-0012):** làm giống Rex về cơ chế và cấu trúc, cấm chép tài sản và nội dung; ELC cố ý khác Rex ở 8 chỗ (menu bẫy focus, 404 có đường đi tiếp, focus riêng, lưới 4pt, nút hành động luôn trong tầm tay, menu lớn chỉ ở Sản phẩm, tìm theo mã model, nhóm sản phẩm không có tham chiếu). Đoạn dưới là phần lịch sử của ADR-0006.
+**Cập nhật 2026-12-08 (ADR-0012):** làm giống Rex về cơ chế và cấu trúc, cấm chép tài sản và nội dung; ELC cố ý khác Rex ở 9 chỗ (menu bẫy focus, 404 có đường đi tiếp, focus riêng, lưới 4pt, nút hành động luôn trong tầm tay, menu lớn chỉ ở Sản phẩm, tìm theo mã model, header trang nội dung luôn có kính, nhóm sản phẩm không có tham chiếu). Đoạn dưới là phần lịch sử của ADR-0006.
 
 Học **cơ chế** từ Rex (khối cùng bo góc và khe, một công thức xuất hiện, bộ easing ít, bo góc đồng tâm, màu pha từ bốn biến gốc, hai tông chữ, sản phẩm thật làm nhân vật, kính chỉ ở lớp nổi). **Không** sao chép bố cục, hình ảnh, cách xếp hay thành phần đặc trưng. Bảng ranh giới và bài kiểm tra che logo: `PRINCIPLES.md` mục 1; ADR 0006. Bản thử đầu đã sao chép hero của Rex; đã thay bằng bố cục rút từ nhiệm vụ của ELC.
 
