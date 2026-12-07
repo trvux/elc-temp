@@ -72,7 +72,7 @@ export function RedirectManagement() {
     mutationFn: async (r: Redirect) => {
       const res = await updateRedirectAction({
         id: r.id,
-        isActive: !r.isActive,
+        isActive: !(draftByPath.get(r.fromPath)?.isActive ?? r.isActive),
       });
       if (res.error) throw new Error(res.error);
     },
@@ -135,7 +135,7 @@ export function RedirectManagement() {
         header: "Bật",
         cell: ({ row }) => (
           <Switch
-            checked={row.original.isActive}
+            checked={draftByPath.get(row.original.fromPath)?.isActive ?? row.original.isActive}
             onCheckedChange={() => toggleMutation.mutate(row.original)}
             aria-label={`Bật hoặc tắt chuyển hướng ${row.original.fromPath}`}
           />

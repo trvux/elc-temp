@@ -164,6 +164,8 @@ function PublishForm({ onClose, onPublished }: { onClose: () => void; onPublishe
       return res.data;
     },
     cacheTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
   });
   const publish = useMutation({
     mutationFn: async () => {
@@ -209,7 +211,7 @@ function PublishForm({ onClose, onPublished }: { onClose: () => void; onPublishe
         <Button type="button" variant="outline" onClick={onClose}>
           Hủy
         </Button>
-        <Button type="submit" disabled={!preview.data || publish.isPending}>
+        <Button type="submit" disabled={!preview.data || preview.isFetching || publish.isPending}>
           {publish.isPending ? "Đang đưa lên..." : "Đưa lên"}
         </Button>
       </div>
