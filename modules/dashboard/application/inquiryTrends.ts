@@ -1,3 +1,4 @@
+import { INQUIRY_STATUSES } from "@/modules/inquiry/domain/constants";
 import type { ContactChannel } from "@/modules/inquiry/domain/types";
 
 type Row = { createdAt: string; status: string; channel: ContactChannel };
@@ -54,4 +55,16 @@ export function weeklyByChannel(rows: Row[], weeks: number, now: number) {
     }
     return entry;
   });
+}
+
+/** Phễu: số yêu cầu tạo trong `days` ngày gần nhất, chia theo trạng thái hiện tại. Đủ 4 bước, theo thứ tự xử lý. */
+export function statusFunnel(rows: Row[], days: number, now: number) {
+  const end = dayStart(now) + DAY;
+  const start = end - days * DAY;
+  const counts = new Map<string, number>();
+  for (const r of rows) {
+    const t = new Date(r.createdAt).getTime();
+    if (t >= start && t < end) counts.set(r.status, (counts.get(r.status) ?? 0) + 1);
+  }
+  return INQUIRY_STATUSES.map((s) => ({ status: s.value, label: s.label, count: counts.get(s.value) ?? 0 }));
 }

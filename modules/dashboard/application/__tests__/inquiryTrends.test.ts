@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dailyCounts, periodSummary, weeklyByChannel } from "../inquiryTrends";
+import { dailyCounts, periodSummary, statusFunnel, weeklyByChannel } from "../inquiryTrends";
 
 // 2026-12-08 12:00 giờ Việt Nam
 const NOW = Date.parse("2026-12-08T05:00:00Z");
@@ -49,5 +49,23 @@ describe("weeklyByChannel", () => {
     expect(w).toHaveLength(2);
     expect(w[1]).toMatchObject({ zalo: 1, form: 0 });
     expect(w[0]).toMatchObject({ form: 1, zalo: 0 });
+  });
+});
+
+describe("statusFunnel", () => {
+  it("đếm yêu cầu trong kỳ theo từng trạng thái, giữ đủ 4 bước kể cả bước 0", () => {
+    const rows = [
+      row("2026-12-07T03:00:00Z", "new"),
+      row("2026-12-06T03:00:00Z", "contacted"),
+      row("2026-12-05T03:00:00Z", "converted"),
+      row("2026-12-05T04:00:00Z", "converted"),
+      row("2026-10-01T03:00:00Z", "closed"), // ngoài kỳ 7 ngày
+    ];
+    expect(statusFunnel(rows, 7, NOW)).toEqual([
+      { status: "new", label: "Mới", count: 1 },
+      { status: "contacted", label: "Đã liên hệ", count: 1 },
+      { status: "converted", label: "Đã chốt", count: 2 },
+      { status: "closed", label: "Đã đóng", count: 0 },
+    ]);
   });
 });

@@ -1,3 +1,5 @@
+import { Star } from "lucide-react";
+import { cookies } from "next/headers";
 import Link from "next/link";
 
 import { PRODUCT_STATUS } from "@/modules/catalog/domain";
@@ -5,16 +7,27 @@ import { getProductsAction } from "@/modules/catalog/presentation/actions";
 import {
   dailyCounts,
   periodSummary,
+  statusFunnel,
   weeklyByChannel,
 } from "@/modules/dashboard/application/inquiryTrends";
+import {
+  PANE_ORDER_COOKIE,
+  resolvePaneOrder,
+} from "@/modules/dashboard/application/paneOrder";
 import { getDashboardStatsAction } from "@/modules/dashboard/presentation/actions";
 import { CHANNEL_LABEL, getInquiriesAction } from "@/modules/inquiry";
 import { getNewsAction } from "@/modules/news/presentation/actions";
 import { getProjectsAdminAction } from "@/modules/project/presentation/actions";
+import { getAdminReviewsAction } from "@/modules/review/presentation/actions";
 import { AreaTrend } from "@/shared/components/patterns/area-trend";
+import { FunnelSteps } from "@/shared/components/patterns/funnel-steps";
 import { HorizontalBars } from "@/shared/components/patterns/horizontal-bars";
 import { LinkList } from "@/shared/components/patterns/link-list";
 import { Pane } from "@/shared/components/patterns/pane";
+import {
+  type SortablePaneItem,
+  SortablePanes,
+} from "@/shared/components/patterns/sortable-panes";
 import { StackedBars } from "@/shared/components/patterns/stacked-bars";
 import { Badge } from "@/shared/components/ui/badge";
 import { buttonVariants } from "@/shared/components/ui/button";
@@ -29,6 +42,19 @@ import { cn } from "@/shared/lib/utils";
 const RANGES = [7, 30, 90, 365] as const;
 const DEFAULT_RANGE = 30;
 const SHOWN_INQUIRIES = 6;
+const SHOWN_REVIEWS = 5;
+// Thứ tự mặc định của pane; người dùng kéo thả thì lưu thứ tự riêng vào cookie.
+const DEFAULT_ORDER = [
+  "yeu-cau-tu-van",
+  "can-xu-ly",
+  "yeu-cau-theo-kenh",
+  "trang-thai-yeu-cau",
+  "theo-danh-muc",
+  "danh-gia-moi",
+  "xem-nhieu",
+  "can-bo-sung",
+  "kho-noi-dung",
+];
 
 const LEAD_LABEL: Record<string, string> = {
   product: "Sản phẩm",
@@ -59,14 +85,23 @@ export default async function AdminOverviewPage({
   const parsed = Number(ngay);
   const chosen = (RANGES as readonly number[]).includes(parsed) ? parsed : null;
 
-  const [stats, allInquiries, products, draftProjects, draftNews] =
-    await Promise.all([
-      getDashboardStatsAction(),
-      getInquiriesAction(),
-      getProductsAction({ status: PRODUCT_STATUS.PUBLISHED }),
-      getProjectsAdminAction({ isPublished: false }),
-      getNewsAction({ isPublished: false }),
-    ]);
+  const [
+    stats,
+    allInquiries,
+    products,
+    draftProjects,
+    draftNews,
+    reviews,
+    cookieStore,
+  ] = await Promise.all([
+    getDashboardStatsAction(),
+    getInquiriesAction(),
+    getProductsAction({ status: PRODUCT_STATUS.PUBLISHED }),
+    getProjectsAdminAction({ isPublished: false }),
+    getNewsAction({ isPublished: false }),
+    getAdminReviewsAction({ limit: 50 }),
+    cookies(),
+  ]);
 
   const rows = allInquiries.data;
   const pending = rows
@@ -142,35 +177,31 @@ export default async function AdminOverviewPage({
     : [];
 
   const periodEmpty = period.current === 0;
+  const funnel = statusFunnel(rows, days, now);
+  const reviewRows = reviews.data;
+  const reviewsPending = reviewRows.filter((r) => !r.isPublished).length;
+  // Chờ duyệt lên trước, rồi sao thấp trước (cần trả lời sớm), rồi mới nhất.
+  const reviewList = [...reviewRows]
+    .sort(
+      (a, b) =>
+        Number(a.isPublished) - Number(b.isPublished) ||
+        a.rating - b.rating ||
+        b.createdAt.localeCompare(a.createdAt),
+    )
+    .slice(0, SHOWN_REVIEWS);
+  const order = resolvePaneOrder(
+    cookieStore.get(PANE_ORDER_COOKIE)?.value,
+    DEFAULT_ORDER,
+  );
 
-  return (
-    <>
-      <div className="flex flex-wrap items-end justify-between gap-3 px-3 pt-2 pb-3">
-        <h1 className="text-3xl font-normal tracking-tight">Tổng quan</h1>
-        <div className="flex flex-wrap items-center gap-3">
-          <nav aria-label="Khoảng thời gian" className="flex gap-1">
-            {RANGES.map((r) => (
-              <Link
-                key={r}
-                href={href({ ngay: r })}
-                aria-current={r === days ? "true" : undefined}
-                className={cn(
-                  buttonVariants({
-                    variant: r === days ? "default" : "ghost",
-                    size: "sm",
-                  }),
-                )}
-              >
-                {rangeLabel(r)}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </div>
-
-      <div className="grid min-w-0 gap-1.5 min-[56rem]:grid-cols-3">
+  const hasTopViewed = !!stats.data && stats.data.topViewedProducts.length > 0;
+  const panes: SortablePaneItem[] = [
+    {
+      id: "yeu-cau-tu-van",
+      title: "Yêu cầu tư vấn",
+      span: 2,
+      node: (
         <Pane
-          className="min-[56rem]:col-span-2"
           title="Yêu cầu tư vấn"
           description={`${rangeLabel(days)} gần nhất.`}
         >
@@ -222,7 +253,13 @@ export default async function AdminOverviewPage({
             />
           )}
         </Pane>
-
+      ),
+    },
+    {
+      id: "can-xu-ly",
+      title: "Cần xử lý",
+      span: 1,
+      node: (
         <Pane
           title="Cần xử lý"
           description={
@@ -277,14 +314,14 @@ export default async function AdminOverviewPage({
             </p>
           )}
         </Pane>
-      </div>
-
-      <div className="grid min-w-0 gap-1.5 min-[56rem]:grid-cols-3">
-        <Pane
-          className="min-[56rem]:col-span-2"
-          title="Yêu cầu theo kênh"
-          description={`${weeks} tuần gần nhất.`}
-        >
+      ),
+    },
+    {
+      id: "yeu-cau-theo-kenh",
+      title: "Yêu cầu theo kênh",
+      span: 2,
+      node: (
+        <Pane title="Yêu cầu theo kênh" description={`${weeks} tuần gần nhất.`}>
           {weeklyTotal === 0 ? (
             <Empty>
               <EmptyHeader>
@@ -305,6 +342,112 @@ export default async function AdminOverviewPage({
             />
           )}
         </Pane>
+      ),
+    },
+    {
+      id: "trang-thai-yeu-cau",
+      title: "Trạng thái yêu cầu",
+      span: 1,
+      node: (
+        <Pane
+          title="Trạng thái yêu cầu"
+          description={`Yêu cầu tạo trong ${rangeLabel(days)}, theo bước xử lý.`}
+        >
+          {periodEmpty ? (
+            <Empty>
+              <EmptyHeader>
+                <EmptyTitle>
+                  Chưa có yêu cầu trong {rangeLabel(days)}
+                </EmptyTitle>
+                <EmptyDescription>
+                  Chọn khoảng thời gian dài hơn để xem.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          ) : (
+            <FunnelSteps label="Số yêu cầu theo trạng thái" steps={funnel} />
+          )}
+        </Pane>
+      ),
+    },
+    {
+      id: "danh-gia-moi",
+      title: "Đánh giá mới",
+      span: 1,
+      node: (
+        <Pane
+          title="Đánh giá mới"
+          description={
+            reviewsPending > 0
+              ? `${reviewsPending} đánh giá chờ duyệt.`
+              : "Chờ duyệt và sao thấp ở trên."
+          }
+          action={
+            <Link
+              href="/admin/reviews"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              Xem tất cả
+            </Link>
+          }
+        >
+          {reviewList.length === 0 ? (
+            <Empty>
+              <EmptyHeader>
+                <EmptyTitle>Chưa có đánh giá</EmptyTitle>
+                <EmptyDescription>
+                  Đánh giá của khách sẽ hiện ở đây.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          ) : (
+            <ul className="flex flex-col divide-y divide-border">
+              {reviewList.map((r) => (
+                <li
+                  key={r.id}
+                  className="flex flex-col gap-1 py-2.5 first:pt-0"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="truncate text-sm">{r.reviewerName}</span>
+                    <span className="flex shrink-0 items-center gap-2">
+                      {!r.isPublished && (
+                        <Badge variant="outline">Chờ duyệt</Badge>
+                      )}
+                      <span
+                        className="flex items-center gap-1 font-mono text-xs tabular-nums"
+                        aria-label={`${r.rating} trên 5 sao`}
+                      >
+                        <Star
+                          aria-hidden="true"
+                          className="size-3.5 fill-current text-chart-4"
+                        />
+                        {r.rating}/5
+                      </span>
+                    </span>
+                  </div>
+                  {r.comment && (
+                    <p className="line-clamp-2 text-sm text-muted-foreground">
+                      {r.comment}
+                    </p>
+                  )}
+                  {r.productName && (
+                    <p className="truncate text-xs text-muted-foreground">
+                      {r.productName}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Pane>
+      ),
+    },
+    {
+      id: "can-bo-sung",
+      title: "Cần bổ sung",
+      // Thiếu pane "xem nhiều" để đi cặp thì trải hết hàng, không để lỗ trống.
+      span: hasTopViewed ? 1 : 3,
+      node: (
         <Pane title="Cần bổ sung" description="Mục về 0 thì tự ẩn.">
           {health.length === 0 ? (
             <Empty>
@@ -319,44 +462,100 @@ export default async function AdminOverviewPage({
             <LinkList label="Việc cần bổ sung" items={health} />
           )}
         </Pane>
+      ),
+    },
+    ...(stats.data && stats.data.topViewedProducts.length > 0
+      ? [
+          {
+            id: "xem-nhieu",
+            title: "Sản phẩm được xem nhiều",
+            span: 2 as const,
+            node: (
+              <Pane
+                title="Sản phẩm được xem nhiều"
+                description="Theo lượt xem trang sản phẩm."
+              >
+                <HorizontalBars
+                  label="Sản phẩm được xem nhiều nhất"
+                  unit="lượt xem"
+                  tone={3}
+
+                  items={stats.data.topViewedProducts.slice(0, 8)}
+                />
+              </Pane>
+            ),
+          },
+        ]
+      : []),
+    ...(stats.data && stats.data.categoryDistribution.length > 0
+      ? [
+          {
+            id: "theo-danh-muc",
+            title: "Sản phẩm theo danh mục",
+            span: 2 as const,
+            node: (
+              <Pane
+                title="Sản phẩm theo danh mục"
+                description="8 danh mục nhiều sản phẩm nhất."
+              >
+                <HorizontalBars
+                  label="Số sản phẩm theo danh mục"
+                  unit="sản phẩm"
+                  tone={2}
+
+                  items={[...stats.data.categoryDistribution]
+                    .sort((a, b) => b.count - a.count)
+                    .slice(0, 8)}
+                />
+              </Pane>
+            ),
+          },
+        ]
+      : []),
+    {
+      id: "kho-noi-dung",
+      title: "Kho nội dung",
+      span: 3,
+      node: (
+        <Pane title="Kho nội dung" description="Bấm để mở trang quản lý.">
+          <LinkList label="Số lượng nội dung" columns={3} items={content} />
+        </Pane>
+      ),
+    },
+  ];
+
+  return (
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-3 px-3 pt-2 pb-3">
+        <h1 className="text-3xl font-normal tracking-tight">Tổng quan</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <nav aria-label="Khoảng thời gian" className="flex gap-1">
+            {RANGES.map((r) => (
+              <Link
+                key={r}
+                href={href({ ngay: r })}
+                aria-current={r === days ? "true" : undefined}
+                className={cn(
+                  buttonVariants({
+                    variant: r === days ? "default" : "ghost",
+                    size: "sm",
+                  }),
+                )}
+              >
+                {rangeLabel(r)}
+              </Link>
+            ))}
+          </nav>
+        </div>
       </div>
 
-      <div className="grid min-w-0 gap-1.5 min-[56rem]:grid-cols-2">
-        {stats.data && stats.data.topViewedProducts.length > 0 && (
-          <Pane
-            title="Sản phẩm được xem nhiều"
-            description="Theo lượt xem trang sản phẩm."
-          >
-            <HorizontalBars
-              label="Sản phẩm được xem nhiều nhất"
-              unit="lượt xem"
-              tone={3}
-
-              items={stats.data.topViewedProducts.slice(0, 8)}
-            />
-          </Pane>
-        )}
-        {stats.data && stats.data.categoryDistribution.length > 0 && (
-          <Pane
-            title="Sản phẩm theo danh mục"
-            description="8 danh mục nhiều sản phẩm nhất."
-          >
-            <HorizontalBars
-              label="Số sản phẩm theo danh mục"
-              unit="sản phẩm"
-              tone={2}
-
-              items={[...stats.data.categoryDistribution]
-                .sort((a, b) => b.count - a.count)
-                .slice(0, 8)}
-            />
-          </Pane>
-        )}
-      </div>
-
-      <Pane title="Kho nội dung" description="Bấm để mở trang quản lý.">
-        <LinkList label="Số lượng nội dung" columns={3} items={content} />
-      </Pane>
+      <SortablePanes
+        key={order.join(",")}
+        items={panes}
+        initialOrder={order}
+        defaultOrder={DEFAULT_ORDER}
+        cookieName={PANE_ORDER_COOKIE}
+      />
     </>
   );
 }
