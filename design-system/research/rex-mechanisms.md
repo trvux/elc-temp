@@ -113,3 +113,37 @@ Làm bằng cửa sổ Helium thật, chuột và bàn phím thật (không ch�
 4. **Mỗi trang kết bằng một lời kêu gọi duy nhất**.
 5. **Trang lỗi nên đẹp nhưng ELC phải có đường đi tiếp** (Rex bỏ mặc người dùng).
 6. Trang pháp lý khác hẳn trang tiếp thị (mono, đơn sắc): tách "giọng" theo loại trang.
+
+## Đo lần 4: chế độ tối, mọi trang (2026-12-08)
+Cách làm: Helium thật, giả lập `prefers-color-scheme` (Rex **không có nút đổi sáng/tối** ở trang nào; chỉ theo hệ thống). Đã chụp 10 trang x máy tính (cuộn bằng bánh xe, tối đa 7 khung) + điện thoại. Chế độ sáng do chủ dự án tự xem. Các số dưới đây là của chế độ tối, chỗ nào có so với sáng thì ghi rõ.
+
+### Token và cách chọn bề mặt
+- Nền `#10120f`, ink `#ececea`, muted `#737b6f` (sáng: `#f5f5f4`, `#181d16`, `#b3b3b3`). Đường kẻ = ink ~14% (`#ececea24`).
+- Ô (pane) tối: `#191b17` (capsules) và `#070708` (ô giới thiệu gần như đen); ô thường nhỉnh hơn nền một bậc (~`#1a1c19`), **không có viền, không bóng**: tách ô chỉ bằng khe 6px và chênh sáng nhỏ.
+- `theme-color` hai giá trị theo `media=(prefers-color-scheme)`: `#f5f5f4` / `#10120f`; favicon cũng có cặp `media` (16 và 32). Docs có favicon và apple-touch-icon riêng.
+- Vùng chọn chữ: tối = nền ink + chữ paper (đảo); docs tô **cam nhạt** (nhấn của docs).
+- Liên kết: docs gạch chân muted `#737b6f` (sáng `#b3b3b3`), 3px; `/updates` gạch chân ink 35%, 4px; privacy gạch chân đặc (ink 100%). Chữ luôn ink. Mỗi loại trang chọn độ đậm gạch chân khác nhau theo mức dày của chữ.
+
+### Ảnh: bản riêng, không đảo màu bằng CSS
+Mọi ảnh có nền hoặc màn hình có **tệp riêng cho tối**: `wallpaper-dark.webp`, `hero-window-dark.avif`, `HeroPhoneLiveDark@2x.webp`, `ScreenshotMacDark.webp`, `ScreenshotWindowsDark.webp`, `MacBookDark.webp`, `iPhoneDuoDark.webp`, `iPadDark.webp`, `HeroiPhoneDark@2x.webp`, `wallpaper-smooth-dark.webp` (trang chủ). Không có `filter: invert`. Biểu tượng SVG dùng `currentColor`.
+Hệ quả cho ELC: ảnh sản phẩm nền trắng sẽ chói trên nền tối; cần ảnh cắt nền hoặc đặt trong ô sáng, không đảo màu.
+
+### Từng trang, ở chế độ tối
+- `/rex`: ô tiêu đề ink + dòng sau muted; nút Download **đảo** (nền ink, chữ paper); hero là ảnh gradient xanh-tím-cam tối hơn; khối "agents" nền `#191b17` có lưới chấm mờ ở bên phải (trang trí, ~ink 8%); accordion dòng đang mở sáng ink, còn lại muted; bốn biểu tượng tính năng nét mảnh (stroke 1,5) chữ nhỏ muted.
+- `/rex/download`: lưới ô; **nhãn cột trái** (Apps, Mobile, Server only) chữ muted, không viền; ô lựa chọn có biểu tượng + tên + yêu cầu (muted) + hành động `Download ↓` (ink, mũi tên là một phần chữ); huy hiệu "Alpha", "Coming soon" là viên bo 999 viền mảnh. Hàng cuối chia theo kiến trúc `x86-64 ↓  ARM64 ↓` + `Guide ↗`.
+- Docs: khối mã `#191b17` bo 8px, có nút sao chép góc trên phải, tiền tố `$` muted, lệnh cam, cờ tím nhạt; chip mã nội tuyến (`ARGS`) nền ink 8%; sidebar có cây mục con **thụt vào với đường nối**, mục cuối mờ dần mép (mask), "Log in" ghim đáy.
+- `/updates/...`: một cột ~620px; ảnh nền gradient (xanh-tím) ở ô bo 14px; tiêu đề nhỏ mục là muted (`Two months in beta`), thân bài ink. Số liệu thật trong chữ ("just under 140,000 people") thay cho khẩu hiệu.
+- Changelog: ngày mono hoa muted cột trái; bộ lọc là viên bo 999 viền mảnh (đang chọn: nền ink, chữ paper); gạch đầu dòng là dấu "–" muted; chữ thân muted (không ink), tiêu đề bản ink.
+- Trang chủ: hai ô gradient + ô nền paper; nút "Learn more" đảo; footer một dòng mono.
+- Vision/Privacy: chữ ink trên nền phẳng, privacy mono; Vision có khối gradient dọc bo 14px bên phải (cố định khi cuộn).
+- 404: giống nhau ở sáng và tối (gradient riêng, chữ trắng).
+
+### Điện thoại (tối)
+Ô một cột, đệm 24px, khe 6px; thanh trên chỉ logo + nút menu; mọi liên kết hành động ≥ 44px chiều cao chạm; accordion cùng cơ chế. Lề trái phải 24px với chữ, 6px với ô.
+
+### Điều ELC rút ra cho chế độ tối
+1. Ô tối **chênh một bậc sáng, không viền, không bóng**; ELC đã dùng `Pane` + `--card` nên cùng hướng, nhưng đừng thêm viền cho tách ô.
+2. **Hai bộ ảnh** (sáng/tối) cho ảnh có nền; ảnh sản phẩm ELC cần quy ước: ảnh cắt nền đặt trong ô, không đảo.
+3. `theme-color` hai giá trị + favicon theo `media`: ELC chưa làm; ghi vào GAPS.
+4. Vùng chọn chữ có màu riêng theo chế độ.
+5. Mức đậm của gạch chân liên kết điều chỉnh theo loại trang (dày chữ, nền), nhưng **màu chữ luôn là ink**.
