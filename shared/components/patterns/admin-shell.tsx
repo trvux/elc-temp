@@ -1,52 +1,21 @@
 "use client";
 
-import {
-  ArrowLeftRight,
-  Boxes,
-  Briefcase,
-  Building2,
-  ChevronsUpDown,
-  FileText,
-  Fan,
-  Gauge,
-  Grid2x2,
-  Kanban,
-  LayoutList,
-  Layers,
-  Link2,
-  LogOut,
-  MapPin,
-  MessageCircle,
-  Newspaper,
-  Package,
-  Phone,
-  Search,
-  Signpost,
-  SlidersHorizontal,
-  Star,
-  Tag,
-  Tags,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
-import { logoutAction } from "@/modules/auth";
-import { ThemeToggle } from "@/shared/components/theme-toggle";
+import { AdminSearchDialog, AdminSearchTrigger } from "@/shared/components/patterns/admin-search";
+import { AdminUserMenu, type AdminShellUser } from "@/shared/components/patterns/admin-user-menu";
 import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbPage,
+  BreadcrumbSeparator,
 } from "@/shared/components/ui/breadcrumb";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
-import { Separator } from "@/shared/components/ui/separator";
+import { Button } from "@/shared/components/ui/button";
+import { Kbd } from "@/shared/components/ui/kbd";
 import {
   Sidebar,
   SidebarContent,
@@ -61,235 +30,184 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
+  useSidebar,
 } from "@/shared/components/ui/sidebar";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
+import { OVERVIEW, crumbOf, isActiveHref, navGroupsFor, type NavItem } from "@/shared/lib/admin-nav";
 
-type NavItem = { href: string; label: string; icon: LucideIcon };
+export type { AdminShellUser };
 
-// Nhóm lại theo việc của nhân viên (ADR-0015, 10-trang/admin-tong-quan.md). URL giữ nguyên.
-const GROUPS: { label: string; items: NavItem[] }[] = [
-  {
-    label: "Yêu cầu",
-    items: [
-      {
-        href: "/admin/inquiries",
-        label: "Yêu cầu tư vấn",
-        icon: MessageCircle,
-      },
-      { href: "/admin/contacts", label: "Liên hệ", icon: Phone },
-      { href: "/admin/reviews", label: "Đánh giá sản phẩm", icon: Star },
-    ],
-  },
-  {
-    label: "Sản phẩm",
-    items: [
-      { href: "/admin/products", label: "Sản phẩm", icon: Package },
-      { href: "/admin/categories", label: "Danh mục", icon: LayoutList },
-      {
-        href: "/admin/group-categories",
-        label: "Nhóm danh mục",
-        icon: Grid2x2,
-      },
-      { href: "/admin/brands", label: "Thương hiệu", icon: Tag },
-      { href: "/admin/product-lines", label: "Dòng sản phẩm", icon: Tags },
-      {
-        href: "/admin/attribute-definitions",
-        label: "Thuộc tính sản phẩm",
-        icon: SlidersHorizontal,
-      },
-      { href: "/admin/hp-pages", label: "Trang công suất", icon: Fan },
-      {
-        href: "/admin/catalog-page",
-        label: "Trang Tất cả sản phẩm",
-        icon: Boxes,
-      },
-    ],
-  },
-  {
-    label: "Nội dung",
-    items: [
-      { href: "/admin/projects", label: "Dự án", icon: Kanban },
-      { href: "/admin/services", label: "Dịch vụ", icon: Briefcase },
-      { href: "/admin/project-types", label: "Loại công trình", icon: Layers },
-      { href: "/admin/news", label: "Tin tức", icon: Newspaper },
-      { href: "/admin/pages", label: "Trang tĩnh", icon: FileText },
-    ],
-  },
-  {
-    label: "Hệ thống",
-    items: [
-      { href: "/admin/branches", label: "Chi nhánh", icon: Building2 },
-      { href: "/admin/urls", label: "Đường dẫn", icon: Link2 },
-      { href: "/admin/redirects", label: "Chuyển hướng", icon: ArrowLeftRight },
-      { href: "/admin/search-terms", label: "Từ khoá tìm kiếm", icon: Search },
-    ],
-  },
-];
-
-const OVERVIEW: NavItem = { href: "/admin", label: "Tổng quan", icon: Gauge };
-const USERS: NavItem = {
-  href: "/admin/users",
-  label: "Quản lý người dùng",
-  icon: Users,
-};
-const ROUTING: NavItem = {
-  href: "/admin/routing",
-  label: "Định tuyến",
-  icon: Signpost,
-};
-const ACCOUNT: NavItem = {
-  href: "/admin/account",
-  label: "Tài khoản",
-  icon: MapPin,
-};
-
-function allItems(): NavItem[] {
-  return [OVERVIEW, ...GROUPS.flatMap((g) => g.items), USERS, ROUTING, ACCOUNT];
+function NavLink({ item, active, badge }: { item: NavItem; active: boolean; badge?: number }) {
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        tooltip={badge ? `${item.label} (${badge} mới)` : item.label}
+        isActive={active}
+        aria-current={active ? "page" : undefined}
+        render={<Link href={item.href} prefetch={item.href === OVERVIEW.href} />}
+      >
+        <item.icon />
+        <span>{item.label}</span>
+      </SidebarMenuButton>
+      {badge ? (
+        <>
+          <SidebarMenuBadge aria-label={`${badge} mới`}>{badge}</SidebarMenuBadge>
+          {/* Thu gọn: badge thành chấm cam trên icon. */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-1 left-5 hidden size-1.5 rounded-full bg-accent-orange group-data-[collapsible=icon]:block"
+          />
+        </>
+      ) : null}
+    </SidebarMenuItem>
+  );
 }
 
-function titleOf(pathname: string): string {
-  const hit = allItems()
-    .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
-    .sort((a, b) => b.href.length - a.href.length)[0];
-  return hit?.label ?? "Admin";
+function ShellSidebar({
+  user,
+  newInquiries,
+  onOpenSearch,
+}: {
+  user: AdminShellUser;
+  newInquiries: number;
+  onOpenSearch: () => void;
+}) {
+  const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  // Đổi trang: đóng Sheet trên điện thoại và cuộn Sidebar tới mục đang chọn (Rex không làm, ELC sửa).
+  useEffect(() => {
+    setOpenMobile(false);
+    const box = contentRef.current;
+    const item = box?.querySelector("[data-active]");
+    if (!box || !item) return;
+    const b = box.getBoundingClientRect();
+    const r = item.getBoundingClientRect();
+    // Chỉ cuộn khi mục bị khuất hoặc nằm trong vùng mờ ở đáy; mục đang thấy rõ thì để yên.
+    if (r.top < b.top || r.bottom > b.bottom - b.height * 0.1) {
+      box.scrollTop += r.top - b.top - (b.height - r.height) / 2;
+    }
+  }, [pathname, setOpenMobile]);
+
+  return (
+    <Sidebar collapsible="icon" className="group-data-[side=left]:border-r-0">
+      <SidebarHeader className="gap-3 pt-3">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton size="lg" className="text-foreground" render={<Link href={OVERVIEW.href} />}>
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary font-medium text-primary-foreground">
+                E
+              </span>
+              <span className="flex min-w-0 flex-col leading-tight">
+                <span className="truncate font-medium">ELC Admin</span>
+                <span className="truncate text-xs text-muted-foreground">Điện máy ELC</span>
+              </span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <AdminSearchTrigger onOpen={onOpenSearch} />
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
+
+      <SidebarContent ref={contentRef} className="pb-6 mask-b-from-90%">
+        <nav aria-label="Menu quản trị" className="flex flex-col gap-2">
+          <SidebarGroup>
+            <SidebarMenu>
+              <NavLink item={OVERVIEW} active={isActiveHref(pathname, OVERVIEW.href)} />
+            </SidebarMenu>
+          </SidebarGroup>
+          {navGroupsFor(user.role).map((group) => (
+            <SidebarGroup key={group.label}>
+              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+              <SidebarMenu>
+                {group.items.map((item) => (
+                  <NavLink
+                    key={item.href}
+                    item={item}
+                    active={isActiveHref(pathname, item.href)}
+                    badge={item.href === "/admin/inquiries" && newInquiries > 0 ? newInquiries : undefined}
+                  />
+                ))}
+              </SidebarMenu>
+            </SidebarGroup>
+          ))}
+        </nav>
+      </SidebarContent>
+
+      <SidebarFooter className="pb-3">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <AdminUserMenu user={user} onOpenSearch={onOpenSearch} />
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+      <SidebarRail />
+    </Sidebar>
+  );
 }
 
-export type AdminShellUser = {
-  name: string;
-  email: string;
-  avatar?: string | null;
-  role: string;
-};
+function TopBar({ onOpenSearch }: { onOpenSearch: () => void }) {
+  const pathname = usePathname();
+  const { state, isMobile } = useSidebar();
+  const crumb = crumbOf(pathname);
+  const hint = isMobile ? "Mở menu" : state === "expanded" ? "Thu gọn menu" : "Mở rộng menu";
+
+  return (
+    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-3 bg-background px-3 md:static md:px-4">
+      <Tooltip>
+        <TooltipTrigger render={<SidebarTrigger className="rounded-full text-muted-foreground hover:text-foreground" />} />
+        <TooltipContent side="bottom">
+          {hint}
+          {!isMobile && <Kbd>⌘B</Kbd>}
+        </TooltipContent>
+      </Tooltip>
+      <Breadcrumb className="min-w-0">
+        <BreadcrumbList className="flex-nowrap">
+          {crumb.group && (
+            <>
+              <BreadcrumbItem className="hidden text-muted-foreground sm:inline-flex">{crumb.group}</BreadcrumbItem>
+              <BreadcrumbSeparator className="hidden sm:block" />
+            </>
+          )}
+          <BreadcrumbItem className="min-w-0">
+            <BreadcrumbPage className="truncate">{crumb.label}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+      {/* Điện thoại không có ⌘K và Sidebar nằm trong Sheet: tìm kiếm ra thanh trên. */}
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        onClick={onOpenSearch}
+        className="ml-auto rounded-full text-muted-foreground md:hidden"
+        aria-label="Tìm kiếm"
+      >
+        <Search />
+      </Button>
+    </header>
+  );
+}
 
 export function AdminShell({
   user,
   newInquiries,
+  sidebarOpen = true,
   children,
 }: {
   user: AdminShellUser;
   newInquiries: number;
+  sidebarOpen?: boolean;
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
-  const canUsers = user.role !== "user";
-  const canRouting = user.role === "admin" || user.role === "super_admin";
-  const groups = [
-    ...GROUPS,
-    ...(canUsers || canRouting
-      ? [
-          {
-            label: "Quản trị",
-            items: [
-              ...(canUsers ? [USERS] : []),
-              ...(canRouting ? [ROUTING] : []),
-            ],
-          },
-        ]
-      : []),
-  ];
-  const isActive = (href: string) =>
-    href === "/admin" ? pathname === href : pathname.startsWith(href);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const openSearch = () => setSearchOpen(true);
 
   return (
-    <SidebarProvider>
-      <Sidebar collapsible="icon">
-        <SidebarHeader>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton size="lg" render={<Link href="/admin" />}>
-                <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                  E
-                </span>
-                <span className="flex min-w-0 flex-col leading-tight">
-                  <span className="truncate font-medium">ELC Admin</span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    Hệ thống quản trị
-                  </span>
-                </span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarHeader>
-
-        <SidebarContent>
-          <nav aria-label="Menu quản trị" className="flex flex-col gap-2">
-            <SidebarGroup>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    tooltip={OVERVIEW.label}
-                    isActive={isActive(OVERVIEW.href)}
-                    render={<Link href={OVERVIEW.href} />}
-                  >
-                    <OVERVIEW.icon />
-                    <span>{OVERVIEW.label}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroup>
-            {groups.map((group) => (
-              <SidebarGroup key={group.label}>
-                <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
-                <SidebarMenu>
-                  {group.items.map((item) => (
-                    <SidebarMenuItem key={item.href}>
-                      <SidebarMenuButton
-                        tooltip={item.label}
-                        isActive={isActive(item.href)}
-                        render={<Link href={item.href} prefetch={false} />}
-                      >
-                        <item.icon />
-                        <span>{item.label}</span>
-                      </SidebarMenuButton>
-                      {item.href === "/admin/inquiries" && newInquiries > 0 && (
-                        <SidebarMenuBadge>{newInquiries}</SidebarMenuBadge>
-                      )}
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroup>
-            ))}
-          </nav>
-        </SidebarContent>
-
-        <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <DropdownMenu>
-                <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm">
-                    {user.name.slice(0, 1).toUpperCase()}
-                  </span>
-                  <span className="flex min-w-0 flex-col leading-tight">
-                    <span className="truncate font-medium">{user.name}</span>
-                    <span className="truncate text-xs text-muted-foreground">
-                      {user.email}
-                    </span>
-                  </span>
-                  <ChevronsUpDown className="ml-auto" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  side="top"
-                  align="start"
-                  className="min-w-56"
-                >
-                  <DropdownMenuItem render={<Link href="/admin/account" />}>
-                    Tài khoản
-                  </DropdownMenuItem>
-                  <div className="flex items-center justify-between gap-2 px-2 py-1.5 text-sm">
-                    Giao diện
-                    <ThemeToggle />
-                  </div>
-                  <DropdownMenuItem onClick={() => logoutAction()}>
-                    <LogOut />
-                    Đăng xuất
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
-        <SidebarRail />
-      </Sidebar>
+    <SidebarProvider defaultOpen={sidebarOpen}>
+      <ShellSidebar user={user} newInquiries={newInquiries} onOpenSearch={openSearch} />
+      <AdminSearchDialog open={searchOpen} onOpenChange={setSearchOpen} role={user.role} />
 
       <div className="relative flex min-w-0 flex-1 flex-col bg-background">
         <a
@@ -298,24 +216,8 @@ export function AdminShell({
         >
           Bỏ qua menu, tới nội dung
         </a>
-        <header className="flex h-14 shrink-0 items-center gap-2 px-4">
-          <SidebarTrigger className="-ml-1" />
-          <Separator
-            orientation="vertical"
-            className="mr-2 data-[orientation=vertical]:h-4"
-          />
-          <Breadcrumb>
-            <BreadcrumbList>
-              <BreadcrumbItem>
-                <BreadcrumbPage>{titleOf(pathname)}</BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-        </header>
-        <main
-          id="main"
-          className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5 pt-0"
-        >
+        <TopBar onOpenSearch={openSearch} />
+        <main id="main" className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5 pt-0">
           {children}
         </main>
       </div>

@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   staticPageGenerationTimeout: 300,
   output: "standalone",
   allowedDevOrigins: ["192.168.1.238"],
+  // Nút báo của Next (chỉ khi dev) mặc định ở góc trái dưới, đè khối user của Sidebar admin.
+  devIndicators: { position: "bottom-right" },
   images: {
     qualities: [75, 90],
     // Fewer srcset candidates per <Image>: the default 8 deviceSizes + 7 imageSizes

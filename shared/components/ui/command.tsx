@@ -68,8 +68,33 @@ function CommandDialog({
 
 function CommandInput({
   className,
+  variant = "default",
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+}: React.ComponentProps<typeof CommandPrimitive.Input> & {
+  /** "lg": ô lớn kiểu hộp tìm Rex (cao 48px, chữ lớn, kẻ mảnh dưới, "esc" bên phải). */
+  variant?: "default" | "lg"
+}) {
+  if (variant === "lg") {
+    return (
+      <div
+        data-slot="command-input-wrapper"
+        className="flex h-14 items-center gap-3 border-b px-4"
+      >
+        <SearchIcon className="size-5 shrink-0 text-muted-foreground" />
+        <CommandPrimitive.Input
+          data-slot="command-input"
+          className={cn(
+            "h-full min-w-0 flex-1 bg-transparent text-xl caret-accent-orange outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+            className
+          )}
+          {...props}
+        />
+        <span aria-hidden className="shrink-0 text-xs text-muted-foreground">
+          esc
+        </span>
+      </div>
+    )
+  }
   return (
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
       <InputGroup className="h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:pl-2!">

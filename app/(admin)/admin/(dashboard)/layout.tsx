@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -23,6 +24,8 @@ export default async function AdminLayout({
   if (user.role === "member") redirect("/");
 
   const { data: newInquiries } = await countInquiriesAction({ status: "new" });
+  // Giữ trạng thái thu gọn Sidebar qua lần tải trang (shadcn ghi cookie này khi bấm ⌘B / nút).
+  const sidebarOpen = (await cookies()).get("sidebar_state")?.value !== "false";
 
   return (
     <AdminShell
@@ -34,6 +37,7 @@ export default async function AdminLayout({
         role: user.role,
       }}
       newInquiries={newInquiries ?? 0}
+      sidebarOpen={sidebarOpen}
     >
       <Suspense fallback={null}>{children}</Suspense>
     </AdminShell>
