@@ -13,15 +13,31 @@ def build(content=(), redirects=(), code=(), sitemap=(), gsc=(), probes=None):
     return {r["url"]: r for r in inv.classify(known, lambda u: probes.get(u, ("410", "")))}
 
 
+class ContentSource(unittest.TestCase):
+    """Paths come from the database (elc_content_urls), not from a prefix list kept here or in live.py."""
+
+    def test_content_query_reads_the_ledger_function(self):
+        self.assertIn("from elc_content_urls()", inv.content_query())
+
+    def test_does_not_load_live_py(self):
+        self.assertNotIn("live.py", (Path(__file__).parent / "inventory.py").read_text())
+
+    def test_samples_come_from_a_live_product_path(self):
+        got = inv.samples([("products", "/san-pham/b", False, False), ("products", "/san-pham/a", True, False),
+                           ("news", "/tin-tuc/a", False, False)])
+        self.assertIn("/san-pham/b.md", got)
+        self.assertIn("/san-pham/B", got)
+
+
 class DbStatus(unittest.TestCase):
     def test_states_come_from_content_rows(self):
-        rows = build(content=[("news", "a", False, False), ("news", "b", True, False), ("products", "c", False, True)])
+        rows = build(content=[("news", "/tin-tuc/a", False, False), ("news", "/tin-tuc/b", True, False), ("products", "/san-pham/c", False, True)])
         self.assertEqual(rows["/tin-tuc/a"]["db_status"], "live")
         self.assertEqual(rows["/tin-tuc/b"]["db_status"], "deleted")
         self.assertEqual(rows["/san-pham/c"]["db_status"], "unpublished")
 
     def test_a_live_row_wins_over_a_deleted_one_on_the_same_url(self):
-        rows = build(content=[("brands", "x", False, False), ("products", "x", True, False)])
+        rows = build(content=[("brands", "/san-pham/x", False, False), ("products", "/san-pham/x", True, False)])
         self.assertEqual(rows["/san-pham/x"]["db_status"], "live")
 
     def test_redirect_source_without_content(self):
@@ -32,13 +48,13 @@ class DbStatus(unittest.TestCase):
 
 class Flags(unittest.TestCase):
     def test_published_page_that_redirects(self):
-        rows = build(content=[("news", "a", False, False)], sitemap=["/tin-tuc/a"],
+        rows = build(content=[("news", "/tin-tuc/a", False, False)], sitemap=["/tin-tuc/a"],
                      probes={"/tin-tuc/a": ("308", "/tin-tuc")})
         self.assertIn("live-not-200", rows["/tin-tuc/a"]["flags"])
         self.assertIn("sitemap-not-200", rows["/tin-tuc/a"]["flags"])
 
     def test_removed_page_without_redirect_is_undecided(self):
-        rows = build(content=[("news", "a", True, False)])
+        rows = build(content=[("news", "/tin-tuc/a", True, False)])
         self.assertIn("undecided", rows["/tin-tuc/a"]["flags"])
 
     def test_redirect_into_a_dead_page(self):
