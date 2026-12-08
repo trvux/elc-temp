@@ -10,6 +10,8 @@
     --color-ink: var(--ink);
     --color-pane: var(--pane);
     --color-accent-orange: var(--accent-orange);
+    --color-faint: var(--faint);
+    --shadow-search: var(--shadow-search);
     --font-heading: var(--font-sans);
     --font-sans: var(--font-sans);
     --color-sidebar-ring: var(--sidebar-ring);
@@ -58,6 +60,13 @@
     --ink: #181d16;
     --pane: #ffffff;
     --accent-orange: #ff8b5d;
+    /* Chữ xám nhạt của Rex (--color-muted đo được): nhãn nhóm sidebar, chữ trong ô Search, "esc", ↵. */
+    --faint: #b3b3b3;
+    /* Viền chuyển dần của ô Search Rex: trên ink 4%, dưới ink 13%. */
+    --edge-top: color-mix(in oklab, var(--ink) 4%, transparent);
+    --edge-bottom: color-mix(in oklab, var(--ink) 13%, transparent);
+    /* Bóng hộp tìm Rex: viền 1px + 7 lớp bậc thang (đo ở /rex/docs). */
+    --shadow-search: 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent), 0 1px 1px color-mix(in oklab, var(--ink) 3%, transparent), 0 2px 2px -1px color-mix(in oklab, var(--ink) 4%, transparent), 0 4px 4px -2px color-mix(in oklab, var(--ink) 4%, transparent), 0 8px 8px -4px color-mix(in oklab, var(--ink) 5%, transparent), 0 16px 16px -8px color-mix(in oklab, var(--ink) 6%, transparent), 0 32px 32px -16px color-mix(in oklab, var(--ink) 7%, transparent), 0 48px 64px -24px color-mix(in oklab, var(--ink) 10%, transparent);
 
     --background: var(--paper);
     --foreground: var(--ink);
@@ -98,6 +107,7 @@
     --paper: #10120f;
     --ink: #ececea;
     --pane: #191b18;
+    --faint: #737b6f;
     --destructive: oklch(0.704 0.191 22.216);
     --border: color-mix(in oklab, var(--ink) 14%, transparent);
     --input: color-mix(in oklab, var(--ink) 14%, transparent);
@@ -160,3 +170,30 @@
 @media (prefers-reduced-motion: reduce) {
   .mesh { animation: none; }
 }
+
+/* Ô Search kiểu Rex: nền giấy, viền chuyển dần trên nhạt dưới đậm (gradient ở border-box). */
+.search-pill {
+  --fill: var(--paper);
+  background:
+    linear-gradient(var(--fill), var(--fill)) padding-box,
+    linear-gradient(to bottom, var(--edge-top), var(--edge-bottom)) border-box;
+  border: 1px solid transparent;
+  transition: filter 0.1s;
+}
+.search-pill:hover { --fill: color-mix(in oklab, var(--ink) 3%, var(--paper)); }
+
+/* Nút Search "biến hình" thành hộp tìm (View Transition tên "search", như Rex). */
+::view-transition-group(search) {
+  border-radius: 1.5rem;
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  overflow: clip;
+}
+::view-transition-old(search),
+::view-transition-new(search) {
+  object-fit: none;
+  object-position: left top;
+  block-size: 100%;
+}
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.28s; }

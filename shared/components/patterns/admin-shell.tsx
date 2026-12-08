@@ -3,9 +3,9 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-import { AdminSearchDialog, AdminSearchTrigger } from "@/shared/components/patterns/admin-search";
+import { AdminSearchDialog, AdminSearchTrigger, useSearchMorph } from "@/shared/components/patterns/admin-search";
 import { AdminUserMenu, type AdminShellUser } from "@/shared/components/patterns/admin-user-menu";
 import {
   Breadcrumb,
@@ -45,8 +45,10 @@ function NavLink({ item, active, badge }: { item: NavItem; active: boolean; badg
         isActive={active}
         aria-current={active ? "page" : undefined}
         render={<Link href={item.href} prefetch={item.href === OVERVIEW.href} />}
+        className="h-auto px-1.5 py-1"
       >
-        <item.icon />
+        {/* Như Rex: mở rộng chỉ có chữ; thu gọn còn icon. */}
+        <item.icon className="hidden group-data-[collapsible=icon]:block" />
         <span>{item.label}</span>
       </SidebarMenuButton>
       {badge ? (
@@ -55,7 +57,7 @@ function NavLink({ item, active, badge }: { item: NavItem; active: boolean; badg
           {/* Thu gọn: badge thành chấm cam trên icon. */}
           <span
             aria-hidden
-            className="pointer-events-none absolute top-1 left-5 hidden size-1.5 rounded-full bg-accent-orange group-data-[collapsible=icon]:block"
+            className="pointer-events-none absolute top-1 left-6 hidden size-1.5 rounded-full bg-accent-orange group-data-[collapsible=icon]:block"
           />
         </>
       ) : null}
@@ -67,10 +69,12 @@ function ShellSidebar({
   user,
   newInquiries,
   onOpenSearch,
+  searchOpen,
 }: {
   user: AdminShellUser;
   newInquiries: number;
   onOpenSearch: () => void;
+  searchOpen: boolean;
 }) {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
@@ -92,36 +96,40 @@ function ShellSidebar({
 
   return (
     <Sidebar collapsible="icon" className="group-data-[side=left]:border-r-0">
-      <SidebarHeader className="gap-3 pt-3">
+      <SidebarHeader className="gap-6 px-3 pt-8 group-data-[collapsible=icon]:px-2">
+        {/* Như Rex: logo vuông đứng riêng, rồi ô Search, rồi menu chữ. */}
+        <Link
+          href={OVERVIEW.href}
+          aria-label="ELC Admin, về Tổng quan"
+          className="w-fit rounded-lg px-1.5 outline-hidden focus-visible:ring-2 focus-visible:ring-ring group-data-[collapsible=icon]:px-0"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- logo SVG nhỏ, không cần tối ưu ảnh */}
+          <img
+            src="/icon.svg"
+            alt=""
+            width={40}
+            height={40}
+            className="size-10 rounded-lg shadow-sm transition-[width,height] group-data-[collapsible=icon]:size-8"
+          />
+        </Link>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" className="text-foreground" render={<Link href={OVERVIEW.href} />}>
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary font-medium text-primary-foreground">
-                E
-              </span>
-              <span className="flex min-w-0 flex-col leading-tight">
-                <span className="truncate font-medium">ELC Admin</span>
-                <span className="truncate text-xs text-muted-foreground">Điện máy ELC</span>
-              </span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <AdminSearchTrigger onOpen={onOpenSearch} />
+            <AdminSearchTrigger onOpen={onOpenSearch} hidden={searchOpen} />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent ref={contentRef} className="pb-6 mask-b-from-90%">
-        <nav aria-label="Menu quản trị" className="flex flex-col gap-2">
-          <SidebarGroup>
-            <SidebarMenu>
+      <SidebarContent ref={contentRef} className="px-3 pt-3 pb-8 mask-b-from-90% group-data-[collapsible=icon]:px-2">
+        <nav aria-label="Menu quản trị" className="flex flex-col gap-7 group-data-[collapsible=icon]:gap-3">
+          <SidebarGroup className="p-0">
+            <SidebarMenu className="gap-0">
               <NavLink item={OVERVIEW} active={isActiveHref(pathname, OVERVIEW.href)} />
             </SidebarMenu>
           </SidebarGroup>
           {navGroupsFor(user.role).map((group) => (
-            <SidebarGroup key={group.label}>
-              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
-              <SidebarMenu>
+            <SidebarGroup key={group.label} className="p-0">
+              <SidebarGroupLabel className="h-auto px-1.5 pb-3">{group.label}</SidebarGroupLabel>
+              <SidebarMenu className="gap-0">
                 {group.items.map((item) => (
                   <NavLink
                     key={item.href}
@@ -136,7 +144,7 @@ function ShellSidebar({
         </nav>
       </SidebarContent>
 
-      <SidebarFooter className="pb-3">
+      <SidebarFooter className="px-3 pb-5 group-data-[collapsible=icon]:px-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <AdminUserMenu user={user} onOpenSearch={onOpenSearch} />
@@ -156,13 +164,18 @@ function TopBar({ onOpenSearch }: { onOpenSearch: () => void }) {
 
   return (
     <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-3 bg-background px-3 md:static md:px-4">
-      <Tooltip>
-        <TooltipTrigger render={<SidebarTrigger className="rounded-full text-muted-foreground hover:text-foreground" />} />
-        <TooltipContent side="bottom">
-          {hint}
-          {!isMobile && <Kbd>⌘B</Kbd>}
-        </TooltipContent>
-      </Tooltip>
+      {isMobile ? (
+        // Điện thoại: không tooltip (chạm không có hover; focus trả về sau khi Sheet đóng sẽ làm hiện tooltip thừa).
+        <SidebarTrigger aria-label={hint} className="rounded-full text-muted-foreground hover:text-foreground" />
+      ) : (
+        <Tooltip>
+          <TooltipTrigger render={<SidebarTrigger className="rounded-full text-muted-foreground hover:text-foreground" />} />
+          <TooltipContent side="bottom">
+            {hint}
+            <Kbd>⌘B</Kbd>
+          </TooltipContent>
+        </Tooltip>
+      )}
       <Breadcrumb className="min-w-0">
         <BreadcrumbList className="flex-nowrap">
           {crumb.group && (
@@ -201,12 +214,12 @@ export function AdminShell({
   sidebarOpen?: boolean;
   children: React.ReactNode;
 }) {
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useSearchMorph();
   const openSearch = () => setSearchOpen(true);
 
   return (
     <SidebarProvider defaultOpen={sidebarOpen}>
-      <ShellSidebar user={user} newInquiries={newInquiries} onOpenSearch={openSearch} />
+      <ShellSidebar user={user} newInquiries={newInquiries} onOpenSearch={openSearch} searchOpen={searchOpen} />
       <AdminSearchDialog open={searchOpen} onOpenChange={setSearchOpen} role={user.role} />
 
       <div className="relative flex min-w-0 flex-1 flex-col bg-background">

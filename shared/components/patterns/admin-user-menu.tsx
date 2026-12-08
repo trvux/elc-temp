@@ -34,9 +34,9 @@ const THEMES = [
   { value: "system", label: "Theo máy", Icon: Monitor },
 ] as const;
 
-function UserAvatar({ user }: { user: AdminShellUser }) {
+function UserAvatar({ user, className = "size-8" }: { user: AdminShellUser; className?: string }) {
   return (
-    <Avatar className="size-8 shrink-0">
+    <Avatar className={`${className} shrink-0`}>
       {user.avatar && <AvatarImage src={user.avatar} alt="" />}
       <AvatarFallback className="text-sm">{user.name.slice(0, 1).toUpperCase()}</AvatarFallback>
     </Avatar>
@@ -53,18 +53,15 @@ export function AdminUserMenu({ user, onOpenSearch }: { user: AdminShellUser; on
       <DropdownMenuTrigger
         render={
           <SidebarMenuButton
-            size="lg"
-            className="text-foreground data-popup-open:bg-sidebar-accent"
+            className="h-auto gap-2.5 px-1.5 py-1 data-popup-open:text-foreground"
             aria-label={`Tài khoản: ${user.name}`}
           />
         }
       >
-        <UserAvatar user={user} />
-        <span className="flex min-w-0 flex-1 flex-col leading-tight">
-          <span className="truncate font-medium">{user.name}</span>
-          <span className="truncate text-xs text-muted-foreground">{roleLabel(user.role)}</span>
-        </span>
-        <ChevronsUpDown className="text-muted-foreground" />
+        {/* Như "Log in" của Rex: một dòng chữ gọn, avatar nhỏ. */}
+        <UserAvatar user={user} className="size-6" />
+        <span className="min-w-0 flex-1 truncate">{user.name}</span>
+        <ChevronsUpDown className="text-faint group-data-[collapsible=icon]:hidden" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         side={isMobile ? "top" : "right"}
@@ -78,6 +75,7 @@ export function AdminUserMenu({ user, onOpenSearch }: { user: AdminShellUser; on
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="truncate font-medium">{user.name}</span>
               <span className="truncate text-xs text-muted-foreground">{user.email}</span>
+              <span className="truncate text-xs text-faint">{roleLabel(user.role)}</span>
             </span>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
@@ -102,7 +100,7 @@ export function AdminUserMenu({ user, onOpenSearch }: { user: AdminShellUser; on
         <DropdownMenuItem onClick={onOpenSearch}>
           <Search />
           Tìm kiếm
-          <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
+          {!isMobile && <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>}
         </DropdownMenuItem>
         {!isMobile && (
           <DropdownMenuItem onClick={toggleSidebar}>

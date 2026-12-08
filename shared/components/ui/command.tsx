@@ -78,18 +78,18 @@ function CommandInput({
     return (
       <div
         data-slot="command-input-wrapper"
-        className="flex h-14 items-center gap-3 border-b px-4"
+        className="flex h-12 shrink-0 items-center gap-3 px-4"
       >
-        <SearchIcon className="size-5 shrink-0 text-muted-foreground" />
+        <SearchIcon className="size-4 shrink-0 text-faint" />
         <CommandPrimitive.Input
           data-slot="command-input"
           className={cn(
-            "h-full min-w-0 flex-1 bg-transparent text-xl caret-accent-orange outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+            "h-full min-w-0 flex-1 bg-transparent text-xl tracking-tight caret-accent-orange outline-hidden placeholder:text-faint disabled:cursor-not-allowed disabled:opacity-50",
             className
           )}
           {...props}
         />
-        <span aria-hidden className="shrink-0 text-xs text-muted-foreground">
+        <span aria-hidden className="shrink-0 text-base text-faint">
           esc
         </span>
       </div>

@@ -60,6 +60,10 @@ describe("matchPages", () => {
     );
   });
 
+  it("chỉ khớp tên trang, không khớp tên nhóm", () => {
+    expect(matchPages("he", "admin").map((p) => p.label)).toEqual(["Liên hệ"]);
+  });
+
   it("không gợi ý trang người đó không vào được", () => {
     expect(matchPages("dinh tuyen", "user")).toEqual([]);
   });
@@ -80,10 +84,25 @@ describe("hitHref", () => {
 });
 
 describe("splitMatch", () => {
-  it("tách phần khớp, không phân biệt dấu", () => {
-    expect(splitMatch("Máy lạnh Daikin", "may")).toEqual([
+  it("tô cả từ khi khớp đầu từ, không phân biệt dấu (như Rex: 'lu' tô 'Lua')", () => {
+    expect(splitMatch("Máy lạnh Daikin", "ma")).toEqual([
       { text: "Máy", hit: true },
       { text: " lạnh Daikin", hit: false },
+    ]);
+  });
+
+  it("không tô khi chỉ khớp giữa từ", () => {
+    expect(splitMatch("The River", "he")).toEqual([
+      { text: "The River", hit: false },
+    ]);
+  });
+
+  it("nhiều từ khoá thì tô từng từ", () => {
+    expect(splitMatch("Liên hệ thương hiệu", "thuong hieu")).toEqual([
+      { text: "Liên hệ ", hit: false },
+      { text: "thương", hit: true },
+      { text: " ", hit: false },
+      { text: "hiệu", hit: true },
     ]);
   });
 

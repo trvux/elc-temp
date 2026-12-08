@@ -13,6 +13,13 @@ import type { SearchHit } from "@/shared/lib/admin-nav";
 
 const PER_KIND = 5;
 
+const INQUIRY_STATUS: Record<string, string> = {
+  new: "Mới",
+  contacted: "Đã liên hệ",
+  converted: "Đã chốt",
+  closed: "Đã đóng",
+};
+
 /**
  * Tìm nội dung cho hộp ⌘K của admin: gọi API `search` sẵn có của từng loại song song,
  * mỗi loại tối đa 5. Loại nào lỗi thì bỏ loại đó, không làm hỏng cả hộp.
@@ -26,14 +33,19 @@ export async function adminSearchAction(query: string): Promise<SearchHit[]> {
 
   const settle = await Promise.allSettled([
     getProductsAction({ search: q, limit: PER_KIND }).then((r) =>
-      (r.data ?? []).slice(0, PER_KIND).map((p): SearchHit => ({ kind: "product", id: p.id, title: p.name })),
+      (r.data ?? []).slice(0, PER_KIND).map((p): SearchHit => ({
+        kind: "product",
+        id: p.id,
+        title: p.name,
+        meta: [p.brand?.name, p.category?.name].filter(Boolean).join(" · ") || undefined,
+      })),
     ),
     getNewsAction({ search: q, limit: PER_KIND, includeDeleted: false }).then((r) =>
       (r.data ?? []).slice(0, PER_KIND).map((n): SearchHit => ({
         kind: "news",
         id: n.id,
         title: n.title,
-        meta: n.isPublished ? undefined : "Nháp",
+        meta: [n.isPublished ? null : "Nháp", n.excerpt].filter(Boolean).join(" · ") || undefined,
       })),
     ),
     getProjectsAdminAction({ search: q, limit: PER_KIND }).then((r) =>
@@ -54,7 +66,7 @@ export async function adminSearchAction(query: string): Promise<SearchHit[]> {
       (r.data ?? []).slice(0, PER_KIND).map((b): SearchHit => ({ kind: "brand", id: b.id, title: b.name })),
     ),
     getInquiriesAction({ search: q }).then((r) =>
-      (r.data ?? []).slice(0, PER_KIND).map((i): SearchHit => ({ kind: "inquiry", id: i.id, title: i.name, meta: i.phone })),
+      (r.data ?? []).slice(0, PER_KIND).map((i): SearchHit => ({ kind: "inquiry", id: i.id, title: i.name, meta: `${i.phone} · ${INQUIRY_STATUS[i.status] ?? i.status}` })),
     ),
   ]);
 
