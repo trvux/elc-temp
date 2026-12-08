@@ -3,9 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   staticPageGenerationTimeout: 300,
   output: "standalone",
-  allowedDevOrigins: ["192.168.1.238"],
-  // Nút báo của Next (chỉ khi dev) mặc định ở góc trái dưới, đè khối user của Sidebar admin.
-  devIndicators: { position: "bottom-right" },
+  // IP máy dev trong mạng LAN, để mở thử trên điện thoại (chỉ khi dev).
+  allowedDevOrigins: ["192.168.1.238", "192.168.1.11"],
+  // Tắt nút báo của Next (chỉ khi dev): góc trái đè khối user của Sidebar, góc phải đè
+  // nút Lưu của Sheet/Drawer chi tiết. Lỗi build/runtime vẫn hiện overlay như thường.
+  devIndicators: false,
   images: {
     qualities: [75, 90],
     // Fewer srcset candidates per <Image>: the default 8 deviceSizes + 7 imageSizes

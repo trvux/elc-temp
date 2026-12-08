@@ -138,29 +138,28 @@ export function InquiryFilters({
 
   return (
     <div className="flex flex-col gap-3" aria-busy={pending || undefined}>
-      <div className="-m-1 overflow-x-auto p-1">
-        <ToggleGroup
+      <ToggleGroup
           aria-label="Lọc theo trạng thái"
           value={[params.status ?? ALL]}
           onValueChange={(v: string[]) => {
             if (!v[0]) return; // bấm lại mục đang chọn: giữ nguyên
             go({ status: v[0] === ALL ? null : (v[0] as InquiryStatus) });
           }}
-          spacing={1}
+          spacing={2}
+          className="flex-wrap"
         >
           {statuses.map((s) => (
             <ToggleGroupItem
               key={s.value}
               value={s.value}
               size="sm"
-              className="rounded-full px-3 font-normal aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+              className="h-8 rounded-full px-3.5 font-normal aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
             >
               {s.label}
               <span className="font-mono text-xs tabular-nums opacity-60">{s.count}</span>
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-      </div>
 
       <div role="search" className="flex flex-col gap-2 @xl:flex-row @xl:items-center">
         <InputGroup className="@xl:max-w-80">

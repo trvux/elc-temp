@@ -41,8 +41,9 @@ export function InquiryExportButton({
       onClick={run}
       disabled={busy || disabled}
       title="Xuất theo trạng thái và kỳ đang lọc"
+      className="focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
     >
-      <DownloadIcon data-icon="inline-start" />
+      <DownloadIcon aria-hidden />
       {busy ? "Đang xuất…" : "Xuất Excel"}
     </Button>
   );

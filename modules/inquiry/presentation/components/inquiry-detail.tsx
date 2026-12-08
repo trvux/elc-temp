@@ -177,31 +177,34 @@ export function InquiryDetail({
     </div>
   );
   const title = inquiry.name || "Chưa có tên";
-  const description = `${CHANNEL_LABEL[inquiry.channel]} · ${dateTime(inquiry.createdAt)}`;
+  const description = [inquiry.phone, CHANNEL_LABEL[inquiry.channel], dateTime(inquiry.createdAt)]
+    .filter(Boolean)
+    .join(" · ");
+  // Hai việc liên hệ ngay, chữ nói rõ việc gì; số điện thoại nằm ở dòng mô tả phía trên.
   const contact = tel && (
-    <div className="flex gap-1.5 pt-3">
-      <a href={`tel:${tel}`} className={cn(buttonVariants({ size: "sm" }), FOCUS)}>
-        <PhoneIcon data-icon="inline-start" />
-        <span className="font-mono">{inquiry.phone}</span>
+    <div className="grid grid-cols-2 gap-2 pt-3">
+      <a href={`tel:${tel}`} className={cn(buttonVariants(), FOCUS)}>
+        <PhoneIcon aria-hidden />
+        Gọi điện
       </a>
       <a
         href={`https://zalo.me/${tel.replace(/^\+84/, "0")}`}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn(buttonVariants({ size: "sm", variant: "secondary" }), FOCUS)}
+        className={cn(buttonVariants({ variant: "secondary" }), FOCUS)}
       >
-        <MessageCircleIcon data-icon="inline-start" />
-        Zalo
+        <MessageCircleIcon aria-hidden />
+        Nhắn Zalo
       </a>
     </div>
   );
   const actions = (
     <>
-      <Button variant="ghost" onClick={close}>
+      <Button variant="secondary" onClick={close} className={cn("flex-1 sm:flex-none", FOCUS)}>
         Đóng
       </Button>
-      <Button onClick={save} disabled={!dirty || saving}>
-        {saving ? "Đang lưu…" : "Lưu"}
+      <Button onClick={save} disabled={!dirty || saving} className={cn("flex-1 sm:flex-none", FOCUS)}>
+        {saving ? "Đang lưu…" : "Lưu thay đổi"}
       </Button>
     </>
   );
@@ -298,7 +301,7 @@ export function InquiryDetail({
 
           <section
             aria-labelledby="xu-ly"
-            className="flex flex-col gap-4 rounded-xl bg-muted p-4"
+            className="@container flex flex-col gap-4 rounded-xl bg-muted p-4"
           >
             <h3 id="xu-ly" className="text-sm">
               Xử lý
@@ -309,15 +312,15 @@ export function InquiryDetail({
                 aria-labelledby="trang-thai-label"
                 value={[status]}
                 onValueChange={(v: string[]) => v[0] && setStatus(v[0] as InquiryStatus)}
-                spacing={1}
-                className="grid w-full grid-cols-2 sm:grid-cols-4"
+                spacing={2}
+                className="grid w-full grid-cols-2 @xs:grid-cols-4"
               >
                 {INQUIRY_STATUSES.map((s) => (
                   <ToggleGroupItem
                     key={s.value}
                     value={s.value}
                     size="sm"
-                    className="rounded-full px-2 font-normal aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                    className={cn("h-9 rounded-full bg-card px-3 font-normal hover:bg-card/70 aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:ring-0", FOCUS)}
                   >
                     {s.label}
                   </ToggleGroupItem>
@@ -393,7 +396,7 @@ export function InquiryDetail({
             {contact}
           </DrawerHeader>
           {content}
-          <DrawerFooter className="flex-row justify-end border-t p-4">{actions}</DrawerFooter>
+          <DrawerFooter className="flex-row gap-2 border-t px-6 py-4">{actions}</DrawerFooter>
         </DrawerContent>
       </Drawer>
     );
@@ -409,7 +412,7 @@ export function InquiryDetail({
           {contact}
         </SheetHeader>
         {content}
-        <SheetFooter className="flex-row justify-end border-t p-4">{actions}</SheetFooter>
+        <SheetFooter className="flex-row justify-end gap-2 border-t px-6 py-4">{actions}</SheetFooter>
       </SheetContent>
     </Sheet>
   );
