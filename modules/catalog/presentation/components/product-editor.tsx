@@ -62,6 +62,7 @@ import { cleanHighlights } from "../../application/productContent";
 import { normalizeImages } from "../../application/productImages";
 import { ProductContentPane } from "./product-content-pane";
 import { ProductImagesPane } from "./product-images-pane";
+import { ProductSeoPane } from "./product-seo-pane";
 import { ProductSpecsPane } from "./product-specs-pane";
 import { ProductVariantsPane } from "./product-variants-pane";
 import {
@@ -92,6 +93,7 @@ const SECTIONS = [
   { id: "anh", label: "Ảnh" },
   { id: "mo-ta", label: "Mô tả" },
   { id: "diem-noi-bat", label: "Điểm nổi bật" },
+  { id: "seo", label: "SEO" },
 ];
 
 const TRANSITION: Record<
@@ -521,6 +523,7 @@ export function ProductEditor({
           />
           <ProductImagesPane form={form} />
           <ProductContentPane form={form} />
+          <ProductSeoPane form={form} />
         </form>
         {/* Cột phải dính (máy tính) / sau form (điện thoại): sửa xong mới gửi duyệt. Đứng sau form trong DOM để Tab đi form trước. */}
         <aside

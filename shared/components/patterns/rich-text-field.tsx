@@ -162,7 +162,7 @@ export function RichTextField({
       <div
         role="toolbar"
         aria-label={`Định dạng: ${label}`}
-        className="flex items-center gap-0.5 overflow-x-auto border-b border-input p-1"
+        className="sticky top-14 z-10 flex items-center gap-0.5 overflow-x-auto rounded-t-lg border-b border-input bg-background p-1 md:top-0"
       >
         <Toggle
           size="sm"
