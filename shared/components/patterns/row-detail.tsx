@@ -20,6 +20,7 @@ import {
   SheetTitle,
 } from "@/shared/components/ui/sheet";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
+import { revealOffset } from "@/shared/lib/reveal-offset";
 
 /**
  * Chi tiết một dòng của bảng admin, mở theo `?id=` (luật chon-component): `Sheet` bên phải trên
@@ -54,11 +55,56 @@ export function RowDetail({
     return () => cancelAnimationFrame(frame);
   }, []);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
   const close = () => setOpen(false);
+
+  // Bàn phím ảo (điện thoại): giữ ô đang gõ, kèm nhãn và dòng mô tả của nó, nằm trong vùng thấy
+  // của thân khung. Cuộn tức thì, chạy lại mỗi khi bàn phím đổi cỡ (visualViewport resize);
+  // cuộn mượt bị WebKit huỷ giữa chừng khi bàn phím đang trượt lên.
+  useEffect(() => {
+    const body = scrollEl;
+    if (!body) return;
+    const vv = window.visualViewport;
+    const reveal = () => {
+      const el = document.activeElement;
+      if (!(el instanceof HTMLElement) || !body.contains(el) || !el.matches("input, textarea")) {
+        return;
+      }
+      const field = el.closest<HTMLElement>("[data-slot=field]") ?? el;
+      // Máy chỉ co vùng nhìn (bàn phím đè lên trang, không làm trang co lại): cắt vùng thấy
+      // theo visualViewport, để chạy đúng trên cả hai kiểu máy.
+      const rect = body.getBoundingClientRect();
+      const box = {
+        top: Math.max(rect.top, vv?.offsetTop ?? -Infinity),
+        bottom: Math.min(rect.bottom, vv ? vv.offsetTop + vv.height : Infinity),
+      };
+      const f = field.getBoundingClientRect();
+      const e = el.getBoundingClientRect();
+      // Cả ô Field (nhãn + ô + mô tả) nếu vừa; không vừa thì riêng ô nhập.
+      const target = f.height <= box.bottom - box.top - 32 ? f : e;
+      body.scrollTop += revealOffset(box, target, 16);
+    };
+    const timers: number[] = [];
+    const onFocus = () => {
+      reveal();
+      // Bàn phím trượt lên mất ~300ms; đo lại khi đã yên.
+      timers.push(window.setTimeout(reveal, 120), window.setTimeout(reveal, 400));
+    };
+    body.addEventListener("focusin", onFocus);
+    vv?.addEventListener("resize", reveal);
+    return () => {
+      body.removeEventListener("focusin", onFocus);
+      vv?.removeEventListener("resize", reveal);
+      timers.forEach(clearTimeout);
+    };
+  }, [scrollEl]);
 
   const body = (
     <div
-      ref={bodyRef}
+      ref={(el) => {
+        bodyRef.current = el;
+        setScrollEl(el);
+      }}
       tabIndex={-1}
       className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 py-6 outline-none"
     >
