@@ -22,6 +22,15 @@ issue → branch → commit → PR → CI xanh → review → squash merge → d
 
 Dùng chung với `elc-go`; luật và bảng vùng nằm ở `CONTRIBUTING.md` của repo đó (một chỗ để khỏi lệch nhau).
 
+## Chuyển sang giao diện mới: merge từng phần
+
+Chốt 08/12/2026, theo dõi ở trvux/elc-temp#171.
+
+- Không giữ nhánh dài chờ làm xong hết. Mỗi trang admin xong là một PR nhỏ merge vào `main`, sau công tắc theo người dùng: bật cho chủ dự án trước, trang cũ vẫn chạy cho người khác.
+- API đổi hành vi phải tương thích ngược: giao diện mới bật bằng header, client cũ không đổi. Nhờ vậy PR merge ngay, không xếp hàng chờ giao diện.
+- Việc buộc phải chờ: gắn nhãn `cho-chuyen-doi` và thêm vào danh sách ở elc-temp#171. Tra: `gh issue list --label cho-chuyen-doi` ở cả hai repo.
+- PR xếp chồng: đổi base PR con sang `main` trước khi xoá nhánh cha, không thì GitHub tự đóng PR con.
+
 ## PR
 
 - Một việc mỗi PR, khoảng 300 dòng thay đổi trở xuống. Xoá hoặc di chuyển code thuần để PR riêng.
