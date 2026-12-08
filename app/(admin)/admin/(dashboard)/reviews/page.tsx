@@ -1,5 +1,5 @@
-import { ReviewManagement } from "@/modules/review";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function ReviewsPage() {
-  return <ReviewManagement />;
+  return <Rebuilding name="Đánh giá" />;
 }

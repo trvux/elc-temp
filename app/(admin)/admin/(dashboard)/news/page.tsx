@@ -1,5 +1,5 @@
-import { NewsManagement } from "@/modules/news/presentation/components/NewsManagement";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function NewsPage() {
-  return <NewsManagement />;
+  return <Rebuilding name="Tin tức" />;
 }

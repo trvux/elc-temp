@@ -14,7 +14,7 @@ import {
   getServiceBySlugAction,
   getServicesAction,
 } from "@/modules/service/presentation/actions";
-import { ServiceDetailModule } from "@/modules/service/presentation/components/public/ServiceDetailModule";
+import { Rebuilding } from "@/shared/components/rebuilding";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
 import { notFound } from "next/navigation";
@@ -78,6 +78,6 @@ export default async function ServiceSlugPage({ params }: PageProps) {
   const service = await getCachedService(slug);
   if (!service || !service.isPublished) notFound();
 
-  return <ServiceDetailModule service={service} />;
+  return <Rebuilding name={service.title} />;
 }
 

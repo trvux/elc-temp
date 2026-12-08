@@ -1,17 +1,7 @@
 import { getPublicLayoutData } from "@/modules/settings";
-import { Footer } from "@/shared/components/organisms/layout/user/footer";
-import { Header } from "@/shared/components/organisms/layout/user/header";
-import { ChunkErrorListener } from "@/shared/components/organisms/layout/user/chunk-error-listener";
-import { FilterTransitionProvider } from "@/shared/providers/filter-transition-provider";
-import { ProductFloatingProvider } from "@/shared/providers/product-floating-provider";
-import { ContactProvider } from "@/shared/providers/contact-provider";
-import { TopProgressBar } from "@/shared/components/organisms/layout/user/top-progress-bar";
-import { StickyContactActions } from "@/shared/components/organisms/sections/sticky-contact-actions";
 import { SEOSchema, toJsonLdHtml } from "@/shared/lib/seo-schema";
-import { ConsentBanner } from "@/shared/components/organisms/layout/user/consent-banner";
 import { DEFAULT_CONSENT, toGtagConsentPayload } from "@/shared/lib/consent";
 import { getStoredConsent } from "@/shared/lib/consent-server";
-import { sortByOrderIndex } from "@/shared/lib/helpers";
 import Script from "next/script";
 
 // No caching anywhere in this tree anymore (see cacheComponents removal in
@@ -25,18 +15,7 @@ interface PublicLayoutProps {
 }
 
 export default async function PublicLayout({ children }: PublicLayoutProps) {
-  const {
-    contacts,
-    branches,
-    pages,
-    brands,
-    groupCategories,
-    categoriesList,
-    projectTypes,
-    projectTypesWithProjects,
-    services,
-    currentYear,
-  } = await getPublicLayoutData();
+  const { contacts, branches } = await getPublicLayoutData();
 
   // Đọc lựa chọn cookie đã lưu (nếu có) để set đúng default ngay từ đầu —
   // tránh trường hợp khách đã đồng ý trước đó vẫn bị coi là "denied" cho
@@ -45,9 +24,7 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
   const initialConsentPayload = toGtagConsentPayload(storedConsent ?? DEFAULT_CONSENT);
 
   return (
-    <ContactProvider contacts={contacts || []}>
-    <ProductFloatingProvider>
-    <FilterTransitionProvider>
+    <>
       {/* Organization + WebSite — the only two site-wide JSON-LD entities,
           scoped to the public tree since only public pages need them. */}
       <script
@@ -100,29 +77,8 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
           style={{ display: "none", visibility: "hidden" }}
         />
       </noscript>
-      <TopProgressBar />
-      <div className="flex flex-col min-h-screen">
-        <ChunkErrorListener />
-        <Header
-          groupCategories={groupCategories}
-          categoriesList={categoriesList}
-          brands={brands}
-          services={services}
-          projectTypes={projectTypes}
-        />
-        <div className="flex-1">{children}</div>
-        <Footer
-          groups={groupCategories}
-          projectTypes={projectTypesWithProjects}
-          pages={sortByOrderIndex(pages || []).map(({ id, title, slug }) => ({ id, title, slug }))}
-          contacts={contacts}
-          currentYear={currentYear}
-        />
-        <StickyContactActions contacts={contacts || []} />
-      </div>
-      <ConsentBanner initialConsent={storedConsent} />
-    </FilterTransitionProvider>
-    </ProductFloatingProvider>
-    </ContactProvider>
+      {/* Header, footer, banner đồng ý cookie dựng lại ở #168. */}
+      <div className="flex-1">{children}</div>
+    </>
   );
 }

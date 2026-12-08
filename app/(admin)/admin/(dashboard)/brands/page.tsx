@@ -1,5 +1,5 @@
-import { BrandManagement } from "@/modules/brand";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function BrandsPage() {
-  return <BrandManagement />;
+  return <Rebuilding name="Thương hiệu" />;
 }

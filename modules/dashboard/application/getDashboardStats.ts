@@ -1,8 +1,14 @@
 import { getProductsAction } from "@/modules/catalog/presentation/actions";
 import { CategoryWithGroup } from "@/modules/category/domain/types";
 import { Brand } from "@/modules/brand/domain";
-import { getProjectsAdminAction, countProjectsAdminAction } from "@/modules/project/presentation/actions";
-import { getNewsAction, countNewsAction } from "@/modules/news/presentation/actions";
+import {
+  getProjectsAdminAction,
+  countProjectsAdminAction,
+} from "@/modules/project/presentation/actions";
+import {
+  getNewsAction,
+  countNewsAction,
+} from "@/modules/news/presentation/actions";
 import {
   DashboardStats,
   DashboardActivityItem,
@@ -27,7 +33,7 @@ export async function getDashboardStats(
   categoriesCount: number,
   allCategories: CategoryWithGroup[],
   inquiriesCount: number,
-  topViewedProductsRaw: { entityId: string; count: number }[]
+  topViewedProductsRaw: { entityId: string; count: number }[],
 ): Promise<DashboardStats> {
   const [
     allProductsRes,
@@ -42,7 +48,11 @@ export async function getDashboardStats(
     countProjectsAdminAction(),
     countNewsAction(),
     getProductsAction({ limit: 5 }),
-    getProjectsAdminAction({ limit: 5, orderBy: "createdAt", orderDirection: "desc" }),
+    getProjectsAdminAction({
+      limit: 5,
+      orderBy: "createdAt",
+      orderDirection: "desc",
+    }),
     getNewsAction({ limit: 5 }),
     getProjectsAdminAction({ isFeatured: true }),
   ]);
@@ -54,17 +64,18 @@ export async function getDashboardStats(
   const brandsCount = allBrands.length;
 
   // Phan bo danh muc
-  const categoryDistribution: DashboardCategoryDistributionItem[] = allCategories
-    .map((cat) => {
-      const count = allProducts.filter((p) => p.categoryId === cat.id).length;
-      return {
-        name: cat.name,
-        count,
-        level: (cat.groupId === null ? 1 : 2) as 1 | 2,
-      };
-    })
-    .filter((c) => c.count > 0)
-    .sort((a, b) => b.count - a.count);
+  const categoryDistribution: DashboardCategoryDistributionItem[] =
+    allCategories
+      .map((cat) => {
+        const count = allProducts.filter((p) => p.categoryId === cat.id).length;
+        return {
+          name: cat.name,
+          count,
+          level: (cat.groupId === null ? 1 : 2) as 1 | 2,
+        };
+      })
+      .filter((c) => c.count > 0)
+      .sort((a, b) => b.count - a.count);
 
   // Phan bo thuong hieu
   const brandDistribution: DashboardDistributionItem[] = allBrands
@@ -86,12 +97,14 @@ export async function getDashboardStats(
     }));
 
   // Du an noi bat
-  const featuredProjects: DashboardActivityItem[] = featuredProjectsRaw.map((p) => ({
-    id: p.id,
-    title: p.title,
-    type: "Du an" as const,
-    date: p.createdAt,
-  }));
+  const featuredProjects: DashboardActivityItem[] = featuredProjectsRaw.map(
+    (p) => ({
+      id: p.id,
+      title: p.title,
+      type: "Du an" as const,
+      date: p.createdAt,
+    }),
+  );
 
   // Hoat dong gan day
   const recentActivities: DashboardActivityItem[] = [

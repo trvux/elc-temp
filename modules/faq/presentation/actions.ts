@@ -2,7 +2,12 @@
 
 import { revalidateTag } from "next/cache";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
-import { CreateFAQInput, FAQ, FAQOwnerType, UpdateFAQInput } from "../domain/types";
+import {
+  CreateFAQInput,
+  FAQ,
+  FAQOwnerType,
+  UpdateFAQInput,
+} from "../domain/types";
 
 const GO_API_URL = process.env.GO_API_URL;
 
@@ -54,7 +59,9 @@ export async function getFAQsAction(ownerType: FAQOwnerType, ownerId: string) {
     return { data: [] as FAQ[], error: null };
   }
   try {
-    const res = await fetch(`${GO_API_URL}/faqs/${ownerType}/${ownerId}`, { cache: "no-store" });
+    const res = await fetch(`${GO_API_URL}/faqs/${ownerType}/${ownerId}`, {
+      cache: "no-store",
+    });
     if (!res.ok) {
       return { data: [], error: await extractErrorMessage(res) };
     }
@@ -69,15 +76,21 @@ export async function getFAQsAction(ownerType: FAQOwnerType, ownerId: string) {
 
 // Admin read — everything for one owner, including unpublished drafts, for
 // the FAQ management section embedded in that owner's own edit screen.
-export async function getAdminFAQsAction(ownerType: FAQOwnerType, ownerId: string) {
+export async function getAdminFAQsAction(
+  ownerType: FAQOwnerType,
+  ownerId: string,
+) {
   if (!GO_API_URL) {
     return { data: [] as FAQ[], error: null };
   }
   try {
-    const res = await fetch(`${GO_API_URL}/admin/faqs/${ownerType}/${ownerId}`, {
-      headers: await authHeaders(),
-      cache: "no-store",
-    });
+    const res = await fetch(
+      `${GO_API_URL}/admin/faqs/${ownerType}/${ownerId}`,
+      {
+        headers: await authHeaders(),
+        cache: "no-store",
+      },
+    );
     if (!res.ok) {
       return { data: [], error: await extractErrorMessage(res) };
     }
@@ -127,11 +140,17 @@ export async function createFAQAction(input: CreateFAQInput) {
     return { data: mapGoFAQ(row), error: null };
   } catch (error) {
     console.error("createFAQAction error:", error);
-    return { data: null, error: error instanceof Error ? error.message : "Failed to create FAQ" };
+    return {
+      data: null,
+      error: error instanceof Error ? error.message : "Failed to create FAQ",
+    };
   }
 }
 
-export async function updateFAQAction(input: UpdateFAQInput, ownerType: FAQOwnerType) {
+export async function updateFAQAction(
+  input: UpdateFAQInput,
+  ownerType: FAQOwnerType,
+) {
   if (!GO_API_URL) {
     return { data: null, error: "GO_API_URL is not configured" };
   }
@@ -151,7 +170,10 @@ export async function updateFAQAction(input: UpdateFAQInput, ownerType: FAQOwner
     return { data: mapGoFAQ(row), error: null };
   } catch (error) {
     console.error("updateFAQAction error:", error);
-    return { data: null, error: error instanceof Error ? error.message : "Failed to update FAQ" };
+    return {
+      data: null,
+      error: error instanceof Error ? error.message : "Failed to update FAQ",
+    };
   }
 }
 
@@ -172,6 +194,8 @@ export async function deleteFAQAction(id: string, ownerType: FAQOwnerType) {
     return { error: null };
   } catch (error) {
     console.error("deleteFAQAction error:", error);
-    return { error: error instanceof Error ? error.message : "Failed to delete FAQ" };
+    return {
+      error: error instanceof Error ? error.message : "Failed to delete FAQ",
+    };
   }
 }

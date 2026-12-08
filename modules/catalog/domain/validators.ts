@@ -16,18 +16,18 @@ const imageAssetSchema = z.object({
 // --- v2: options/variants (see elc-go/docs/product-v2-design.md) ---
 
 const productOptionInputSchema = z.object({
-  name: z.string().min(1, { message: "Tên option không được để trống" }),
-  values: z.array(z.string().min(1)).min(1, { message: "Cần ít nhất 1 giá trị" }),
+  name: z.string().min(1, { message: "Tên tuỳ chọn không được để trống" }),
+  values: z.array(z.string().min(1, { message: "Giá trị không được để trống" })).min(1, { message: "Cần ít nhất 1 giá trị" }),
 });
 
 const variantOptionSelectionSchema = z.object({
   optionName: z.string().min(1),
-  value: z.string().min(1),
+  value: z.string().min(1, { message: "Chọn một giá trị" }),
 });
 
 const variantComponentInputSchema = z.object({
   componentIndex: z.coerce.number().int().min(0),
-  quantity: z.coerce.number().int().min(1).default(1),
+  quantity: z.coerce.number().int().min(1, { message: "Số lượng tối thiểu là 1" }).default(1),
   role: z.string().nullable().optional(),
 });
 

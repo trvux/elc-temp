@@ -15,18 +15,10 @@ export default function PublicError({
   }, [error]);
 
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6 px-4 text-center">
-      <div className="flex flex-col items-center gap-3">
-        <h1 className="type-heading">Không thể tải trang</h1>
-        <p className="type-body-sm text-muted-foreground max-w-sm">
-          Đã xảy ra lỗi tạm thời. Vui lòng thử lại sau vài giây.
-        </p>
-        {error.digest && (
-          <p className="type-mono text-muted-foreground/50">
-            #{error.digest}
-          </p>
-        )}
-      </div>
+    <div>
+      <h1>Không thể tải trang</h1>
+      <p>Đã xảy ra lỗi tạm thời. Vui lòng thử lại sau vài giây.</p>
+      {error.digest && <p>#{error.digest}</p>}
       <Button onClick={reset} variant="outline" size="sm">
         Thử lại
       </Button>

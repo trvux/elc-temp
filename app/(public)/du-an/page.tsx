@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ProjectListModule } from "@/modules/project/presentation/components/public/ProjectListModule";
+import { Rebuilding } from "@/shared/components/rebuilding";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 
 export const metadata: Metadata = {
@@ -9,13 +9,6 @@ export const metadata: Metadata = {
   alternates: { canonical: `${BASE_URL}/du-an` },
 };
 
-interface ProjectsPageProps {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}
-
-export default async function ProjectsPage({
-  searchParams,
-}: ProjectsPageProps) {
-  const params = await searchParams;
-  return <ProjectListModule projectType={null} searchParams={params} />;
+export default function ProjectsPage() {
+  return <Rebuilding name="Dự án đã thi công" />;
 }

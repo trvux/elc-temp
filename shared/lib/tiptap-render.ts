@@ -210,7 +210,7 @@ export function createImageExtension() {
           renderHTML: (attributes) => {
             const align = normalizeAlign(attributes.align);
             const classes = cn(
-              "block transition-all duration-300 ease-in-out rounded-sm",
+              "block rounded-sm",
               // Skip my-8 when this image has a caption — it'll be wrapped
               // in a <figure> below, and typeset.css already gives figure
               // its own margin-block-start plus figcaption its own
@@ -303,7 +303,7 @@ export const sharedNodeExtensions = () => [
   }),
   createImageExtension().configure({
     HTMLAttributes: {
-      class: "h-auto transition-all duration-500 ease-in-out rounded-sm",
+      class: "h-auto rounded-sm",
     },
   }),
   HorizontalRule.extend({

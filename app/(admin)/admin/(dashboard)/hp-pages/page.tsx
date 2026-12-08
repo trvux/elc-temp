@@ -1,5 +1,5 @@
-import { HpPageManagement } from "@/modules/hp-page";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function HpPagesPage() {
-  return <HpPageManagement />;
+  return <Rebuilding name="Trang công suất" />;
 }

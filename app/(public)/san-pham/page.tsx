@@ -3,19 +3,10 @@ import { getCatalogPageAction, getProductsAction } from "@/modules/catalog/prese
 import { PRODUCT_STATUS } from "@/modules/catalog/domain";
 import { slimProductForCard } from "@/modules/catalog/presentation/lib/slim-product-card";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
-import {
-  CategorySectionsGrid,
-  type CategorySectionData,
-} from "@/shared/components/organisms/layout/user/category-sections-grid";
-import { Breadcrumbs } from "@/shared/components/organisms/layout/user/breadcrumbs";
-import { ProductDescription } from "@/shared/components/organisms/layout/user/product-description";
-import { PreviewContent } from "@/shared/components/organisms/layout/user/preview-content";
-import { ScrollToTop } from "@/shared/components/organisms/layout/user/scroll-to-top";
-import { RecentlyViewedSection } from "@/shared/components/organisms/layout/user/recently-viewed-section";
 import { unwrapActionResult } from "@/shared/lib/action-result";
 import { excerptFromRichText } from "@/shared/lib/rich-text";
 import { BASE_URL, toJsonLdHtml } from "@/shared/lib/seo-schema";
-import { cn } from "@/shared/lib/utils";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 const PAGE_URL = `${BASE_URL}/san-pham`;
 // Fallback copy for when admin hasn't filled in catalog-page SEO fields yet
@@ -61,16 +52,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const STYLES = {
-  main: cn("w-full bg-background min-h-screen flex flex-col"),
-  footer: cn(
-    "w-full flex flex-col md:flex-row justify-between items-center gap-6 text-muted-foreground",
-  ),
-  scrollToTop: cn(
-    "flex items-center gap-2 cursor-pointer hover:text-foreground transition-colors",
-  ),
-};
-
 async function getCachedCategories() {
   return getCategoriesAction().then(unwrapActionResult);
 }
@@ -93,7 +74,7 @@ async function getCachedCategories() {
 // too (a client-side "Xem thêm" button), just like this page already has.
 const INITIAL_PER_SECTION = 5;
 
-async function getCachedCategorySections(): Promise<CategorySectionData[]> {
+async function getCachedCategorySections() {
   const allCategories = await getCachedCategories();
 
   // Build sort order: group.orderIndex * 1000 + category.orderIndex
@@ -136,53 +117,11 @@ async function getCachedCategorySections(): Promise<CategorySectionData[]> {
 }
 
 export default async function ProductsPage() {
-  const [sections, { data: catalogPage }] = await Promise.all([
-    getCachedCategorySections(),
-    getCatalogPageAction(),
-  ]);
+  const sections = await getCachedCategorySections();
 
   return (
-    <main className={STYLES.main}>
-      <div className="flex flex-col gap-6 p-4 md:p-6 lg:p-8 w-full max-w-350 mx-auto">
-        <Breadcrumbs items={[{ label: "Sản phẩm", href: "/san-pham", active: true }]} />
-
-        {/* Recently Viewed Products */}
-        <RecentlyViewedSection />
-
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-border/40">
-          <h1 className="type-headline">Tất cả sản phẩm</h1>
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Nút "Lọc" (facet/filter) sẽ vào đây khi filter theo thuộc tính được xây */}
-          </div>
-        </div>
-
-        <CategorySectionsGrid sections={sections} />
-
-        {/* Sau lưới sản phẩm, không phải trước — người xem cần thấy sản
-            phẩm trước tiên; nội dung này chỉ dành cho ai muốn tìm hiểu
-            thêm, không nên chắn đường trước danh mục. */}
-        {catalogPage?.content ? (
-          <ProductDescription variant="hero">
-            <PreviewContent content={catalogPage.content} fallbackAlt="Tất cả sản phẩm" size="sm" className="typeset-hero" />
-          </ProductDescription>
-        ) : null}
-
-        {/* Footer rights & Back to top */}
-        <div className="w-full pt-8 border-t border-border/40 flex flex-col md:flex-row justify-between items-center gap-6 text-muted-foreground">
-          <small className="type-caption">
-            &copy; {new Date().getFullYear()} Điện máy ELC.
-          </small>
-          <ScrollToTop className={STYLES.scrollToTop}>
-            <small className="type-caption">Quay lại đầu trang</small>
-          </ScrollToTop>
-        </div>
-      </div>
-
-      {/* BreadcrumbList JSON-LD is emitted by <Breadcrumbs> above. This hub
-          only previews each category (INITIAL_PER_SECTION items) rather
-          than listing every product, so the ItemList here links to each
-          category's own full listing page instead of individual products —
-          same "collection of collections" shape as a sitemap. */}
+    <main>
+      <Rebuilding name="Tất cả sản phẩm" />
       {(() => {
         const collectionPageSchema = {
           "@context": "https://schema.org",

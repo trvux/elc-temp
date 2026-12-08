@@ -1,121 +1,119 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { CircleCheck } from "lucide-react";
 
-import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent } from "@/shared/components/ui/card";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { Spinner } from "@/shared/components/ui/spinner";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/shared/components/ui/input-otp";
 
 import { useRequestMagicLink, useVerifyMagicLinkCode } from "../hooks/useMagicLink";
 
-export function VerifyCodeForm() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const email = searchParams.get("email") ?? "";
+const COOLDOWN = 30;
 
+/** Nhập mã 6 số gửi qua email. Thành công thì server chuyển trang (như bản cũ). */
+export function VerifyCodeForm() {
+  const email = useSearchParams().get("email") ?? "";
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const verifyCodeMutation = useVerifyMagicLinkCode();
-  const requestMagicLinkMutation = useRequestMagicLink();
-
-  // verifyMagicLinkCodeAction redirect() server-side khi thành công — chỉ
-  // nhánh lỗi (trả về {error}) mới thật sự chạm tới onSuccess bên dưới.
-  function handleVerify() {
-    setError(null);
-    verifyCodeMutation.mutate(
-      { email, code },
-      {
-        onSuccess: (result) => {
-          if (result.error) setError(result.error);
-        },
-      },
-    );
-  }
+  // Đếm ngược chống bấm liên tục; mã vừa gửi khi vào trang nên bắt đầu luôn.
+  const [cooldown, setCooldown] = useState(COOLDOWN);
+  const [notice, setNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
+  const verify = useVerifyMagicLinkCode();
+  const resend = useRequestMagicLink();
 
   if (!email) {
     return (
-      <div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
-        <p className="type-body-sm text-muted-foreground">Thiếu địa chỉ email.</p>
-        <Button variant="outline" onClick={() => router.push("/login")}>
+      <>
+        <p className="text-sm text-muted-foreground">Thiếu địa chỉ email.</p>
+        <Link href="/login" className={buttonVariants({ variant: "outline" })}>
           Quay lại đăng nhập
-        </Button>
-      </div>
+        </Link>
+      </>
     );
   }
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-6">
-      <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="type-title">
-          Kiểm tra email của bạn
-        </h1>
-        <p id="verify-description" className="type-body-sm text-muted-foreground">
-          Chúng tôi đã gửi mã đến <strong className="text-foreground">{email}</strong>
-        </p>
-      </div>
-
-      <Card className="ring-0 shadow-none sm:ring-1 sm:shadow-xs">
-        <CardContent>
-          <form
-            className="flex flex-col items-center gap-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (code.length === 6 && !verifyCodeMutation.isPending) handleVerify();
+    <>
+      <p id="verify-description" className="text-sm text-muted-foreground">
+        Mã đã gửi tới <span className="text-foreground">{email}</span>.
+      </p>
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (verify.isPending) return;
+          if (code.length !== 6) return setError("Nhập đủ 6 số trong email.");
+          setError(null);
+          verify.mutate({ email, code }, { onSuccess: (r) => r.error && setError(r.error) });
+        }}
+      >
+        <InputOTP
+          maxLength={6}
+          value={code}
+          onChange={setCode}
+          autoFocus
+          autoComplete="one-time-code"
+          aria-label="Mã xác thực 6 chữ số"
+          aria-describedby="verify-description"
+          containerClassName="w-full"
+        >
+          <InputOTPGroup className="w-full gap-2">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <InputOTPSlot key={i} index={i} className="h-12 flex-1 rounded-full border text-lg first:rounded-full last:rounded-full" />
+            ))}
+          </InputOTPGroup>
+        </InputOTP>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <Button type="submit" size="lg" variant={code.length === 6 ? "default" : "secondary"} disabled={verify.isPending}>
+          {verify.isPending && <Spinner />}
+          {verify.isPending ? "Đang kiểm tra" : "Đăng nhập"}
+        </Button>
+        <p className="flex items-center justify-between text-sm text-muted-foreground">
+          <Link href="/login" className="transition-opacity hover:opacity-60">
+            Đổi email
+          </Link>
+          <button
+            type="button"
+            className="inline-flex items-center gap-1.5 tabular-nums transition-opacity hover:opacity-60 disabled:pointer-events-none disabled:opacity-50"
+            disabled={resend.isPending || cooldown > 0}
+            onClick={() => {
+              setNotice(null);
+              setError(null);
+              resend.mutate(email, {
+                onSuccess: (r) => {
+                  if (r.error) return setError(r.error);
+                  setCode("");
+                  setCooldown(COOLDOWN);
+                  setNotice(`Đã gửi mã mới tới ${email}.`);
+                },
+              });
             }}
           >
-          <InputOTP
-            maxLength={6}
-            value={code}
-            onChange={setCode}
-            autoFocus
-            autoComplete="one-time-code"
-            aria-label="Mã xác thực 6 chữ số"
-            aria-describedby="verify-description"
-          >
-            <InputOTPGroup>
-              <InputOTPSlot index={0} />
-              <InputOTPSlot index={1} />
-              <InputOTPSlot index={2} />
-              <InputOTPSlot index={3} />
-              <InputOTPSlot index={4} />
-              <InputOTPSlot index={5} />
-            </InputOTPGroup>
-          </InputOTP>
-
-          <Button
-            type="submit"
-            size="lg"
-            className="w-full"
-            disabled={code.length < 6 || verifyCodeMutation.isPending}
-          >
-            {verifyCodeMutation.isPending ? "Đang xác thực..." : "Xác thực email"}
-          </Button>
-
-          {error && <p role="alert" className="type-legal text-destructive">{error}</p>}
-
-          <div className="flex w-full justify-between">
-            <Button
-              variant="link"
-              size="sm"
-              className="h-auto p-0 type-legal text-muted-foreground"
-              disabled={requestMagicLinkMutation.isPending}
-              onClick={() => requestMagicLinkMutation.mutate(email)}
-            >
-              {requestMagicLinkMutation.isPending ? "Đang gửi..." : "Gửi lại mã"}
-            </Button>
-            <Button
-              variant="link"
-              size="sm"
-              className="h-auto p-0 type-legal text-muted-foreground"
-              onClick={() => router.push("/login")}
-            >
-              Dùng email khác
-            </Button>
-          </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+            {resend.isPending && <Spinner className="size-3.5" />}
+            {resend.isPending ? "Đang gửi" : cooldown > 0 ? `Gửi lại sau ${cooldown}s` : "Gửi lại mã"}
+          </button>
+        </p>
+        <p role="status" aria-live="polite" className="flex min-h-5 items-center gap-1.5 text-sm text-muted-foreground">
+          {notice && (
+            <>
+              <CircleCheck aria-hidden="true" className="size-4 text-chart-2" />
+              {notice}
+            </>
+          )}
+        </p>
+      </form>
+    </>
   );
 }

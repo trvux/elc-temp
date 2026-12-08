@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 
-import { AuthLayout } from "@/shared/components/organisms/layout/auth/auth-layout";
 import { VerifyCodeForm } from "@/modules/auth/presentation/components/VerifyCodeForm";
+import { AuthShell } from "@/shared/components/patterns/auth-shell";
 
 export default function VerifyPage() {
   return (
-    <AuthLayout>
+    <AuthShell title="Nhập mã đăng nhập">
       <Suspense>
         <VerifyCodeForm />
       </Suspense>
-    </AuthLayout>
+    </AuthShell>
   );
 }

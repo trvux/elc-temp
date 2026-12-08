@@ -1,5 +1,5 @@
-import { AttributeDefinitionManagement } from "@/modules/attribute-definition";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function AttributeDefinitionsPage() {
-  return <AttributeDefinitionManagement />;
+  return <Rebuilding name="Thuộc tính sản phẩm" />;
 }

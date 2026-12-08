@@ -1,5 +1,5 @@
-import { UrlLedger } from "@/modules/redirect";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function UrlsPage() {
-  return <UrlLedger />;
+  return <Rebuilding name="Đường dẫn" />;
 }

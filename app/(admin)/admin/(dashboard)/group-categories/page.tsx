@@ -1,5 +1,5 @@
-import { GroupManagement } from "@/modules/group";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function GroupsPage() {
-  return <GroupManagement />;
+  return <Rebuilding name="Loại danh mục" />;
 }

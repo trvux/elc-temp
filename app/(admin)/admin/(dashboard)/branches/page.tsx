@@ -1,5 +1,5 @@
-import { BranchManagement } from "@/modules/branch";
+import { Rebuilding } from "@/shared/components/rebuilding";
 
 export default function BranchesPage() {
-  return <BranchManagement />;
+  return <Rebuilding name="Chi nhánh" />;
 }

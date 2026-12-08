@@ -1,683 +1,265 @@
 @import "tailwindcss";
-/* v2/ là app riêng: không để bộ quét tự động của app này nhặt class của v2 (đã đo: thêm v2 làm CSS app cũ phình ~9KB). */
-@source not "../v2";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "./typeset.css";
-
-.typeset-docs {
-  /* Heading uses the same sans (Inter) as body, not a serif: one uniform
-     family reads as one voice, and a serif for headings only created a visible
-     seam between title and body. Code blocks use --font-mono (Geist Mono). */
-  --typeset-font-body: var(--font-sans);
-  --typeset-font-heading: var(--font-sans);
-  --typeset-font-mono: var(--font-mono);
-  --typeset-size: var(--text-base);
-  --typeset-leading: 1.6;
-  --typeset-flow: 1.25em;
-}
-
-/* Size modifiers for .typeset-docs surfaces (PreviewContent's sm/base/lg
-   prop), pinned to Tailwind's text-* scale. Same selector specificity as
-   .typeset-docs, so source order (these come after) picks the winner when
-   both classes are present. */
-.typeset-docs.typeset-sm {
-  --typeset-size: var(--text-sm);
-}
-
-/* typeset-lg (PreviewContent's default size — every article/product/
-   project body uses this) is responsive, not flat, and grows toward
-   desktop rather than shrinking toward it. typeset.css's own base rule
-   multiplies --typeset-size by 1.125 below its 48rem breakpoint and uses
-   it flat at/above — a deliberate "boost small screens for readability"
-   design (their own docs say as much), but measured against Linear's own
-   blog for comparison (2026-09-24), Linear's body text does the opposite:
-   15px on mobile/tablet, 17px on desktop, growing toward desktop like most
-   sites' responsive type does. Rather than fight that built-in multiplier
-   with an arbitrary px input, feed it Tailwind scale tokens whose result
-   after typeset's own math lands on Linear's numbers: --text-sm (14px)
-   below 48rem renders at 14×1.125=15.75px (~ Linear's 15px — a 1px mobile
-   gap was left as acceptable since Tailwind's scale has no 15px step
-   either side); at/above 48rem, calc(var(--text-base) * 17/16) = 17px
-   exactly (16 * 17/16 = 17) — anchored to --text-base rather than the
-   bare closest step (--text-lg, 18px, a 1px-over miss) so it's still a
-   real Tailwind-token-derived value, not a hand-picked px, while landing
-   on Linear's exact desktop number. 48rem is typeset.css's own hardcoded
-   breakpoint, which happens to equal Tailwind's own --breakpoint-md —
-   reusing it here, not introducing a new one. */
-.typeset-docs.typeset-lg {
-  --typeset-size: var(--text-sm);
-}
-
-@media (min-width: 48rem) {
-  .typeset-docs.typeset-lg {
-    --typeset-size: calc(var(--text-base) * 17 / 16);
-  }
-}
-
-/* typeset.css doesn't expose a tracking/letter-spacing variable, so
-   headings render at the browser default (0). Measured against Linear's
-   own blog for comparison (2026-09-24): their h2 carries -0.288px tracking
-   (roughly half of Tailwind's tracking-tight at that size) instead of 0.
-   Using tracking-tight outright rather than hand-computing a one-off value
-   also matches TypographyH1-H4 (shared/components/ui/typography.tsx),
-   which already use tracking-tight uniformly — so every heading on the
-   site, inside or outside typeset content, now carries the same tracking. */
-.typeset :where(h1, h2, h3, h4, h5, h6) {
-  letter-spacing: var(--tracking-tight);
-}
-
-/* typeset.css's own h2 (1.25em) and h3 (1.125em) ratios, at typeset-lg's
-   17px base, land at 21.25px and 19.125px — close to Linear's h2/h3 but
-   not exact, and notably Linear renders its h2 AND h3 at the identical
-   flat 24px/weight-590 (verified directly against the real article DOM,
-   not assumed: both "Introducing a more cohesive..." (h2) and
-   "1. Environment" (h3) measure 24px — a deliberate design choice on
-   their part, not felt in the em-ratio system typeset defaults to, which
-   always differentiates h2 from h3). 24/17 (Linear's own real heading-to-
-   body ratio, not a rounder fraction picked for its own sake) reproduces
-   that relationship em-relative to whatever the ambient font-size actually
-   is — so it also scales correctly under typeset-sm/typeset-hero, not just
-   typeset-lg's own 17px. Content inside .typeset no longer visually
-   distinguishes h2 from h3 by size (only by whatever spacing/margin
-   difference remains), same as Linear's own article. */
-.typeset :where(h2, h3) {
-  font-size: calc(24 / 17 * 1em);
-}
-
-/* Quiet, reference-only reading material on category/brand listing pages
-   (below the product grid) — must not compete with the page's real H1. */
-.typeset-docs.typeset-hero {
-  --typeset-size: var(--text-xs);
-  --typeset-leading: 1.6;
-  color: var(--muted-foreground);
-}
-
-.typeset-docs.typeset-hero :where(h1, h2, h3, h4, h5, h6) {
-  color: color-mix(in oklab, var(--foreground) 80%, transparent);
-}
-
-/* Tiptap Placeholder */
-.tiptap .is-empty::before {
-  color: var(--muted-foreground);
-  content: attr(data-placeholder);
-  float: left;
-  height: 0;
-  pointer-events: none;
-  opacity: 0.5;
-}
-
-/* Tiptap Table Wrapper */
-.table-wrapper,
-.tiptap .tableWrapper {
-  overflow-x: auto;
-  width: 100%;
-  margin: 1.5rem 0;
-  -webkit-overflow-scrolling: touch;
-}
-
-.tiptap table {
-  border-collapse: collapse;
-  width: 100%;
-  min-width: 600px !important; /* Force a minimum width to ensure scrolling on small screens, overriding Tiptap inline styles */
-}
-
-.tiptap table td,
-.tiptap table th {
-  /* No border/padding/font-weight/background here — typeset.css already
-     owns those for every td/th (its own :is(tbody, tfoot) :is(td, th) and
-     thead th rules). This block used to duplicate them with different
-     values (8px/12px padding vs typeset's 0.75em/1em rhythm, bold vs 500
-     weight) and silently won by specificity, so tables in the editor and
-     public render never actually looked like the rest of typeset's
-     typography. min-width/box-sizing/position stay: they're structural —
-     position: relative is load-bearing for .selectedCell/.column-resize-
-     handle below, which position themselves against it. */
-  min-width: 1em;
-  box-sizing: border-box;
-  position: relative;
-}
-
-.tiptap table td > *,
-.tiptap table th > * {
-  margin-bottom: 0;
-}
-
-.tiptap table .selectedCell:after {
-  z-index: 2;
-  position: absolute;
-  content: "";
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  background: color-mix(in srgb, var(--primary) 10%, transparent);
-  pointer-events: none;
-}
-
-.tiptap table .column-resize-handle {
-  position: absolute;
-  right: -2px;
-  top: 0;
-  bottom: -2px;
-  width: 4px;
-  background-color: var(--primary);
-  pointer-events: none;
-}
-
-.tiptap.resize-cursor {
-  cursor: ew-resize;
-  cursor: col-resize;
-}
-
-/* Tiptap base image transition (only in editor mode) */
-.tiptap.ProseMirror img,
-.tiptap.ProseMirror .tableWrapper {
-  transition: outline 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-}
-
-/* Tiptap selected elements styling (only in editor mode) — removed
-   entirely, per explicit request: no outline/glow at all for generic
-   selected nodes (tables, the image placeholder bar, etc.), matching the
-   shadcn-tiptap reference design's minimal look. The image NodeView keeps
-   its own dedicated outline below — that one wasn't the complaint. */
-.tiptap.ProseMirror .ProseMirror-selectednode:not(table):not(.tiptap-image-node-view),
-.tiptap.ProseMirror .tableWrapper:has(table:focus-within),
-.tiptap.ProseMirror .tableWrapper:has(table.ProseMirror-selectednode) {
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-/* Image NodeView (tiptap-image-node-view.tsx): same thin outline, but on
-   the inner <img> rather than the wrapper, so it hugs the actual pixels
-   instead of including the overlay row's own spacing — and identical on
-   hover and selected, matching the shadcn-tiptap demo. */
-.tiptap.ProseMirror .tiptap-image-node-view img {
-  outline: 2px solid transparent !important;
-  outline-offset: 0px;
-  box-shadow: none !important;
-  transition: outline-color 0.15s ease-in-out;
-}
-.tiptap.ProseMirror .tiptap-image-node-view:hover img,
-.tiptap.ProseMirror .tiptap-image-node-view.ProseMirror-selectednode img {
-  /* #93C5FD picked directly from the shadcn-tiptap reference — Tailwind's
-     own blue-300, converted to oklch from tailwindcss/theme.css rather
-     than guessed. */
-  outline-color: oklch(80.9% 0.105 251.813) !important;
-  cursor: pointer;
-}
 
 @custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* chuyển động: một bộ đường cong (design-system/rules/interaction-motion.md mục 1, ADR-0013). Sinh tiện ích ease-sheet / ease-morph / ease-reveal / ease-spring. */
+  --ease-sheet: cubic-bezier(.32, .72, 0, 1);
+  --ease-morph: cubic-bezier(.2, .9, .3, 1);
+  --ease-reveal: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: linear(0, 0.0229 2.5%, 0.0788 5%, 0.1532 7.5%, 0.2361 10%, 0.3208 12.5%, 0.403 15%, 0.4802 17.5%, 0.5509 20%, 0.6146 22.5%, 0.6711 25%, 0.7638 30%, 0.8329 35%, 0.8832 40%, 0.9192 45%, 0.9445 50%, 0.9621 55%, 0.9743 60%, 0.9827 65%, 0.9884 70%, 0.9922 75%, 0.9948 80%, 0.9965 85%, 0.9977 90%, 0.9985 95%, 1);
+    --font-mono: var(--font-mono);
+    --color-paper: var(--paper);
+    --color-ink: var(--ink);
+    --color-pane: var(--pane);
+    --color-accent-orange: var(--accent-orange);
+    --color-faint: var(--faint);
+    --color-focus: var(--focus);
+    --shadow-search: var(--shadow-search);
+    --font-heading: var(--font-sans);
+    --font-sans: var(--font-sans);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* thời lượng (interaction-motion.md mục 1). fast: hover nhỏ · base: hover nút · morph: nút bung thành hộp · sheet: trượt (menu, thanh bên) · reveal: vào khung nhìn. */
+  --dur-fast: 100ms; --dur-base: 150ms; --dur-morph: 280ms; --dur-sheet: 320ms; --dur-reveal: 600ms;
+    /* Token gốc Rex (design-system/adr/0015, đo ở 03-token-do-duoc). Mọi màu khác suy từ paper và ink. */
+    --paper: #f5f5f4;
+    --ink: #181d16;
+    --pane: #ffffff;
+    --accent-orange: #ff8b5d;
+    /* Chữ xám nhạt của Rex (--color-muted đo được): nhãn nhóm sidebar, chữ trong ô Search, "esc", ↵. */
+    --faint: #b3b3b3;
+    /* Vòng focus bàn phím của Rex docs: tím 2px, cách 2px (đo ở ô Search). */
+    --focus: rgb(135 58 194);
+    /* Viền chuyển dần của ô Search Rex: trên ink 4%, dưới ink 13%. */
+    --edge-top: color-mix(in oklab, var(--ink) 4%, transparent);
+    --edge-bottom: color-mix(in oklab, var(--ink) 13%, transparent);
+    /* Bóng hộp tìm Rex: viền 1px + 7 lớp bậc thang (đo ở /rex/docs). */
+    --shadow-search: 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent), 0 1px 1px color-mix(in oklab, var(--ink) 3%, transparent), 0 2px 2px -1px color-mix(in oklab, var(--ink) 4%, transparent), 0 4px 4px -2px color-mix(in oklab, var(--ink) 4%, transparent), 0 8px 8px -4px color-mix(in oklab, var(--ink) 5%, transparent), 0 16px 16px -8px color-mix(in oklab, var(--ink) 6%, transparent), 0 32px 32px -16px color-mix(in oklab, var(--ink) 7%, transparent), 0 48px 64px -24px color-mix(in oklab, var(--ink) 10%, transparent);
+
+    --background: var(--paper);
+    --foreground: var(--ink);
+    --card: var(--pane);
+    --card-foreground: var(--ink);
+    --popover: var(--pane);
+    --popover-foreground: var(--ink);
+    --primary: var(--ink);
+    --primary-foreground: var(--paper);
+    --secondary: color-mix(in oklab, var(--ink) 5%, transparent);
+    --secondary-foreground: color-mix(in oklab, var(--ink) 60%, transparent);
+    --muted: color-mix(in oklab, var(--ink) 5%, transparent);
+    --muted-foreground: color-mix(in oklab, var(--ink) 62%, transparent);
+    --accent: color-mix(in oklab, var(--ink) 9%, transparent);
+    --accent-foreground: var(--ink);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: color-mix(in oklab, var(--ink) 12%, transparent);
+    --input: color-mix(in oklab, var(--ink) 12%, transparent);
+    --ring: color-mix(in oklab, var(--ink) 40%, transparent);
+    /* Màu biểu đồ (ADR-0015, bổ sung 2026-12-08): họ cam của Rex + 4 màu cùng độ sáng. Nhóm còn khác nhau bằng mật độ dither, không chỉ bằng màu. */
+    --chart-1: oklch(0.72 0.17 45);
+    --chart-2: oklch(0.62 0.12 165);
+    --chart-3: oklch(0.6 0.14 255);
+    --chart-4: oklch(0.78 0.14 90);
+    --chart-5: oklch(0.6 0.1 320);
+    --radius: 0.875rem;
+    --sidebar: var(--paper);
+    --sidebar-foreground: var(--ink);
+    --sidebar-primary: var(--ink);
+    --sidebar-primary-foreground: var(--paper);
+    --sidebar-accent: color-mix(in oklab, var(--ink) 7%, transparent);
+    --sidebar-accent-foreground: var(--ink);
+    --sidebar-border: color-mix(in oklab, var(--ink) 12%, transparent);
+    --sidebar-ring: color-mix(in oklab, var(--ink) 40%, transparent);
+}
+
+.dark {
+    --paper: #10120f;
+    --ink: #ececea;
+    --pane: #191b18;
+    --faint: #737b6f;
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: color-mix(in oklab, var(--ink) 14%, transparent);
+    --input: color-mix(in oklab, var(--ink) 14%, transparent);
+    --chart-1: oklch(0.78 0.15 45);
+    --chart-2: oklch(0.74 0.12 165);
+    --chart-3: oklch(0.72 0.12 255);
+    --chart-4: oklch(0.84 0.13 90);
+    --chart-5: oklch(0.72 0.1 320);
+}
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-  }
+    }
   body {
     @apply bg-background text-foreground;
-    /* Chặn cuộn ngang do các dải full-bleed (w-screen) rộng hơn viewport khi
-       có thanh cuộn dọc. Dùng `clip` thay vì `hidden` để không biến body thành
-       scroll-container (giữ được position: sticky của sidebar bộ lọc). */
-    overflow-x: clip;
-  }
+    }
   html {
-    @apply antialiased font-sans;
-    overflow-x: clip;
-  }
-}
-
-@layer utilities {
-  @keyframes collapsible-down {
-    from {
-      height: 0;
+    @apply font-sans;
     }
-    to {
-      height: var(--radix-collapsible-content-height);
-    }
-  }
-  @keyframes collapsible-up {
-    from {
-      height: var(--radix-collapsible-content-height);
-    }
-    to {
-      height: 0;
-    }
-  }
-
-  @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      /* -50%, not -100%: the track holds two duplicated copies of the
-         content (for a seamless loop), so -50% is exactly one copy's
-         width. -100% would scroll both copies fully off-screen, leaving
-         an empty gap before the jump-cut reset. */
-      transform: translateX(-50%);
-    }
-  }
-
-  @keyframes fade-in-up {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes slide-progress {
-    from {
-      transform: scaleX(0);
-    }
-    to {
-      transform: scaleX(1);
-    }
-  }
-
-.animate-marquee-horizontal {
-    animation: marquee-horizontal 40s linear infinite;
-    animation-name: marquee-horizontal;
-  }
-
-.animate-marquee {
-    /* 40s (not 80s) restores the same apparent speed as before the -50%
-       fix, since the animated distance was halved (-100% -> -50%). Very
-       slow linear transforms also tend to look "steppy" rather than
-       smooth, since the per-frame movement can fall under a device pixel
-       and gets rounded — a shorter duration keeps each frame's delta
-       comfortably above that threshold. will-change hints the browser to
-       promote this to its own GPU-composited layer up front instead of
-       promoting it reactively once the animation starts. */
-    animation: marquee 40s linear infinite;
-    animation-name: marquee;
-    will-change: transform;
-  }
-
-  @keyframes marquee-horizontal {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-100%);
-    }
-  }
-
-  .animate-fade-in-up {
-    animation: fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  .pause-marquee:hover .marquee-track-target {
-    animation-play-state: paused;
-  }
-
-/* Hide scrollbar utility */
-.no-scrollbar::-webkit-scrollbar,
-.no-scrollbar [data-slot="scroll-area-viewport"]::-webkit-scrollbar {
-  display: none !important;
 }
-.no-scrollbar,
-.no-scrollbar [data-slot="scroll-area-viewport"] {
-  overflow-x: auto !important;
-  -webkit-overflow-scrolling: touch !important; /* Smooth momentum scrolling on iOS */
-  -ms-overflow-style: none !important;
-  scrollbar-width: none !important;
-  overscroll-behavior-x: contain !important; /* Prevents swipe-to-navigate page bounce */
-  -webkit-user-select: none !important;      /* Prevents text selection callouts */
-  user-select: none !important;
-}
-.no-scrollbar [data-slot="scroll-area-scrollbar"] {
-  display: none !important;
-}
-/* Prevent browser element dragging on touch */
-.no-scrollbar button, 
-.no-scrollbar a,
-.no-scrollbar [data-slot="scroll-area-viewport"] button {
-  -webkit-user-drag: none !important;
-  user-drag: none !important;
-}
+/* Vùng tô dither mờ dần từ đường xuống đáy (Area chart). */
+.dither-fade .recharts-area-area {
+  mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
 }
 
-@theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+/* Nền quảng bá kiểu Superlogical: gradient mềm nhiều điểm màu + lớp hạt. Màu lấy từ token biểu đồ. */
+.mesh {
+  background-color: color-mix(in oklab, var(--chart-3) 35%, white);
+  background-image:
+    radial-gradient(70% 60% at 15% 10%, color-mix(in oklab, var(--chart-3) 45%, white) 0%, transparent 70%),
+    radial-gradient(60% 60% at 80% 15%, color-mix(in oklab, var(--chart-5) 35%, white) 0%, transparent 70%),
+    radial-gradient(70% 55% at 30% 100%, color-mix(in oklab, var(--chart-5) 50%, white) 0%, transparent 70%),
+    radial-gradient(75% 75% at 85% 85%, var(--chart-1) 0%, color-mix(in oklab, var(--chart-1) 40%, transparent) 45%, transparent 80%);
+  background-size: 115% 115%;
+  animation: mesh-drift 24s ease-in-out infinite alternate;
+}
+.dark .mesh {
+  background-color: color-mix(in oklab, var(--chart-3) 30%, black);
+  background-image:
+    radial-gradient(70% 60% at 15% 10%, color-mix(in oklab, var(--chart-3) 55%, black) 0%, transparent 70%),
+    radial-gradient(60% 60% at 80% 15%, color-mix(in oklab, var(--chart-5) 45%, black) 0%, transparent 70%),
+    radial-gradient(70% 55% at 30% 100%, color-mix(in oklab, var(--chart-5) 40%, black) 0%, transparent 70%),
+    radial-gradient(75% 75% at 85% 85%, color-mix(in oklab, var(--chart-1) 85%, black) 0%, transparent 80%);
+}
+@keyframes mesh-drift {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 60%; }
+}
+/* Hạt: nhiễu fractal từ SVG, 128px lặp lại, như lớp grain của Superlogical (opacity 0.5). */
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.45;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 128px 128px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mesh { animation: none; }
 }
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+/* Ô Search kiểu Rex: nền giấy, viền chuyển dần trên nhạt dưới đậm (gradient ở border-box). */
+.search-pill {
+  --fill: var(--paper);
+  background:
+    linear-gradient(var(--fill), var(--fill)) padding-box,
+    linear-gradient(to bottom, var(--edge-top), var(--edge-bottom)) border-box;
+  border: 1px solid transparent;
+  transition: filter 0.1s;
+}
+/* Hover Rex: chỉ tối đi 4% (filter), không đổi màu. */
+.search-pill:hover { filter: brightness(0.96); }
+.dark .search-pill:hover { filter: brightness(1.25); }
+/* Focus bàn phím Rex: viền tím 2px cách 2px, nền ngả tím nhạt, chữ "Tìm kiếm" đậm lên (icon, ⌘K vẫn xám). */
+.search-pill:focus-visible {
+  --fill: color-mix(in oklab, var(--focus) 9%, var(--paper));
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  color: var(--ink);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+/* Nút Search "biến hình" thành hộp tìm (View Transition tên "search", như Rex). */
+::view-transition-group(search) {
+  border-radius: 1.5rem;
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  overflow: clip;
+}
+::view-transition-old(search),
+::view-transition-new(search) {
+  object-fit: none;
+  object-position: left top;
+  block-size: 100%;
+}
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.28s; }
+
+/* Nội dung soạn bằng trình soạn thảo (mô tả sản phẩm, bài viết): chỉ dùng token, không giá trị riêng. */
+.rich-text {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.rich-text > * + * { margin-top: 0.75em; }
+.rich-text h2 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.01em; margin-top: 1.5em; }
+.rich-text h3 { font-size: 1.0625rem; line-height: 1.35; margin-top: 1.25em; }
+.rich-text strong { font-weight: 600; }
+.rich-text ul { list-style: disc; padding-left: 1.25rem; }
+.rich-text ol { list-style: decimal; padding-left: 1.25rem; }
+.rich-text li > p { margin: 0; }
+.rich-text blockquote {
+  padding-left: 1rem;
+  border-left: 2px solid var(--border);
+  color: var(--muted-foreground);
+}
+.rich-text a { text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rich-text img { max-width: 100%; height: auto; border-radius: var(--radius-md); }
+.rich-text figure { margin-block: 1rem; }
+.rich-text figcaption { margin-top: 0.5rem; text-align: center; font-size: 0.875rem; color: var(--muted-foreground); }
+.rich-text hr { border: 0; border-top: 1px solid var(--border); margin-block: 1.5rem; }
+.rich-text table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.rich-text th,
+.rich-text td {
+  border: 1px solid var(--border);
+  padding: 0.375rem 0.625rem;
+  vertical-align: top;
+  text-align: left;
+}
+.rich-text th { background: var(--muted); font-weight: 600; }
+.rich-text .selectedCell { background: var(--muted); }
+.rich-text .ProseMirror-selectednode { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rich-text p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--muted-foreground);
+  float: left;
+  height: 0;
+  pointer-events: none;
 }
 
-/* Height of the sticky site header (shared/components/organisms/layout/user/header):
-   h-12 on mobile, h-11 from 834px — keep in sync with it. */
-:root {
-  --header-height: 3rem;
-}
-@media (min-width: 834px) {
-  :root {
-    --header-height: 2.75rem;
-  }
-}
-
-/* Sticky sidebar on public product page */
-.public-catalog-page [data-slot=sidebar] {
-  position: sticky !important;
-  top: calc(var(--header-height, 64px)) !important;
-  height: calc(100vh - var(--header-height, 64px)) !important;
-  z-index: 30 !important;
-}
-
-/* Mobile filter sheet: offset below the site header */
-[data-slot=sidebar][data-mobile=true] {
-  top: var(--header-height, 64px) !important;
-  height: calc(100dvh - var(--header-height, 64px)) !important;
-}
-
-/* ---- Type scale (nguồn: elc-v2/app/globals.css, giữ hai file đồng bộ) -----------------------------------------------------------
-   Tên theo VAI TRÒ, không theo component. Chỉ mang hình dạng chữ (cỡ, weight,
-   line-height, tracking); tag HTML do chỗ dùng quyết định.
-   Không đặt màu hay margin ở đây. Không kết hợp với text-<size>, font-<weight>,
-   leading-*, tracking-* trên cùng phần tử.
-   Display/subhead/callout lấy số đo từ apple.com (xem tile-* ở trên); breakpoint
-   theo Tailwind (md = 48rem, lg = 64rem) thay vì 735/1069px của Apple. */
-@utility type-display {
-  font-size: 2rem;
-  line-height: 1.125;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  text-wrap: balance;
-  @media (width >= theme(--breakpoint-md)) {
-    font-size: 3rem;
-    line-height: 1.0833;
-  }
-  @media (width >= theme(--breakpoint-lg)) {
-    font-size: 3.5rem;
-    line-height: 1.0714;
-  }
-}
-
-@utility type-headline {
-  font-size: 1.75rem;
-  line-height: 1.1429;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  text-wrap: balance;
-  @media (width >= theme(--breakpoint-md)) {
-    font-size: 2.5rem;
-    line-height: 1.1;
-  }
-}
-
-@utility type-title {
-  font-size: 1.5rem;
-  line-height: 1.25;
-  font-weight: 600;
-  letter-spacing: -0.003em;
-  text-wrap: balance;
-  @media (width >= theme(--breakpoint-md)) {
-    font-size: 2rem;
-    line-height: 1.125;
-  }
-}
-
-@utility type-heading {
-  font-size: 1.3125rem;
-  line-height: 1.2857;
-  font-weight: 600;
-  letter-spacing: 0.001em;
-  @media (width >= theme(--breakpoint-md)) {
-    font-size: 1.5rem;
-    line-height: 1.25;
-  }
-}
-
-@utility type-subhead {
-  font-size: 1.3125rem;
-  line-height: 1.1429;
-  font-weight: 400;
-  letter-spacing: 0.007em;
-  @media (width >= theme(--breakpoint-md)) {
-    font-size: 1.75rem;
-  }
-}
-
-/* Body để thoáng (1.6) vì tiếng Việt có dấu cần chỗ cho dấu, không chặt như Apple. */
-@utility type-body {
-  font-size: 1rem;
-  line-height: 1.6;
-  font-weight: 400;
-  @media (width >= theme(--breakpoint-md)) {
-    font-size: 1.0625rem;
-  }
-}
-
-@utility type-callout {
-  font-size: 1.0625rem;
-  line-height: 1.2105;
-  font-weight: 400;
-  letter-spacing: 0.012em;
-  @media (width >= theme(--breakpoint-md)) {
-    font-size: 1.1875rem;
-  }
-}
-
-@utility type-caption {
-  font-size: 0.875rem;
-  line-height: 1.4286;
-  font-weight: 500;
-}
-
-@utility type-price {
-  font-size: 1.125rem;
-  line-height: 1.3;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  @media (width >= theme(--breakpoint-md)) {
-    font-size: 1.25rem;
-  }
-}
-
-@utility type-price-lg {
-  font-size: 1.75rem;
-  line-height: 1.15;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  font-variant-numeric: tabular-nums;
-  @media (width >= theme(--breakpoint-md)) {
-    font-size: 2.5rem;
-    line-height: 1.1;
-  }
-}
-
-@utility type-legal {
-  font-size: 0.75rem;
-  line-height: 1.5;
-  font-weight: 400;
-}
-
-/* ---- Mở rộng thang cho chữ nhỏ (đo từ elc-temp: 632/750 chỗ là 12px và 14px) ----
-   Công thức giữ nguyên của thang trên: weight chỉ có 400/500/600; chữ <= 14px
-   dùng line-height 1.4286-1.5 (đủ chỗ cho dấu tiếng Việt), không responsive
-   (giống caption/legal); chữ 16px dùng body 1.6. Lưới còn thiếu:
-
-            400 thường      500           600 đậm
-     16px   type-body       -             type-body-strong
-     14px   type-body-sm    type-caption  type-label
-     12px   type-legal      -             type-tag                          */
-@utility type-body-strong {
-  font-size: 1rem;
-  line-height: 1.6;
-  font-weight: 600;
-  @media (width >= theme(--breakpoint-md)) {
-    font-size: 1.0625rem;
-  }
-}
-
-@utility type-body-sm {
-  font-size: 0.875rem;
-  line-height: 1.5;
-  font-weight: 400;
-}
-
-@utility type-label {
-  font-size: 0.875rem;
-  line-height: 1.4286;
-  font-weight: 600;
-}
-
-@utility type-tag {
-  font-size: 0.75rem;
-  line-height: 1.5;
-  font-weight: 600;
-}
-
-@utility type-mono {
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  line-height: 1.5;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
-
-/* Header flyout items (see header/desktop-menu.tsx). Timings follow
-   apple.com's globalheader: 4px up + transparent, .32s, delay = item * 20ms
-   + (column + 1) * 80ms; closing has no delay. */
-@utility flyout-item {
-  transition:
-    opacity 0.32s cubic-bezier(0.4, 0, 0.6, 1),
-    translate 0.32s cubic-bezier(0.4, 0, 0.6, 1);
-  transition-delay: calc(var(--i) * 20ms + (var(--g) + 1) * 80ms);
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-  :is([data-starting-style], [data-ending-style]) & {
-    opacity: 0;
-    translate: 0 -4px;
-  }
-  [data-ending-style] & {
-    transition-delay: 0s;
-  }
-}
-
-/* Hero brand marquee logo. A named class instead of ~20 utilities on every <img>:
-   each logo is rendered twice and serialized twice (HTML + RSC), so the long
-   class string was ~15KB of homepage markup. Hover state keys off the parent
-   link's `group`. */
-@utility brand-logo {
-  object-fit: contain;
-  opacity: 0.6;
-  filter: grayscale(1) invert(1) brightness(0);
-  transition-property: all;
-  transition-duration: 300ms;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-
-  &:where(.group:hover *) {
-    opacity: 1;
-    filter: none;
-  }
-}
+@utility duration-fast { transition-duration: var(--dur-fast); }
+@utility duration-base { transition-duration: var(--dur-base); }
+@utility duration-morph { transition-duration: var(--dur-morph); }
+@utility duration-sheet { transition-duration: var(--dur-sheet); }
+@utility duration-reveal { transition-duration: var(--dur-reveal); }
