@@ -126,7 +126,7 @@ function ShellSidebar({
         <Link
           href={OVERVIEW.href}
           aria-label="Điện Máy ELC, về Tổng quan"
-          className="flex h-8 w-fit items-center rounded-md px-1.5 text-base font-medium tracking-tight whitespace-nowrap text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:text-xs"
+          className="flex h-8 w-fit items-center rounded-md px-1.5 text-base font-medium tracking-tight whitespace-nowrap text-foreground outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:text-xs"
         >
           <span className="group-data-[collapsible=icon]:hidden">Điện Máy ELC</span>
           <span aria-hidden className="hidden group-data-[collapsible=icon]:inline">
@@ -142,7 +142,7 @@ function ShellSidebar({
 
       <SidebarContent
         ref={contentCallbackRef}
-        className="overscroll-contain px-3 pt-3 pb-8 data-fade-bottom:mask-b-from-85% data-fade-top:mask-t-from-90% group-data-[collapsible=icon]:px-2"
+        className="scroll-pt-16 scroll-pb-24 overscroll-contain px-3 pt-3 pb-8 data-fade-bottom:mask-b-from-85% data-fade-top:mask-t-from-90% group-data-[collapsible=icon]:px-2"
       >
         <nav aria-label="Menu quản trị" className="flex flex-col gap-7 group-data-[collapsible=icon]:gap-3">
           <SidebarGroup className="p-0">
@@ -190,10 +190,10 @@ function TopBar({ onOpenSearch, searchOpen }: { onOpenSearch: () => void; search
     <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-3 bg-background px-3 md:static md:z-auto md:px-4">
       {isMobile ? (
         // Điện thoại: không tooltip (chạm không có hover; focus trả về sau khi Sheet đóng sẽ làm hiện tooltip thừa).
-        <SidebarTrigger aria-label={hint} className="rounded-full text-muted-foreground hover:text-foreground" />
+        <SidebarTrigger aria-label={hint} className="rounded-full text-muted-foreground hover:text-foreground focus-visible:border-transparent focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus" />
       ) : (
         <Tooltip>
-          <TooltipTrigger render={<SidebarTrigger className="rounded-full text-muted-foreground hover:text-foreground" />} />
+          <TooltipTrigger render={<SidebarTrigger className="rounded-full text-muted-foreground hover:text-foreground focus-visible:border-transparent focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus" />} />
           <TooltipContent side="bottom">
             {hint}
             <Kbd>⌘B</Kbd>
