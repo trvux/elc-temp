@@ -9,7 +9,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   if (!user) redirect("/login");
 
   const { id } = await params;
-  const { data: product } = await getProductByIdAction(id);
+  const { data: product } = await getProductByIdAction(id, { withAuth: true });
   if (!product) notFound();
 
   return <ProductForm mode="edit" product={product} currentUserRole={user.role} />;

@@ -27,7 +27,8 @@ export function toSnakeCaseBody<T extends object>(input: T): Record<string, unkn
  * bearer token — see elc-go's httpserver.RequireAuth/RequirePermission,
  * wired onto every module in cmd/server/main.go. Spread this into any write
  * call's headers: `{ ...( await authHeaders()) }`. Read (GET) calls stay
- * public and don't need this.
+ * public by default; only admin screens that must see unpublished products
+ * (Go hides them from visitors) opt in with `withAuth` on the product reads.
  */
 export async function authHeaders(): Promise<Record<string, string>> {
   const token = (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value;
