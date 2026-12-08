@@ -228,6 +228,7 @@ export function ProductEditor({
                         id="ten"
                         {...field}
                         maxLength={200}
+                        className={FOCUS}
                         aria-invalid={fieldState.invalid || undefined}
                       />
                       {fieldState.error ? (
@@ -260,7 +261,7 @@ export function ProductEditor({
                             keepLine(v, brandId);
                           }}
                           mobile={mobile}
-                          className="@xl:w-full"
+                          className={cn("@xl:w-full", FOCUS)}
                         />
                         {fieldState.error && <FieldError>Chọn danh mục.</FieldError>}
                       </Field>
@@ -284,7 +285,7 @@ export function ProductEditor({
                             keepLine(categoryId, v);
                           }}
                           mobile={mobile}
-                          className="@xl:w-full"
+                          className={cn("@xl:w-full", FOCUS)}
                         />
                         {fieldState.error && <FieldError>Chọn hãng.</FieldError>}
                       </Field>
@@ -306,7 +307,7 @@ export function ProductEditor({
                         value={field.value ?? NO_LINE}
                         onChange={(v) => field.onChange(v === NO_LINE ? null : v)}
                         mobile={mobile}
-                        className="@xl:w-full"
+                        className={cn("@xl:w-full", FOCUS)}
                       />
                       <FieldDescription>
                         Chỉ hiện dòng của hãng và danh mục đã chọn. Dùng để so sánh các bậc trong cùng hãng.
@@ -427,7 +428,7 @@ export function ProductEditor({
             <FieldLabel htmlFor="ly-do" className={LABEL}>
               Cần sửa gì
             </FieldLabel>
-            <Textarea id="ly-do" value={reason} onChange={(e) => setReason(e.target.value)} rows={3} />
+            <Textarea id="ly-do" value={reason} onChange={(e) => setReason(e.target.value)} rows={3} className={FOCUS} />
           </Field>
           <AlertDialogFooter>
             <AlertDialogCancel variant="secondary" className={FOCUS}>

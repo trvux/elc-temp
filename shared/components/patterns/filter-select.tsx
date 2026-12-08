@@ -37,7 +37,7 @@ export function FilterSelect({
         aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full"
+        className={cn("w-full", className)}
       >
         {items.map((it) => (
           <NativeSelectOption key={it.value} value={it.value}>

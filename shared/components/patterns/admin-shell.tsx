@@ -244,18 +244,19 @@ export function AdminShell({
 
   return (
     <SidebarProvider defaultOpen={sidebarOpen}>
+      {/* Phần tử đầu tiên của khung: Tab đầu tiên rơi vào đây, trước Sidebar. */}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+      >
+        Bỏ qua menu, tới nội dung
+      </a>
       <ShellSidebar user={user} newInquiries={newInquiries} onOpenSearch={openSearch} searchOpen={searchOpen} />
       <AdminSearchDialog open={searchOpen} onOpenChange={setSearchOpen} role={user.role} />
 
       <div className="relative flex min-w-0 flex-1 flex-col bg-background">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground"
-        >
-          Bỏ qua menu, tới nội dung
-        </a>
         <TopBar onOpenSearch={openSearch} searchOpen={searchOpen} />
-        <main id="main" className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5 pt-0">
+        <main id="main" tabIndex={-1} className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5 pt-0 outline-none">
           {children}
         </main>
       </div>
