@@ -3,7 +3,7 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { AdminSearchDialog, AdminSearchTrigger, useSearchMorph } from "@/shared/components/patterns/admin-search";
 import { AdminUserMenu, type AdminShellUser } from "@/shared/components/patterns/admin-user-menu";
@@ -78,7 +78,32 @@ function ShellSidebar({
 }) {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
-  const contentRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const contentCallbackRef = useCallback((el: HTMLDivElement | null) => {
+    contentRef.current = el;
+    setBox(el);
+  }, []);
+
+  // Mép mờ chỉ bật ở phía còn nội dung bị khuất (đã cuộn tới cuối thì mục cuối không bị mờ).
+  // Ghi thẳng data-* lên DOM, không qua state, để cuộn không render lại.
+  useEffect(() => {
+    if (!box) return;
+    const update = () => {
+      box.toggleAttribute("data-fade-top", box.scrollTop > 1);
+      box.toggleAttribute("data-fade-bottom", box.scrollTop + box.clientHeight < box.scrollHeight - 1);
+    };
+    update();
+    box.addEventListener("scroll", update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(box);
+    if (box.firstElementChild) ro.observe(box.firstElementChild);
+    return () => {
+      box.removeEventListener("scroll", update);
+      ro.disconnect();
+    };
+    // Gắn theo phần tử thật (callback ref): trên điện thoại Sidebar nằm trong Sheet, chỉ có trong DOM khi mở.
+  }, [box]);
 
   // Đổi trang: đóng Sheet trên điện thoại và cuộn Sidebar tới mục đang chọn (Rex không làm, ELC sửa).
   useEffect(() => {
@@ -115,7 +140,10 @@ function ShellSidebar({
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent ref={contentRef} className="px-3 pt-3 pb-8 mask-b-from-90% group-data-[collapsible=icon]:px-2">
+      <SidebarContent
+        ref={contentCallbackRef}
+        className="overscroll-contain px-3 pt-3 pb-8 data-fade-bottom:mask-b-from-85% data-fade-top:mask-t-from-90% group-data-[collapsible=icon]:px-2"
+      >
         <nav aria-label="Menu quản trị" className="flex flex-col gap-7 group-data-[collapsible=icon]:gap-3">
           <SidebarGroup className="p-0">
             <SidebarMenu className="gap-0">
