@@ -40,7 +40,15 @@ import {
   DrawerTitle,
 } from "@/shared/components/ui/drawer";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
-import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
+import { NativeSelect, NativeSelectOption } from "@/shared/components/ui/native-select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/components/ui/select";
 import { cn } from "@/shared/lib/utils";
 
 import { interestOf } from "../../application/inquiryList";
@@ -313,28 +321,43 @@ export function InquiryDetail({
         <FieldLegend variant="label">Kết quả xử lý</FieldLegend>
         <FieldGroup className="gap-5">
           <Field>
-            <FieldLabel id="trang-thai-label" className={LABEL}>Trạng thái</FieldLabel>
-            <ToggleGroup
-              aria-labelledby="trang-thai-label"
-              value={[status]}
-              onValueChange={(v: string[]) => v[0] && setStatus(v[0] as InquiryStatus)}
-              spacing={2}
-              variant="outline"
-              className="grid w-full grid-cols-2 @xs:grid-cols-4"
-            >
-              {INQUIRY_STATUSES.map((s) => (
-                <ToggleGroupItem
-                  key={s.value}
-                  value={s.value}
-                  className={cn(
-                    "h-9 rounded-full px-3 font-normal aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:ring-0",
-                    FOCUS,
-                  )}
-                >
-                  {s.label}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
+            <FieldLabel htmlFor="trang-thai" className={LABEL}>
+              Trạng thái
+            </FieldLabel>
+            {/* Select trên máy tính, NativeSelect trên điện thoại (luật chon-component). */}
+            {mobile ? (
+              <NativeSelect
+                id="trang-thai"
+                value={status}
+                onChange={(e) => setStatus(e.target.value as InquiryStatus)}
+                className="w-full"
+              >
+                {INQUIRY_STATUSES.map((s) => (
+                  <NativeSelectOption key={s.value} value={s.value}>
+                    {s.label}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            ) : (
+              <Select
+                items={INQUIRY_STATUSES}
+                value={status}
+                onValueChange={(v) => v && setStatus(v as InquiryStatus)}
+              >
+                <SelectTrigger id="trang-thai" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {INQUIRY_STATUSES.map((s) => (
+                      <SelectItem key={s.value} value={s.value}>
+                        {s.label}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            )}
           </Field>
           {status === "converted" && (
             <Field>
