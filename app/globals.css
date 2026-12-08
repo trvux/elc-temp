@@ -11,6 +11,7 @@
     --color-pane: var(--pane);
     --color-accent-orange: var(--accent-orange);
     --color-faint: var(--faint);
+    --color-focus: var(--focus);
     --shadow-search: var(--shadow-search);
     --font-heading: var(--font-sans);
     --font-sans: var(--font-sans);

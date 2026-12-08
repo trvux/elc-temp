@@ -187,7 +187,7 @@ function TopBar({ onOpenSearch, searchOpen }: { onOpenSearch: () => void; search
   const hint = isMobile ? "Mở menu" : state === "expanded" ? "Thu gọn menu" : "Mở rộng menu";
 
   return (
-    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-3 bg-background px-3 md:static md:px-4">
+    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-3 bg-background px-3 md:static md:z-auto md:px-4">
       {isMobile ? (
         // Điện thoại: không tooltip (chạm không có hover; focus trả về sau khi Sheet đóng sẽ làm hiện tooltip thừa).
         <SidebarTrigger aria-label={hint} className="rounded-full text-muted-foreground hover:text-foreground" />
