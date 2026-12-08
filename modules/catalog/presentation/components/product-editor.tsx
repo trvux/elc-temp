@@ -145,7 +145,7 @@ export function ProductEditor({
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   const [confirm, setConfirm] = useState<"archive" | "delete" | null>(null);
-  const [specErrors, setSpecErrors] = useState<Record<string, string>>({});
+  const [specChecked, setSpecChecked] = useState(false);
 
   // Lưu xong: trang tải lại sản phẩm, `key` theo updatedAt dựng lại form với dữ liệu mới.
   const {
@@ -163,6 +163,12 @@ export function ProductEditor({
   const saving = saveMutation.isPending;
   const busy = saving || pending;
 
+  const watchedSpecs = useWatch({ control, name: "attributeValues" });
+  const watchedCategory = useWatch({ control, name: "categoryId" });
+  // Sau lần Lưu bị chặn mới hiện lỗi thông số; từ đó lỗi tự tính lại mỗi khi giá trị đổi.
+  const specErrors = specChecked
+    ? attributeIssues(definitions, watchedCategory ?? "", watchedSpecs ?? [])
+    : {};
   const brandId = useWatch({ control, name: "brandId" });
   const categoryId = useWatch({ control, name: "categoryId" });
   const lineItems = [
@@ -182,13 +188,12 @@ export function ProductEditor({
         values.attributeValues ?? [],
       );
       if (Object.keys(specIssues).length > 0) {
-        setSpecErrors(specIssues);
+        setSpecChecked(true);
         document.getElementById("thong-so")?.scrollIntoView({ block: "start" });
         return void toast.error(
           `Chưa lưu được: ${Object.values(specIssues)[0]}.`,
         );
       }
-      setSpecErrors({});
       const optIssues = optionIssues(values.options ?? []);
       if (optIssues.length > 0) {
         optIssues.forEach((o, n) =>

@@ -103,7 +103,7 @@ export function ProductSpecsPane({
 
           {groups.map((g) => (
             <FieldSet key={g.label} className="gap-4">
-              <FieldLegend variant="label" className="mb-0 text-sm font-medium">
+              <FieldLegend variant="label" className="mb-3 text-sm font-medium">
                 {g.label}
               </FieldLegend>
               <FieldGroup className="gap-4">
@@ -112,7 +112,7 @@ export function ProductSpecsPane({
                     const id = `ts-${d.id}`;
                     const error = errors[d.id];
                     const label = (
-                      <>
+                      <span>
                         {d.name}
                         {d.unit ? (
                           <span className="text-muted-foreground">
@@ -121,7 +121,7 @@ export function ProductSpecsPane({
                           </span>
                         ) : null}
                         {d.isRequired ? <span aria-hidden> *</span> : null}
-                      </>
+                      </span>
                     );
                     const raw = valueToRaw(d, values);
                     return (
