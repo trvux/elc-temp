@@ -158,7 +158,8 @@ export function RichTextField({
   return (
     <div
       className={cn(
-        "flex flex-col rounded-lg border border-input bg-background",
+        // Ô soạn nhận focus như mọi ô nhập: viền tím 2px cách 2px quanh cả khung (kể cả thanh công cụ).
+        "flex flex-col rounded-lg border border-input bg-background has-[.ProseMirror:focus]:outline-2 has-[.ProseMirror:focus]:outline-offset-2 has-[.ProseMirror:focus]:outline-solid has-[.ProseMirror:focus]:outline-focus",
         className,
       )}
     >

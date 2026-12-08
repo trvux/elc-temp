@@ -211,6 +211,7 @@ export function ProductSeoPane({
                   value={field.value}
                   onChange={field.onChange}
                   mobile={mobile}
+                  className={cn("@xl:w-full", FOCUS)}
                 />
               </Field>
             )}
