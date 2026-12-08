@@ -4,20 +4,13 @@ import { SearchIcon, XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 
+import { FilterSelect } from "@/shared/components/patterns/filter-select";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
 } from "@/shared/components/ui/input-group";
-import { NativeSelect, NativeSelectOption } from "@/shared/components/ui/native-select";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/components/ui/select";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
@@ -47,52 +40,6 @@ const PERIOD_ITEMS = [
   { value: ALL, label: "Mọi lúc" },
   ...LIST_PERIODS.map((d) => ({ value: String(d), label: periodLabel(d) })),
 ];
-
-/** Chọn một trong danh sách vừa: `Select` trên máy tính, `NativeSelect` trên điện thoại (luật chon-component). */
-function FilterSelect({
-  label,
-  items,
-  value,
-  onChange,
-  mobile,
-}: {
-  label: string;
-  items: { value: string; label: string }[];
-  value: string;
-  onChange: (v: string) => void;
-  mobile: boolean;
-}) {
-  if (mobile) {
-    return (
-      <NativeSelect
-        aria-label={label}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full"
-      >
-        {items.map((it) => (
-          <NativeSelectOption key={it.value} value={it.value}>
-            {it.label}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-    );
-  }
-  return (
-    <Select items={items} value={value} onValueChange={(v) => v && onChange(String(v))}>
-      <SelectTrigger aria-label={label} className="w-full @xl:w-36">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {items.map((it) => (
-          <SelectItem key={it.value} value={it.value}>
-            {it.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}
 
 /**
  * Thanh lọc của Hộp thư yêu cầu: lọc theo trạng thái (`ToggleGroup`, kèm số đếm), tìm

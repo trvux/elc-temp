@@ -171,7 +171,7 @@ export default async function AdminOverviewPage({
         { label: "Dịch vụ", value: counts.services, href: "/admin/services" },
         { label: "Tin tức", value: counts.news, href: "/admin/news" },
         { label: "Trang tĩnh", value: counts.pages, href: "/admin/pages" },
-        { label: "Liên hệ", value: counts.contacts, href: "/admin/contacts" },
+        { label: "Kênh liên hệ", value: counts.contacts, href: "/admin/contacts" },
         { label: "Chi nhánh", value: counts.branches, href: "/admin/branches" },
       ]
     : [];

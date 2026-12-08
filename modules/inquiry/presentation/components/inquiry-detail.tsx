@@ -2,9 +2,10 @@
 
 import { ChevronDownIcon, MessageCircleIcon, PhoneIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { RowDetail } from "@/shared/components/patterns/row-detail";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import {
@@ -22,23 +23,7 @@ import {
 } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { Separator } from "@/shared/components/ui/separator";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/shared/components/ui/sheet";
 import { Textarea } from "@/shared/components/ui/textarea";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/shared/components/ui/drawer";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { NativeSelect, NativeSelectOption } from "@/shared/components/ui/native-select";
 import {
@@ -119,8 +104,8 @@ function Facts({ rows, mono }: { rows: [string, React.ReactNode][]; mono?: boole
 }
 
 /**
- * Chi tiết một yêu cầu, mở khi URL có `?id=`: Sheet bên phải (máy tính), Drawer từ dưới lên (điện thoại). Đóng thì quay về `closeHref` (giữ bộ lọc).
- * Trang gọi đặt `key` theo id: mở yêu cầu khác thì bản nháp khởi tạo lại; lưu xong khung giữ nguyên, không trượt vào lại.
+ * Chi tiết một yêu cầu, mở khi URL có `?id=` (khung `RowDetail`: Sheet/Drawer).
+ * Trang gọi đặt `key` theo id: mở yêu cầu khác thì bản nháp khởi tạo lại.
  */
 export function InquiryDetail({
   inquiry,
@@ -131,15 +116,6 @@ export function InquiryDetail({
 }) {
   const router = useRouter();
   const mobile = useIsMobile();
-  // Dựng ở trạng thái đóng rồi mở ở khung hình kế: Sheet/Drawer có điểm bắt đầu để trượt vào
-  // (dựng sẵn ở trạng thái mở thì Base UI bỏ qua hiệu ứng mở).
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setOpen(true));
-    return () => cancelAnimationFrame(frame);
-  }, []);
-  // Mở ra thì focus vào vùng nội dung (cuộn được bằng phím), không vào nút Gọi để Enter không lỡ gọi.
-  const bodyRef = useRef<HTMLDivElement>(null);
   const [saving, startSaving] = useTransition();
   const [status, setStatus] = useState<InquiryStatus>(inquiry.status);
   const [note, setNote] = useState(inquiry.internalNote ?? "");
@@ -171,10 +147,6 @@ export function InquiryDetail({
     ["gclid", inquiry.gclid],
   ].filter((r): r is [string, string] => !!r[1]);
   const tel = inquiry.phone.replace(/[^\d+]/g, "");
-
-  function close() {
-    setOpen(false);
-  }
 
   function save() {
     startSaving(async () => {
@@ -247,7 +219,7 @@ export function InquiryDetail({
     </>
   );
 
-  const actions = (
+  const actions = (close: () => void) => (
     <>
       <Button variant="secondary" onClick={close} className={cn("flex-1 sm:flex-none", FOCUS)}>
         Đóng
@@ -269,11 +241,7 @@ export function InquiryDetail({
 
   // Thân: đọc từ trên xuống theo việc của nhân viên: khách cần gì → kết quả xử lý → phần ít dùng.
   const content = (
-    <div
-      ref={bodyRef}
-      tabIndex={-1}
-      className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 py-6 outline-none"
-    >
+    <>
       <Section title="Khách cần gì">
         <p className="text-sm">
           {LEAD_TYPE_LABEL[inquiry.leadType]}
@@ -440,45 +408,18 @@ export function InquiryDetail({
           </Collapsible>
         </>
       )}
-    </div>
+    </>
   );
 
-  const rootProps = {
-    open,
-    onOpenChange: (next: boolean) => !next && close(),
-    onOpenChangeComplete: (next: boolean) => {
-      if (!next) router.push(closeHref, { scroll: false });
-    },
-  };
-
-  // Chi tiết dòng ở admin: Sheet trên máy tính, Drawer trên điện thoại (luật chon-component).
-  if (mobile) {
-    return (
-      <Drawer {...rootProps} swipeDirection="down" showSwipeHandle>
-        <DrawerContent initialFocus={bodyRef} className="@container">
-          <DrawerHeader className="gap-1 border-b px-6 pt-2 pb-5 group-data-[swipe-axis=y]/drawer-popup:text-left">
-            <DrawerTitle className="text-xl font-normal tracking-tight">{title}</DrawerTitle>
-            <DrawerDescription className="font-mono text-xs">{description}</DrawerDescription>
-            {header}
-          </DrawerHeader>
-          {content}
-          <DrawerFooter className="flex-row gap-2 border-t px-6 py-4">{actions}</DrawerFooter>
-        </DrawerContent>
-      </Drawer>
-    );
-  }
-
   return (
-    <Sheet {...rootProps}>
-      <SheetContent initialFocus={bodyRef} className="@container gap-0 data-[side=right]:sm:max-w-md">
-        <SheetHeader className="gap-1 border-b p-6 pb-5">
-          <SheetTitle className="pr-8 text-xl font-normal tracking-tight">{title}</SheetTitle>
-          <SheetDescription className="font-mono text-xs">{description}</SheetDescription>
-          {header}
-        </SheetHeader>
-        {content}
-        <SheetFooter className="flex-row justify-end gap-2 border-t px-6 py-4">{actions}</SheetFooter>
-      </SheetContent>
-    </Sheet>
+    <RowDetail
+      title={title}
+      description={description}
+      header={header}
+      actions={actions}
+      closeHref={closeHref}
+    >
+      {content}
+    </RowDetail>
   );
 }

@@ -37,7 +37,6 @@ const GROUPS: NavGroup[] = [
     label: "Yêu cầu",
     items: [
       { href: "/admin/inquiries", label: "Yêu cầu tư vấn", icon: MessageCircle },
-      { href: "/admin/contacts", label: "Liên hệ", icon: Phone },
       { href: "/admin/reviews", label: "Đánh giá sản phẩm", icon: Star },
     ],
   },
@@ -72,6 +71,7 @@ const GROUPS: NavGroup[] = [
     label: "Hệ thống",
     items: [
       { href: "/admin/branches", label: "Chi nhánh", icon: Building2 },
+      { href: "/admin/contacts", label: "Kênh liên hệ", icon: Phone },
       { href: "/admin/urls", label: "Đường dẫn", icon: Link2 },
       { href: "/admin/redirects", label: "Chuyển hướng", icon: ArrowLeftRight },
       { href: "/admin/search-terms", label: "Từ khoá tìm kiếm", icon: Search },
@@ -92,6 +92,11 @@ const ROLE_LABEL: Record<string, string> = {
 
 export function roleLabel(role: string): string {
   return ROLE_LABEL[role] ?? "Nhân viên";
+}
+
+/** Được xoá nội dung không (khớp `CanDeleteContent` của Go: quyền content:delete). Chỉ để ẩn nút; Go vẫn chặn. */
+export function canDeleteContent(role: string): boolean {
+  return role === "admin" || role === "super_admin";
 }
 
 /** Nhóm menu người đó được thấy. Quản trị chỉ cho admin/super_admin. */

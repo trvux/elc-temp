@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  canDeleteContent,
   crumbOf,
   hitHref,
   matchPages,
@@ -17,6 +18,13 @@ describe("crumbOf", () => {
     expect(crumbOf("/admin/brands")).toEqual({
       group: "Sản phẩm",
       label: "Thương hiệu",
+    });
+  });
+
+  it("kênh liên hệ là cài đặt website, nằm ở Hệ thống", () => {
+    expect(crumbOf("/admin/contacts")).toEqual({
+      group: "Hệ thống",
+      label: "Kênh liên hệ",
     });
   });
 
@@ -61,7 +69,7 @@ describe("matchPages", () => {
   });
 
   it("chỉ khớp tên trang, không khớp tên nhóm", () => {
-    expect(matchPages("he", "admin").map((p) => p.label)).toEqual(["Liên hệ"]);
+    expect(matchPages("he", "admin").map((p) => p.label)).toEqual(["Kênh liên hệ"]);
   });
 
   it("không gợi ý trang người đó không vào được", () => {
@@ -109,6 +117,17 @@ describe("splitMatch", () => {
   it("không khớp thì trả nguyên", () => {
     expect(splitMatch("Daikin", "xyz")).toEqual([
       { text: "Daikin", hit: false },
+    ]);
+  });
+});
+
+describe("canDeleteContent", () => {
+  it("khớp quyền content:delete của Go: chỉ admin, super_admin", () => {
+    expect(["super_admin", "admin", "user", "member"].map(canDeleteContent)).toEqual([
+      true,
+      true,
+      false,
+      false,
     ]);
   });
 });
