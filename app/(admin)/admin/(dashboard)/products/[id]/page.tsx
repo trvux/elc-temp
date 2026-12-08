@@ -24,7 +24,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { data } = await getProductByIdAction((await params).id);
+  const { data } = await getProductByIdAction((await params).id, { withAuth: true });
   return { title: data ? `Sửa ${data.name}` : "Sửa sản phẩm" };
 }
 
@@ -37,7 +37,7 @@ export default async function EditProductPage({
   const { id } = await params;
   const [user, product, categories, brands, lines, defs] = await Promise.all([
     getCurrentUser(authRepo),
-    getProductByIdAction(id),
+    getProductByIdAction(id, { withAuth: true }),
     getCategoriesAction(),
     getBrandsAction(),
     getProductLinesAction(),

@@ -53,12 +53,12 @@ export default async function ProductsAdminPage({
   delete scope.sortBy;
 
   const [list, user, categories, brands, ...counted] = await Promise.all([
-    getProductsAction(toProductFilter(params)),
+    getProductsAction(toProductFilter(params), { withAuth: true }),
     getCurrentUser(authRepo),
     getCategoriesAction(),
     getBrandsAction(),
-    countProductsAction(scope),
-    ...STATUS_ORDER.map((status) => countProductsAction({ ...scope, status })),
+    countProductsAction(scope, { withAuth: true }),
+    ...STATUS_ORDER.map((status) => countProductsAction({ ...scope, status }, { withAuth: true })),
   ]);
   if (!user) redirect("/login");
 

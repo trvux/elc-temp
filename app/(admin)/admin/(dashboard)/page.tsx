@@ -108,6 +108,8 @@ export default async function AdminOverviewPage({
     .filter((i) => i.status === "new")
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
+  // Server component chạy một lần mỗi yêu cầu: lấy giờ hiện tại ở đây là đúng, không phải render lặp.
+  // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
   // Chưa chọn kỳ: lấy kỳ ngắn nhất có dữ liệu, để mở trang ra không gặp biểu đồ trống.
   const days =

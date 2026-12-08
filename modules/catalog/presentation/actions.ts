@@ -413,13 +413,19 @@ function buildProductSearchParams(filter?: ProductFilter): URLSearchParams {
 
 const emptyProductFacets: ProductFacets = { brands: [], price: { min: 0, max: 0, buckets: [] }, attributes: [] };
 
-export async function getProductsAction(filter?: ProductFilter) {
+/**
+ * `withAuth`: gửi token người đang đăng nhập để Go trả cả sản phẩm nháp/chờ duyệt/ngừng bán.
+ * Chỉ trang admin bật. Trang công khai không bật: khách chỉ được xem published.
+ */
+export type ProductReadOptions = { withAuth?: boolean };
+
+export async function getProductsAction(filter?: ProductFilter, options?: ProductReadOptions) {
   if (!GO_API_URL) {
     return { data: [] as ProductWithRelations[], totalCount: 0, facets: emptyProductFacets, error: null };
   }
   try {
     const params = buildProductSearchParams(filter);
-    const res = await fetch(`${GO_API_URL}/products?${params.toString()}`, { cache: "no-store" });
+    const res = await fetch(`${GO_API_URL}/products?${params.toString()}`, { cache: "no-store", headers: options?.withAuth ? await authHeaders() : undefined });
     if (!res.ok) {
       return {
         data: [] as ProductWithRelations[],
@@ -449,11 +455,11 @@ export async function getProductsAction(filter?: ProductFilter) {
 }
 
 /** Đếm sản phẩm khớp bộ lọc (Go `/products/count`, cùng bộ lọc với danh sách). Lỗi thì null. */
-export async function countProductsAction(filter?: ProductFilter): Promise<number | null> {
+export async function countProductsAction(filter?: ProductFilter, options?: ProductReadOptions): Promise<number | null> {
   if (!GO_API_URL) return null;
   try {
     const params = buildProductSearchParams(filter);
-    const res = await fetch(`${GO_API_URL}/products/count?${params.toString()}`, { cache: "no-store" });
+    const res = await fetch(`${GO_API_URL}/products/count?${params.toString()}`, { cache: "no-store", headers: options?.withAuth ? await authHeaders() : undefined });
     if (!res.ok) return null;
     const body = (await res.json()) as { count?: number };
     return body.count ?? 0;
@@ -464,12 +470,12 @@ export async function countProductsAction(filter?: ProductFilter): Promise<numbe
   }
 }
 
-export async function getProductByIdAction(id: string) {
+export async function getProductByIdAction(id: string, options?: ProductReadOptions) {
   if (!GO_API_URL) {
     return { data: null, error: null };
   }
   try {
-    const res = await fetch(`${GO_API_URL}/products/${id}`, { cache: "no-store" });
+    const res = await fetch(`${GO_API_URL}/products/${id}`, { cache: "no-store", headers: options?.withAuth ? await authHeaders() : undefined });
     if (res.status === 404) {
       return { data: null, error: null };
     }
