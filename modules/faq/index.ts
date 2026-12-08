@@ -1,2 +1,2 @@
 export * from "./domain/types";
-export { getFAQsAction,     } from "./presentation/actions";
+export { getFAQsAction } from "./presentation/actions";

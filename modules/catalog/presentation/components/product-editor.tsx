@@ -60,6 +60,7 @@ import { useProductForm } from "../hooks/useProductForm";
 import { ProductStatusBadge } from "./product-status-badge";
 import { cleanHighlights } from "../../application/productContent";
 import { normalizeImages } from "../../application/productImages";
+import { ProductFaqPane } from "@/modules/faq/presentation/components/product-faq-pane";
 import { ProductContentPane } from "./product-content-pane";
 import { ProductImagesPane } from "./product-images-pane";
 import { ProductSeoPane } from "./product-seo-pane";
@@ -94,6 +95,7 @@ const SECTIONS = [
   { id: "mo-ta", label: "Mô tả" },
   { id: "diem-noi-bat", label: "Điểm nổi bật" },
   { id: "seo", label: "SEO" },
+  { id: "faq", label: "Câu hỏi" },
 ];
 
 const TRANSITION: Record<
@@ -358,173 +360,176 @@ export function ProductEditor({
       </div>
 
       <div className="flex min-w-0 flex-col gap-1.5 lg:flex-row lg:items-start">
-        <form
-          onSubmit={save}
-          noValidate
-          className="flex min-w-0 flex-1 flex-col gap-1.5"
-        >
-          <div id="thong-tin-chinh" className="scroll-mt-3">
-            <Pane
-              title="Thông tin chính"
-              description="Tên, nhóm hàng và vị trí trên website."
-            >
-              <FieldGroup className="gap-5">
-                <Controller
-                  control={control}
-                  name="name"
-                  render={({ field, fieldState }) => (
-                    <Field data-invalid={fieldState.invalid || undefined}>
-                      <FieldLabel htmlFor="ten" className={LABEL}>
-                        Tên sản phẩm
-                      </FieldLabel>
-                      <Input
-                        id="ten"
-                        {...field}
-                        maxLength={200}
-                        className={FOCUS}
-                        aria-invalid={fieldState.invalid || undefined}
-                      />
-                      {fieldState.error ? (
-                        <FieldError>{fieldState.error.message}</FieldError>
-                      ) : (
-                        <FieldDescription>
-                          Theo chuẩn đặt tên: loại máy, hãng, công suất, mã
-                          model.
-                          {published && " Đổi tên không đổi đường dẫn."}
-                        </FieldDescription>
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <form
+            onSubmit={save}
+            noValidate
+            className="flex min-w-0 flex-col gap-1.5"
+          >
+            <div id="thong-tin-chinh" className="scroll-mt-3">
+              <Pane
+                title="Thông tin chính"
+                description="Tên, nhóm hàng và vị trí trên website."
+              >
+                <FieldGroup className="gap-5">
+                  <Controller
+                    control={control}
+                    name="name"
+                    render={({ field, fieldState }) => (
+                      <Field data-invalid={fieldState.invalid || undefined}>
+                        <FieldLabel htmlFor="ten" className={LABEL}>
+                          Tên sản phẩm
+                        </FieldLabel>
+                        <Input
+                          id="ten"
+                          {...field}
+                          maxLength={200}
+                          className={FOCUS}
+                          aria-invalid={fieldState.invalid || undefined}
+                        />
+                        {fieldState.error ? (
+                          <FieldError>{fieldState.error.message}</FieldError>
+                        ) : (
+                          <FieldDescription>
+                            Theo chuẩn đặt tên: loại máy, hãng, công suất, mã
+                            model.
+                            {published && " Đổi tên không đổi đường dẫn."}
+                          </FieldDescription>
+                        )}
+                      </Field>
+                    )}
+                  />
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <Controller
+                      control={control}
+                      name="categoryId"
+                      render={({ field, fieldState }) => (
+                        <Field data-invalid={fieldState.invalid || undefined}>
+                          <FieldLabel htmlFor="danh-muc" className={LABEL}>
+                            Danh mục
+                          </FieldLabel>
+                          <FilterSelect
+                            id="danh-muc"
+                            label="Danh mục"
+                            items={categories}
+                            value={field.value}
+                            onChange={(v) => {
+                              field.onChange(v);
+                              keepLine(v, brandId);
+                            }}
+                            mobile={mobile}
+                            className={cn("@xl:w-full", FOCUS)}
+                          />
+                          {fieldState.error && (
+                            <FieldError>Chọn danh mục.</FieldError>
+                          )}
+                        </Field>
                       )}
-                    </Field>
-                  )}
-                />
-                <div className="grid gap-5 sm:grid-cols-2">
+                    />
+                    <Controller
+                      control={control}
+                      name="brandId"
+                      render={({ field, fieldState }) => (
+                        <Field data-invalid={fieldState.invalid || undefined}>
+                          <FieldLabel htmlFor="hang" className={LABEL}>
+                            Hãng
+                          </FieldLabel>
+                          <FilterSelect
+                            id="hang"
+                            label="Hãng"
+                            items={brands}
+                            value={field.value}
+                            onChange={(v) => {
+                              field.onChange(v);
+                              keepLine(categoryId, v);
+                            }}
+                            mobile={mobile}
+                            className={cn("@xl:w-full", FOCUS)}
+                          />
+                          {fieldState.error && (
+                            <FieldError>Chọn hãng.</FieldError>
+                          )}
+                        </Field>
+                      )}
+                    />
+                  </div>
                   <Controller
                     control={control}
-                    name="categoryId"
-                    render={({ field, fieldState }) => (
-                      <Field data-invalid={fieldState.invalid || undefined}>
-                        <FieldLabel htmlFor="danh-muc" className={LABEL}>
-                          Danh mục
+                    name="productLineId"
+                    render={({ field }) => (
+                      <Field>
+                        <FieldLabel htmlFor="dong" className={LABEL}>
+                          Dòng sản phẩm
                         </FieldLabel>
                         <FilterSelect
-                          id="danh-muc"
-                          label="Danh mục"
-                          items={categories}
-                          value={field.value}
-                          onChange={(v) => {
-                            field.onChange(v);
-                            keepLine(v, brandId);
-                          }}
+                          id="dong"
+                          label="Dòng sản phẩm"
+                          items={lineItems}
+                          value={field.value ?? NO_LINE}
+                          onChange={(v) =>
+                            field.onChange(v === NO_LINE ? null : v)
+                          }
                           mobile={mobile}
                           className={cn("@xl:w-full", FOCUS)}
                         />
-                        {fieldState.error && (
-                          <FieldError>Chọn danh mục.</FieldError>
-                        )}
-                      </Field>
-                    )}
-                  />
-                  <Controller
-                    control={control}
-                    name="brandId"
-                    render={({ field, fieldState }) => (
-                      <Field data-invalid={fieldState.invalid || undefined}>
-                        <FieldLabel htmlFor="hang" className={LABEL}>
-                          Hãng
-                        </FieldLabel>
-                        <FilterSelect
-                          id="hang"
-                          label="Hãng"
-                          items={brands}
-                          value={field.value}
-                          onChange={(v) => {
-                            field.onChange(v);
-                            keepLine(categoryId, v);
-                          }}
-                          mobile={mobile}
-                          className={cn("@xl:w-full", FOCUS)}
-                        />
-                        {fieldState.error && (
-                          <FieldError>Chọn hãng.</FieldError>
-                        )}
-                      </Field>
-                    )}
-                  />
-                </div>
-                <Controller
-                  control={control}
-                  name="productLineId"
-                  render={({ field }) => (
-                    <Field>
-                      <FieldLabel htmlFor="dong" className={LABEL}>
-                        Dòng sản phẩm
-                      </FieldLabel>
-                      <FilterSelect
-                        id="dong"
-                        label="Dòng sản phẩm"
-                        items={lineItems}
-                        value={field.value ?? NO_LINE}
-                        onChange={(v) =>
-                          field.onChange(v === NO_LINE ? null : v)
-                        }
-                        mobile={mobile}
-                        className={cn("@xl:w-full", FOCUS)}
-                      />
-                      <FieldDescription>
-                        Chỉ hiện dòng của hãng và danh mục đã chọn. Dùng để so
-                        sánh các bậc trong cùng hãng.
-                      </FieldDescription>
-                    </Field>
-                  )}
-                />
-                <Controller
-                  control={control}
-                  name="isFeatured"
-                  render={({ field }) => (
-                    <Field orientation="horizontal">
-                      <FieldContent>
-                        <FieldLabel htmlFor="noi-bat" className="font-normal">
-                          Sản phẩm nổi bật
-                        </FieldLabel>
                         <FieldDescription>
-                          Được ưu tiên ở các khối nổi bật trên website.
+                          Chỉ hiện dòng của hãng và danh mục đã chọn. Dùng để so
+                          sánh các bậc trong cùng hãng.
                         </FieldDescription>
-                      </FieldContent>
-                      <Switch
-                        id="noi-bat"
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                        className={FOCUS}
-                      />
-                    </Field>
-                  )}
-                />
-              </FieldGroup>
-            </Pane>
-          </div>
-          <ProductVariantsPane
-            form={form}
-            array={{
-              fields: variantsFields,
-              append: appendVariant,
-              remove: removeVariant,
-            }}
-            optionsArray={{
-              fields: optionsFields,
-              append: appendOption,
-              remove: removeOption,
-            }}
-            mobile={mobile}
-          />
-          <ProductSpecsPane
-            form={form}
-            definitions={definitions}
-            errors={specErrors}
-            mobile={mobile}
-          />
-          <ProductImagesPane form={form} />
-          <ProductContentPane form={form} />
-          <ProductSeoPane form={form} />
-        </form>
+                      </Field>
+                    )}
+                  />
+                  <Controller
+                    control={control}
+                    name="isFeatured"
+                    render={({ field }) => (
+                      <Field orientation="horizontal">
+                        <FieldContent>
+                          <FieldLabel htmlFor="noi-bat" className="font-normal">
+                            Sản phẩm nổi bật
+                          </FieldLabel>
+                          <FieldDescription>
+                            Được ưu tiên ở các khối nổi bật trên website.
+                          </FieldDescription>
+                        </FieldContent>
+                        <Switch
+                          id="noi-bat"
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          className={FOCUS}
+                        />
+                      </Field>
+                    )}
+                  />
+                </FieldGroup>
+              </Pane>
+            </div>
+            <ProductVariantsPane
+              form={form}
+              array={{
+                fields: variantsFields,
+                append: appendVariant,
+                remove: removeVariant,
+              }}
+              optionsArray={{
+                fields: optionsFields,
+                append: appendOption,
+                remove: removeOption,
+              }}
+              mobile={mobile}
+            />
+            <ProductSpecsPane
+              form={form}
+              definitions={definitions}
+              errors={specErrors}
+              mobile={mobile}
+            />
+            <ProductImagesPane form={form} />
+            <ProductContentPane form={form} />
+            <ProductSeoPane form={form} />
+          </form>
+          <ProductFaqPane productId={product.id} />
+        </div>
         {/* Cột phải dính (máy tính) / sau form (điện thoại): sửa xong mới gửi duyệt. Đứng sau form trong DOM để Tab đi form trước. */}
         <aside
           aria-label="Trạng thái và lưu"

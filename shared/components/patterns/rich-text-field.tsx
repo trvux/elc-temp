@@ -26,6 +26,7 @@ import {
 } from "@/shared/components/ui/popover";
 import { Toggle } from "@/shared/components/ui/toggle";
 import { convertToWebP } from "@/shared/lib/image";
+import { cleanPastedHtml } from "@/shared/lib/clean-pasted-html";
 import { getEditorExtensions } from "@/shared/lib/tiptap-editor";
 import { normalizeTiptapJson } from "@/shared/lib/tiptap-render";
 import { cn } from "@/shared/lib/utils";
@@ -76,6 +77,8 @@ export function RichTextField({
     extensions,
     content: (normalizeTiptapJson(value) || undefined) as Content,
     editorProps: {
+      // Dán từ Word/web: bỏ màu, cỡ chữ, phông lạ; giữ cấu trúc và đậm/nghiêng/liên kết.
+      transformPastedHTML: cleanPastedHtml,
       attributes: {
         class: "rich-text min-h-64 px-4 py-3 text-sm focus:outline-none",
         role: "textbox",
