@@ -23,6 +23,15 @@ import {
   SheetTitle,
 } from "@/shared/components/ui/sheet";
 import { Textarea } from "@/shared/components/ui/textarea";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/shared/components/ui/drawer";
+import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { cn } from "@/shared/lib/utils";
 
@@ -40,6 +49,9 @@ import {
 import { updateInquiryDetailsAction, updateInquiryStatusAction } from "../actions";
 import { InquiryAttachments } from "./inquiry-attachments";
 import { InquiryStatusBadge } from "./inquiry-status-badge";
+
+const FOCUS =
+  "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus";
 
 const dateTime = (iso: string) =>
   new Date(iso).toLocaleString("vi-VN", {
@@ -67,10 +79,10 @@ function Section({
 }
 
 /**
- * Chi tiết một yêu cầu, mở khi URL có `?id=`. Đóng thì quay về `closeHref` (giữ bộ lọc).
+ * Chi tiết một yêu cầu, mở khi URL có `?id=`: Sheet bên phải (máy tính), Drawer từ dưới lên (điện thoại). Đóng thì quay về `closeHref` (giữ bộ lọc).
  * `key` theo id ở trang gọi, nên bản nháp luôn khởi tạo lại từ dữ liệu mới.
  */
-export function InquiryDetailSheet({
+export function InquiryDetail({
   inquiry,
   closeHref,
 }: {
@@ -78,6 +90,7 @@ export function InquiryDetailSheet({
   closeHref: string;
 }) {
   const router = useRouter();
+  const mobile = useIsMobile();
   const [open, setOpen] = useState(true);
   // Mở ra thì focus vào vùng nội dung (cuộn được bằng phím), không vào nút Gọi để Enter không lỡ gọi.
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -153,54 +166,53 @@ export function InquiryDetailSheet({
     });
   }
 
-  return (
-    <Sheet
-      open={open}
-      onOpenChange={(next) => !next && close()}
-      onOpenChangeComplete={(next) => {
-        if (!next) router.push(closeHref, { scroll: false });
-      }}
-    >
-      <SheetContent
-        initialFocus={bodyRef}
-        className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md">
-        <SheetHeader className="gap-1 p-6 pb-4">
-          <div className="flex items-center gap-2 pr-8">
-            <InquiryStatusBadge status={inquiry.status} />
-            {priority && (
-              <Badge variant="outline" className="font-normal">
-                {priority.label}
-              </Badge>
-            )}
-          </div>
-          <SheetTitle className="text-xl font-normal tracking-tight">
-            {inquiry.name || "Chưa có tên"}
-          </SheetTitle>
-          <SheetDescription className="font-mono text-xs">
-            {CHANNEL_LABEL[inquiry.channel]} · {dateTime(inquiry.createdAt)}
-          </SheetDescription>
-          {tel && (
-            <div className="flex gap-1.5 pt-3">
-              <a
-                href={`tel:${tel}`}
-                className={cn(buttonVariants({ size: "sm" }))}
-              >
-                <PhoneIcon data-icon="inline-start" />
-                <span className="font-mono">{inquiry.phone}</span>
-              </a>
-              <a
-                href={`https://zalo.me/${tel.replace(/^\+84/, "0")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(buttonVariants({ size: "sm", variant: "secondary" }))}
-              >
-                <MessageCircleIcon data-icon="inline-start" />
-                Zalo
-              </a>
-            </div>
-          )}
-        </SheetHeader>
-
+  const badges = (
+    <div className="flex items-center gap-2 pr-8">
+      <InquiryStatusBadge status={inquiry.status} />
+      {priority && (
+        <Badge variant="outline" className="font-normal">
+          {priority.label}
+        </Badge>
+      )}
+    </div>
+  );
+  const title = inquiry.name || "Chưa có tên";
+  const description = `${CHANNEL_LABEL[inquiry.channel]} · ${dateTime(inquiry.createdAt)}`;
+  const contact = tel && (
+    <div className="flex gap-1.5 pt-3">
+      <a href={`tel:${tel}`} className={cn(buttonVariants({ size: "sm" }), FOCUS)}>
+        <PhoneIcon data-icon="inline-start" />
+        <span className="font-mono">{inquiry.phone}</span>
+      </a>
+      <a
+        href={`https://zalo.me/${tel.replace(/^\+84/, "0")}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(buttonVariants({ size: "sm", variant: "secondary" }), FOCUS)}
+      >
+        <MessageCircleIcon data-icon="inline-start" />
+        Zalo
+      </a>
+    </div>
+  );
+  const actions = (
+    <>
+      <Button variant="ghost" onClick={close}>
+        Đóng
+      </Button>
+      <Button onClick={save} disabled={!dirty || saving}>
+        {saving ? "Đang lưu…" : "Lưu"}
+      </Button>
+    </>
+  );
+  const rootProps = {
+    open,
+    onOpenChange: (next: boolean) => !next && close(),
+    onOpenChangeComplete: (next: boolean) => {
+      if (!next) router.push(closeHref, { scroll: false });
+    },
+  };
+  const content = (
         <div
           ref={bodyRef}
           tabIndex={-1}
@@ -367,14 +379,37 @@ export function InquiryDetailSheet({
           </section>
         </div>
 
-        <SheetFooter className="flex-row justify-end border-t p-4">
-          <Button variant="ghost" onClick={close}>
-            Đóng
-          </Button>
-          <Button onClick={save} disabled={!dirty || saving}>
-            {saving ? "Đang lưu…" : "Lưu"}
-          </Button>
-        </SheetFooter>
+  );
+
+  // Chi tiết dòng ở admin: Sheet trên máy tính, Drawer trên điện thoại (luật chon-component).
+  if (mobile) {
+    return (
+      <Drawer {...rootProps} swipeDirection="down" showSwipeHandle>
+        <DrawerContent initialFocus={bodyRef}>
+          <DrawerHeader className="gap-1 px-6 pt-2 pb-4 group-data-[swipe-axis=y]/drawer-popup:text-left">
+            {badges}
+            <DrawerTitle className="text-xl font-normal tracking-tight">{title}</DrawerTitle>
+            <DrawerDescription className="font-mono text-xs">{description}</DrawerDescription>
+            {contact}
+          </DrawerHeader>
+          {content}
+          <DrawerFooter className="flex-row justify-end border-t p-4">{actions}</DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+    );
+  }
+
+  return (
+    <Sheet {...rootProps}>
+      <SheetContent initialFocus={bodyRef} className="gap-0 data-[side=right]:sm:max-w-md">
+        <SheetHeader className="gap-1 p-6 pb-4">
+          {badges}
+          <SheetTitle className="text-xl font-normal tracking-tight">{title}</SheetTitle>
+          <SheetDescription className="font-mono text-xs">{description}</SheetDescription>
+          {contact}
+        </SheetHeader>
+        {content}
+        <SheetFooter className="flex-row justify-end border-t p-4">{actions}</SheetFooter>
       </SheetContent>
     </Sheet>
   );
