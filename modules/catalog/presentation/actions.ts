@@ -413,13 +413,19 @@ function buildProductSearchParams(filter?: ProductFilter): URLSearchParams {
 
 const emptyProductFacets: ProductFacets = { brands: [], price: { min: 0, max: 0, buckets: [] }, attributes: [] };
 
-export async function getProductsAction(filter?: ProductFilter) {
+/**
+ * `withAuth`: gửi token người đang đăng nhập để Go trả cả sản phẩm nháp/chờ duyệt/ngừng bán
+ * (Go #93 ẩn chúng khỏi khách). Chỉ nơi của admin bật; trang công khai không bật.
+ */
+export type ProductReadOptions = { withAuth?: boolean };
+
+export async function getProductsAction(filter?: ProductFilter, options?: ProductReadOptions) {
   if (!GO_API_URL) {
     return { data: [] as ProductWithRelations[], totalCount: 0, facets: emptyProductFacets, error: null };
   }
   try {
     const params = buildProductSearchParams(filter);
-    const res = await fetch(`${GO_API_URL}/products?${params.toString()}`, { cache: "no-store" });
+    const res = await fetch(`${GO_API_URL}/products?${params.toString()}`, { cache: "no-store", headers: options?.withAuth ? await authHeaders() : undefined });
     if (!res.ok) {
       return {
         data: [] as ProductWithRelations[],
@@ -448,12 +454,12 @@ export async function getProductsAction(filter?: ProductFilter) {
   }
 }
 
-export async function getProductByIdAction(id: string) {
+export async function getProductByIdAction(id: string, options?: ProductReadOptions) {
   if (!GO_API_URL) {
     return { data: null, error: null };
   }
   try {
-    const res = await fetch(`${GO_API_URL}/products/${id}`, { cache: "no-store" });
+    const res = await fetch(`${GO_API_URL}/products/${id}`, { cache: "no-store", headers: options?.withAuth ? await authHeaders() : undefined });
     if (res.status === 404) {
       return { data: null, error: null };
     }

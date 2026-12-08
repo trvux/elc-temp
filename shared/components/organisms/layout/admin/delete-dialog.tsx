@@ -80,7 +80,7 @@ export function DeleteDialog({
   const { data: productsData } = useQuery({
     queryKey: ["admin-products-list"],
     queryFn: async () => {
-      const { data } = await getProductsAction();
+      const { data } = await getProductsAction(undefined, { withAuth: true });
       return data || [];
     },
     enabled: isCategory,

@@ -38,10 +38,10 @@ export async function getDashboardStats(
     { data: recentNews },
     { data: featuredProjectsRaw },
   ] = await Promise.all([
-    getProductsAction({}),
+    getProductsAction({}, { withAuth: true }),
     countProjectsAdminAction(),
     countNewsAction(),
-    getProductsAction({ limit: 5 }),
+    getProductsAction({ limit: 5 }, { withAuth: true }),
     getProjectsAdminAction({ limit: 5, orderBy: "createdAt", orderDirection: "desc" }),
     getNewsAction({ limit: 5 }),
     getProjectsAdminAction({ isFeatured: true }),

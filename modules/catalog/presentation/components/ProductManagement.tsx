@@ -38,7 +38,7 @@ export function ProductManagement() {
   const { data: products = [], isLoading: isLoadingProducts } = useQuery({
     queryKey: ["products"],
     queryFn: async () => {
-      const { data, error } = await getProductsAction();
+      const { data, error } = await getProductsAction(undefined, { withAuth: true });
       if (error) throw new Error(error);
       return data;
     },
