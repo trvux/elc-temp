@@ -191,7 +191,7 @@ function TopBar({ onOpenSearch, searchOpen }: { onOpenSearch: () => void; search
         size="icon-sm"
         onClick={onOpenSearch}
         data-admin-search-trigger=""
-        className={`ml-auto rounded-full text-muted-foreground md:hidden ${searchOpen ? "invisible" : ""}`}
+        className={`search-pill ml-auto rounded-full text-faint hover:bg-transparent hover:text-faint focus-visible:border-transparent focus-visible:ring-0 md:hidden ${searchOpen ? "invisible" : ""}`}
         aria-label="Tìm kiếm"
       >
         <Search />
