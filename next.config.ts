@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   staticPageGenerationTimeout: 300,
   output: "standalone",
   // IP máy dev trong mạng LAN, để mở thử trên điện thoại (chỉ khi dev).
-  allowedDevOrigins: ["192.168.1.238", "192.168.1.11"],
+  allowedDevOrigins: ["192.168.1.238", "192.168.1.11", "127.0.0.1"],
   // Tắt nút báo của Next (chỉ khi dev): góc trái đè khối user của Sidebar, góc phải đè
   // nút Lưu của Sheet/Drawer chi tiết. Lỗi build/runtime vẫn hiện overlay như thường.
   devIndicators: false,

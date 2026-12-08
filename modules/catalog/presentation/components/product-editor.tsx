@@ -200,78 +200,13 @@ export function ProductEditor({
           Sản phẩm
         </Link>
         <h1 className="text-3xl font-normal tracking-tight text-pretty">{product.name}</h1>
+        {/* Điện thoại: khối Trạng thái ở cuối trang nên báo trạng thái ngay dưới tên. */}
+        <div className="lg:hidden">
+          <ProductStatusBadge status={product.status} />
+        </div>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-1.5 lg:flex-row-reverse lg:items-start">
-        {/* Cột phải (máy tính) / đầu trang (điện thoại): trạng thái trước, vì nó quyết định khách có thấy không. */}
-        <aside
-          aria-label="Trạng thái và lưu"
-          className="flex min-w-0 flex-col gap-1.5 lg:sticky lg:top-3 lg:w-72 lg:shrink-0"
-        >
-          <Pane title="Trạng thái" action={<ProductStatusBadge status={product.status} />}>
-            <p className="text-sm text-muted-foreground">{statusNote(product.status)}</p>
-            {product.status === PRODUCT_STATUS.DRAFT && product.rejectionReason && (
-              <div className="flex flex-col gap-1 rounded-lg bg-muted p-3 text-sm">
-                <span className="font-medium">Lý do bị trả về</span>
-                <p className="text-pretty">{product.rejectionReason}</p>
-              </div>
-            )}
-            {published && (
-              <a
-                href={`/san-pham/${product.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(buttonVariants({ variant: "secondary" }), "w-full", FOCUS)}
-              >
-                <ExternalLinkIcon aria-hidden />
-                Xem trên website
-              </a>
-            )}
-            {actions.length > 0 && (
-              <div className="flex flex-col gap-2">
-                {actions.map((a) => (
-                  <Button
-                    key={a.kind}
-                    variant={a.primary ? "default" : "secondary"}
-                    onClick={() => run(a.kind)}
-                    disabled={dirty || busy}
-                    className={cn("w-full", FOCUS)}
-                  >
-                    {a.label}
-                  </Button>
-                ))}
-              </div>
-            )}
-            {canDelete && (
-              <Button
-                variant="ghost"
-                onClick={() => setConfirm("delete")}
-                disabled={busy}
-                className={cn("w-full text-destructive hover:text-destructive", FOCUS)}
-              >
-                Xoá sản phẩm
-              </Button>
-            )}
-          </Pane>
-
-          <div className="hidden flex-col gap-4 rounded-xl bg-card p-6 lg:flex">
-            <p className="text-sm text-muted-foreground" aria-live="polite">
-              {dirty
-                ? "Có thay đổi chưa lưu. Lưu xong mới đổi trạng thái được."
-                : "Mọi thay đổi đã lưu."}
-            </p>
-            <div className="flex gap-2">{saveButtons}</div>
-            {SECTIONS.length > 1 && (
-              <nav aria-label="Trên trang này" className="flex flex-col gap-1 text-sm">
-                {SECTIONS.map((s) => (
-                  <a key={s.id} href={`#${s.id}`} className={cn("text-muted-foreground hover:text-foreground", FOCUS)}>
-                    {s.label}
-                  </a>
-                ))}
-              </nav>
-            )}
-          </div>
-        </aside>
+      <div className="flex min-w-0 flex-col gap-1.5 lg:flex-row lg:items-start">
 
         <form
           onSubmit={save}
@@ -403,6 +338,75 @@ export function ProductEditor({
             </Pane>
           </div>
         </form>
+        {/* Cột phải dính (máy tính) / sau form (điện thoại): sửa xong mới gửi duyệt. Đứng sau form trong DOM để Tab đi form trước. */}
+        <aside
+          aria-label="Trạng thái và lưu"
+          className="flex min-w-0 flex-col gap-1.5 lg:sticky lg:top-3 lg:w-72 lg:shrink-0"
+        >
+          <Pane title="Trạng thái" action={<ProductStatusBadge status={product.status} />}>
+            <p className="text-sm text-muted-foreground">{statusNote(product.status)}</p>
+            {product.status === PRODUCT_STATUS.DRAFT && product.rejectionReason && (
+              <div className="flex flex-col gap-1 rounded-lg bg-muted p-3 text-sm">
+                <span className="font-medium">Lý do bị trả về</span>
+                <p className="text-pretty">{product.rejectionReason}</p>
+              </div>
+            )}
+            {published && (
+              <a
+                href={`/san-pham/${product.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(buttonVariants({ variant: "secondary" }), "w-full", FOCUS)}
+              >
+                <ExternalLinkIcon aria-hidden />
+                Xem trên website
+              </a>
+            )}
+            {actions.length > 0 && (
+              <div className="flex flex-col gap-2">
+                {actions.map((a) => (
+                  <Button
+                    key={a.kind}
+                    variant={a.primary ? "default" : "secondary"}
+                    onClick={() => run(a.kind)}
+                    disabled={dirty || busy}
+                    className={cn("w-full", FOCUS)}
+                  >
+                    {a.label}
+                  </Button>
+                ))}
+              </div>
+            )}
+            {canDelete && (
+              <Button
+                variant="ghost"
+                onClick={() => setConfirm("delete")}
+                disabled={busy}
+                className={cn("w-full text-destructive hover:text-destructive", FOCUS)}
+              >
+                Xoá sản phẩm
+              </Button>
+            )}
+          </Pane>
+
+          <div className="hidden flex-col gap-4 rounded-xl bg-card p-6 lg:flex">
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              {dirty
+                ? "Có thay đổi chưa lưu. Lưu xong mới đổi trạng thái được."
+                : "Mọi thay đổi đã lưu."}
+            </p>
+            <div className="flex gap-2">{saveButtons}</div>
+            {SECTIONS.length > 1 && (
+              <nav aria-label="Trên trang này" className="flex flex-col gap-1 text-sm">
+                {SECTIONS.map((s) => (
+                  <a key={s.id} href={`#${s.id}`} className={cn("text-muted-foreground hover:text-foreground", FOCUS)}>
+                    {s.label}
+                  </a>
+                ))}
+              </nav>
+            )}
+          </div>
+        </aside>
       </div>
 
       {/* Điện thoại: thanh Lưu dính dưới, luôn ở đó (không nhảy bố cục khi vừa sửa). */}
