@@ -118,7 +118,7 @@ export default async function InquiriesPage({
 
       {active && (
         <InquiryDetail
-          key={`${active.id}-${active.updatedAt}`}
+          key={active.id}
           inquiry={active}
           closeHref={inquiryListHref(params, { id: null })}
         />
