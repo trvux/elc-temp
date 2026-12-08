@@ -78,15 +78,56 @@ export function nextDefaultAfterRemove(flags: boolean[], removed: number): numbe
   return current > removed ? current - 1 : current;
 }
 
-/** Không xoá biến thể cuối cùng (Go từ chối 0 biến thể) và không xoá khi có bộ, vì bộ trỏ theo số thứ tự. */
-export function canRemoveVariant(variants: { components?: unknown[] }[]): boolean {
-  if (variants.length <= 1) return false;
-  return !variants.some((v) => (v.components?.length ?? 0) > 0);
+/** Không xoá biến thể cuối cùng (Go từ chối 0 biến thể). */
+export function canRemoveVariant(variants: unknown[]): boolean {
+  return variants.length > 1;
 }
 
-/** Sản phẩm có tuỳ chọn thì mỗi biến thể phải ứng một tổ hợp; chưa dựng phần đó nên chưa cho thêm. */
-export function canAddVariant(options: unknown[] | undefined): boolean {
-  return !options || options.length === 0;
+/** Thêm biến thể luôn được; sản phẩm có tuỳ chọn thì biến thể mới phải chọn tổ hợp (kiểm lúc Lưu). */
+export function canAddVariant(): boolean {
+  return true;
+}
+
+type ComponentLike = { componentIndex: number; quantity: number; role?: string | null };
+
+/** Xoá biến thể `index`: bỏ linh kiện trỏ tới nó và dịch số thứ tự của các linh kiện đứng sau. */
+export function removeVariantFixComponents<T extends { components?: ComponentLike[] }>(variants: T[], index: number): T[] {
+  return variants
+    .filter((_, i) => i !== index)
+    .map((v) => ({
+      ...v,
+      components: (v.components ?? [])
+        .filter((c) => c.componentIndex !== index)
+        .map((c) => (c.componentIndex > index ? { ...c, componentIndex: c.componentIndex - 1 } : c)),
+    }));
+}
+
+/** Bộ linh kiện chỉ một cấp: không tự chứa mình, linh kiện không phải là bộ, không chọn trùng, số lượng ≥ 1. */
+export function componentIssues(variants: { components?: ComponentLike[] }[]): { index: number; message: string }[] {
+  const issues: { index: number; message: string }[] = [];
+  variants.forEach((variant, index) => {
+    const seen = new Set<number>();
+    for (const c of variant.components ?? []) {
+      const target = variants[c.componentIndex];
+      if (c.componentIndex === index) issues.push({ index, message: "Bộ không được chứa chính nó" });
+      else if (!target) issues.push({ index, message: "Linh kiện không còn tồn tại" });
+      else if ((target.components?.length ?? 0) > 0) {
+        issues.push({ index, message: `Linh kiện ${c.componentIndex + 1} cũng là một bộ, chỉ cho một cấp` });
+      } else if (seen.has(c.componentIndex)) {
+        issues.push({ index, message: `Linh kiện ${c.componentIndex + 1} bị chọn hai lần` });
+      }
+      seen.add(c.componentIndex);
+      if (!(c.quantity >= 1)) issues.push({ index, message: "Số lượng tối thiểu là 1" });
+    }
+  });
+  return issues;
+}
+
+/** % giảm là số suy ra từ giá: tính lại cho mọi biến thể trước khi lưu để không lệch giá hiển thị. */
+export function applyDerivedDiscount<T extends { originalPrice: number; salePrice?: number | null }>(
+  variants: T[],
+): (T & { discountPercent: number })[] {
+  return variants.map((v) => ({ ...v, discountPercent: discountPercent(v.originalPrice, v.salePrice) }));
 }
 
 export function newVariant(orderIndex: number) {

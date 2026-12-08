@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  applyDerivedDiscount,
   canAddVariant,
   canRemoveVariant,
+  componentIssues,
+  removeVariantFixComponents,
   discountPercent,
   newVariant,
   nextDefaultAfterRemove,
@@ -115,13 +118,11 @@ describe("canRemoveVariant / canAddVariant", () => {
     expect(canRemoveVariant([v()])).toBe(false);
     expect(canRemoveVariant([v(), v()])).toBe(true);
   });
-  it("không xoá khi có biến thể là bộ (components trỏ theo số thứ tự)", () => {
-    expect(canRemoveVariant([v(), v({ components: [{}] })])).toBe(false);
+  it("xoá được khi có bộ: số thứ tự linh kiện được sửa theo", () => {
+    expect(canRemoveVariant([v(), v({ components: [{}] })])).toBe(true);
   });
-  it("chỉ thêm biến thể khi sản phẩm chưa có tuỳ chọn", () => {
-    expect(canAddVariant([])).toBe(true);
-    expect(canAddVariant(undefined)).toBe(true);
-    expect(canAddVariant([{ name: "Màu", values: ["Đỏ"] }])).toBe(false);
+  it("luôn thêm được biến thể", () => {
+    expect(canAddVariant()).toBe(true);
   });
 });
 
@@ -151,5 +152,51 @@ describe("newVariant / optionLabel", () => {
         { optionName: "Màu", value: "Trắng" },
       ]),
     ).toBe("Công suất: 1HP · Màu: Trắng");
+  });
+});
+
+const c = (componentIndex: number, quantity = 1) => ({ componentIndex, quantity, role: null });
+type WithComps = { components: { componentIndex: number; quantity: number; role: string | null }[] };
+const b = (...components: WithComps["components"]): WithComps => ({ components });
+
+describe("removeVariantFixComponents", () => {
+  it("bỏ linh kiện trỏ tới biến thể bị xoá, dịch số thứ tự phía sau", () => {
+    const list = [b(c(1), c(2)), b(), b()];
+    const r = removeVariantFixComponents(list, 1);
+    expect(r).toHaveLength(2);
+    expect(r[0].components).toEqual([c(1)]);
+  });
+  it("xoá biến thể đứng trước linh kiện: số thứ tự giảm 1", () => {
+    const r = removeVariantFixComponents([b(), b(c(2)), b()], 0);
+    expect(r[0].components).toEqual([c(1)]);
+  });
+});
+
+describe("componentIssues", () => {
+  it("hợp lệ", () => {
+    expect(componentIssues([b(c(1, 2)), b()])).toEqual([]);
+  });
+  it("tự chứa chính nó", () => {
+    expect(componentIssues([b(c(0)), b()])).toEqual([{ index: 0, message: "Bộ không được chứa chính nó" }]);
+  });
+  it("linh kiện cũng là một bộ: chỉ cho một cấp", () => {
+    expect(componentIssues([b(c(1)), b(c(2)), b()])).toEqual([
+      { index: 0, message: "Linh kiện 2 cũng là một bộ, chỉ cho một cấp" },
+    ]);
+  });
+  it("chọn một linh kiện hai lần, số lượng dưới 1, trỏ ra ngoài", () => {
+    expect(componentIssues([b(c(1), c(1)), b()])).toEqual([{ index: 0, message: "Linh kiện 2 bị chọn hai lần" }]);
+    expect(componentIssues([b(c(1, 0)), b()])).toEqual([{ index: 0, message: "Số lượng tối thiểu là 1" }]);
+    expect(componentIssues([b(c(5)), b()])).toEqual([{ index: 0, message: "Linh kiện không còn tồn tại" }]);
+  });
+});
+
+describe("applyDerivedDiscount", () => {
+  it("tính lại % giảm theo giá hiện có cho mọi biến thể", () => {
+    const r = applyDerivedDiscount([
+      { originalPrice: 1000, salePrice: null, discountPercent: 8 },
+      { originalPrice: 1000, salePrice: 920, discountPercent: 0 },
+    ]);
+    expect(r.map((x) => x.discountPercent)).toEqual([0, 8]);
   });
 });
