@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 
 import { Pane } from "@/shared/components/patterns/pane";
@@ -39,6 +39,13 @@ export function ProductContentPane({
   const highlights = (useWatch({ control, name: "highlights" }) ??
     []) as string[];
   const baseId = useId();
+  // Sau "Thêm ý" đưa con trỏ vào ô mới để gõ luôn (bàn phím và điện thoại).
+  const focusNew = useRef(false);
+  useEffect(() => {
+    if (!focusNew.current) return;
+    focusNew.current = false;
+    document.getElementById(`${baseId}-${highlights.length - 1}`)?.focus();
+  }, [highlights.length, baseId]);
 
   const commitHighlights = (next: string[]) =>
     setValue("highlights", next, { shouldDirty: true });
@@ -79,7 +86,10 @@ export function ProductContentPane({
               variant="outline"
               size="sm"
               disabled={highlights.length >= MAX_HIGHLIGHTS}
-              onClick={() => commitHighlights(addHighlight(highlights))}
+              onClick={() => {
+                focusNew.current = true;
+                commitHighlights(addHighlight(highlights));
+              }}
               className={FOCUS}
             >
               <PlusIcon aria-hidden />

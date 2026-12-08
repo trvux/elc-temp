@@ -59,7 +59,10 @@ export function RichTextField({
   label: string;
   className?: string;
 }) {
-  const lastEmitted = useRef<unknown>(value);
+  // Chuỗi JSON của nội dung ta phát ra gần nhất: form (react-hook-form) sao chép giá trị nên không so được theo tham chiếu.
+  const lastEmitted = useRef<string>(
+    JSON.stringify(normalizeTiptapJson(value) ?? null),
+  );
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -82,15 +85,17 @@ export function RichTextField({
     },
     onUpdate: ({ editor: e }) => {
       const doc = normalizeTiptapJson(e.getJSON());
-      lastEmitted.current = doc;
+      lastEmitted.current = JSON.stringify(doc ?? null);
       onChange(doc);
     },
   });
 
   // Form đặt lại từ ngoài (Bỏ thay đổi): nạp lại nội dung, không phát sự kiện cập nhật.
   useEffect(() => {
-    if (!editor || value === lastEmitted.current) return;
-    lastEmitted.current = value;
+    if (!editor) return;
+    const incoming = JSON.stringify(normalizeTiptapJson(value) ?? null);
+    if (incoming === lastEmitted.current) return;
+    lastEmitted.current = incoming;
     editor.commands.setContent((normalizeTiptapJson(value) || "") as Content, {
       emitUpdate: false,
     });
