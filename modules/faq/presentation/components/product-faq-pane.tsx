@@ -55,7 +55,8 @@ type RowProps = {
   busy: boolean;
   onSave: (draft: Draft) => void;
   onMove?: (dir: -1 | 1) => void;
-  onDelete: () => void;
+  /** Không truyền thì không có nút xoá (vai không được xoá). */
+  onDelete?: () => void;
 };
 
 /** Một câu hỏi: ô hỏi, ô đáp, công tắc hiện/ẩn, nút lên/xuống/xoá. Lưu riêng từng câu vì FAQ nằm ở API riêng. */
@@ -145,19 +146,21 @@ function FaqRow({
               </Button>
             </>
           )}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className={`size-9 ${FOCUS}`}
-            aria-label={
-              saved ? `Xoá câu hỏi ${index + 1}` : "Bỏ câu hỏi đang soạn"
-            }
-            disabled={busy}
-            onClick={onDelete}
-          >
-            <Trash2Icon aria-hidden />
-          </Button>
+          {onDelete && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={`size-9 ${FOCUS}`}
+              aria-label={
+                saved ? `Xoá câu hỏi ${index + 1}` : "Bỏ câu hỏi đang soạn"
+              }
+              disabled={busy}
+              onClick={onDelete}
+            >
+              <Trash2Icon aria-hidden />
+            </Button>
+          )}
           <Button
             type="button"
             size="sm"
@@ -180,7 +183,14 @@ function FaqRow({
  * Nhóm "Câu hỏi thường gặp" của sản phẩm. FAQ nằm ở API riêng (`/admin/faqs`), nên đứng ngoài form sản phẩm:
  * mỗi câu lưu riêng, không phụ thuộc nút "Lưu thay đổi" của sản phẩm. Hiện cuối trang sản phẩm và làm dữ liệu FAQPage.
  */
-export function ProductFaqPane({ productId }: { productId: string }) {
+export function ProductFaqPane({
+  productId,
+  canDelete,
+}: {
+  productId: string;
+  /** Go chỉ cho vai có quyền xoá nội dung (quản trị trở lên) xoá FAQ; nhân viên không thấy nút xoá. */
+  canDelete: boolean;
+}) {
   const queryClient = useQueryClient();
   const queryKey = ["admin-faqs", "product", productId];
   const [adding, setAdding] = useState(false);
@@ -330,7 +340,7 @@ export function ProductFaqPane({ productId }: { productId: string }) {
                     const u = swapOrder(list, i, dir);
                     if (u) reorder.mutate(u);
                   }}
-                  onDelete={() => setDeleting(f)}
+                  onDelete={canDelete ? () => setDeleting(f) : undefined}
                 />
               ))}
               {adding && (

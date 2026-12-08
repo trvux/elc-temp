@@ -60,6 +60,7 @@ import { useProductForm } from "../hooks/useProductForm";
 import { ProductStatusBadge } from "./product-status-badge";
 import { cleanHighlights } from "../../application/productContent";
 import { normalizeImages } from "../../application/productImages";
+import { saveNote } from "../../application/productSaveNote";
 import { ProductFaqPane } from "@/modules/faq/presentation/components/product-faq-pane";
 import { ProductContentPane } from "./product-content-pane";
 import { ProductImagesPane } from "./product-images-pane";
@@ -528,7 +529,7 @@ export function ProductEditor({
             <ProductContentPane form={form} />
             <ProductSeoPane form={form} />
           </form>
-          <ProductFaqPane productId={product.id} />
+          <ProductFaqPane productId={product.id} canDelete={canDelete} />
         </div>
         {/* Cột phải dính (máy tính) / sau form (điện thoại): sửa xong mới gửi duyệt. Đứng sau form trong DOM để Tab đi form trước. */}
         <aside
@@ -542,11 +543,19 @@ export function ProductEditor({
             <p className="text-sm text-muted-foreground">
               {statusNote(product.status)}
             </p>
-            {product.status === PRODUCT_STATUS.DRAFT &&
+            {/* Go giữ lý do tới khi được duyệt: nháp thì người sửa đọc, chờ duyệt thì người duyệt thấy lần trước trả về vì sao. */}
+            {(product.status === PRODUCT_STATUS.DRAFT ||
+              product.status === PRODUCT_STATUS.PROPOSED) &&
               product.rejectionReason && (
                 <div className="flex flex-col gap-1 rounded-lg bg-muted p-3 text-sm">
-                  <span className="font-medium">Lý do bị trả về</span>
-                  <p className="text-pretty">{product.rejectionReason}</p>
+                  <span className="font-medium">
+                    {product.status === PRODUCT_STATUS.DRAFT
+                      ? "Lý do bị trả về"
+                      : "Lần trước bị trả về vì"}
+                  </span>
+                  <p className="text-pretty [overflow-wrap:anywhere]">
+                    {product.rejectionReason}
+                  </p>
                 </div>
               )}
             {published && (
@@ -596,9 +605,7 @@ export function ProductEditor({
 
           <div className="hidden flex-col gap-4 rounded-xl bg-card p-6 lg:flex">
             <p className="text-sm text-muted-foreground" aria-live="polite">
-              {dirty
-                ? "Có thay đổi chưa lưu. Lưu xong mới đổi trạng thái được."
-                : "Mọi thay đổi đã lưu."}
+              {saveNote(dirty, product.status)}
             </p>
             <div className="flex gap-2">{saveButtons}</div>
             {SECTIONS.length > 1 && (
@@ -611,7 +618,7 @@ export function ProductEditor({
                     key={s.id}
                     href={`#${s.id}`}
                     className={cn(
-                      "text-muted-foreground hover:text-foreground",
+                      "py-0.5 text-muted-foreground hover:text-foreground",
                       FOCUS,
                     )}
                   >
@@ -627,9 +634,7 @@ export function ProductEditor({
       {/* Điện thoại: thanh Lưu dính dưới, luôn ở đó (không nhảy bố cục khi vừa sửa). */}
       <div className="sticky bottom-0 z-10 -mx-1.5 -mb-1.5 flex flex-col gap-2 bg-background p-3 lg:hidden">
         <p className="text-xs text-muted-foreground" aria-live="polite">
-          {dirty
-            ? "Có thay đổi chưa lưu. Lưu xong mới đổi trạng thái được."
-            : "Mọi thay đổi đã lưu."}
+          {saveNote(dirty, product.status)}
         </p>
         <div className="flex gap-2">{saveButtons}</div>
       </div>
