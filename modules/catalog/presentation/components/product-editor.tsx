@@ -58,7 +58,13 @@ import {
 } from "../actions";
 import { useProductForm } from "../hooks/useProductForm";
 import { ProductStatusBadge } from "./product-status-badge";
+import { ProductSpecsPane } from "./product-specs-pane";
 import { ProductVariantsPane } from "./product-variants-pane";
+import {
+  attributeIssues,
+  pruneAttributeValues,
+  type AttrDef,
+} from "../../application/productAttributes";
 
 const FOCUS =
   "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus";
@@ -78,6 +84,7 @@ type Line = {
 const SECTIONS = [
   { id: "thong-tin-chinh", label: "Thông tin chính" },
   { id: "gia-va-bien-the", label: "Giá và biến thể" },
+  { id: "thong-so", label: "Thông số" },
 ];
 
 const TRANSITION: Record<
@@ -122,7 +129,9 @@ export function ProductEditor({
   categories,
   brands,
   lines,
+  definitions,
 }: {
+  definitions: AttrDef[];
   product: ProductWithRelations;
   role: string;
   canDelete: boolean;
@@ -136,6 +145,7 @@ export function ProductEditor({
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   const [confirm, setConfirm] = useState<"archive" | "delete" | null>(null);
+  const [specErrors, setSpecErrors] = useState<Record<string, string>>({});
 
   // Lưu xong: trang tải lại sản phẩm, `key` theo updatedAt dựng lại form với dữ liệu mới.
   const {
@@ -166,6 +176,19 @@ export function ProductEditor({
   const save = handleSubmit(
     (values) => {
       // Luật chéo giữa các biến thể (trùng MPN/SKU, giá bán cao hơn giá gốc) mà schema từng ô không thấy.
+      const specIssues = attributeIssues(
+        definitions,
+        values.categoryId,
+        values.attributeValues ?? [],
+      );
+      if (Object.keys(specIssues).length > 0) {
+        setSpecErrors(specIssues);
+        document.getElementById("thong-so")?.scrollIntoView({ block: "start" });
+        return void toast.error(
+          `Chưa lưu được: ${Object.values(specIssues)[0]}.`,
+        );
+      }
+      setSpecErrors({});
       const optIssues = optionIssues(values.options ?? []);
       if (optIssues.length > 0) {
         optIssues.forEach((o, n) =>
@@ -215,6 +238,11 @@ export function ProductEditor({
       const flags = normalizeDefault(values.variants);
       saveMutation.mutate({
         ...values,
+        attributeValues: pruneAttributeValues(
+          definitions,
+          values.categoryId,
+          values.attributeValues ?? [],
+        ),
         variants: applyDerivedDiscount(values.variants).map((v, i) => ({
           ...v,
           isDefault: flags[i],
@@ -469,6 +497,12 @@ export function ProductEditor({
               append: appendOption,
               remove: removeOption,
             }}
+            mobile={mobile}
+          />
+          <ProductSpecsPane
+            form={form}
+            definitions={definitions}
+            errors={specErrors}
             mobile={mobile}
           />
         </form>
