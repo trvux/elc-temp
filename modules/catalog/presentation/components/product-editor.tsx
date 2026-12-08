@@ -34,6 +34,7 @@ import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { cn } from "@/shared/lib/utils";
 
 import { linesFor, type StatusActionKind, statusActions, statusNote } from "../../application/productEdit";
+import { normalizeDefault, variantIssues } from "../../application/productVariants";
 import { PRODUCT_STATUS } from "../../domain/constants";
 import type { ProductWithRelations } from "../../domain/types";
 import {
@@ -46,6 +47,7 @@ import {
 } from "../actions";
 import { useProductForm } from "../hooks/useProductForm";
 import { ProductStatusBadge } from "./product-status-badge";
+import { ProductVariantsPane } from "./product-variants-pane";
 
 const FOCUS =
   "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus";
@@ -56,7 +58,10 @@ type Option = { value: string; label: string };
 type Line = { id: string; brandId: string; categoryId?: string | null; name: string; tierRank: number };
 
 /** Nhóm của trang, theo thứ tự việc. Lát sau thêm dần (biến thể, thông số, ảnh, mô tả, SEO). */
-const SECTIONS = [{ id: "thong-tin-chinh", label: "Thông tin chính" }];
+const SECTIONS = [
+  { id: "thong-tin-chinh", label: "Thông tin chính" },
+  { id: "gia-va-bien-the", label: "Giá và biến thể" },
+];
 
 const TRANSITION: Record<Exclude<StatusActionKind, "reject">, (id: string) => ReturnType<typeof approveProductAction>> = {
   submit: submitProductForReviewAction,
@@ -112,7 +117,9 @@ export function ProductEditor({
   const [confirm, setConfirm] = useState<"archive" | "delete" | null>(null);
 
   // Lưu xong: trang tải lại sản phẩm, `key` theo updatedAt dựng lại form với dữ liệu mới.
-  const { form, saveMutation } = useProductForm(product, () => router.refresh());
+  const { form, saveMutation, variantsFields, appendVariant, removeVariant } = useProductForm(product, () =>
+    router.refresh(),
+  );
   const { control, formState, handleSubmit, reset, setValue } = form;
   const dirty = formState.isDirty;
   const saving = saveMutation.isPending;
@@ -126,7 +133,18 @@ export function ProductEditor({
   ];
 
   const save = handleSubmit(
-    (values) => saveMutation.mutate(values),
+    (values) => {
+      // Luật chéo giữa các biến thể (trùng MPN/SKU, giá bán cao hơn giá gốc) mà schema từng ô không thấy.
+      const issues = variantIssues(values.variants);
+      if (issues.length > 0) {
+        issues.forEach((i) =>
+          form.setError(`variants.${i.index}.${i.field}`, { type: "manual", message: i.message }, { shouldFocus: i === issues[0] }),
+        );
+        return void toast.error(`Chưa lưu được: ${issues[0].message}.`);
+      }
+      const flags = normalizeDefault(values.variants);
+      saveMutation.mutate({ ...values, variants: values.variants.map((v, i) => ({ ...v, isDefault: flags[i] })) });
+    },
     (errors) => toast.error(`Chưa lưu được: ${firstError(errors) ?? "còn ô chưa hợp lệ"}.`),
   );
 
@@ -338,6 +356,11 @@ export function ProductEditor({
               </FieldGroup>
             </Pane>
           </div>
+          <ProductVariantsPane
+            form={form}
+            array={{ fields: variantsFields, append: appendVariant, remove: removeVariant }}
+            mobile={mobile}
+          />
         </form>
         {/* Cột phải dính (máy tính) / sau form (điện thoại): sửa xong mới gửi duyệt. Đứng sau form trong DOM để Tab đi form trước. */}
         <aside

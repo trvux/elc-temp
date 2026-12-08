@@ -11,7 +11,16 @@ import {
   variantIssues,
 } from "../productVariants";
 
-const v = (over: Partial<Parameters<typeof variantIssues>[0][number]> = {}) => ({
+type Over = Partial<{
+  mpn: string;
+  sku: string;
+  originalPrice: number;
+  salePrice: number | null;
+  isDefault: boolean;
+  components: unknown[];
+}>;
+
+const v = (over: Over = {}) => ({
   mpn: "A1",
   sku: "",
   originalPrice: 1000,
