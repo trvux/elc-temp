@@ -6,6 +6,7 @@ import {
   makeCover,
   moveImage,
   removeImage,
+  normalizeImages,
   setImageAlt,
   addImages,
 } from "../productImages";
@@ -62,6 +63,9 @@ describe("setImageAlt", () => {
     expect(r[0].alt).toBe("Dàn lạnh");
     expect(r[0].cropVariants).toEqual({ "1:1": "u" });
   });
+  it("giữ nguyên dấu cách khi đang gõ (không cắt từng phím)", () => {
+    expect(setImageAlt([img("a")], 0, "Dàn lạnh ")[0].alt).toBe("Dàn lạnh ");
+  });
   it("để trống thì bỏ alt", () => {
     expect(
       setImageAlt([img("a", { alt: "x" })], 0, "  ")[0].alt,
@@ -100,5 +104,16 @@ describe("checkImageFile", () => {
     expect(checkImageFile(f("image/jpeg", 30 * 1024 * 1024))).toMatch(
       /quá lớn/,
     );
+  });
+});
+
+describe("normalizeImages (trước khi Lưu)", () => {
+  it("cắt khoảng trắng đầu/cuối alt và bỏ alt rỗng", () => {
+    const r = normalizeImages([
+      img("a", { alt: "  Dàn lạnh  " }),
+      img("b", { alt: "   " }),
+    ]);
+    expect(r[0].alt).toBe("Dàn lạnh");
+    expect(r[1].alt).toBeUndefined();
   });
 });

@@ -31,7 +31,7 @@ export function removeImage<T>(list: T[], index: number): T[] {
   return list.filter((_, i) => i !== index);
 }
 
-/** Mô tả ảnh (alt). Để trống thì bỏ hẳn trường, không lưu chuỗi rỗng. */
+/** Mô tả ảnh (alt) khi đang gõ: giữ nguyên chữ (kể cả dấu cách cuối); chỉ toàn khoảng trắng thì bỏ trường. */
 export function setImageAlt(
   list: ImageAsset[],
   index: number,
@@ -42,7 +42,7 @@ export function setImageAlt(
   return list.map((it, i) => {
     if (i !== index) return it;
     const next = { ...it };
-    if (text) next.alt = text;
+    if (text) next.alt = alt;
     else delete next.alt;
     return next;
   });
@@ -70,4 +70,15 @@ export function checkImageFile(
   if (file.size > MAX_SOURCE_BYTES)
     return `${file.name}: ảnh quá lớn (tối đa 25 MB)`;
   return null;
+}
+
+/** Làm sạch trước khi Lưu: cắt khoảng trắng đầu/cuối alt, bỏ alt rỗng. */
+export function normalizeImages(list: ImageAsset[]): ImageAsset[] {
+  return list.map((it) => {
+    const next = { ...it };
+    const text = it.alt?.trim();
+    if (text) next.alt = text;
+    else delete next.alt;
+    return next;
+  });
 }

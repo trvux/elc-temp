@@ -139,39 +139,38 @@ export function ProductImagesPane({
         ) : (
           <ul className="flex flex-col gap-4">
             {images.map((img, i) => (
-              <li
-                key={img.url}
-                className="flex flex-col gap-3 @sm:flex-row @sm:items-center"
-              >
-                <div className="relative size-24 shrink-0 overflow-hidden rounded-lg bg-muted">
-                  <Image
-                    src={img.url}
-                    alt={img.alt ?? ""}
-                    width={96}
-                    height={96}
-                    sizes="96px"
-                    className="size-24 object-cover"
-                  />
+              <li key={img.url} className="flex flex-col gap-2">
+                <div className="flex items-end gap-3">
+                  <div className="relative size-24 shrink-0 overflow-hidden rounded-lg bg-muted">
+                    <Image
+                      src={img.url}
+                      alt={img.alt ?? ""}
+                      width={96}
+                      height={96}
+                      sizes="96px"
+                      className="size-24 object-cover"
+                    />
+                  </div>
+                  <Field className="min-w-0 flex-1">
+                    <FieldLabel
+                      htmlFor={`${inputId}-alt-${i}`}
+                      className="font-normal text-muted-foreground"
+                    >
+                      {i === 0 ? "Mô tả ảnh đại diện" : `Mô tả ảnh ${i + 1}`}
+                    </FieldLabel>
+                    <Input
+                      id={`${inputId}-alt-${i}`}
+                      value={img.alt ?? ""}
+                      maxLength={160}
+                      placeholder="Ví dụ: Dàn lạnh giấu trần Daikin 6HP"
+                      onChange={(e) =>
+                        commit(setImageAlt(images, i, e.target.value))
+                      }
+                      className={FOCUS}
+                    />
+                  </Field>
                 </div>
-                <Field className="min-w-0 flex-1">
-                  <FieldLabel
-                    htmlFor={`${inputId}-alt-${i}`}
-                    className="font-normal text-muted-foreground"
-                  >
-                    {i === 0 ? "Mô tả ảnh đại diện" : `Mô tả ảnh ${i + 1}`}
-                  </FieldLabel>
-                  <Input
-                    id={`${inputId}-alt-${i}`}
-                    value={img.alt ?? ""}
-                    maxLength={160}
-                    placeholder="Ví dụ: Dàn lạnh giấu trần Daikin 6HP"
-                    onChange={(e) =>
-                      commit(setImageAlt(images, i, e.target.value))
-                    }
-                    className={FOCUS}
-                  />
-                </Field>
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1">
                   {i === 0 ? (
                     <span className="inline-flex h-9 items-center gap-1 px-2 text-xs text-muted-foreground">
                       <StarIcon aria-hidden className="size-3" />

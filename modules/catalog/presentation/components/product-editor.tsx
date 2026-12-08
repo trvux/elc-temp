@@ -58,6 +58,7 @@ import {
 } from "../actions";
 import { useProductForm } from "../hooks/useProductForm";
 import { ProductStatusBadge } from "./product-status-badge";
+import { normalizeImages } from "../../application/productImages";
 import { ProductImagesPane } from "./product-images-pane";
 import { ProductSpecsPane } from "./product-specs-pane";
 import { ProductVariantsPane } from "./product-variants-pane";
@@ -250,6 +251,7 @@ export function ProductEditor({
           values.categoryId,
           values.attributeValues ?? [],
         ),
+        images: normalizeImages(values.images ?? []),
         variants: applyDerivedDiscount(values.variants).map((v, i) => ({
           ...v,
           isDefault: flags[i],
