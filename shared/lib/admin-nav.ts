@@ -94,6 +94,11 @@ export function roleLabel(role: string): string {
   return ROLE_LABEL[role] ?? "Nhân viên";
 }
 
+/** Được thêm, sửa nội dung không (khớp `CanWriteContent` của Go: quyền content:write). Chỉ để ẩn nút; Go vẫn chặn. */
+export function canWriteContent(role: string): boolean {
+  return role === "user" || role === "admin" || role === "super_admin";
+}
+
 /** Được xoá nội dung không (khớp `CanDeleteContent` của Go: quyền content:delete). Chỉ để ẩn nút; Go vẫn chặn. */
 export function canDeleteContent(role: string): boolean {
   return role === "admin" || role === "super_admin";

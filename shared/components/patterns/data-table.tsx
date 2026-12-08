@@ -77,6 +77,7 @@ export function DataTable<T>({
   activeRowId,
   pagination,
   pageHref,
+  rowOpensPage = false,
 }: {
   /** Tên bảng cho trình đọc màn hình. */
   label: string;
@@ -88,6 +89,8 @@ export function DataTable<T>({
   activeRowId?: string | null;
   pagination: DataTablePage;
   pageHref: (page: number) => string;
+  /** `rowHref` mở trang khác (không phải Sheet trên trang này): cuộn lên đầu như link thường. */
+  rowOpensPage?: boolean;
 }) {
   // useReactTable trả hàm không ghi nhớ được; bảng ≤ 1 trang dữ liệu nên render lại không đáng kể.
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -115,7 +118,7 @@ export function DataTable<T>({
             key={row.id}
             size="sm"
             aria-current={row.id === activeRowId ? "true" : undefined}
-            render={<Link href={rowHref(row.original)} scroll={false} />}
+            render={<Link href={rowHref(row.original)} scroll={rowOpensPage} />}
             className="-mx-3 w-auto rounded-lg aria-[current]:bg-muted focus-visible:border-transparent focus-visible:ring-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
           >
             {renderItem(row.original)}
@@ -156,7 +159,7 @@ export function DataTable<T>({
                       {i === 0 ? (
                         <Link
                           href={rowHref(row.original)}
-                          scroll={false}
+                          scroll={rowOpensPage}
                           className="block outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-solid focus-visible:after:outline-focus"
                         >
                           {content}

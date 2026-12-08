@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/shared/lib/utils";
 import { NativeSelect, NativeSelectOption } from "@/shared/components/ui/native-select";
 import {
   Select,
@@ -16,12 +17,15 @@ export function FilterSelect({
   value,
   onChange,
   mobile,
+  className,
 }: {
   label: string;
   items: { value: string; label: string }[];
   value: string;
   onChange: (v: string) => void;
   mobile: boolean;
+  /** Bề rộng trên máy tính khi nhãn dài (mặc định `@xl:w-36`). */
+  className?: string;
 }) {
   if (mobile) {
     return (
@@ -41,7 +45,7 @@ export function FilterSelect({
   }
   return (
     <Select items={items} value={value} onValueChange={(v) => v && onChange(String(v))}>
-      <SelectTrigger aria-label={label} className="w-full @xl:w-36">
+      <SelectTrigger aria-label={label} className={cn("w-full @xl:w-36", className)}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

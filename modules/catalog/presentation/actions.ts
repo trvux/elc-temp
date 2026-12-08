@@ -448,6 +448,22 @@ export async function getProductsAction(filter?: ProductFilter) {
   }
 }
 
+/** Đếm sản phẩm khớp bộ lọc (Go `/products/count`, cùng bộ lọc với danh sách). Lỗi thì null. */
+export async function countProductsAction(filter?: ProductFilter): Promise<number | null> {
+  if (!GO_API_URL) return null;
+  try {
+    const params = buildProductSearchParams(filter);
+    const res = await fetch(`${GO_API_URL}/products/count?${params.toString()}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { count?: number };
+    return body.count ?? 0;
+  } catch (error) {
+    if (isPrerenderError(error)) throw error;
+    console.error("countProductsAction error:", error);
+    return null;
+  }
+}
+
 export async function getProductByIdAction(id: string) {
   if (!GO_API_URL) {
     return { data: null, error: null };

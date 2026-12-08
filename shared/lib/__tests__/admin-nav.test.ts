@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   canDeleteContent,
+  canWriteContent,
   crumbOf,
   hitHref,
   matchPages,
@@ -124,6 +125,18 @@ describe("splitMatch", () => {
 describe("canDeleteContent", () => {
   it("khớp quyền content:delete của Go: chỉ admin, super_admin", () => {
     expect(["super_admin", "admin", "user", "member"].map(canDeleteContent)).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
+});
+
+describe("canWriteContent", () => {
+  it("khớp quyền content:write của Go: user, admin, super_admin; vai trò lạ thì không", () => {
+    expect(["super_admin", "admin", "user", "member", ""].map(canWriteContent)).toEqual([
+      true,
       true,
       true,
       false,
