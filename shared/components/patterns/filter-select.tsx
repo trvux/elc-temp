@@ -12,6 +12,7 @@ import {
 
 /** Chọn một trong danh sách vừa: `Select` trên máy tính, `NativeSelect` trên điện thoại (luật chon-component). */
 export function FilterSelect({
+  id,
   label,
   items,
   value,
@@ -19,6 +20,8 @@ export function FilterSelect({
   mobile,
   className,
 }: {
+  /** Có khi đi cùng `FieldLabel htmlFor` (form); khi đó `label` vẫn là tên đọc màn hình. */
+  id?: string;
   label: string;
   items: { value: string; label: string }[];
   value: string;
@@ -30,6 +33,7 @@ export function FilterSelect({
   if (mobile) {
     return (
       <NativeSelect
+        id={id}
         aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -45,7 +49,7 @@ export function FilterSelect({
   }
   return (
     <Select items={items} value={value} onValueChange={(v) => v && onChange(String(v))}>
-      <SelectTrigger aria-label={label} className={cn("w-full @xl:w-36", className)}>
+      <SelectTrigger id={id} aria-label={label} className={cn("w-full @xl:w-36", className)}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

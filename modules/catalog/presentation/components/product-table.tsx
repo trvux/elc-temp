@@ -5,7 +5,6 @@ import { PackageIcon } from "lucide-react";
 import Image from "next/image";
 
 import { type DataTablePage, DataTable } from "@/shared/components/patterns/data-table";
-import { Badge } from "@/shared/components/ui/badge";
 import {
   ItemActions,
   ItemContent,
@@ -20,25 +19,11 @@ import {
   type ProductListParams,
   thumbOf,
 } from "../../application/productList";
-import { PRODUCT_STATUS, PRODUCT_STATUS_MAP } from "../../domain/constants";
+import { PRODUCT_STATUS } from "../../domain/constants";
 import type { ProductWithRelations } from "../../domain/types";
+import { ProductStatusBadge as StatusBadge } from "./product-status-badge";
 
 type Row = ProductWithRelations;
-
-/** Chờ duyệt cần người duyệt để ý nên đậm; đang hiển thị bình thường; nháp, ngừng bán nhạt. */
-function StatusBadge({ status }: { status: Row["status"] }) {
-  const variant =
-    status === PRODUCT_STATUS.PROPOSED
-      ? "default"
-      : status === PRODUCT_STATUS.PUBLISHED
-        ? "secondary"
-        : "outline";
-  return (
-    <Badge variant={variant} className="font-normal">
-      {PRODUCT_STATUS_MAP[status] ?? status}
-    </Badge>
-  );
-}
 
 /** Ảnh nhỏ để nhận ra máy; không có ảnh thì icon. */
 function Thumb({ p }: { p: Row }) {
