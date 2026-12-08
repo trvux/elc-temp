@@ -58,7 +58,9 @@ import {
 } from "../actions";
 import { useProductForm } from "../hooks/useProductForm";
 import { ProductStatusBadge } from "./product-status-badge";
+import { cleanHighlights } from "../../application/productContent";
 import { normalizeImages } from "../../application/productImages";
+import { ProductContentPane } from "./product-content-pane";
 import { ProductImagesPane } from "./product-images-pane";
 import { ProductSpecsPane } from "./product-specs-pane";
 import { ProductVariantsPane } from "./product-variants-pane";
@@ -88,6 +90,8 @@ const SECTIONS = [
   { id: "gia-va-bien-the", label: "Giá và biến thể" },
   { id: "thong-so", label: "Thông số" },
   { id: "anh", label: "Ảnh" },
+  { id: "mo-ta", label: "Mô tả" },
+  { id: "diem-noi-bat", label: "Điểm nổi bật" },
 ];
 
 const TRANSITION: Record<
@@ -252,6 +256,7 @@ export function ProductEditor({
           values.attributeValues ?? [],
         ),
         images: normalizeImages(values.images ?? []),
+        highlights: cleanHighlights(values.highlights),
         variants: applyDerivedDiscount(values.variants).map((v, i) => ({
           ...v,
           isDefault: flags[i],
@@ -515,6 +520,7 @@ export function ProductEditor({
             mobile={mobile}
           />
           <ProductImagesPane form={form} />
+          <ProductContentPane form={form} />
         </form>
         {/* Cột phải dính (máy tính) / sau form (điện thoại): sửa xong mới gửi duyệt. Đứng sau form trong DOM để Tab đi form trước. */}
         <aside
