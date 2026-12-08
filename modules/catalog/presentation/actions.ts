@@ -23,6 +23,7 @@ import {
   updateProductSchema,
 } from "../domain";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
+import { deletedOnly } from "../application/deletedProducts";
 import { submitToIndexNow } from "@/shared/lib/indexnow";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 import type { ImageAsset } from "@/shared/lib/image-asset";
@@ -717,6 +718,39 @@ export async function archiveProductAction(id: string) {
 
 export async function unarchiveProductAction(id: string) {
   return postProductTransition(`${id}/unarchive`, "Không thể mở bán lại sản phẩm");
+}
+
+/** Sản phẩm đã xoá (mềm), xoá gần nhất lên đầu. Go chỉ có `include_deleted`, nên lấy hết rồi lọc. */
+export async function getDeletedProductsAction() {
+  const res = await getProductsAction(
+    { includeDeleted: true, limit: 1000, sortBy: "newest" },
+    { withAuth: true },
+  );
+  return { data: deletedOnly(res.data), error: res.error };
+}
+
+/** Khôi phục sản phẩm đã xoá: về lại đúng trạng thái trước khi xoá (Go trả 204). */
+export async function restoreProductAction(id: string) {
+  if (!GO_API_URL) {
+    return { error: "GO_API_URL is not configured" };
+  }
+  try {
+    const res = await fetch(`${GO_API_URL}/products/${id}/restore`, {
+      method: "POST",
+      headers: await authHeaders(),
+    });
+    if (!res.ok) {
+      return { error: await extractErrorMessage(res, "Không thể khôi phục sản phẩm") };
+    }
+    revalidatePath("/admin/products");
+    revalidatePath("/san-pham", "layout");
+    revalidatePath("/", "layout");
+    return { error: null };
+  } catch (error) {
+    if (isPrerenderError(error)) throw error;
+    console.error("restoreProductAction error:", error);
+    return { error: error instanceof Error ? error.message : "Không thể khôi phục sản phẩm" };
+  }
 }
 
 export async function deleteProductAction(id: string) {

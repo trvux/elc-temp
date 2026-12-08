@@ -1,4 +1,4 @@
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -77,10 +77,19 @@ export default async function ProductsAdminPage({
       <div className="flex flex-wrap items-end justify-between gap-3 px-3 pt-2 pb-3">
         <h1 className="text-3xl font-normal tracking-tight">Sản phẩm</h1>
         {canWriteContent(user.role) && (
-          <Link href="/admin/products/new" className={cn(buttonVariants({ size: "sm" }), FOCUS)}>
-            <PlusIcon aria-hidden />
-            Thêm sản phẩm
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/admin/products/da-xoa"
+              className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "text-muted-foreground", FOCUS)}
+            >
+              <Trash2Icon aria-hidden />
+              Đã xoá
+            </Link>
+            <Link href="/admin/products/new" className={cn(buttonVariants({ size: "sm" }), FOCUS)}>
+              <PlusIcon aria-hidden />
+              Thêm sản phẩm
+            </Link>
+          </div>
         )}
       </div>
 
