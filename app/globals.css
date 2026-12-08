@@ -62,6 +62,8 @@
     --accent-orange: #ff8b5d;
     /* Chữ xám nhạt của Rex (--color-muted đo được): nhãn nhóm sidebar, chữ trong ô Search, "esc", ↵. */
     --faint: #b3b3b3;
+    /* Vòng focus bàn phím của Rex docs: tím 2px, cách 2px (đo ở ô Search). */
+    --focus: rgb(135 58 194);
     /* Viền chuyển dần của ô Search Rex: trên ink 4%, dưới ink 13%. */
     --edge-top: color-mix(in oklab, var(--ink) 4%, transparent);
     --edge-bottom: color-mix(in oklab, var(--ink) 13%, transparent);
@@ -180,7 +182,16 @@
   border: 1px solid transparent;
   transition: filter 0.1s;
 }
-.search-pill:hover { --fill: color-mix(in oklab, var(--ink) 3%, var(--paper)); }
+/* Hover Rex: chỉ tối đi 4% (filter), không đổi màu. */
+.search-pill:hover { filter: brightness(0.96); }
+.dark .search-pill:hover { filter: brightness(1.25); }
+/* Focus bàn phím Rex: viền tím 2px cách 2px, nền ngả tím nhạt, chữ "Tìm kiếm" đậm lên (icon, ⌘K vẫn xám). */
+.search-pill:focus-visible {
+  --fill: color-mix(in oklab, var(--focus) 9%, var(--paper));
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  color: var(--ink);
+}
 
 /* Nút Search "biến hình" thành hộp tìm (View Transition tên "search", như Rex). */
 ::view-transition-group(search) {

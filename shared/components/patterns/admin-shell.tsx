@@ -97,20 +97,16 @@ function ShellSidebar({
   return (
     <Sidebar collapsible="icon" className="group-data-[side=left]:border-r-0">
       <SidebarHeader className="gap-6 px-3 pt-8 group-data-[collapsible=icon]:px-2">
-        {/* Như Rex: logo vuông đứng riêng, rồi ô Search, rồi menu chữ. */}
+        {/* Logo ảnh chưa đẹp: dùng chữ (chủ dự án chốt). Thu gọn chỉ còn "ELC". */}
         <Link
           href={OVERVIEW.href}
-          aria-label="ELC Admin, về Tổng quan"
-          className="w-fit rounded-lg px-1.5 outline-hidden focus-visible:ring-2 focus-visible:ring-ring group-data-[collapsible=icon]:px-0"
+          aria-label="Điện Máy ELC, về Tổng quan"
+          className="flex h-8 w-fit items-center rounded-md px-1.5 text-base font-medium tracking-tight whitespace-nowrap text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:text-xs"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- logo SVG nhỏ, không cần tối ưu ảnh */}
-          <img
-            src="/icon.svg"
-            alt=""
-            width={40}
-            height={40}
-            className="size-10 rounded-lg shadow-sm transition-[width,height] group-data-[collapsible=icon]:size-8"
-          />
+          <span className="group-data-[collapsible=icon]:hidden">Điện Máy ELC</span>
+          <span aria-hidden className="hidden group-data-[collapsible=icon]:inline">
+            ELC
+          </span>
         </Link>
         <SidebarMenu>
           <SidebarMenuItem>

@@ -56,14 +56,29 @@ export function useSearchMorph() {
     }
 
     if (next) {
+      // Phím gõ trước khi ô nhập kịp hiện (giữa ⌘K và lúc chuyển cảnh chạy) được giữ lại rồi điền vào ô.
+      let typed = "";
+      const hold = (e: KeyboardEvent) => {
+        if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          e.preventDefault();
+          typed += e.key;
+        }
+      };
+      window.addEventListener("keydown", hold, true);
       trigger.style.viewTransitionName = "search";
       const t = document.startViewTransition(() => {
         trigger.style.viewTransitionName = "";
         flushSync(() => setOpenState(true));
         const popup = document.querySelector<HTMLElement>(POPUP);
         if (popup) popup.style.viewTransitionName = "search";
-        // Đặt con trỏ vào ô ngay, để chữ gõ liền sau ⌘K không bị mất trong lúc chuyển cảnh.
-        popup?.querySelector<HTMLInputElement>("[cmdk-input]")?.focus();
+        window.removeEventListener("keydown", hold, true);
+        const input = popup?.querySelector<HTMLInputElement>("[cmdk-input]");
+        input?.focus();
+        if (input && typed) {
+          // Ô nhập do React điều khiển: đặt giá trị qua setter gốc rồi phát sự kiện input để React nhận.
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, typed);
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }
       });
       t.finished.finally(() => {
         const popup = document.querySelector<HTMLElement>(POPUP);
@@ -120,11 +135,11 @@ export function AdminSearchTrigger({ onOpen, hidden }: { onOpen: () => void; hid
       onClick={onOpen}
       aria-keyshortcuts="Meta+K Control+K"
       data-admin-search-trigger=""
-      className={`search-pill h-8 gap-2 rounded-full px-2.5 text-faint hover:text-faint active:bg-transparent active:text-faint group-data-[collapsible=icon]:justify-center ${hidden ? "invisible" : ""}`}
+      className={`search-pill h-8 gap-2 rounded-full px-2.5 text-faint hover:text-faint focus-visible:ring-0 active:bg-transparent group-data-[collapsible=icon]:justify-center ${hidden ? "invisible" : ""}`}
     >
-      <Search className="size-3.5!" />
+      <Search className="size-3.5! text-faint" />
       <span className="group-data-[collapsible=icon]:hidden">Tìm kiếm</span>
-      <span aria-hidden className="ml-auto hidden text-sm md:inline group-data-[collapsible=icon]:hidden">
+      <span aria-hidden className="ml-auto hidden text-sm text-faint md:inline group-data-[collapsible=icon]:hidden">
         ⌘K
       </span>
     </SidebarMenuButton>
