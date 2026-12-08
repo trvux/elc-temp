@@ -58,6 +58,7 @@ import {
 } from "../actions";
 import { useProductForm } from "../hooks/useProductForm";
 import { ProductStatusBadge } from "./product-status-badge";
+import { ProductImagesPane } from "./product-images-pane";
 import { ProductSpecsPane } from "./product-specs-pane";
 import { ProductVariantsPane } from "./product-variants-pane";
 import {
@@ -85,6 +86,7 @@ const SECTIONS = [
   { id: "thong-tin-chinh", label: "Thông tin chính" },
   { id: "gia-va-bien-the", label: "Giá và biến thể" },
   { id: "thong-so", label: "Thông số" },
+  { id: "anh", label: "Ảnh" },
 ];
 
 const TRANSITION: Record<
@@ -510,6 +512,7 @@ export function ProductEditor({
             errors={specErrors}
             mobile={mobile}
           />
+          <ProductImagesPane form={form} />
         </form>
         {/* Cột phải dính (máy tính) / sau form (điện thoại): sửa xong mới gửi duyệt. Đứng sau form trong DOM để Tab đi form trước. */}
         <aside
