@@ -119,7 +119,7 @@ export function ProductVariantsPane({
                 </div>
 
                 <FieldGroup className="gap-4">
-                  <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="grid gap-4 @sm:grid-cols-2 @xl:grid-cols-3">
                     <Controller
                       control={control}
                       name={`variants.${i}.mpn`}
@@ -178,7 +178,7 @@ export function ProductVariantsPane({
                     />
                   </div>
 
-                  <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="grid gap-4 @sm:grid-cols-2 @xl:grid-cols-3">
                     <Controller
                       control={control}
                       name={`variants.${i}.originalPrice`}
@@ -257,7 +257,7 @@ export function ProductVariantsPane({
                     </Field>
                   </div>
 
-                  <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="grid gap-4 @sm:grid-cols-2 @xl:grid-cols-3">
                     <Controller
                       control={control}
                       name={`variants.${i}.stockStatus`}
