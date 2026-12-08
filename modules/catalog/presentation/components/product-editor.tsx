@@ -33,8 +33,19 @@ import { Textarea } from "@/shared/components/ui/textarea";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { cn } from "@/shared/lib/utils";
 
-import { linesFor, type StatusActionKind, statusActions, statusNote } from "../../application/productEdit";
-import { normalizeDefault, variantIssues } from "../../application/productVariants";
+import {
+  linesFor,
+  type StatusActionKind,
+  statusActions,
+  statusNote,
+} from "../../application/productEdit";
+import { comboIssues, optionIssues } from "../../application/productOptions";
+import {
+  applyDerivedDiscount,
+  componentIssues,
+  normalizeDefault,
+  variantIssues,
+} from "../../application/productVariants";
 import { PRODUCT_STATUS } from "../../domain/constants";
 import type { ProductWithRelations } from "../../domain/types";
 import {
@@ -55,7 +66,13 @@ const LABEL = "font-normal text-muted-foreground";
 const NO_LINE = "none";
 
 type Option = { value: string; label: string };
-type Line = { id: string; brandId: string; categoryId?: string | null; name: string; tierRank: number };
+type Line = {
+  id: string;
+  brandId: string;
+  categoryId?: string | null;
+  name: string;
+  tierRank: number;
+};
 
 /** Nhóm của trang, theo thứ tự việc. Lát sau thêm dần (biến thể, thông số, ảnh, mô tả, SEO). */
 const SECTIONS = [
@@ -63,7 +80,10 @@ const SECTIONS = [
   { id: "gia-va-bien-the", label: "Giá và biến thể" },
 ];
 
-const TRANSITION: Record<Exclude<StatusActionKind, "reject">, (id: string) => ReturnType<typeof approveProductAction>> = {
+const TRANSITION: Record<
+  Exclude<StatusActionKind, "reject">,
+  (id: string) => ReturnType<typeof approveProductAction>
+> = {
   submit: submitProductForReviewAction,
   approve: approveProductAction,
   archive: archiveProductAction,
@@ -81,7 +101,8 @@ const DONE: Record<StatusActionKind, string> = {
 function firstError(errors: FieldErrors): string | null {
   for (const value of Object.values(errors)) {
     if (!value) continue;
-    if (typeof value.message === "string" && value.message) return value.message;
+    if (typeof value.message === "string" && value.message)
+      return value.message;
     const nested = firstError(value as FieldErrors);
     if (nested) return nested;
   }
@@ -117,9 +138,16 @@ export function ProductEditor({
   const [confirm, setConfirm] = useState<"archive" | "delete" | null>(null);
 
   // Lưu xong: trang tải lại sản phẩm, `key` theo updatedAt dựng lại form với dữ liệu mới.
-  const { form, saveMutation, variantsFields, appendVariant, removeVariant } = useProductForm(product, () =>
-    router.refresh(),
-  );
+  const {
+    form,
+    saveMutation,
+    variantsFields,
+    appendVariant,
+    removeVariant,
+    optionsFields,
+    appendOption,
+    removeOption,
+  } = useProductForm(product, () => router.refresh());
   const { control, formState, handleSubmit, reset, setValue } = form;
   const dirty = formState.isDirty;
   const saving = saveMutation.isPending;
@@ -129,23 +157,74 @@ export function ProductEditor({
   const categoryId = useWatch({ control, name: "categoryId" });
   const lineItems = [
     { value: NO_LINE, label: "Không thuộc dòng nào" },
-    ...linesFor(lines, brandId, categoryId).map((l) => ({ value: l.id, label: l.name })),
+    ...linesFor(lines, brandId, categoryId).map((l) => ({
+      value: l.id,
+      label: l.name,
+    })),
   ];
 
   const save = handleSubmit(
     (values) => {
       // Luật chéo giữa các biến thể (trùng MPN/SKU, giá bán cao hơn giá gốc) mà schema từng ô không thấy.
+      const optIssues = optionIssues(values.options ?? []);
+      if (optIssues.length > 0) {
+        optIssues.forEach((o, n) =>
+          form.setError(
+            o.value === undefined
+              ? `options.${o.option}.name`
+              : `options.${o.option}.values.${o.value}`,
+            { type: "manual", message: o.message },
+            { shouldFocus: n === 0 },
+          ),
+        );
+        return void toast.error(`Chưa lưu được: ${optIssues[0].message}.`);
+      }
+      const cross = [
+        ...comboIssues(values.options ?? [], values.variants).map((c) => ({
+          ...c,
+          field: "optionSelections" as const,
+        })),
+        ...componentIssues(values.variants).map((c) => ({
+          ...c,
+          field: "components" as const,
+        })),
+      ];
+      if (cross.length > 0) {
+        cross.forEach((c, n) =>
+          form.setError(
+            `variants.${c.index}.${c.field}`,
+            { type: "manual", message: c.message },
+            { shouldFocus: n === 0 },
+          ),
+        );
+        return void toast.error(
+          `Chưa lưu được: biến thể ${cross[0].index + 1}: ${cross[0].message}.`,
+        );
+      }
       const issues = variantIssues(values.variants);
       if (issues.length > 0) {
         issues.forEach((i) =>
-          form.setError(`variants.${i.index}.${i.field}`, { type: "manual", message: i.message }, { shouldFocus: i === issues[0] }),
+          form.setError(
+            `variants.${i.index}.${i.field}`,
+            { type: "manual", message: i.message },
+            { shouldFocus: i === issues[0] },
+          ),
         );
         return void toast.error(`Chưa lưu được: ${issues[0].message}.`);
       }
       const flags = normalizeDefault(values.variants);
-      saveMutation.mutate({ ...values, variants: values.variants.map((v, i) => ({ ...v, isDefault: flags[i] })) });
+      saveMutation.mutate({
+        ...values,
+        variants: applyDerivedDiscount(values.variants).map((v, i) => ({
+          ...v,
+          isDefault: flags[i],
+        })),
+      });
     },
-    (errors) => toast.error(`Chưa lưu được: ${firstError(errors) ?? "còn ô chưa hợp lệ"}.`),
+    (errors) =>
+      toast.error(
+        `Chưa lưu được: ${firstError(errors) ?? "còn ô chưa hợp lệ"}.`,
+      ),
   );
 
   function run(kind: StatusActionKind) {
@@ -201,7 +280,11 @@ export function ProductEditor({
       >
         Bỏ thay đổi
       </Button>
-      <Button onClick={save} disabled={!dirty || busy} className={cn("flex-1", FOCUS)}>
+      <Button
+        onClick={save}
+        disabled={!dirty || busy}
+        className={cn("flex-1", FOCUS)}
+      >
         {saving ? "Đang lưu…" : "Lưu thay đổi"}
       </Button>
     </>
@@ -212,12 +295,18 @@ export function ProductEditor({
       <div className="flex flex-col gap-2 px-3 pt-2 pb-3">
         <Link
           href="/admin/products"
-          className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-3 w-fit", FOCUS)}
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "sm" }),
+            "-ml-3 w-fit",
+            FOCUS,
+          )}
         >
           <ArrowLeftIcon aria-hidden />
           Sản phẩm
         </Link>
-        <h1 className="text-3xl font-normal tracking-tight text-pretty">{product.name}</h1>
+        <h1 className="text-3xl font-normal tracking-tight text-pretty">
+          {product.name}
+        </h1>
         {/* Điện thoại: khối Trạng thái ở cuối trang nên báo trạng thái ngay dưới tên. */}
         <div className="lg:hidden">
           <ProductStatusBadge status={product.status} />
@@ -225,14 +314,16 @@ export function ProductEditor({
       </div>
 
       <div className="flex min-w-0 flex-col gap-1.5 lg:flex-row lg:items-start">
-
         <form
           onSubmit={save}
           noValidate
           className="flex min-w-0 flex-1 flex-col gap-1.5"
         >
           <div id="thong-tin-chinh" className="scroll-mt-3">
-            <Pane title="Thông tin chính" description="Tên, nhóm hàng và vị trí trên website.">
+            <Pane
+              title="Thông tin chính"
+              description="Tên, nhóm hàng và vị trí trên website."
+            >
               <FieldGroup className="gap-5">
                 <Controller
                   control={control}
@@ -253,7 +344,8 @@ export function ProductEditor({
                         <FieldError>{fieldState.error.message}</FieldError>
                       ) : (
                         <FieldDescription>
-                          Theo chuẩn đặt tên: loại máy, hãng, công suất, mã model.
+                          Theo chuẩn đặt tên: loại máy, hãng, công suất, mã
+                          model.
                           {published && " Đổi tên không đổi đường dẫn."}
                         </FieldDescription>
                       )}
@@ -281,7 +373,9 @@ export function ProductEditor({
                           mobile={mobile}
                           className={cn("@xl:w-full", FOCUS)}
                         />
-                        {fieldState.error && <FieldError>Chọn danh mục.</FieldError>}
+                        {fieldState.error && (
+                          <FieldError>Chọn danh mục.</FieldError>
+                        )}
                       </Field>
                     )}
                   />
@@ -305,7 +399,9 @@ export function ProductEditor({
                           mobile={mobile}
                           className={cn("@xl:w-full", FOCUS)}
                         />
-                        {fieldState.error && <FieldError>Chọn hãng.</FieldError>}
+                        {fieldState.error && (
+                          <FieldError>Chọn hãng.</FieldError>
+                        )}
                       </Field>
                     )}
                   />
@@ -323,12 +419,15 @@ export function ProductEditor({
                         label="Dòng sản phẩm"
                         items={lineItems}
                         value={field.value ?? NO_LINE}
-                        onChange={(v) => field.onChange(v === NO_LINE ? null : v)}
+                        onChange={(v) =>
+                          field.onChange(v === NO_LINE ? null : v)
+                        }
                         mobile={mobile}
                         className={cn("@xl:w-full", FOCUS)}
                       />
                       <FieldDescription>
-                        Chỉ hiện dòng của hãng và danh mục đã chọn. Dùng để so sánh các bậc trong cùng hãng.
+                        Chỉ hiện dòng của hãng và danh mục đã chọn. Dùng để so
+                        sánh các bậc trong cùng hãng.
                       </FieldDescription>
                     </Field>
                   )}
@@ -342,7 +441,9 @@ export function ProductEditor({
                         <FieldLabel htmlFor="noi-bat" className="font-normal">
                           Sản phẩm nổi bật
                         </FieldLabel>
-                        <FieldDescription>Được ưu tiên ở các khối nổi bật trên website.</FieldDescription>
+                        <FieldDescription>
+                          Được ưu tiên ở các khối nổi bật trên website.
+                        </FieldDescription>
                       </FieldContent>
                       <Switch
                         id="noi-bat"
@@ -358,7 +459,16 @@ export function ProductEditor({
           </div>
           <ProductVariantsPane
             form={form}
-            array={{ fields: variantsFields, append: appendVariant, remove: removeVariant }}
+            array={{
+              fields: variantsFields,
+              append: appendVariant,
+              remove: removeVariant,
+            }}
+            optionsArray={{
+              fields: optionsFields,
+              append: appendOption,
+              remove: removeOption,
+            }}
             mobile={mobile}
           />
         </form>
@@ -367,20 +477,30 @@ export function ProductEditor({
           aria-label="Trạng thái và lưu"
           className="flex min-w-0 flex-col gap-1.5 lg:sticky lg:top-3 lg:w-72 lg:shrink-0"
         >
-          <Pane title="Trạng thái" action={<ProductStatusBadge status={product.status} />}>
-            <p className="text-sm text-muted-foreground">{statusNote(product.status)}</p>
-            {product.status === PRODUCT_STATUS.DRAFT && product.rejectionReason && (
-              <div className="flex flex-col gap-1 rounded-lg bg-muted p-3 text-sm">
-                <span className="font-medium">Lý do bị trả về</span>
-                <p className="text-pretty">{product.rejectionReason}</p>
-              </div>
-            )}
+          <Pane
+            title="Trạng thái"
+            action={<ProductStatusBadge status={product.status} />}
+          >
+            <p className="text-sm text-muted-foreground">
+              {statusNote(product.status)}
+            </p>
+            {product.status === PRODUCT_STATUS.DRAFT &&
+              product.rejectionReason && (
+                <div className="flex flex-col gap-1 rounded-lg bg-muted p-3 text-sm">
+                  <span className="font-medium">Lý do bị trả về</span>
+                  <p className="text-pretty">{product.rejectionReason}</p>
+                </div>
+              )}
             {published && (
               <a
                 href={`/san-pham/${product.slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(buttonVariants({ variant: "secondary" }), "w-full", FOCUS)}
+                className={cn(
+                  buttonVariants({ variant: "secondary" }),
+                  "w-full",
+                  FOCUS,
+                )}
               >
                 <ExternalLinkIcon aria-hidden />
                 Xem trên website
@@ -406,7 +526,10 @@ export function ProductEditor({
                 variant="ghost"
                 onClick={() => setConfirm("delete")}
                 disabled={busy}
-                className={cn("w-full text-destructive hover:text-destructive", FOCUS)}
+                className={cn(
+                  "w-full text-destructive hover:text-destructive",
+                  FOCUS,
+                )}
               >
                 Xoá sản phẩm
               </Button>
@@ -421,9 +544,19 @@ export function ProductEditor({
             </p>
             <div className="flex gap-2">{saveButtons}</div>
             {SECTIONS.length > 1 && (
-              <nav aria-label="Trên trang này" className="flex flex-col gap-1 text-sm">
+              <nav
+                aria-label="Trên trang này"
+                className="flex flex-col gap-1 text-sm"
+              >
                 {SECTIONS.map((s) => (
-                  <a key={s.id} href={`#${s.id}`} className={cn("text-muted-foreground hover:text-foreground", FOCUS)}>
+                  <a
+                    key={s.id}
+                    href={`#${s.id}`}
+                    className={cn(
+                      "text-muted-foreground hover:text-foreground",
+                      FOCUS,
+                    )}
+                  >
                     {s.label}
                   </a>
                 ))}
@@ -436,7 +569,9 @@ export function ProductEditor({
       {/* Điện thoại: thanh Lưu dính dưới, luôn ở đó (không nhảy bố cục khi vừa sửa). */}
       <div className="sticky bottom-0 z-10 -mx-1.5 -mb-1.5 flex flex-col gap-2 bg-background p-3 lg:hidden">
         <p className="text-xs text-muted-foreground" aria-live="polite">
-          {dirty ? "Có thay đổi chưa lưu. Lưu xong mới đổi trạng thái được." : "Mọi thay đổi đã lưu."}
+          {dirty
+            ? "Có thay đổi chưa lưu. Lưu xong mới đổi trạng thái được."
+            : "Mọi thay đổi đã lưu."}
         </p>
         <div className="flex gap-2">{saveButtons}</div>
       </div>
@@ -445,30 +580,47 @@ export function ProductEditor({
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
             <AlertDialogTitle>Trả “{product.name}” về nháp?</AlertDialogTitle>
-            <AlertDialogDescription>Người gửi sẽ thấy lý do này ở đầu trang sửa.</AlertDialogDescription>
+            <AlertDialogDescription>
+              Người gửi sẽ thấy lý do này ở đầu trang sửa.
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <Field>
             <FieldLabel htmlFor="ly-do" className={LABEL}>
               Cần sửa gì
             </FieldLabel>
-            <Textarea id="ly-do" value={reason} onChange={(e) => setReason(e.target.value)} rows={3} className={FOCUS} />
+            <Textarea
+              id="ly-do"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              rows={3}
+              className={FOCUS}
+            />
           </Field>
           <AlertDialogFooter>
             <AlertDialogCancel variant="secondary" className={FOCUS}>
               Thôi
             </AlertDialogCancel>
-            <Button onClick={reject} disabled={!reason.trim() || pending} className={FOCUS}>
+            <Button
+              onClick={reject}
+              disabled={!reason.trim() || pending}
+              className={FOCUS}
+            >
               {pending ? "Đang gửi…" : "Trả về nháp"}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      <AlertDialog open={confirm !== null} onOpenChange={(o) => !o && setConfirm(null)}>
+      <AlertDialog
+        open={confirm !== null}
+        onOpenChange={(o) => !o && setConfirm(null)}
+      >
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {confirm === "delete" ? `Xoá “${product.name}”?` : `Ngừng bán “${product.name}”?`}
+              {confirm === "delete"
+                ? `Xoá “${product.name}”?`
+                : `Ngừng bán “${product.name}”?`}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirm === "delete"
@@ -486,7 +638,11 @@ export function ProductEditor({
               disabled={pending}
               className={FOCUS}
             >
-              {pending ? "Đang làm…" : confirm === "delete" ? "Xoá sản phẩm" : "Ngừng bán"}
+              {pending
+                ? "Đang làm…"
+                : confirm === "delete"
+                  ? "Xoá sản phẩm"
+                  : "Ngừng bán"}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -497,9 +653,11 @@ export function ProductEditor({
   /** Đổi hãng/danh mục mà dòng đang chọn không còn hợp thì bỏ dòng (tránh lưu dòng của hãng khác). */
   function keepLine(nextCategory: string, nextBrand: string) {
     const current = form.getValues("productLineId");
-    if (current && !linesFor(lines, nextBrand, nextCategory).some((l) => l.id === current)) {
+    if (
+      current &&
+      !linesFor(lines, nextBrand, nextCategory).some((l) => l.id === current)
+    ) {
       setValue("productLineId", null, { shouldDirty: true });
     }
   }
 }
-
