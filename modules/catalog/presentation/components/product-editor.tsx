@@ -410,8 +410,11 @@ export function ProductEditor({
       </div>
 
       {/* Điện thoại: thanh Lưu dính dưới, luôn ở đó (không nhảy bố cục khi vừa sửa). */}
-      <div className="sticky bottom-0 z-10 -mx-1.5 -mb-1.5 flex gap-2 bg-background p-3 lg:hidden">
-        {saveButtons}
+      <div className="sticky bottom-0 z-10 -mx-1.5 -mb-1.5 flex flex-col gap-2 bg-background p-3 lg:hidden">
+        <p className="text-xs text-muted-foreground" aria-live="polite">
+          {dirty ? "Có thay đổi chưa lưu. Lưu xong mới đổi trạng thái được." : "Mọi thay đổi đã lưu."}
+        </p>
+        <div className="flex gap-2">{saveButtons}</div>
       </div>
 
       <AlertDialog open={rejecting} onOpenChange={setRejecting}>
