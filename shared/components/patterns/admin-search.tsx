@@ -39,7 +39,8 @@ export function useSearchMorph() {
   const [open, setOpenState] = useState(false);
 
   const setOpen = useCallback((next: boolean) => {
-    const trigger = document.querySelector<HTMLElement>(TRIGGER);
+    // Có hai nút mở (Sidebar và thanh trên ở màn hẹp): lấy nút đang hiện.
+    const trigger = [...document.querySelectorAll<HTMLElement>(TRIGGER)].find((el) => el.offsetParent) ?? null;
     const canMorph =
       "startViewTransition" in document &&
       !!trigger?.offsetParent &&

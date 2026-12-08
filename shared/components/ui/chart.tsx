@@ -70,8 +70,10 @@ function ChartContainer({
         {...props}
       >
         <ChartStyle id={chartId} config={config} />
+        {/* debounce 250ms (> 200ms thu/mở Sidebar): biểu đồ vẽ lại một lần khi khung đổi xong, không vẽ mỗi khung hình (gây giật). */}
         <RechartsPrimitive.ResponsiveContainer
           initialDimension={initialDimension}
+          debounce={250}
         >
           {children}
         </RechartsPrimitive.ResponsiveContainer>

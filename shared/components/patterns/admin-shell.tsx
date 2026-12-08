@@ -152,7 +152,7 @@ function ShellSidebar({
   );
 }
 
-function TopBar({ onOpenSearch }: { onOpenSearch: () => void }) {
+function TopBar({ onOpenSearch, searchOpen }: { onOpenSearch: () => void; searchOpen: boolean }) {
   const pathname = usePathname();
   const { state, isMobile } = useSidebar();
   const crumb = crumbOf(pathname);
@@ -190,7 +190,8 @@ function TopBar({ onOpenSearch }: { onOpenSearch: () => void }) {
         variant="ghost"
         size="icon-sm"
         onClick={onOpenSearch}
-        className="ml-auto rounded-full text-muted-foreground md:hidden"
+        data-admin-search-trigger=""
+        className={`ml-auto rounded-full text-muted-foreground md:hidden ${searchOpen ? "invisible" : ""}`}
         aria-label="Tìm kiếm"
       >
         <Search />
@@ -225,7 +226,7 @@ export function AdminShell({
         >
           Bỏ qua menu, tới nội dung
         </a>
-        <TopBar onOpenSearch={openSearch} />
+        <TopBar onOpenSearch={openSearch} searchOpen={searchOpen} />
         <main id="main" className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5 pt-0">
           {children}
         </main>
