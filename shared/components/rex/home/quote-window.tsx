@@ -18,7 +18,7 @@ export function QuoteWindow() {
     <div className="hero-stage min-w-0 rounded-[14px]">
       <figure className="stage-win" aria-label="Ví dụ minh hoạ: bản vẽ mặt bằng và bảng khối lượng báo giá tách thiết bị, vật tư, nhân công">
         <figcaption className="stage-win__bar">
-          <span>nha-pho-3-tang.dwg</span>
+          <span><span className="stage-lights" aria-hidden><i /><i /><i /></span>nha-pho-3-tang.dwg</span>
           <span className="stage-win__tag">Ví dụ minh hoạ</span>
         </figcaption>
         <div className="stage-win__body">
