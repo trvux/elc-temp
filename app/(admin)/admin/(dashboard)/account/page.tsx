@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { canReceiveZaloAlerts } from "@/modules/auth/domain/zalo";
+import { canLinkZalo } from "@/modules/auth/domain/zalo";
 import { getCurrentUser } from "@/modules/auth/server";
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import ZaloLinkSection from "@/modules/auth/presentation/components/ZaloLinkSection";
@@ -13,7 +13,7 @@ export default async function AccountPage() {
   if (!user) redirect("/login");
 
   // Only those Go lets use /admin/zalo/* are asked; Go checks the role again.
-  const zalo = canReceiveZaloAlerts(user.role) ? await getZaloLinkStatusAction() : null;
+  const zalo = canLinkZalo(user.role) ? await getZaloLinkStatusAction() : null;
 
   return (
     <AccountForm user={user}>

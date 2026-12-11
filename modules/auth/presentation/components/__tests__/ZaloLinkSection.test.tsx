@@ -78,17 +78,21 @@ afterEach(async () => {
 });
 
 describe("who sees it", () => {
-  it("shows the section to admin and super_admin", async () => {
-    await render({ role: "admin" });
-    expect(text()).toContain("Nhận cảnh báo Zalo");
-    await act(async () => root.unmount());
-    root = createRoot(container);
-    await render({ role: "super_admin" });
-    expect(text()).toContain("Nhận cảnh báo Zalo");
+  it.each(["admin", "super_admin"] as const)("tells %s about leads and system alerts", async (role) => {
+    await render({ role });
+    expect(text()).toContain("Nhận thông báo Zalo");
+    expect(text()).toContain("tin khách mới và cảnh báo hệ thống");
   });
 
-  it.each(["user", "member"] as const)("shows nothing to %s", async (role) => {
-    await render({ role });
+  it("shows a user the section, without promising system alerts", async () => {
+    await render({ role: "user" });
+    expect(text()).toContain("tin khách mới");
+    expect(text()).not.toContain("cảnh báo");
+    expect(button("Lấy mã")).toBeDefined();
+  });
+
+  it("shows nothing to member", async () => {
+    await render({ role: "member" });
     expect(container.innerHTML).toBe("");
   });
 });
@@ -104,7 +108,7 @@ describe("before any click", () => {
   it("shows the name when already linked, with a cancel button", async () => {
     await render({ initialStatus: linked });
     expect(text()).toContain("Đã gắn với Zalo: Vũ");
-    expect(button("Huỷ nhận cảnh báo")).toBeDefined();
+    expect(button("Huỷ nhận thông báo")).toBeDefined();
     expect(button("Lấy mã")).toBeUndefined();
   });
 
@@ -449,7 +453,7 @@ describe("cancelling", () => {
   it("removes an existing link", async () => {
     actions.unlinkZaloAction.mockResolvedValue({ data: { linked: false, displayName: "" }, error: null, status: 204 });
     await render({ initialStatus: linked });
-    await click("Huỷ nhận cảnh báo");
+    await click("Huỷ nhận thông báo");
     expect(actions.unlinkZaloAction).toHaveBeenCalledTimes(1);
     expect(text()).not.toContain("Đã gắn với Zalo");
     expect(button("Lấy mã")).toBeDefined();
@@ -458,7 +462,7 @@ describe("cancelling", () => {
   it("keeps the link and shows the error when removing fails", async () => {
     actions.unlinkZaloAction.mockResolvedValue(fail(502, "Zalo đang báo lỗi"));
     await render({ initialStatus: linked });
-    await click("Huỷ nhận cảnh báo");
+    await click("Huỷ nhận thông báo");
     expect(container.querySelector('[role="alert"]')?.textContent).toContain("Zalo đang báo lỗi");
     expect(text()).toContain("Đã gắn với Zalo: Vũ");
   });

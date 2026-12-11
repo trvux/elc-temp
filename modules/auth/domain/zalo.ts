@@ -1,4 +1,4 @@
-// An admin's own Zalo link, from elc-go's /admin/zalo/* routes. The code is
+// A staff member's own Zalo link, from elc-go's /admin/zalo/* routes. The code is
 // a secret for ten minutes: keep it in component state only, never in a URL,
 // storage, or log line.
 export interface ZaloLinkCode {
@@ -19,7 +19,12 @@ export type ZaloResult<T> =
   | { data: T; error: null; status: number }
   | { data: null; error: string; status: number };
 
-/** Same rule as elc-go's domain.CanReceiveAlerts: the page hides, Go decides. */
-export function canReceiveZaloAlerts(role: string): boolean {
+/** Same rule as elc-go's domain.CanReceiveAlerts: who is also sent system alerts. */
+export function receivesSystemAlerts(role: string): boolean {
   return role === "admin" || role === "super_admin";
+}
+
+/** Same rule as elc-go's domain.CanReceiveLeadNotices: the page hides, Go decides. */
+export function canLinkZalo(role: string): boolean {
+  return role === "user" || receivesSystemAlerts(role);
 }

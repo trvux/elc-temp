@@ -38,8 +38,15 @@ describe("/admin/account and the Zalo section", () => {
     expect(section?.props.initialStatus).toEqual({ data: { linked: false, displayName: "" }, error: null, status: 200 });
   });
 
-  it("does not call the Zalo routes for a plain user", async () => {
+  it("shows the section to a plain user too", async () => {
     getUser.mockResolvedValue({ id: "1", role: "user" });
+    const section = sectionOf(await AccountPage());
+    expect(getStatus).toHaveBeenCalledTimes(1);
+    expect(section?.type).toBe(ZaloLinkSection);
+  });
+
+  it("does not call the Zalo routes for a member", async () => {
+    getUser.mockResolvedValue({ id: "1", role: "member" });
     const section = sectionOf(await AccountPage());
     expect(getStatus).not.toHaveBeenCalled();
     expect(section).toBeNull();

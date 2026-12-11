@@ -17,7 +17,7 @@ function messageFor(status: number): string {
     case 401:
       return "Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.";
     case 403:
-      return "Tài khoản của bạn không được nhận cảnh báo Zalo.";
+      return "Tài khoản của bạn không được nhận thông báo Zalo.";
     case 429:
       return "Bạn thao tác quá nhiều lần, hãy đợi vài phút rồi thử lại.";
     case 502:
