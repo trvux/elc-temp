@@ -75,10 +75,13 @@ describe("channelState", () => {
 
 describe("isMe", () => {
   const me = { name: "Lan", email: "lan@x.vn" };
-  it("matches by name or email, never env rows", () => {
-    expect(isMe({ name: "LAN@x.vn", reason: "account" }, me)).toBe(true);
-    expect(isMe({ name: "Lan", reason: "linked" }, me)).toBe(true);
-    expect(isMe({ name: "Lan", reason: "env" }, me)).toBe(false);
-    expect(isMe({ name: "Hoa", reason: "account" }, me)).toBe(false);
+  it("email rows match by address, whatever the reason", () => {
+    expect(isMe({ name: "LAN@x.vn", reason: "account" }, me, "email")).toBe(true);
+    expect(isMe({ name: "lan@x.vn", reason: "env" }, me, "email")).toBe(true);
+    expect(isMe({ name: "hoa@x.vn", reason: "account" }, me, "email")).toBe(false);
+  });
+  it("zalo rows match linked accounts by name, never env", () => {
+    expect(isMe({ name: "Lan", reason: "linked" }, me, "zalo")).toBe(true);
+    expect(isMe({ name: "Lan", reason: "env" }, me, "zalo")).toBe(false);
   });
 });
