@@ -7,6 +7,8 @@ export interface Recipient {
   /** Last 4 characters of the Zalo chat id, as Go masked it. */
   detail?: string;
   reason: RecipientReason;
+  /** Go says this row is the caller's own (elc-go docs/alerts.md). Absent on older servers. */
+  isMe?: boolean;
 }
 
 export interface ChannelRecipients {
@@ -38,6 +40,7 @@ export const REASON_LABEL: Record<RecipientReason, string> = {
  * name; a masked name (env) is never matched.
  */
 export function isMe(r: Recipient, me: { name: string; email: string }, channel: "email" | "zalo"): boolean {
+  if (r.isMe !== undefined) return r.isMe; // Go knows best; the guess below is for older servers
   const n = r.name.trim().toLowerCase();
   if (n === "") return false;
   if (channel === "email") return n === me.email.trim().toLowerCase();

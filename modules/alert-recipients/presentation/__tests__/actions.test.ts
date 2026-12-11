@@ -65,6 +65,21 @@ describe("getAlertRecipientsAction", () => {
   });
 });
 
+describe("is_me from Go", () => {
+  it("is read, and wins over the guess", async () => {
+    fetchMock.mockResolvedValue(
+      json(200, {
+        email: { configured: true, recipients: [] },
+        zalo: { configured: true, recipients: [{ name: "Lan", detail: "…1", reason: "linked", is_me: true }] },
+      }),
+    );
+    const res = await getAlertRecipientsAction();
+    expect(res.data?.zalo.recipients[0].isMe).toBe(true);
+    expect(isMe({ name: "Hoa", reason: "linked", isMe: true }, { name: "Lan", email: "l@x.vn" }, "zalo")).toBe(true);
+    expect(isMe({ name: "Lan", reason: "linked", isMe: false }, { name: "Lan", email: "l@x.vn" }, "zalo")).toBe(false);
+  });
+});
+
 describe("channelState", () => {
   it("tells not configured from nobody", () => {
     expect(channelState({ configured: false, recipients: [] })).toBe("not-configured");
