@@ -14,6 +14,22 @@ import { createBrandAction, updateBrandAction } from "../actions";
 
 export type BrandFormValues = z.infer<typeof createBrandSchema>;
 
+/** Giá trị đầu của form: theo thương hiệu đang sửa, rỗng khi thêm mới. */
+export function brandFormValues(brand: Brand | "new" | null): BrandFormValues {
+  const b = brand && brand !== "new" ? brand : null;
+  return {
+    name: b?.name ?? "",
+    slug: b?.slug ?? "",
+    logoUrl: b?.logoUrl ?? "",
+    isFeatured: !!b?.isFeatured,
+    orderIndex: b?.orderIndex ?? 0,
+    metaTitle: b?.metaTitle ?? "",
+    metaDescription: b?.metaDescription ?? "",
+    content: b?.content ?? "",
+    warrantyPolicy: b?.warrantyPolicy ?? "",
+  };
+}
+
 export function useBrandForm(
   activeBrand: Brand | "new" | null,
   onClose: () => void
@@ -23,17 +39,7 @@ export function useBrandForm(
 
   const form = useForm<BrandFormValues>({
     resolver: standardSchemaResolver(createBrandSchema),
-    defaultValues: {
-      name: "",
-      slug: "",
-      logoUrl: "",
-      isFeatured: false,
-      orderIndex: 0,
-      metaTitle: "",
-      metaDescription: "",
-      content: "",
-      warrantyPolicy: "",
-    },
+    defaultValues: brandFormValues(activeBrand),
   });
 
   const saveMutation = useMutation({

@@ -3,6 +3,7 @@
 import { SparklesIcon } from "lucide-react";
 import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
 
+import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { FilterSelect } from "@/shared/components/rex/patterns/filter-select";
 import { Pane } from "@/shared/components/rex/patterns/pane";
 import { Button } from "@/shared/components/rex/ui/button";
@@ -20,10 +21,8 @@ import { cn } from "@/shared/lib/utils";
 import {
   SEO_DESC_MAX,
   SEO_TITLE_MAX,
-  lengthState,
   seoPreview,
   suggestDescription,
-  type LengthState,
 } from "../../application/productSeo";
 import type { ProductFormValues } from "../hooks/useProductForm";
 
@@ -36,25 +35,6 @@ const ALIGN_ITEMS = [
   { value: "center", label: "Căn giữa" },
   { value: "right", label: "Căn phải" },
 ];
-
-/** Bộ đếm ký tự: chữ + màu theo mức (gần giới hạn: đậm hơn, vượt: màu cảnh báo). Đọc được không cần màu nhờ chữ "vượt". */
-function Counter({ text, max }: { text: string; max: number }) {
-  const state: LengthState = lengthState(text, max);
-  const n = text.normalize("NFC").length;
-  return (
-    <span
-      className={cn(
-        "text-xs tabular-nums",
-        state === "ok" && "text-muted-foreground",
-        state === "near" && "text-foreground",
-        state === "over" && "text-destructive",
-      )}
-    >
-      {n}/{max}
-      {state === "over" && ` (vượt ${n - max})`}
-    </span>
-  );
-}
 
 /**
  * Nhóm "SEO": tiêu đề và mô tả hiện trên Google, có bộ đếm theo luật đã chốt (70 và 160 ký tự) và bản xem trước.
@@ -98,7 +78,7 @@ export function ProductSeoPane({
                   <FieldLabel htmlFor="seo-tieu-de" className={LABEL}>
                     Tiêu đề SEO
                   </FieldLabel>
-                  <Counter text={field.value ?? ""} max={SEO_TITLE_MAX} />
+                  <CharCounter text={field.value ?? ""} max={SEO_TITLE_MAX} />
                 </div>
                 <Input
                   id="seo-tieu-de"
@@ -127,7 +107,7 @@ export function ProductSeoPane({
                   <FieldLabel htmlFor="seo-mo-ta" className={LABEL}>
                     Mô tả SEO
                   </FieldLabel>
-                  <Counter text={field.value ?? ""} max={SEO_DESC_MAX} />
+                  <CharCounter text={field.value ?? ""} max={SEO_DESC_MAX} />
                 </div>
                 <Textarea
                   id="seo-mo-ta"
