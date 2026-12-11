@@ -24,6 +24,23 @@ export type CategoryFormValues = {
   content?: unknown;
 };
 
+/** Giá trị đầu của form: theo danh mục đang sửa, rỗng khi thêm mới. */
+export function categoryFormValues(category: Category | "new" | null): CategoryFormValues {
+  const c = category && category !== "new" ? category : null;
+  return {
+    name: c?.name ?? "",
+    groupId: c?.groupId ?? null,
+    slug: c?.slug ?? "",
+    imageUrl: c?.imageUrl ?? "",
+    metaTitle: c?.metaTitle ?? "",
+    metaDescription: c?.metaDescription ?? "",
+    isFeatured: !!c?.isFeatured,
+    isHidden: !!c?.isHidden,
+    orderIndex: c?.orderIndex ?? 0,
+    content: c?.content ?? "",
+  };
+}
+
 export function useCategoryForm(
   activeCategory: Category | "new" | null,
   onClose: () => void
@@ -33,18 +50,7 @@ export function useCategoryForm(
 
   const form = useForm<CategoryFormValues>({
     resolver: standardSchemaResolver(createCategorySchema) as unknown as Resolver<CategoryFormValues>,
-    defaultValues: {
-      name: "",
-      groupId: null,
-      slug: "",
-      imageUrl: "",
-      metaTitle: "",
-      metaDescription: "",
-      isFeatured: false,
-      isHidden: false,
-      orderIndex: 0,
-      content: "",
-    },
+    defaultValues: categoryFormValues(activeCategory),
   });
 
   const saveMutation = useMutation({
@@ -100,7 +106,7 @@ export function useCategoryForm(
     setUploading(true);
     try {
       const webpFile = await convertToWebP(file);
-      const url = await uploadImageFile(webpFile, "categories-new", webpFile.name);
+      const url = await uploadImageFile(webpFile, "categories", webpFile.name);
       form.setValue("imageUrl", url);
       toast.success("Đã tải lên ảnh đại diện");
     } catch {
