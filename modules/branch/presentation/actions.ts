@@ -215,3 +215,23 @@ export async function deleteBranchAction(id: string) {
     };
   }
 }
+
+export async function getBranchByIdAction(id: string) {
+  if (!GO_API_URL) {
+    return { data: null as Branch | null, error: null };
+  }
+  try {
+    const res = await fetch(`${GO_API_URL}/branches/${id}`, { cache: "no-store" });
+    if (res.status === 404) {
+      return { data: null, error: null };
+    }
+    if (!res.ok) {
+      return { data: null, error: await extractErrorMessage(res, "Không thể tải thông tin chi nhánh") };
+    }
+    return { data: mapGoBranch((await res.json()) as GoBranchResponse), error: null };
+  } catch (error) {
+    if (isPrerenderError(error)) throw error;
+    console.error("getBranchByIdAction error:", error);
+    return { data: null, error: "Không thể tải thông tin chi nhánh" };
+  }
+}
