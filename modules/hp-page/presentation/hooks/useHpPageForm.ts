@@ -14,6 +14,24 @@ import { createHpPageAction, updateHpPageAction } from "../actions";
 
 export type HpPageFormValues = z.infer<typeof createHpPageSchema>;
 
+/** Giá trị đầu của form: theo trang đang sửa, rỗng khi thêm mới. */
+export function hpPageFormValues(page: HpPage | "new" | null): HpPageFormValues {
+  const p = page && page !== "new" ? page : null;
+  return {
+    name: p?.name ?? "",
+    slug: p?.slug ?? "",
+    imageUrl: p?.imageUrl ?? "",
+    orderIndex: p?.orderIndex ?? 0,
+    metaTitle: p?.metaTitle ?? "",
+    metaDescription: p?.metaDescription ?? "",
+    content: p?.content ?? "",
+    attributeCode: p ? p.attributeCode : "phan_khuc_hp",
+    attributeValues: p?.attributeValues ?? [],
+    categoryIds: p?.categoryIds ?? [],
+    brandIds: p?.brandIds ?? [],
+  };
+}
+
 export function useHpPageForm(
   activePage: HpPage | "new" | null,
   onClose: () => void
@@ -23,19 +41,7 @@ export function useHpPageForm(
 
   const form = useForm<HpPageFormValues>({
     resolver: standardSchemaResolver(createHpPageSchema),
-    defaultValues: {
-      name: "",
-      slug: "",
-      imageUrl: "",
-      orderIndex: 0,
-      metaTitle: "",
-      metaDescription: "",
-      content: "",
-      attributeCode: "phan_khuc_hp",
-      attributeValues: [],
-      categoryIds: [],
-      brandIds: [],
-    },
+    defaultValues: hpPageFormValues(activePage),
   });
 
   const saveMutation = useMutation({
