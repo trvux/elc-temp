@@ -1,0 +1,212 @@
+/* Giao diện mới (elc-temp#171), chạy song song bản cũ: token chỉ áp khi trang có [data-ui="rex"].
+   Chọn ở html (không phải ở khung) để dialog, menu render ra body cũng nhận token.
+   Bật cho tất cả xong: gộp file này vào globals.css và xoá token cũ. */
+
+@theme inline {
+  /* chuyển động: một bộ đường cong (design-system/rules/interaction-motion.md mục 1, ADR-0013). Sinh tiện ích ease-sheet / ease-morph / ease-reveal / ease-spring. */
+  --ease-sheet: cubic-bezier(.32, .72, 0, 1);
+  --ease-morph: cubic-bezier(.2, .9, .3, 1);
+  --ease-reveal: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: linear(0, 0.0229 2.5%, 0.0788 5%, 0.1532 7.5%, 0.2361 10%, 0.3208 12.5%, 0.403 15%, 0.4802 17.5%, 0.5509 20%, 0.6146 22.5%, 0.6711 25%, 0.7638 30%, 0.8329 35%, 0.8832 40%, 0.9192 45%, 0.9445 50%, 0.9621 55%, 0.9743 60%, 0.9827 65%, 0.9884 70%, 0.9922 75%, 0.9948 80%, 0.9965 85%, 0.9977 90%, 0.9985 95%, 1);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-pane: var(--pane);
+  --color-accent-orange: var(--accent-orange);
+  --color-faint: var(--faint);
+  --color-focus: var(--focus);
+  --shadow-search: var(--shadow-search);
+}
+
+html:has([data-ui="rex"]) {
+    /* Header public cũ không có ở đây: đừng để sidebar điện thoại chừa chỗ cho nó. */
+    --header-height: 0px;
+  /* thời lượng (interaction-motion.md mục 1). fast: hover nhỏ · base: hover nút · morph: nút bung thành hộp · sheet: trượt (menu, thanh bên) · reveal: vào khung nhìn. */
+  --dur-fast: 100ms; --dur-base: 150ms; --dur-morph: 280ms; --dur-sheet: 320ms; --dur-reveal: 600ms;
+    /* Token gốc Rex (design-system/adr/0015, đo ở 03-token-do-duoc). Mọi màu khác suy từ paper và ink. */
+    --paper: #f5f5f4;
+    --ink: #181d16;
+    --pane: #ffffff;
+    --accent-orange: #ff8b5d;
+    /* Chữ xám nhạt của Rex (--color-muted đo được): nhãn nhóm sidebar, chữ trong ô Search, "esc", ↵. */
+    --faint: #b3b3b3;
+    /* Vòng focus bàn phím của Rex docs: tím 2px, cách 2px (đo ở ô Search). */
+    --focus: rgb(135 58 194);
+    /* Viền chuyển dần của ô Search Rex: trên ink 4%, dưới ink 13%. */
+    --edge-top: color-mix(in oklab, var(--ink) 4%, transparent);
+    --edge-bottom: color-mix(in oklab, var(--ink) 13%, transparent);
+    /* Bóng hộp tìm Rex: viền 1px + 7 lớp bậc thang (đo ở /rex/docs). */
+    --shadow-search: 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent), 0 1px 1px color-mix(in oklab, var(--ink) 3%, transparent), 0 2px 2px -1px color-mix(in oklab, var(--ink) 4%, transparent), 0 4px 4px -2px color-mix(in oklab, var(--ink) 4%, transparent), 0 8px 8px -4px color-mix(in oklab, var(--ink) 5%, transparent), 0 16px 16px -8px color-mix(in oklab, var(--ink) 6%, transparent), 0 32px 32px -16px color-mix(in oklab, var(--ink) 7%, transparent), 0 48px 64px -24px color-mix(in oklab, var(--ink) 10%, transparent);
+
+    --background: var(--paper);
+    --foreground: var(--ink);
+    --card: var(--pane);
+    --card-foreground: var(--ink);
+    --popover: var(--pane);
+    --popover-foreground: var(--ink);
+    --primary: var(--ink);
+    --primary-foreground: var(--paper);
+    --secondary: color-mix(in oklab, var(--ink) 5%, transparent);
+    --secondary-foreground: color-mix(in oklab, var(--ink) 60%, transparent);
+    --muted: color-mix(in oklab, var(--ink) 5%, transparent);
+    --muted-foreground: color-mix(in oklab, var(--ink) 62%, transparent);
+    --accent: color-mix(in oklab, var(--ink) 9%, transparent);
+    --accent-foreground: var(--ink);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: color-mix(in oklab, var(--ink) 12%, transparent);
+    --input: color-mix(in oklab, var(--ink) 12%, transparent);
+    --ring: color-mix(in oklab, var(--ink) 40%, transparent);
+    /* Màu biểu đồ (ADR-0015, bổ sung 2026-12-08): họ cam của Rex + 4 màu cùng độ sáng. Nhóm còn khác nhau bằng mật độ dither, không chỉ bằng màu. */
+    --chart-1: oklch(0.72 0.17 45);
+    --chart-2: oklch(0.62 0.12 165);
+    --chart-3: oklch(0.6 0.14 255);
+    --chart-4: oklch(0.78 0.14 90);
+    --chart-5: oklch(0.6 0.1 320);
+    --radius: 0.875rem;
+    --sidebar: var(--paper);
+    --sidebar-foreground: var(--ink);
+    --sidebar-primary: var(--ink);
+    --sidebar-primary-foreground: var(--paper);
+    --sidebar-accent: color-mix(in oklab, var(--ink) 7%, transparent);
+    --sidebar-accent-foreground: var(--ink);
+    --sidebar-border: color-mix(in oklab, var(--ink) 12%, transparent);
+    --sidebar-ring: color-mix(in oklab, var(--ink) 40%, transparent);
+}
+html.dark:has([data-ui="rex"]) {
+    --paper: #10120f;
+    --ink: #ececea;
+    --pane: #191b18;
+    --faint: #737b6f;
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: color-mix(in oklab, var(--ink) 14%, transparent);
+    --input: color-mix(in oklab, var(--ink) 14%, transparent);
+    --chart-1: oklch(0.78 0.15 45);
+    --chart-2: oklch(0.74 0.12 165);
+    --chart-3: oklch(0.72 0.12 255);
+    --chart-4: oklch(0.84 0.13 90);
+    --chart-5: oklch(0.72 0.1 320);
+}
+
+/* Vùng tô dither mờ dần từ đường xuống đáy (Area chart). */
+.dither-fade .recharts-area-area {
+  mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
+}
+
+/* Nền quảng bá kiểu Superlogical: gradient mềm nhiều điểm màu + lớp hạt. Màu lấy từ token biểu đồ. */
+.mesh {
+  background-color: color-mix(in oklab, var(--chart-3) 35%, white);
+  background-image:
+    radial-gradient(70% 60% at 15% 10%, color-mix(in oklab, var(--chart-3) 45%, white) 0%, transparent 70%),
+    radial-gradient(60% 60% at 80% 15%, color-mix(in oklab, var(--chart-5) 35%, white) 0%, transparent 70%),
+    radial-gradient(70% 55% at 30% 100%, color-mix(in oklab, var(--chart-5) 50%, white) 0%, transparent 70%),
+    radial-gradient(75% 75% at 85% 85%, var(--chart-1) 0%, color-mix(in oklab, var(--chart-1) 40%, transparent) 45%, transparent 80%);
+  background-size: 115% 115%;
+  animation: mesh-drift 24s ease-in-out infinite alternate;
+}
+.dark .mesh {
+  background-color: color-mix(in oklab, var(--chart-3) 30%, black);
+  background-image:
+    radial-gradient(70% 60% at 15% 10%, color-mix(in oklab, var(--chart-3) 55%, black) 0%, transparent 70%),
+    radial-gradient(60% 60% at 80% 15%, color-mix(in oklab, var(--chart-5) 45%, black) 0%, transparent 70%),
+    radial-gradient(70% 55% at 30% 100%, color-mix(in oklab, var(--chart-5) 40%, black) 0%, transparent 70%),
+    radial-gradient(75% 75% at 85% 85%, color-mix(in oklab, var(--chart-1) 85%, black) 0%, transparent 80%);
+}
+@keyframes mesh-drift {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 60%; }
+}
+/* Hạt: nhiễu fractal từ SVG, 128px lặp lại, như lớp grain của Superlogical (opacity 0.5). */
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.45;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 128px 128px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mesh { animation: none; }
+}
+
+/* Ô Search kiểu Rex: nền giấy, viền chuyển dần trên nhạt dưới đậm (gradient ở border-box). */
+.search-pill {
+  --fill: var(--paper);
+  background:
+    linear-gradient(var(--fill), var(--fill)) padding-box,
+    linear-gradient(to bottom, var(--edge-top), var(--edge-bottom)) border-box;
+  border: 1px solid transparent;
+  transition: filter 0.1s;
+}
+/* Hover Rex: chỉ tối đi 4% (filter), không đổi màu. */
+.search-pill:hover { filter: brightness(0.96); }
+.dark .search-pill:hover { filter: brightness(1.25); }
+/* Focus bàn phím Rex: viền tím 2px cách 2px, nền ngả tím nhạt, chữ "Tìm kiếm" đậm lên (icon, ⌘K vẫn xám). */
+.search-pill:focus-visible {
+  --fill: color-mix(in oklab, var(--focus) 9%, var(--paper));
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  color: var(--ink);
+}
+
+/* Nút Search "biến hình" thành hộp tìm (View Transition tên "search", như Rex). */
+html:has([data-ui="rex"])::view-transition-group(search) {
+  border-radius: 1.5rem;
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  overflow: clip;
+}
+html:has([data-ui="rex"])::view-transition-old(search),
+html:has([data-ui="rex"])::view-transition-new(search) {
+  object-fit: none;
+  object-position: left top;
+  block-size: 100%;
+}
+html:has([data-ui="rex"])::view-transition-old(root),
+html:has([data-ui="rex"])::view-transition-new(root) { animation-duration: 0.28s; }
+
+/* Nội dung soạn bằng trình soạn thảo (mô tả sản phẩm, bài viết): chỉ dùng token, không giá trị riêng. */
+.rich-text {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.rich-text > * + * { margin-top: 0.75em; }
+.rich-text h2 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.01em; margin-top: 1.5em; }
+.rich-text h3 { font-size: 1.0625rem; line-height: 1.35; margin-top: 1.25em; }
+.rich-text strong { font-weight: 600; }
+.rich-text ul { list-style: disc; padding-left: 1.25rem; }
+.rich-text ol { list-style: decimal; padding-left: 1.25rem; }
+.rich-text li > p { margin: 0; }
+.rich-text blockquote {
+  padding-left: 1rem;
+  border-left: 2px solid var(--border);
+  color: var(--muted-foreground);
+}
+.rich-text a { text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rich-text img { max-width: 100%; height: auto; border-radius: var(--radius-md); }
+.rich-text figure { margin-block: 1rem; }
+.rich-text figcaption { margin-top: 0.5rem; text-align: center; font-size: 0.875rem; color: var(--muted-foreground); }
+.rich-text hr { border: 0; border-top: 1px solid var(--border); margin-block: 1.5rem; }
+.rich-text table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.rich-text th,
+.rich-text td {
+  border: 1px solid var(--border);
+  padding: 0.375rem 0.625rem;
+  vertical-align: top;
+  text-align: left;
+}
+.rich-text th { background: var(--muted); font-weight: 600; }
+.rich-text .selectedCell { background: var(--muted); }
+.rich-text .ProseMirror-selectednode { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rich-text p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--muted-foreground);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+@utility duration-fast { transition-duration: var(--dur-fast); }
+@utility duration-base { transition-duration: var(--dur-base); }
+@utility duration-morph { transition-duration: var(--dur-morph); }
+@utility duration-sheet { transition-duration: var(--dur-sheet); }
+@utility duration-reveal { transition-duration: var(--dur-reveal); }
