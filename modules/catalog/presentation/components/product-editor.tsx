@@ -604,7 +604,8 @@ export function ProductEditor({
           </Pane>
 
           <div className="hidden flex-col gap-4 rounded-xl bg-card p-6 lg:flex">
-            <p className="text-sm text-muted-foreground" aria-live="polite">
+            {/* Giữ sẵn 3 dòng (câu dài nhất) để nút Lưu không nhảy khi vừa sửa. */}
+            <p className="min-h-15 text-sm text-muted-foreground" aria-live="polite">
               {saveNote(dirty, product.status)}
             </p>
             <div className="flex gap-2">{saveButtons}</div>
