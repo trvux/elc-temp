@@ -20,6 +20,9 @@
 html:has([data-ui="rex"]) {
     /* Header public cũ không có ở đây: đừng để sidebar điện thoại chừa chỗ cho nó. */
     --header-height: 0px;
+    /* Khung public (elc-temp#115): thanh header cao 56px, kính theo Rex (sáng 76% giấy blur 10). z-index: một thang theo vai trò (ADR-0011). */
+    --header-h: 3.5rem; --bar-mix: 76%; --bar-blur: 10px;
+    --z-raised: 10; --z-header: 20; --z-overlay: 40; --z-dialog: 50; --z-popover: 55; --z-tooltip: 58; --z-toast: 60;
   /* thời lượng (interaction-motion.md mục 1). fast: hover nhỏ · base: hover nút · morph: nút bung thành hộp · sheet: trượt (menu, thanh bên) · reveal: vào khung nhìn. */
   --dur-fast: 100ms; --dur-base: 150ms; --dur-morph: 280ms; --dur-sheet: 320ms; --dur-reveal: 600ms;
     /* Token gốc Rex (design-system/adr/0015, đo ở 03-token-do-duoc). Mọi màu khác suy từ paper và ink. */
@@ -72,6 +75,7 @@ html:has([data-ui="rex"]) {
     --sidebar-ring: color-mix(in oklab, var(--ink) 40%, transparent);
 }
 html.dark:has([data-ui="rex"]) {
+    --bar-mix: 86%; --bar-blur: 20px;
     --paper: #10120f;
     --ink: #ececea;
     --pane: #191b18;
@@ -210,3 +214,30 @@ html:has([data-ui="rex"])::view-transition-new(root) { animation-duration: 0.28s
 @utility duration-morph { transition-duration: var(--dur-morph); }
 @utility duration-sheet { transition-duration: var(--dur-sheet); }
 @utility duration-reveal { transition-duration: var(--dur-reveal); }
+
+/* Khung public (elc-temp#115): header thanh tràn ngang, menu điện thoại toàn màn hình, nút ☰. Chuyển từ v2/app/globals.css; menu render ra body nên chọn theo html. */
+@utility h-header { height: var(--header-h); }
+@utility z-raised { z-index: var(--z-raised); }
+@utility z-header { z-index: var(--z-header); }
+@utility z-overlay { z-index: var(--z-overlay); }
+@utility z-dialog { z-index: var(--z-dialog); }
+@utility z-popover { z-index: var(--z-popover); }
+
+html:has([data-ui="rex"]) .site-bar { position: sticky; top: 0; height: var(--header-h); isolation: isolate; }
+html:has([data-ui="rex"]) .site-bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--paper) var(--bar-mix), transparent);
+  backdrop-filter: blur(var(--bar-blur)) saturate(1.4); box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 14%, transparent); }
+/* Trang có hero: ẩn ở màn đầu, trượt xuống khi cuộn qua hero (data-shown do HeroWatch đặt). Ẩn thì không bắt chuột; focus bàn phím vào thì hiện. */
+html:has([data-ui="rex"]) .site-bar[data-hero] { position: fixed; inset: 0 0 auto; transition: transform var(--dur-sheet) var(--ease-sheet); }
+html:has([data-ui="rex"]) .site-bar[data-hero]:not([data-shown]):not(:focus-within) { transform: translateY(calc(-100% - 2px)); pointer-events: none; }
+/* Menu điện thoại: lớp ngoài không trượt, khi đóng giữ visibility suốt --dur-sheet rồi mới ẩn; lớp trong trượt từ phải; ☰ xoay thành X cùng đường cong. */
+html:has([data-ui="rex"]) .menu-layer[data-ending-style] { visibility: hidden; transition: visibility 0s linear var(--dur-sheet); }
+html:has([data-ui="rex"]) .menu-slide { transition: transform var(--dur-sheet) var(--ease-sheet); }
+html:has([data-ui="rex"]) .menu-layer[data-starting-style] .menu-slide, html:has([data-ui="rex"]) .menu-layer[data-ending-style] .menu-slide { transform: translateX(100%); }
+html:has([data-ui="rex"]) .burger line { transform-box: fill-box; transform-origin: center; transition: transform var(--dur-sheet) var(--ease-sheet); }
+html:has([data-ui="rex"]) .burger[data-x] line:first-child { transform: translateY(3.5px) rotate(45deg); }
+html:has([data-ui="rex"]) .burger[data-x] line:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+html:has([data-ui="rex"]) .menu-layer[data-starting-style] .burger line, html:has([data-ui="rex"]) .menu-layer[data-ending-style] .burger line { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html:has([data-ui="rex"]) .site-bar[data-hero], html:has([data-ui="rex"]) .menu-layer, html:has([data-ui="rex"]) .menu-slide, html:has([data-ui="rex"]) .burger line { transition: none; }
+}
+@media (max-height: 480px) and (orientation: landscape) { html:has([data-ui="rex"]) .site-bar:not([data-hero]) { position: static; } }
