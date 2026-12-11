@@ -55,7 +55,7 @@ function ChannelPane({ title, channel, me }: { title: string; channel: ChannelRe
             >
               <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 break-words">
                 <span className="min-w-0 break-words">{r.name}</span>
-                {r.detail && <span className="font-mono text-xs text-muted-foreground">…{r.detail}</span>}
+                {r.detail && <span className="font-mono text-xs text-muted-foreground">…{r.detail.replace(/^…+/, "")}</span>}
                 {isMe(r, me) && <Badge variant="secondary">Bạn</Badge>}
               </span>
               <Badge variant="outline">{REASON_LABEL[r.reason]}</Badge>

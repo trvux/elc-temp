@@ -28,6 +28,11 @@ describe("AlertRecipientsView", () => {
     expect(h).toContain("chưa được cấu hình trên máy chủ");
     expect(h).toContain("Zalo chưa có ai nhận");
   });
+  it("shows one ellipsis even when Go already sends one", () => {
+    const h = html({ ...base, zalo: { configured: true, recipients: [{ name: "Hoa", detail: "…4e56", reason: "linked" }] } });
+    expect(h).toContain("…4e56");
+    expect(h).not.toContain("……");
+  });
   it("has no edit buttons, only links", () => {
     expect(html(base)).not.toContain("<button");
   });
