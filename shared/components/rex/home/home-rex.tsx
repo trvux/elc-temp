@@ -5,6 +5,7 @@
 // Dưới 1024px tất cả MỘT cột, pane cao theo nội dung (Rex ở 390 và 820). IA và chất liệu từng pane điền sau, theo từng brief.
 import { Network, Snowflake, Wind, Wrench } from "lucide-react";
 
+import { QuoteWindow } from "@/shared/components/rex/home/quote-window";
 import { HeroPitch } from "@/shared/components/rex/patterns/hero-pitch";
 import { HOME_ENTRIES } from "@/shared/lib/home-content";
 import { cn } from "@/shared/lib/utils";
@@ -43,7 +44,7 @@ export function HomeRex() {
           secondary={{ label: "Dự án", href: "/du-an" }}
           systems={SYSTEMS}
         />
-        <Slot id="02" role="hero · hình chính" size="1.95fr · 100vh − 12px" />
+        <QuoteWindow />
         <Slot id="03" role="hero · hình phụ" size="1fr · 100vh − 12px" />
       </div>
 
