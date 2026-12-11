@@ -539,7 +539,12 @@ describe("routing when things fail", () => {
         if (existsSync(file)) expect(parseTable(readFileSync(file, "utf8"))).toHaveProperty("table");
       }
       for (const app of apps) await app.waitForVersion("v50", "/cu");
-      await pause(500);
+      // Each process writes in its own queue, so an older write can still be waiting when memory is
+      // already at v50. Wait for the file to catch up instead of a fixed pause.
+      for (let i = 0; i < 100; i++) {
+        if (parseTable(readFileSync(file, "utf8"))?.table?.version === "v50") break;
+        await pause(100);
+      }
       expect(parseTable(readFileSync(file, "utf8"))).toHaveProperty("table.version", "v50");
       expect(readdirSync(path.dirname(file))).toEqual(["table.json"]);
     } finally {
