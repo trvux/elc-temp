@@ -13,6 +13,7 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/shared/components/rex/ui/chart";
+import { shortenLabel } from "@/shared/lib/shorten-label";
 
 const ROW = 32; // px mỗi hàng
 
@@ -62,9 +63,7 @@ export function HorizontalBars({
             tickLine={false}
             axisLine={false}
             width={190}
-            tickFormatter={(v: string) =>
-              v.length > 30 ? `${v.slice(0, 29)}…` : v
-            }
+            tickFormatter={(v: string) => shortenLabel(v, 30)}
           />
           <ChartTooltip
             cursor={false}
