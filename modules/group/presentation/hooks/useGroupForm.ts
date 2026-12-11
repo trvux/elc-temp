@@ -23,6 +23,22 @@ export type GroupFormValues = {
   content?: unknown;
 };
 
+/** Giá trị đầu của form: theo nhóm đang sửa, rỗng khi thêm mới. */
+export function groupFormValues(group: Group | "new" | null): GroupFormValues {
+  const g = group && group !== "new" ? group : null;
+  return {
+    name: g?.name ?? "",
+    slug: g?.slug ?? "",
+    imageUrl: g?.imageUrl ?? "",
+    metaTitle: g?.metaTitle ?? "",
+    metaDescription: g?.metaDescription ?? "",
+    isFeatured: !!g?.isFeatured,
+    isHidden: !!g?.isHidden,
+    orderIndex: g?.orderIndex ?? 0,
+    content: g?.content ?? "",
+  };
+}
+
 export function useGroupForm(
   activeGroup: Group | "new" | null,
   onClose: () => void
@@ -32,17 +48,7 @@ export function useGroupForm(
 
   const form = useForm<GroupFormValues>({
     resolver: standardSchemaResolver(createGroupSchema) as unknown as Resolver<GroupFormValues>,
-    defaultValues: {
-      name: "",
-      slug: "",
-      imageUrl: "",
-      metaTitle: "",
-      metaDescription: "",
-      isFeatured: false,
-      isHidden: false,
-      orderIndex: 0,
-      content: "",
-    },
+    defaultValues: groupFormValues(activeGroup),
   });
 
   const saveMutation = useMutation({
