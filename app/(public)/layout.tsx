@@ -13,6 +13,12 @@ import { DEFAULT_CONSENT, toGtagConsentPayload } from "@/shared/lib/consent";
 import { getStoredConsent } from "@/shared/lib/consent-server";
 import { sortByOrderIndex } from "@/shared/lib/helpers";
 import Script from "next/script";
+import { cookies } from "next/headers";
+import { buildNavGroups } from "@/modules/settings/domain/navigation";
+import { ADMIN_UI_COOKIE, ADMIN_UI_NEW } from "@/shared/lib/admin-ui";
+import { buildFooterData } from "@/shared/lib/rex-footer-data";
+import { SiteHeader, SkipLink } from "@/shared/components/rex/patterns/site-header";
+import { SiteFooter } from "@/shared/components/rex/patterns/site-footer";
 
 // No caching anywhere in this tree anymore (see cacheComponents removal in
 // next.config.ts) — every public page fetches live from the Go API on each
@@ -43,6 +49,9 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
   // tới lúc banner client mount xong mới update lại.
   const storedConsent = await getStoredConsent();
   const initialConsentPayload = toGtagConsentPayload(storedConsent ?? DEFAULT_CONSENT);
+
+  // Giao diện mới (elc-temp#115): chỉ khi chủ dự án bật công tắc (cùng cookie với admin). Khách thường không có cookie nên không đổi.
+  const useRex = (await cookies()).get(ADMIN_UI_COOKIE)?.value === ADMIN_UI_NEW;
 
   return (
     <ContactProvider contacts={contacts || []}>
@@ -103,21 +112,47 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
       <TopProgressBar />
       <div className="flex flex-col min-h-screen">
         <ChunkErrorListener />
-        <Header
-          groupCategories={groupCategories}
-          categoriesList={categoriesList}
-          brands={brands}
-          services={services}
-          projectTypes={projectTypes}
-        />
-        <div className="flex-1">{children}</div>
-        <Footer
-          groups={groupCategories}
-          projectTypes={projectTypesWithProjects}
-          pages={sortByOrderIndex(pages || []).map(({ id, title, slug }) => ({ id, title, slug }))}
-          contacts={contacts}
-          currentYear={currentYear}
-        />
+        {useRex ? (
+          <div data-ui="rex" className="contents">
+            <SkipLink />
+            <SiteHeader
+              menu={buildNavGroups({ groupCategories, categoriesList, brands, services, projectTypes })}
+              cta={{ label: "Gửi bản vẽ", href: "/form" }}
+              search
+            />
+            <div id="main" className="flex-1">{children}</div>
+            <SiteFooter
+              {...buildFooterData({
+                groups: groupCategories,
+                projectTypes: projectTypesWithProjects,
+                pages: sortByOrderIndex(pages || []),
+                contacts: contacts || [],
+                branches: branches || [],
+              })}
+              tagline="Máy lạnh, thông gió và cấp khí tươi cho nhà ở và công trình."
+            >
+              © {currentYear} Điện máy ELC
+            </SiteFooter>
+          </div>
+        ) : (
+          <>
+            <Header
+              groupCategories={groupCategories}
+              categoriesList={categoriesList}
+              brands={brands}
+              services={services}
+              projectTypes={projectTypes}
+            />
+            <div className="flex-1">{children}</div>
+            <Footer
+              groups={groupCategories}
+              projectTypes={projectTypesWithProjects}
+              pages={sortByOrderIndex(pages || []).map(({ id, title, slug }) => ({ id, title, slug }))}
+              contacts={contacts}
+              currentYear={currentYear}
+            />
+          </>
+        )}
         <StickyContactActions contacts={contacts || []} />
       </div>
       <ConsentBanner initialConsent={storedConsent} />
