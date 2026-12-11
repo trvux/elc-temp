@@ -236,7 +236,7 @@ export async function deleteNewsAction(id: string) {
   }
 }
 
-async function getNewsByIdAction(id: string) {
+export async function getNewsByIdAction(id: string) {
   if (!GO_API_URL) {
     return { data: null, error: null };
   }
