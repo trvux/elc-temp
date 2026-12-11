@@ -26,7 +26,7 @@ function parseRecipient(v: unknown): Recipient | null {
   if (r.reason !== "env" && r.reason !== "account" && r.reason !== "linked") return null;
   const out: Recipient = { name: r.name, reason: r.reason };
   if (typeof r.detail === "string" && r.detail) out.detail = r.detail;
-  // Go omits is_me when false; once it sends the field at all, absent means "not you".
+  // Go omits is_me when false, so absent falls back to the email/name guess in domain isMe().
   if (r.is_me === true) out.isMe = true;
   return out;
 }
