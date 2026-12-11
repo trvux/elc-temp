@@ -147,7 +147,7 @@ describe("errors", () => {
     [503, "Chưa cấu hình Zalo"],
     [504, "quá chậm"],
     [401, "đăng nhập lại"],
-    [403, "không được nhận cảnh báo"],
+    [403, "không được nhận thông báo"],
   ])("shows a Vietnamese message for %i", async (status, fragment) => {
     fetchMock.mockResolvedValue(json(status, { code: "X", message: "raw english text from upstream" }));
     const res = await checkZaloLinkAction();

@@ -14,7 +14,8 @@ import {
 import { Separator } from "@/shared/components/ui/separator";
 
 import {
-  canReceiveZaloAlerts,
+  canLinkZalo,
+  receivesSystemAlerts,
   type ZaloLinkCode,
   type ZaloLinkStatus,
   type ZaloResult,
@@ -51,7 +52,7 @@ export const HIDDEN_PAUSE_MS = 2 * 60_000;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
- * "Nhận cảnh báo Zalo" on the account page. The code lives in this component's
+ * "Nhận thông báo Zalo" on the account page. The code lives in this component's
  * state only: not in the URL, in storage, or in a log. `initialStatus` comes
  * from the server (GET /admin/zalo/me), so nothing is called before a click.
  * Go enforces who may use the routes; `role` only decides what is shown.
@@ -116,7 +117,7 @@ export default function ZaloLinkSection({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!canReceiveZaloAlerts(role)) return null;
+  if (!canLinkZalo(role)) return null;
 
   function fail(res: { error: string | null; status: number }) {
     setError(res.error);
@@ -231,9 +232,11 @@ export default function ZaloLinkSection({
   return (
     <Card className="overflow-hidden border-border/40 shadow-sm rounded-2xl">
       <CardHeader className="bg-muted/30">
-        <CardTitle className="type-heading">Nhận cảnh báo Zalo</CardTitle>
+        <CardTitle className="type-heading">Nhận thông báo Zalo</CardTitle>
         <CardDescription className="type-body-sm">
-          Gắn Zalo của bạn để nhận cảnh báo hệ thống qua bot.
+          {receivesSystemAlerts(role)
+            ? "Gắn Zalo của bạn để nhận tin khách mới và cảnh báo hệ thống qua bot."
+            : "Gắn Zalo của bạn để nhận tin khách mới qua bot."}
         </CardDescription>
       </CardHeader>
       <Separator />
@@ -261,7 +264,7 @@ export default function ZaloLinkSection({
                 Đã gắn với Zalo{status?.displayName ? `: ${status.displayName}` : ""}
               </p>
               <Button variant="destructive" onClick={cancel} disabled={busy !== null}>
-                {busy === "unlink" ? "Đang huỷ..." : "Huỷ nhận cảnh báo"}
+                {busy === "unlink" ? "Đang huỷ..." : "Huỷ nhận thông báo"}
               </Button>
             </div>
           </div>
