@@ -53,6 +53,7 @@ describe("navGroupsFor", () => {
     const admin = navGroupsFor("admin").find((g) => g.label === "Quản trị");
     expect(admin?.items.map((i) => i.label)).toEqual([
       "Quản lý người dùng",
+      "Ai nhận cảnh báo",
       "Định tuyến",
     ]);
   });
