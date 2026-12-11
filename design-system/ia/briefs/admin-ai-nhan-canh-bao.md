@@ -1,5 +1,5 @@
 # IA brief: admin "Ai nhận cảnh báo" (trang xem chỉ đọc)
-Trạng thái: **nháp, chờ chủ dự án duyệt trước khi dựng** · 2026-12-12 · người viết: Claude · issue elc-temp#209 (thuộc #111). Nhãn: **[API]** hợp đồng thật của elc-go · **[app cũ]** mã hiện tại · **[đề xuất]** chưa duyệt · **[hỏi]** cần chủ dự án quyết.
+Trạng thái: **đã duyệt 2026-12-12 (chủ dự án trả "ok", nhận cả ba đề xuất: so email ở FE, tạo Alert trước, route riêng /admin/canh-bao)** · 2026-12-12 · người viết: Claude · issue elc-temp#209 (thuộc #111). Nhãn: **[API]** hợp đồng thật của elc-go · **[app cũ]** mã hiện tại · **[đề xuất]** chưa duyệt · **[hỏi]** cần chủ dự án quyết.
 
 ## 1. Loại trang, ai vào, từ đâu
 Admin, trang **xem chỉ đọc** (không phải bảng CRUD). Chỉ `admin` và `super_admin` thấy. Vào từ menu admin, khu "Cảnh báo", cạnh mục "Nhận cảnh báo Zalo" (#104). Mục gắn Zalo hiện là khối `ZaloLinkSection` trong `account/page.tsx` **[app cũ]**, chưa có route riêng.
