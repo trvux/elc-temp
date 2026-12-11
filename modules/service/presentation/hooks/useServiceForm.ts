@@ -12,7 +12,7 @@ const imageAssetSchema = z.object({
   caption: z.string().optional(),
 });
 
-const serviceSchema = z.object({
+export const serviceSchema = z.object({
   title: z.string().min(1, "Vui lòng nhập tên dịch vụ"),
   titleAlign: z.enum(["left", "center", "right"]),
   slug: z.string().min(1, "Vui lòng nhập slug"),
@@ -56,7 +56,7 @@ const serviceSchema = z.object({
   }
 });
 
-type ServiceFormValues = z.infer<typeof serviceSchema>;
+export type ServiceFormValues = z.infer<typeof serviceSchema>;
 
 export function useServiceForm(initialData?: ServiceWithRelations | null) {
   const form = useForm<ServiceFormValues>({
