@@ -17,6 +17,7 @@ import {
 import { Skeleton } from "@/shared/components/rex/ui/skeleton";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { UrlDetail } from "./url-detail";
 import { UrlFilters } from "./url-filters";
@@ -46,6 +47,8 @@ export async function UrlsRex({
   const active = params.path ? data.items.find((u) => u.path === params.path) : undefined;
   const filtered = !!(params.q || params.status !== "all");
   const pageCount = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
+  // Link cũ trỏ quá số trang (số dòng giảm): về trang cuối thay vì hiện "trống".
+  if (!error && params.page > pageCount) redirect(urlListHref(params, { page: pageCount }));
 
   return (
     <>
