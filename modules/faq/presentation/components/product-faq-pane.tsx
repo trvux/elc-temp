@@ -30,7 +30,7 @@ import {
   nextOrderIndex,
   swapOrder,
 } from "../../application/faqEditing";
-import type { FAQ } from "../../domain/types";
+import type { FAQ, FAQOwnerType } from "../../domain/types";
 import {
   createFAQAction,
   deleteFAQAction,
@@ -186,13 +186,20 @@ function FaqRow({
 export function ProductFaqPane({
   productId,
   canDelete,
+  ownerType = "product",
+  where = "trang sản phẩm",
 }: {
+  /** Id của chủ sở hữu (tên cũ `productId` giữ để không đổi chỗ gọi của sản phẩm). */
   productId: string;
+  /** Loại trang mà FAQ gắn vào; mặc định sản phẩm. */
+  ownerType?: FAQOwnerType;
+  /** Cụm "trang …" dùng trong lời mô tả và hộp xác nhận xoá. */
+  where?: string;
   /** Go chỉ cho vai có quyền xoá nội dung (quản trị trở lên) xoá FAQ; nhân viên không thấy nút xoá. */
   canDelete: boolean;
 }) {
   const queryClient = useQueryClient();
-  const queryKey = ["admin-faqs", "product", productId];
+  const queryKey = ["admin-faqs", ownerType, productId];
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState<FAQ | null>(null);
 
@@ -204,7 +211,7 @@ export function ProductFaqPane({
   } = useQuery({
     queryKey,
     queryFn: async () => {
-      const res = await getAdminFAQsAction("product", productId);
+      const res = await getAdminFAQsAction(ownerType, productId);
       if (res.error) throw new Error(res.error);
       return res.data;
     },
@@ -216,7 +223,7 @@ export function ProductFaqPane({
   const create = useMutation({
     mutationFn: (d: Draft) =>
       createFAQAction({
-        ownerType: "product",
+        ownerType,
         ownerId: productId,
         question: d.question.trim(),
         answer: d.answer.trim(),
@@ -240,7 +247,7 @@ export function ProductFaqPane({
           answer: v.draft.answer.trim(),
           isPublished: v.draft.isPublished,
         },
-        "product",
+        ownerType,
       ),
     onSuccess: async (res) => {
       if (res.error) return fail(res.error);
@@ -254,7 +261,7 @@ export function ProductFaqPane({
       for (const u of updates) {
         const res = await updateFAQAction(
           { id: u.id, orderIndex: u.orderIndex },
-          "product",
+          ownerType,
         );
         if (res.error) throw new Error(res.error);
       }
@@ -264,7 +271,7 @@ export function ProductFaqPane({
   });
 
   const remove = useMutation({
-    mutationFn: (id: string) => deleteFAQAction(id, "product"),
+    mutationFn: (id: string) => deleteFAQAction(id, ownerType),
     onSuccess: async (res) => {
       if (res.error) return toast.error(`Chưa xoá được: ${res.error}`);
       toast.success("Đã xoá câu hỏi");
@@ -284,7 +291,7 @@ export function ProductFaqPane({
     <div id="faq" className="scroll-mt-3">
       <Pane
         title="Câu hỏi thường gặp"
-        description="Hiện cuối trang sản phẩm. Mỗi câu lưu riêng, không cần bấm Lưu thay đổi của sản phẩm."
+        description={`Hiện cuối ${where}. Mỗi câu lưu riêng, không cần bấm Lưu thay đổi của trang.`}
         action={
           !adding && !isLoading && !error ? (
             <Button
@@ -366,7 +373,7 @@ export function ProductFaqPane({
           <AlertDialogHeader>
             <AlertDialogTitle>Xoá câu hỏi này?</AlertDialogTitle>
             <AlertDialogDescription className="[overflow-wrap:anywhere]">
-              “{deleting?.question}” sẽ bị xoá khỏi trang sản phẩm và không khôi
+              “{deleting?.question}” sẽ bị xoá khỏi {where} và không khôi
               phục được.
             </AlertDialogDescription>
           </AlertDialogHeader>
