@@ -2,7 +2,7 @@ import * as React from "react"
 import Link from "next/link"
 import { cn } from "cn"
 
-import { Button } from "@/shared/components/rex/ui/button"
+import { buttonVariants } from "@/shared/components/rex/ui/button"
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
@@ -36,7 +36,7 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
 
 type PaginationLinkProps = {
   isActive?: boolean
-} & Pick<React.ComponentProps<typeof Button>, "size"> &
+} & Pick<NonNullable<Parameters<typeof buttonVariants>[0]>, "size"> &
   React.ComponentProps<typeof Link>
 
 function PaginationLink({
@@ -45,23 +45,18 @@ function PaginationLink({
   size = "icon",
   ...props
 }: PaginationLinkProps) {
+  // Thẻ <a> thật: không bọc qua Button, vì Base UI gắn role="button" lên link.
   return (
-    <Button
-      variant={isActive ? "outline" : "ghost"}
-      size={size}
+    <Link
+      aria-current={isActive ? "page" : undefined}
+      data-slot="pagination-link"
+      data-active={isActive}
+      {...props}
       className={cn(
+        buttonVariants({ variant: isActive ? "outline" : "ghost", size }),
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus",
         className
       )}
-      nativeButton={false}
-      render={
-        <Link
-          aria-current={isActive ? "page" : undefined}
-          data-slot="pagination-link"
-          data-active={isActive}
-          {...props}
-        />
-      }
     />
   )
 }
