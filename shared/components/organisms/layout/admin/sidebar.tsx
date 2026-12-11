@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { logoutAction } from "@/modules/auth";
+import { setAdminUiAction } from "@/modules/dashboard/presentation/ui-actions";
 import { countInquiriesAction } from "@/modules/inquiry";
 import {
   Avatar,
@@ -29,7 +30,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/shared/components/ui/sidebar";
-import { Medal, CaretUpDown, FileText, Kanban, Gauge, SignOut, MapPin, Package, Phone, ChatCircleText, ShieldCheck, GridFour, List, Stack, Briefcase, Newspaper, UsersThree, TagSimple, UserCircle, Sliders, Notepad, Star, Fan, ArrowsLeftRight, LinkSimple, MagnifyingGlass, Signpost } from "@phosphor-icons/react";
+import { Medal, CaretUpDown, FileText, Kanban, Gauge, SignOut, MapPin, Package, Phone, ChatCircleText, ShieldCheck, GridFour, List, Stack, Briefcase, Newspaper, UsersThree, TagSimple, UserCircle, Sliders, Notepad, Star, Fan, ArrowsLeftRight, LinkSimple, MagnifyingGlass, Signpost, Sparkle } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -202,6 +203,13 @@ function NavUser({ user }: { user: UserInfo }) {
                 Tài khoản của tôi
               </Link>
             </DropdownMenuItem>
+            {/* Đang chuyển dần (elc-temp#171): quản trị viên dùng thử trước. */}
+            {user.role !== "user" && (
+              <DropdownMenuItem onClick={() => setAdminUiAction(true)}>
+                <Sparkle className="mr-2 size-4" />
+                Dùng giao diện mới
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={handleLogout}
