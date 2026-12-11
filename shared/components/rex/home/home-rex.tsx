@@ -3,7 +3,14 @@
 //   lề 6px, khe 6px, bo 14px; hero 3 cột 1 : 1.95 : 1 cao 100vh - 12px; intro một pane cao 100vh + 40px; hai hàng đôi cao 100vh - 12px;
 //   một pane đầy 100vh - 12px; hàng đôi có một bên là chữ không nền; pane "capsules" 100vh - 60px; pane tính năng 554px; dải mời cuối trang.
 // Dưới 1024px tất cả MỘT cột, pane cao theo nội dung (Rex ở 390 và 820). IA và chất liệu từng pane điền sau, theo từng brief.
+import { Network, Snowflake, Wind, Wrench } from "lucide-react";
+
+import { HeroPitch } from "@/shared/components/rex/patterns/hero-pitch";
+import { HOME_ENTRIES } from "@/shared/lib/home-content";
 import { cn } from "@/shared/lib/utils";
+
+const SYSTEM_ICONS = [Network, Snowflake, Wind, Wrench];
+const SYSTEMS = HOME_ENTRIES.slice(0, 4).map((e, i) => ({ label: e.title, href: e.links[0].href, icon: SYSTEM_ICONS[i] }));
 
 const FULL = "lg:min-h-[calc(100svh-12px)]";
 
@@ -27,11 +34,15 @@ function Slot({ id, role, size, bare, className }: { id: string; role: string; s
 export function HomeRex() {
   return (
     <main className="flex flex-col gap-[6px] p-[6px]">
-      <h1 className="sr-only">Điện máy ELC, nhà thầu điều hòa và thông gió</h1>
-
       {/* 1 · Hero: chữ | hình lớn | hình phụ (Rex: masthead showcase, 1 : 1.95 : 1, cao 100vh - 12px) */}
-      <div data-hero-section className={cn("grid gap-[6px] lg:grid-cols-[1fr_1.95fr_1fr]", FULL)}>
-        <Slot id="01" role="hero · chữ" size="1fr · 100vh − 12px" />
+      <div data-hero-section className={cn("hero-grid grid gap-[6px]", FULL)}>
+        <HeroPitch
+          title="Điện máy ELC."
+          lead="Nhà thầu điều hòa và thông gió, từ bản vẽ đến bàn giao."
+          primary={{ label: "Gửi bản vẽ", href: "/form" }}
+          secondary={{ label: "Dự án", href: "/du-an" }}
+          systems={SYSTEMS}
+        />
         <Slot id="02" role="hero · hình chính" size="1.95fr · 100vh − 12px" />
         <Slot id="03" role="hero · hình phụ" size="1fr · 100vh − 12px" />
       </div>

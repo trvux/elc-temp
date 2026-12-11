@@ -15,4 +15,5 @@
 | 0012 | Làm giống Rex về cơ chế và cấu trúc (thay một phần 0006) | Accepted (chủ dự án, 2026-12-08) |
 | 0013 | Bóng ba bậc, viền hướng sáng, màu phụ, token chuyển động (thay mục bóng của 0008) | Accepted (2026-12-08) |
 | 0014 | `ui/` sửa thẳng theo token Rex và dùng trực tiếp; `patterns/` chỉ để ghép (thay một phần 0005) | Accepted (2026-12-08) |
+| 0015 | Bậc chữ hero co giãn theo màn hình (theo Rex), dòng cách 1,25, font Inter | Accepted (2026-12-12) |
 Mẫu: `0000-mau.md`. Muốn đổi một quyết định: viết ADR mới, ghi "Superseded by", chờ chủ dự án duyệt.

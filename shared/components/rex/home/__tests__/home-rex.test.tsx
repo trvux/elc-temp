@@ -1,6 +1,8 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next/image", () => ({ default: (p: { src: string }) => <img alt="" src={p.src} /> }));
 
 import { HomeRex } from "../home-rex";
 
@@ -22,16 +24,16 @@ afterEach(() => {
 
 // Khung rỗng của trang chủ (elc-temp#115), đo từ /rex. Nội dung từng pane điền sau theo IA.
 describe("khung trang chủ giao diện mới", () => {
-  it("có 14 ô theo thứ tự của Rex và đúng một h1", () => {
+  it("có 14 ô theo thứ tự của Rex (ô 01 là pane chữ thật) và đúng một h1", () => {
     const el = mount();
-    const labels = [...el.querySelectorAll("section")].map((s) => s.getAttribute("aria-label")!.slice(0, 2));
+    const labels = [...el.querySelectorAll("section")].map((s) => s.getAttribute("aria-label")?.slice(0, 2) ?? "01");
     expect(labels).toEqual(["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]);
     expect(el.querySelectorAll("h1")).toHaveLength(1);
   });
 
-  it("hero có mốc cho header ẩn-rồi-trượt và chia ba cột 1 : 1.95 : 1 từ lg", () => {
+  it("hero có mốc cho header ẩn-rồi-trượt và chia ba cột (pane chữ max(392px, 25%)) từ lg", () => {
     const hero = mount().querySelector("[data-hero-section]")!;
-    expect(hero.className).toContain("lg:grid-cols-[1fr_1.95fr_1fr]");
+    expect(hero.className).toContain("hero-grid");
     expect(hero.querySelectorAll("section")).toHaveLength(3);
   });
 
@@ -42,6 +44,18 @@ describe("khung trang chủ giao diện mới", () => {
       expect(r.className).toContain("lg:grid-cols-2");
       expect(r.className).not.toMatch(/(^|\s)grid-cols-/);
     }
+  });
+
+  it("pane chữ hero: tiêu đề hai tông, hai nút trỏ đúng, bốn hệ thống là liên kết có tên", () => {
+    const el = mount();
+    const h1 = el.querySelector("h1")!;
+    expect(h1.textContent).toContain("Điện máy ELC.");
+    expect(h1.querySelector(".hero-pitch__lead")?.textContent).toContain("từ bản vẽ đến bàn giao");
+    expect(el.querySelector("a[href='/form']")?.textContent).toBe("Gửi bản vẽ");
+    expect(el.querySelector("a[href='/du-an']")?.textContent).toBe("Dự án");
+    const sys = [...el.querySelectorAll(".hero-pitch__systems a")];
+    expect(sys).toHaveLength(4);
+    expect(sys.every((a) => a.getAttribute("aria-label") && a.getAttribute("href")?.startsWith("/"))).toBe(true);
   });
 
   it("ô chữ không nền và dải mời dùng viền đứt, các pane khác có nền pane", () => {
