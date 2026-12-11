@@ -66,7 +66,9 @@ function mapGoBranch(row: GoBranchResponse): Branch {
 async function extractErrorMessage(res: Response, fallback: string): Promise<string> {
   try {
     const body = (await res.json()) as GoErrorResponse;
-    return body.message || fallback;
+    // API chỉ nói "validation failed": kèm lý do của ô đầu tiên để người dùng biết sửa gì.
+    const first = body.fields ? Object.values(body.fields)[0]?.[0] : undefined;
+    return first || body.message || fallback;
   } catch {
     return fallback;
   }
@@ -213,5 +215,25 @@ export async function deleteBranchAction(id: string) {
       success: false,
       error: error instanceof Error ? error.message : "Không thể xóa chi nhánh",
     };
+  }
+}
+
+export async function getBranchByIdAction(id: string) {
+  if (!GO_API_URL) {
+    return { data: null as Branch | null, error: null };
+  }
+  try {
+    const res = await fetch(`${GO_API_URL}/branches/${id}`, { cache: "no-store" });
+    if (res.status === 404) {
+      return { data: null, error: null };
+    }
+    if (!res.ok) {
+      return { data: null, error: await extractErrorMessage(res, "Không thể tải thông tin chi nhánh") };
+    }
+    return { data: mapGoBranch((await res.json()) as GoBranchResponse), error: null };
+  } catch (error) {
+    if (isPrerenderError(error)) throw error;
+    console.error("getBranchByIdAction error:", error);
+    return { data: null, error: "Không thể tải thông tin chi nhánh" };
   }
 }
