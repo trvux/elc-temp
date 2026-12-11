@@ -65,6 +65,10 @@ describe("khung public mới: header và chân trang (elc-temp#115)", () => {
     expect(mount(<SiteHeader menu={menu} hero />).querySelector("header")?.hasAttribute("data-hero")).toBe(true);
   });
 
+  it("header luôn có bộ theo dõi hero (trang nào có [data-hero-section] thì CSS ẩn-rồi-trượt, không cần biết trước)", () => {
+    expect(mount(<SiteHeader menu={menu} />).querySelector("header span[hidden]")).toBeTruthy();
+  });
+
   it("skip link trỏ tới #main", () => {
     expect(mount(<SkipLink />).querySelector("a")?.getAttribute("href")).toBe("#main");
   });
@@ -83,5 +87,19 @@ describe("khung public mới: header và chân trang (elc-temp#115)", () => {
     expect(el.textContent).toContain("1 A");
     expect(link(el, "0900")?.getAttribute("href")).toBe("tel:0900");
     expect(el.textContent).toContain("© 2026");
+  });
+
+  it("chân trang hai hàng: liên kết ở hàng trên, địa chỉ và liên hệ ở hàng dưới, dòng pháp lý cuối", () => {
+    const el = mount(
+      <SiteFooter columns={[{ title: "Công ty", links: [["Tin tức", "/tin-tuc"]] }]} branches={[{ name: "Q1", address: "1 A" }]} contact={[{ label: "0900", href: "tel:0900" }]}>
+        © 2026
+      </SiteFooter>,
+    );
+    const rows = [...(el.querySelector("footer")?.children ?? [])];
+    expect(rows).toHaveLength(3);
+    expect(rows[0].querySelector("nav")).toBeTruthy();
+    expect(rows[1].textContent).toContain("1 A");
+    expect(rows[1].querySelector("nav")).toBeNull();
+    expect(rows[2].tagName).toBe("P");
   });
 });

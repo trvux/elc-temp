@@ -227,8 +227,8 @@ html:has([data-ui="rex"]) .site-bar { position: sticky; top: 0; height: var(--he
 html:has([data-ui="rex"]) .site-bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--paper) var(--bar-mix), transparent);
   backdrop-filter: blur(var(--bar-blur)) saturate(1.4); box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 14%, transparent); }
 /* Trang có hero: ẩn ở màn đầu, trượt xuống khi cuộn qua hero (data-shown do HeroWatch đặt). Ẩn thì không bắt chuột; focus bàn phím vào thì hiện. */
-html:has([data-ui="rex"]) .site-bar[data-hero] { position: fixed; inset: 0 0 auto; transition: transform var(--dur-sheet) var(--ease-sheet); }
-html:has([data-ui="rex"]) .site-bar[data-hero]:not([data-shown]):not(:focus-within) { transform: translateY(calc(-100% - 2px)); pointer-events: none; }
+html:has([data-ui="rex"]) .site-bar[data-hero], html:has([data-ui="rex"]):has([data-hero-section]) .site-bar { position: fixed; inset: 0 0 auto; transition: transform var(--dur-sheet) var(--ease-sheet); }
+html:has([data-ui="rex"]) .site-bar[data-hero]:not([data-shown]):not(:focus-within), html:has([data-ui="rex"]):has([data-hero-section]) .site-bar:not([data-shown]):not(:focus-within) { transform: translateY(calc(-100% - 2px)); pointer-events: none; }
 /* Menu điện thoại: lớp ngoài không trượt, khi đóng giữ visibility suốt --dur-sheet rồi mới ẩn; lớp trong trượt từ phải; ☰ xoay thành X cùng đường cong. */
 html:has([data-ui="rex"]) .menu-layer[data-ending-style] { visibility: hidden; transition: visibility 0s linear var(--dur-sheet); }
 html:has([data-ui="rex"]) .menu-slide { transition: transform var(--dur-sheet) var(--ease-sheet); }
@@ -238,6 +238,6 @@ html:has([data-ui="rex"]) .burger[data-x] line:first-child { transform: translat
 html:has([data-ui="rex"]) .burger[data-x] line:last-child { transform: translateY(-3.5px) rotate(-45deg); }
 html:has([data-ui="rex"]) .menu-layer[data-starting-style] .burger line, html:has([data-ui="rex"]) .menu-layer[data-ending-style] .burger line { transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  html:has([data-ui="rex"]) .site-bar[data-hero], html:has([data-ui="rex"]) .menu-layer, html:has([data-ui="rex"]) .menu-slide, html:has([data-ui="rex"]) .burger line { transition: none; }
+  html:has([data-ui="rex"]) .site-bar[data-hero], html:has([data-ui="rex"]):has([data-hero-section]) .site-bar, html:has([data-ui="rex"]) .menu-layer, html:has([data-ui="rex"]) .menu-slide, html:has([data-ui="rex"]) .burger line { transition: none; }
 }
 @media (max-height: 480px) and (orientation: landscape) { html:has([data-ui="rex"]) .site-bar:not([data-hero]) { position: static; } }
