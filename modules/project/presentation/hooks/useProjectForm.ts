@@ -35,6 +35,33 @@ export type ProjectFormValues = {
   facts: ProjectFacts;
 };
 
+/** Giá trị đầu của form: theo dự án đang sửa, rỗng khi thêm mới (mới thì mặc định là nháp: xuất bản cần đủ số liệu, elc-go domain.PublishGaps). */
+export function projectFormValues(project: ProjectWithCategory | "new" | null): ProjectFormValues {
+  const p = project && project !== "new" ? project : null;
+  return {
+    title: p?.title ?? "",
+    titleAlign: p?.titleAlign ?? "center",
+    slug: p?.slug ?? "",
+    description: p?.description ?? null,
+    projectTypeId: p?.projectTypeId ?? "",
+    serviceLine: p?.services?.[0]?.line ?? "",
+    serviceIds: (p?.services ?? []).map((s) => s.id),
+    categories: (p?.categories ?? []).map((c) => ({ id: c.id, condition: c.condition })),
+    images: p?.images ?? [],
+    isPublished: p?.isPublished ?? false,
+    isFeatured: p?.isFeatured ?? false,
+    metaTitle: p?.metaTitle ?? "",
+    metaDescription: p?.metaDescription ?? "",
+    orderIndex: p?.orderIndex ?? 0,
+    clientName: p?.clientName ?? "",
+    location: p?.location ?? "",
+    completedAt: p?.completedAt ? p.completedAt.slice(0, 10) : "",
+    testimonialQuote: p?.testimonialQuote ?? "",
+    testimonialAuthor: p?.testimonialAuthor ?? "",
+    facts: p?.facts ?? { ...EMPTY_FACTS },
+  };
+}
+
 export function useProjectForm(
   activeProject: ProjectWithCategory | "new" | null,
   onClose: () => void
@@ -44,30 +71,7 @@ export function useProjectForm(
 
   const form = useForm<ProjectFormValues>({
     resolver: standardSchemaResolver(createProjectSchema) as unknown as Resolver<ProjectFormValues>,
-    defaultValues: {
-      title: "",
-      titleAlign: "center",
-      slug: "",
-      description: null,
-      projectTypeId: "",
-      serviceLine: "",
-      serviceIds: [],
-      categories: [],
-      images: [],
-      // New projects start as drafts: publishing is gated on complete facts
-      // (elc-go domain.PublishGaps), so "published" is a deliberate last step.
-      isPublished: false,
-      isFeatured: false,
-      metaTitle: "",
-      metaDescription: "",
-      orderIndex: 0,
-      clientName: "",
-      location: "",
-      completedAt: "",
-      testimonialQuote: "",
-      testimonialAuthor: "",
-      facts: { ...EMPTY_FACTS },
-    },
+    defaultValues: projectFormValues(activeProject),
   });
 
   const handleContentChange = (value: unknown) => {
