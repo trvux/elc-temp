@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  BellRing,
   Boxes,
   Briefcase,
   Building2,
@@ -82,6 +83,7 @@ const GROUPS: NavGroup[] = [
 export const OVERVIEW: NavItem = { href: "/admin", label: "Tổng quan", icon: Gauge };
 export const ACCOUNT: NavItem = { href: "/admin/account", label: "Tài khoản", icon: UserRound };
 const USERS: NavItem = { href: "/admin/users", label: "Quản lý người dùng", icon: Users };
+const ALERTS: NavItem = { href: "/admin/alerts", label: "Ai nhận cảnh báo", icon: BellRing };
 const ROUTING: NavItem = { href: "/admin/routing", label: "Định tuyến", icon: Signpost };
 
 const ROLE_LABEL: Record<string, string> = {
@@ -107,7 +109,7 @@ export function canDeleteContent(role: string): boolean {
 /** Nhóm menu người đó được thấy. Quản trị chỉ cho admin/super_admin. */
 export function navGroupsFor(role: string): NavGroup[] {
   const isAdmin = role === "admin" || role === "super_admin";
-  return isAdmin ? [...GROUPS, { label: "Quản trị", items: [USERS, ROUTING] }] : GROUPS;
+  return isAdmin ? [...GROUPS, { label: "Quản trị", items: [USERS, ALERTS, ROUTING] }] : GROUPS;
 }
 
 function allEntries(role: string): { item: NavItem; group: string | null }[] {
