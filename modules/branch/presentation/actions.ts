@@ -66,7 +66,9 @@ function mapGoBranch(row: GoBranchResponse): Branch {
 async function extractErrorMessage(res: Response, fallback: string): Promise<string> {
   try {
     const body = (await res.json()) as GoErrorResponse;
-    return body.message || fallback;
+    // API chỉ nói "validation failed": kèm lý do của ô đầu tiên để người dùng biết sửa gì.
+    const first = body.fields ? Object.values(body.fields)[0]?.[0] : undefined;
+    return first || body.message || fallback;
   } catch {
     return fallback;
   }

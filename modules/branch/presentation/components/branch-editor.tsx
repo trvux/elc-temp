@@ -324,23 +324,18 @@ export function BranchEditor({
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid || undefined}>
                       <FieldLabel htmlFor="maps-embed" className={LABEL}>
-                        Mã nhúng bản đồ (URL hoặc iframe)
+                        Mã nhúng bản đồ (thẻ iframe)
                       </FieldLabel>
                       <Textarea
                         id="maps-embed"
                         {...field}
-                        rows={2}
-                        placeholder="Dán iframe hoặc URL từ Google Maps…"
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          // Dán nguyên iframe thì chỉ giữ địa chỉ src.
-                          const match = val.match(/src="([^"]+)"/);
-                          field.onChange(match ? match[1] : val);
-                        }}
+                        rows={3}
+                        placeholder={'<iframe src="https://www.google.com/maps/embed?…"></iframe>'}
                         aria-invalid={fieldState.invalid || undefined}
                         className={cn("font-mono", FOCUS)}
                       />
                       {fieldState.error && <FieldError>{fieldState.error.message}</FieldError>}
+                      <FieldDescription>Trên Google Maps: Chia sẻ, Nhúng bản đồ, Sao chép HTML. Dán nguyên thẻ.</FieldDescription>
                     </Field>
                   )}
                 />
