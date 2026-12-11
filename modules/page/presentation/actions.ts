@@ -209,3 +209,23 @@ export async function deletePageAction(id: string) {
     };
   }
 }
+
+export async function getPageByIdAction(id: string) {
+  if (!GO_API_URL) {
+    return { data: null as Page | null, error: null };
+  }
+  try {
+    const res = await fetch(`${GO_API_URL}/pages/${id}`, { cache: "no-store" });
+    if (res.status === 404) {
+      return { data: null, error: null };
+    }
+    if (!res.ok) {
+      return { data: null, error: await extractErrorMessage(res, "Không thể tải thông tin trang") };
+    }
+    return { data: mapPageToDomain((await res.json()) as GoPageResponse), error: null };
+  } catch (error) {
+    if (isPrerenderError(error)) throw error;
+    console.error("getPageByIdAction error:", error);
+    return { data: null, error: "Không thể tải thông tin trang" };
+  }
+}
