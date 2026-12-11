@@ -245,7 +245,7 @@ html:has([data-ui="rex"]) .menu-layer[data-starting-style] .burger line, html:ha
 /* Pane chữ của hero (elc-temp#115, design-system/adr/0015). Số đo từ /rex ở 8 độ rộng. Mọi kích thước đi theo --hero-size bằng em. */
 @theme inline {
   --text-hero: var(--hero-size);
-  --text-hero--line-height: 1.25;
+  --text-hero--line-height: 1.15;
   --text-hero--letter-spacing: -0.035em;
 }
 html:has([data-ui="rex"]) {
