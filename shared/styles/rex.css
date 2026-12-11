@@ -354,3 +354,24 @@ html.dark [data-ui="rex"] .stage-win { box-shadow: 0 0 0 0.5px rgb(255 255 255 /
   [data-ui="rex"] .cad__plan { flex: 1; min-height: 0; }
 }
 [data-ui="rex"] .stage-win__bar > span:first-of-type { display: inline-flex; align-items: center; }
+
+/* Ô 04 (elc-temp#115): chữ giới thiệu + film 3D. Nền ô khớp màu "thế giới" của ảnh render để ảnh hoà vào ô, mép trên mờ dần. */
+[data-ui="rex"] .intro-film { --film-bg: #cfcfcd; display: flex; flex-direction: column; overflow: hidden; background: var(--film-bg); color: oklch(0.2 0.012 150); }
+html.dark [data-ui="rex"] .intro-film { --film-bg: #030304; color: oklch(0.96 0.005 100); }
+[data-ui="rex"] .intro-film__copy { padding: 2rem 1.5rem 1.5rem; max-width: 62rem; }
+@media (min-width: 64rem) { [data-ui="rex"] .intro-film__copy { padding: 4rem 1.5rem 0 4.0625rem; } }
+[data-ui="rex"] .intro-film .text-muted-foreground { color: color-mix(in oklab, currentColor 58%, transparent); }
+[data-ui="rex"] .intro-film__stage { position: relative; flex: 1; min-height: 24rem; margin-top: 1rem; }
+[data-ui="rex"] .intro-film__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%); mask-image: linear-gradient(to bottom, transparent 0, #000 22%); }
+[data-ui="rex"] .intro-film__img--dark, html.dark [data-ui="rex"] .intro-film__img--light { display: none; }
+html.dark [data-ui="rex"] .intro-film__img--dark { display: block; }
+[data-ui="rex"] .intro-film__img--wide { display: none !important; }
+[data-ui="rex"] .intro-film__img--tall { }
+@media (min-width: 64rem) {
+  [data-ui="rex"] .intro-film__img--wide { display: block !important; }
+  [data-ui="rex"] .intro-film__img--tall { display: none !important; }
+  html.dark [data-ui="rex"] .intro-film__img--light, [data-ui="rex"] .intro-film__img--dark { display: none !important; }
+  html.dark [data-ui="rex"] .intro-film__img--dark.intro-film__img--wide { display: block !important; }
+  html:not(.dark) [data-ui="rex"] .intro-film__img--light.intro-film__img--wide { display: block !important; }
+  html:not(.dark) [data-ui="rex"] .intro-film__img--dark { display: none !important; }
+}

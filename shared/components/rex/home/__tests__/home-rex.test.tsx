@@ -2,7 +2,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("next/image", () => ({ default: (p: { src: string }) => <img alt="" src={p.src} /> }));
+vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
 
 import { HomeRex } from "../home-rex";
 
@@ -24,11 +24,24 @@ afterEach(() => {
 
 // Khung rỗng của trang chủ (elc-temp#115), đo từ /rex. Nội dung từng pane điền sau theo IA.
 describe("khung trang chủ giao diện mới", () => {
-  it("có 14 ô theo thứ tự của Rex (ô 01 là pane chữ thật, ô 02 là cửa sổ báo giá, không phải section) và đúng một h1", () => {
+  it("đủ ô theo thứ tự của Rex: ô 01 (pane chữ) và ô 04 (giới thiệu) là thật, ô 02 là cửa sổ báo giá, các ô còn lại là khung rỗng; đúng một h1", () => {
     const el = mount();
-    const labels = [...el.querySelectorAll("section")].map((s) => s.getAttribute("aria-label")?.slice(0, 2) ?? "01");
-    expect(labels).toEqual(["01", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]);
+    const secs = [...el.querySelectorAll("section")];
+    expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film"]);
+    const labels = secs.map((s) => s.getAttribute("aria-label")?.slice(0, 2)).filter(Boolean);
+    expect(labels).toEqual(["03", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]);
     expect(el.querySelectorAll("h1")).toHaveLength(1);
+  });
+
+  it("ô 04: đoạn giới thiệu hai tông và bốn ảnh film (sáng/tối, rộng/dọc), chỉ một ảnh có chữ thay thế", () => {
+    const el = mount();
+    const film = el.querySelector(".intro-film")!;
+    expect(film.querySelector("p")?.textContent).toContain("nhà thầu EPC điều hòa và thông gió");
+    const imgs = [...film.querySelectorAll("img")];
+    expect(imgs.map((i) => i.getAttribute("src"))).toEqual([
+      "/images/home/film-wide-light.webp", "/images/home/film-tall-light.webp", "/images/home/film-wide-dark.webp", "/images/home/film-tall-dark.webp",
+    ]);
+    expect(imgs.filter((i) => i.getAttribute("alt"))).toHaveLength(1);
   });
 
   it("hero có mốc cho header ẩn-rồi-trượt và chia ba cột (pane chữ max(392px, 25%)) từ lg", () => {
@@ -77,6 +90,6 @@ describe("khung trang chủ giao diện mới", () => {
     const secs = [...mount().querySelectorAll("section")];
     const bare = secs.filter((s) => s.className.includes("border-dashed")).map((s) => s.getAttribute("aria-label")!.slice(0, 2));
     expect(bare).toEqual(["09", "14"]);
-    expect(secs.filter((s) => s.className.includes("bg-pane"))).toHaveLength(11);
+    expect(secs.filter((s) => s.className.includes("bg-pane"))).toHaveLength(10);
   });
 });

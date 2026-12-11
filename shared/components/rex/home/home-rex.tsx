@@ -5,6 +5,7 @@
 // Dưới 1024px tất cả MỘT cột, pane cao theo nội dung (Rex ở 390 và 820). IA và chất liệu từng pane điền sau, theo từng brief.
 import { Network, Snowflake, Wind, Wrench } from "lucide-react";
 
+import { IntroFilm } from "@/shared/components/rex/home/intro-film";
 import { QuoteWindow } from "@/shared/components/rex/home/quote-window";
 import { HeroPitch } from "@/shared/components/rex/patterns/hero-pitch";
 import { HOME_ENTRIES } from "@/shared/lib/home-content";
@@ -49,7 +50,11 @@ export function HomeRex() {
       </div>
 
       {/* 2 · intro-card: một pane đầy, cao hơn một màn (872px ở 830) */}
-      <Slot id="04" role="giới thiệu · một pane đầy" size="100% · 100vh + 40px" className="lg:min-h-[calc(100svh+40px)]" />
+      <IntroFilm
+        lead="Điện máy ELC là nhà thầu EPC điều hòa và thông gió: khảo sát, thiết kế, cung ứng và thi công cho biệt thự, văn phòng, nhà hàng và cơ sở kinh doanh."
+        rest="Mỗi công trình đi từ bản vẽ, bóc tách khối lượng, báo giá tách thiết bị, vật tư, nhân công, tới thi công và bàn giao."
+        note="Một đầu mối cho cả công trình."
+      />
 
       {/* 3 · story-row: hai pane bằng nhau */}
       <div className="grid gap-[6px] lg:grid-cols-2">
