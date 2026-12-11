@@ -22,6 +22,7 @@ import {
 } from "../../domain/zalo";
 import {
   checkZaloLinkAction,
+  cancelZaloLinkCodeAction,
   createZaloLinkCodeAction,
   getZaloLinkStatusAction,
   unlinkZaloAction,
@@ -195,31 +196,16 @@ export default function ZaloLinkSection({
     setStatus(res.data);
   }
 
-  // Go has no route that removes only a waiting code: DELETE /admin/zalo/me removes the link too.
-  // This page may be stale (another tab may have linked the admin), so look first and never
-  // delete a link that is there.
-  // Next sends a page's server actions one at a time, so these calls start only when the check
+  // With a waiting code, remove only that code (Go keeps a link made in another tab). Without one,
+  // the admin is unlinking.
+  // Next sends a page's server actions one at a time, so this call starts only when the check
   // in flight ends (up to about 30 s); the loop stops at once, and its answer is ignored.
   async function cancel() {
     stopWaiting();
     setBusy("unlink");
     setError(null);
     setNotice(null);
-    if (code) {
-      const current = await getZaloLinkStatusAction();
-      if (current.error !== null) {
-        setBusy(null);
-        return fail(current);
-      }
-      if (current.data.linked) {
-        setBusy(null);
-        setStatus(current.data);
-        setCode(null);
-        setNotice("Zalo của bạn đã được gắn từ trước, nên giữ nguyên liên kết.");
-        return;
-      }
-    }
-    const res = await unlinkZaloAction();
+    const res = code ? await cancelZaloLinkCodeAction() : await unlinkZaloAction();
     setBusy(null);
     if (res.error !== null) return fail(res);
     setStatus({ linked: false, displayName: "" });

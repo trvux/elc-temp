@@ -92,3 +92,8 @@ export async function getZaloLinkStatusAction(): Promise<ZaloResult<ZaloLinkStat
 export async function unlinkZaloAction(): Promise<ZaloResult<ZaloLinkStatus>> {
   return call("DELETE", "/admin/zalo/me", DEFAULT_TIMEOUT_MS, () => ({ linked: false, displayName: "" }));
 }
+
+// Removes only the waiting code; an existing link stays (Go: DELETE /admin/zalo/link, 204).
+export async function cancelZaloLinkCodeAction(): Promise<ZaloResult<ZaloLinkStatus>> {
+  return call("DELETE", "/admin/zalo/link", DEFAULT_TIMEOUT_MS, () => ({ linked: false, displayName: "" }));
+}
