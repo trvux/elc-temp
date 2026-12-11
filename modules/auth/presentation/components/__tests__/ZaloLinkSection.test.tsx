@@ -7,6 +7,7 @@ const actions = vi.hoisted(() => ({
   checkZaloLinkAction: vi.fn(),
   getZaloLinkStatusAction: vi.fn(),
   unlinkZaloAction: vi.fn(),
+  cancelZaloLinkCodeAction: vi.fn(),
 }));
 vi.mock("../../zaloActions", () => actions);
 
@@ -305,8 +306,7 @@ describe("waiting for the message", () => {
   it("stops asking when Huỷ is pressed, even mid-wait", async () => {
     let finish: (v: ZaloResult<ZaloLinkStatus>) => void = () => {};
     actions.checkZaloLinkAction.mockImplementationOnce(() => new Promise((r) => (finish = r)));
-    actions.getZaloLinkStatusAction.mockResolvedValue(unlinked);
-    actions.unlinkZaloAction.mockResolvedValue(unlinked);
+    actions.cancelZaloLinkCodeAction.mockResolvedValue(unlinked);
     await render();
     await click("Lấy mã");
     await click("Huỷ");
@@ -364,7 +364,7 @@ describe("waiting for the message", () => {
 
   it("hides Chờ lại while the cancel is running", async () => {
     actions.checkZaloLinkAction.mockResolvedValueOnce(fail(502, "Zalo đang báo lỗi"));
-    actions.getZaloLinkStatusAction.mockReturnValue(pending());
+    actions.cancelZaloLinkCodeAction.mockReturnValue(pending());
     await render();
     await click("Lấy mã");
     await settle(1_000);
@@ -415,33 +415,22 @@ describe("waiting for the message", () => {
 });
 
 describe("cancelling", () => {
-  it("voids a waiting code and goes back to the start", async () => {
+  it("voids a waiting code with the code-only route and goes back to the start", async () => {
     actions.createZaloLinkCodeAction.mockResolvedValue(codeOk());
-    actions.getZaloLinkStatusAction.mockResolvedValue(unlinked);
-    actions.unlinkZaloAction.mockResolvedValue(unlinked);
+    actions.cancelZaloLinkCodeAction.mockResolvedValue(unlinked);
     await render();
     await click("Lấy mã");
     await click("Huỷ");
-    expect(actions.unlinkZaloAction).toHaveBeenCalledTimes(1);
+    expect(actions.cancelZaloLinkCodeAction).toHaveBeenCalledTimes(1);
+    expect(actions.unlinkZaloAction).not.toHaveBeenCalled();
+    expect(actions.getZaloLinkStatusAction).not.toHaveBeenCalled();
     expect(text()).not.toContain("ELC-ABCD1234");
     expect(button("Lấy mã")).toBeDefined();
   });
 
-  it("two tabs: if the link already exists, cancelling the code must not remove it", async () => {
-    // This tab still says "not linked"; another tab linked the admin in the meantime.
+  it("keeps the code on screen and shows the error when voiding fails", async () => {
     actions.createZaloLinkCodeAction.mockResolvedValue(codeOk());
-    actions.getZaloLinkStatusAction.mockResolvedValue(linked);
-    await render();
-    await click("Lấy mã");
-    await click("Huỷ");
-    expect(actions.unlinkZaloAction).not.toHaveBeenCalled();
-    expect(text()).toContain("Đã gắn với Zalo: Vũ");
-    expect(text()).not.toContain("ELC-ABCD1234");
-  });
-
-  it("does not remove anything when it cannot tell whether a link exists", async () => {
-    actions.createZaloLinkCodeAction.mockResolvedValue(codeOk());
-    actions.getZaloLinkStatusAction.mockResolvedValue(fail(502, "Zalo đang báo lỗi"));
+    actions.cancelZaloLinkCodeAction.mockResolvedValue(fail(502, "Zalo đang báo lỗi"));
     await render();
     await click("Lấy mã");
     await click("Huỷ");

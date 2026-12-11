@@ -10,6 +10,7 @@ import {
   createZaloLinkCodeAction,
   getZaloLinkStatusAction,
   unlinkZaloAction,
+  cancelZaloLinkCodeAction,
 } from "../zaloActions";
 
 const fetchMock = vi.fn();
@@ -126,6 +127,17 @@ describe("getZaloLinkStatusAction", () => {
     fetchMock.mockResolvedValue(json(200, { linked: false }));
     const res = await getZaloLinkStatusAction();
     expect(res.data).toEqual({ linked: false, displayName: "" });
+  });
+});
+
+describe("cancelZaloLinkCodeAction", () => {
+  it("DELETEs /admin/zalo/link (only the waiting code) and accepts 204", async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+    const res = await cancelZaloLinkCodeAction();
+    expect(res.error).toBeNull();
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("http://go.test/admin/zalo/link");
+    expect(init.method).toBe("DELETE");
   });
 });
 
