@@ -542,7 +542,8 @@ describe("routing when things fail", () => {
       // Each process writes in its own queue, so an older write can still be waiting when memory is
       // already at v50. Wait for the file to catch up instead of a fixed pause.
       for (let i = 0; i < 100; i++) {
-        if (parseTable(readFileSync(file, "utf8"))?.table?.version === "v50") break;
+        const saved = parseTable(readFileSync(file, "utf8"));
+        if ("table" in saved && saved.table.version === "v50") break;
         await pause(100);
       }
       expect(parseTable(readFileSync(file, "utf8"))).toHaveProperty("table.version", "v50");
