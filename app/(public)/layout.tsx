@@ -129,7 +129,7 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
                 contacts: contacts || [],
                 branches: branches || [],
               })}
-              tagline="Máy lạnh, thông gió và cấp khí tươi cho nhà ở và công trình."
+              cta={{ text: "Gửi bản vẽ hoặc mô tả công trình để ELC tư vấn.", primary: { label: "Gửi bản vẽ", href: "/form" } }}
             >
               © {currentYear} Điện máy ELC
             </SiteFooter>

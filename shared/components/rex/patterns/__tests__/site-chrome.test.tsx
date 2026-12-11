@@ -89,17 +89,22 @@ describe("khung public mới: header và chân trang (elc-temp#115)", () => {
     expect(el.textContent).toContain("© 2026");
   });
 
-  it("chân trang hai hàng: liên kết ở hàng trên, địa chỉ và liên hệ ở hàng dưới, dòng pháp lý cuối", () => {
+  it("chân trang kiểu Aside: dải mời gửi bản vẽ, lưới cột, đường kẻ, bản quyền trái, liên hệ phải", () => {
     const el = mount(
-      <SiteFooter columns={[{ title: "Công ty", links: [["Tin tức", "/tin-tuc"]] }]} branches={[{ name: "Q1", address: "1 A" }]} contact={[{ label: "0900", href: "tel:0900" }]}>
+      <SiteFooter
+        cta={{ text: "Gửi bản vẽ để ELC tư vấn.", primary: { label: "Gửi bản vẽ", href: "/form" } }}
+        columns={[{ title: "Công ty", links: [["Tin tức", "/tin-tuc"]] }]}
+        branches={[{ name: "Q1", address: "1 A" }]}
+        contact={[{ label: "0900", href: "tel:0900" }]}
+      >
         © 2026
       </SiteFooter>,
     );
-    const rows = [...(el.querySelector("footer")?.children ?? [])];
-    expect(rows).toHaveLength(3);
-    expect(rows[0].querySelector("nav")).toBeTruthy();
-    expect(rows[1].textContent).toContain("1 A");
-    expect(rows[1].querySelector("nav")).toBeNull();
-    expect(rows[2].tagName).toBe("P");
+    expect(link(el, "Gửi bản vẽ")?.getAttribute("href")).toBe("/form");
+    expect(el.querySelector("nav[aria-label='Công ty']")).toBeTruthy();
+    const legal = el.querySelector("small")!.parentElement!;
+    expect(legal.className).toContain("border-t");
+    expect(legal.textContent).toContain("© 2026");
+    expect(legal.querySelector("ul[aria-label='Liên hệ'] a")?.getAttribute("href")).toBe("tel:0900");
   });
 });

@@ -1,0 +1,73 @@
+// KHUNG trang chủ giao diện mới (elc-temp#115): chỉ dựng bố cục lớn của /rex, các pane còn RỖNG.
+// Số đo lấy từ /rex ở 1432x830 (docs: ~/Desktop/rex-superlogical-ux/04-co-che/hinh-anh-rex-lam-nhu-the-nao.md):
+//   lề 6px, khe 6px, bo 14px; hero 3 cột 1 : 1.95 : 1 cao 100vh - 12px; intro một pane cao 100vh + 40px; hai hàng đôi cao 100vh - 12px;
+//   một pane đầy 100vh - 12px; hàng đôi có một bên là chữ không nền; pane "capsules" 100vh - 60px; pane tính năng 554px; dải mời cuối trang.
+// Dưới 1024px tất cả MỘT cột, pane cao theo nội dung (Rex ở 390 và 820). IA và chất liệu từng pane điền sau, theo từng brief.
+import { cn } from "@/shared/lib/utils";
+
+const FULL = "lg:min-h-[calc(100svh-12px)]";
+
+/** Một ô của khung. `bare`: không nền (chữ nằm trực tiếp trên giấy, như ô "manifesto" của Rex). */
+function Slot({ id, role, size, bare, className }: { id: string; role: string; size: string; bare?: boolean; className?: string }) {
+  return (
+    <section
+      aria-label={`${id} ${role}`}
+      className={cn(
+        "relative flex min-h-96 min-w-0 flex-col justify-between rounded-[14px] p-5 font-mono text-xs uppercase text-muted-foreground",
+        bare ? "border border-dashed border-border" : "bg-pane",
+        className,
+      )}
+    >
+      <span>{id} · {role}</span>
+      <span className="normal-case">{size}</span>
+    </section>
+  );
+}
+
+export function HomeRex() {
+  return (
+    <main className="flex flex-col gap-[6px] p-[6px]">
+      <h1 className="sr-only">Điện máy ELC, nhà thầu điều hòa và thông gió</h1>
+
+      {/* 1 · Hero: chữ | hình lớn | hình phụ (Rex: masthead showcase, 1 : 1.95 : 1, cao 100vh - 12px) */}
+      <div data-hero-section className={cn("grid gap-[6px] lg:grid-cols-[1fr_1.95fr_1fr]", FULL)}>
+        <Slot id="01" role="hero · chữ" size="1fr · 100vh − 12px" />
+        <Slot id="02" role="hero · hình chính" size="1.95fr · 100vh − 12px" />
+        <Slot id="03" role="hero · hình phụ" size="1fr · 100vh − 12px" />
+      </div>
+
+      {/* 2 · intro-card: một pane đầy, cao hơn một màn (872px ở 830) */}
+      <Slot id="04" role="giới thiệu · một pane đầy" size="100% · 100vh + 40px" className="lg:min-h-[calc(100svh+40px)]" />
+
+      {/* 3 · story-row: hai pane bằng nhau */}
+      <div className="grid gap-[6px] lg:grid-cols-2">
+        <Slot id="05" role="hàng đôi · trái" size="50% · 100vh − 12px" className={FULL} />
+        <Slot id="06" role="hàng đôi · phải" size="50% · 100vh − 12px" className={FULL} />
+      </div>
+
+      {/* 4 · scripting-card: một pane đầy */}
+      <Slot id="07" role="một pane đầy" size="100% · 100vh − 12px" className={FULL} />
+
+      {/* 5 · pair-row: một pane + một ô chữ không nền */}
+      <div className="grid gap-[6px] lg:grid-cols-2">
+        <Slot id="08" role="hàng đôi · pane" size="50% · 100vh − 12px" className={FULL} />
+        <Slot id="09" role="hàng đôi · chữ không nền" size="50% · không nền" bare className={FULL} />
+      </div>
+
+      {/* 6 · pair-row: hai pane */}
+      <div className="grid gap-[6px] lg:grid-cols-2">
+        <Slot id="10" role="hàng đôi · trái" size="50% · 100vh − 12px" className={FULL} />
+        <Slot id="11" role="hàng đôi · phải" size="50% · 100vh − 12px" className={FULL} />
+      </div>
+
+      {/* 7 · capsules-card: một pane đầy, thấp hơn một màn (770px ở 830) */}
+      <Slot id="12" role="vật thể · một pane đầy" size="100% · 100vh − 60px" className="lg:min-h-[calc(100svh-60px)]" />
+
+      {/* 8 · features-card: pane tính năng 554px */}
+      <Slot id="13" role="tính năng · lưới" size="100% · 554px" className="lg:min-h-[34.6rem]" />
+
+      {/* 9 · signup: dải mời, không nền (248px); chân trang nằm ngoài, ở layout */}
+      <Slot id="14" role="dải mời · không nền" size="100% · 248px" bare className="min-h-48 lg:min-h-62" />
+    </main>
+  );
+}
