@@ -11,7 +11,7 @@ import { Button } from "@/shared/components/rex/ui/button";
 import { Field, FieldError, FieldLabel } from "@/shared/components/rex/ui/field";
 import { Input } from "@/shared/components/rex/ui/input";
 import { Spinner } from "@/shared/components/rex/ui/spinner";
-import { convertToWebP, getImageDimensions } from "@/shared/lib/image";
+import { convertToWebP } from "@/shared/lib/image";
 import { uploadImageFile } from "@/shared/lib/upload-image";
 
 import type { BranchFormValues } from "../hooks/useBranchForm";

@@ -15,7 +15,6 @@ const pg = (name: string, over: Partial<Branch> = {}): Branch => ({
   description: {},
   images: [],
   slug: name.toLowerCase().replace(/\s+/g, "-"),
-  content: {},
   isPublished: true,
   orderIndex: 0,
   createdAt: "2026-01-01T00:00:00Z",
