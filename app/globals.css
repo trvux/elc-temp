@@ -4,6 +4,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./typeset.css";
+@import "../shared/styles/rex.css";
 
 .typeset-docs {
   /* Heading uses the same sans (Inter) as body, not a serif: one uniform
