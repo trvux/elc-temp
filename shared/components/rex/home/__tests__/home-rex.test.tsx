@@ -78,7 +78,7 @@ describe("khung trang chủ giao diện mới", () => {
     expect(imgs.map((i) => i.getAttribute("src"))).toEqual(["/images/home/stage-tall.webp", "/images/home/stage-wide.webp"]);
     expect(imgs.filter((i) => i.getAttribute("alt"))).toHaveLength(1);
     expect(stage.querySelector("table")).toBeNull();
-    expect(stage.querySelector(".stage-status")?.textContent).toContain("5 lớp");
+    expect(stage.querySelector(".stage-status")).toBeNull();
     expect(el.textContent).not.toMatch(/triệu|dock/i);
   });
 

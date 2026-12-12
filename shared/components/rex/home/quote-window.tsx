@@ -17,7 +17,6 @@ export function QuoteWindow() {
         className="stage-art stage-art--tall"
       />
       <Image src="/images/home/stage-wide.webp" alt="" aria-hidden width={1600} height={1000} sizes="100vw" className="stage-art stage-art--wide" />
-      <p className="stage-status"><span aria-hidden className="stage-status__dot" />Bản vẽ tách thành 5 lớp</p>
       <span aria-hidden className="hero-stage__band" />
       <span aria-hidden className="hero-stage__grain" />
     </div>
