@@ -282,13 +282,8 @@ html:has([data-ui="rex"]) {
 }
 
 /* Ô 02 của hero (elc-temp#115): wallpaper + cửa sổ báo giá nổi + lớp "màn hình" học từ /rex (dải sáng 8s tuyến tính, hạt nhiễu 3 hình/giây). */
-[data-ui="rex"] .hero-stage { position: relative; overflow: hidden; isolation: isolate; min-height: 28rem; display: flex; align-items: flex-start; justify-content: center; padding: 1.25rem 1rem 0;
-  background:
-    radial-gradient(48% 42% at 12% 6%, oklch(0.74 0.17 262) 0%, transparent 72%),
-    radial-gradient(42% 40% at 92% 10%, oklch(0.78 0.17 318) 0%, transparent 70%),
-    radial-gradient(55% 38% at 78% 104%, oklch(0.8 0.16 38) 0%, transparent 72%),
-    radial-gradient(40% 36% at 4% 86%, oklch(0.76 0.13 200) 0%, transparent 70%),
-    linear-gradient(170deg, oklch(0.78 0.1 275), oklch(0.82 0.09 330)); }
+[data-ui="rex"] .hero-stage { position: relative; overflow: hidden; isolation: isolate; min-height: 28rem; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 1.25rem 1rem 1.25rem;
+  background: url("/images/home/wallpaper-light.webp") center / cover no-repeat, oklch(0.78 0.1 275); }
 html.dark [data-ui="rex"] .hero-stage {
   background:
     radial-gradient(48% 42% at 12% 6%, oklch(0.4 0.17 265) 0%, transparent 72%),
@@ -296,64 +291,19 @@ html.dark [data-ui="rex"] .hero-stage {
     radial-gradient(55% 38% at 78% 104%, oklch(0.45 0.16 30) 0%, transparent 72%),
     radial-gradient(40% 36% at 4% 86%, oklch(0.36 0.11 205) 0%, transparent 70%),
     linear-gradient(170deg, oklch(0.24 0.07 268), oklch(0.2 0.06 322)); }
-@media (min-width: 64rem) { [data-ui="rex"] .hero-stage { padding: 11% 0 0 6%; justify-content: flex-start; } }
-[data-ui="rex"] .stage-win { margin: 0; width: 100%; max-width: 64rem; flex: none; border-radius: 12px; background: color-mix(in oklab, var(--pane) 94%, transparent); backdrop-filter: blur(24px); color: var(--foreground); overflow: hidden; font-size: 0.8125rem;
-  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.55), 0 1px 2px rgb(0 0 0 / 0.1), 0 8px 16px rgb(0 0 0 / 0.14), 0 28px 56px -8px rgb(10 10 50 / 0.34), 0 60px 110px -20px rgb(10 10 50 / 0.45); }
-html.dark [data-ui="rex"] .stage-win { box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.12), 0 8px 16px rgb(0 0 0 / 0.3), 0 28px 56px -8px rgb(0 0 0 / 0.6), 0 60px 110px -20px rgb(0 0 0 / 0.7); }
-@media (min-width: 64rem) { [data-ui="rex"] .stage-win { width: 114%; max-width: none; font-size: 1.1875rem; } [data-ui="rex"] .stage-win__body > .cad { order: 2; } }
-[data-ui="rex"] .stage-win__bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.625rem 0.875rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted-foreground); border-bottom: 1px solid var(--border); background: color-mix(in oklab, var(--pane) 78%, transparent); backdrop-filter: blur(14px) saturate(1.4); }
-[data-ui="rex"] .stage-win__tag { padding: 0.125rem 0.5rem; border-radius: 999px; background: color-mix(in oklab, var(--ink) 6%, transparent); white-space: nowrap; }
-[data-ui="rex"] .stage-win__body { display: grid; gap: 1rem; padding: 1rem; }
-@media (min-width: 48rem) { [data-ui="rex"] .stage-win__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; } }
-[data-ui="rex"] .cad { min-width: 0; border-radius: 8px; overflow: hidden; background: oklch(0.2 0.012 150); color: oklch(0.96 0.005 100); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
-[data-ui="rex"] .cad__plan { display: block; width: 100%; height: auto; }
-[data-ui="rex"] .cad-wall { fill: none; stroke: oklch(0.96 0.005 100 / 0.8); stroke-width: 1.4; }
-[data-ui="rex"] .cad-dim { fill: none; stroke: oklch(0.85 0.13 95); stroke-width: 0.8; }
-[data-ui="rex"] .cad-dim text, [data-ui="rex"] .cad-room { fill: oklch(0.85 0.13 95); stroke: none; font: 8px var(--font-mono); }
-[data-ui="rex"] .cad-room { fill: oklch(0.96 0.005 100 / 0.55); }
-[data-ui="rex"] .cad-copper { fill: none; stroke: oklch(0.74 0.14 50); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-[data-ui="rex"] .cad-duct { fill: none; stroke: oklch(0.8 0.11 200); stroke-width: 1.4; }
-[data-ui="rex"] .cad-unit { fill: none; stroke: oklch(0.85 0.17 145); stroke-width: 1.4; }
-[data-ui="rex"] .cad-outdoor { fill: oklch(0.85 0.17 145); }
-[data-ui="rex"] .cad__cmd { margin: 0; padding: 0.5rem 0.75rem; font: 0.6875rem/1.5 var(--font-mono); color: oklch(0.96 0.005 100 / 0.7); border-top: 1px solid rgb(255 255 255 / 0.14); }
-[data-ui="rex"] .cad__cmd span { color: oklch(0.85 0.13 95); }
-[data-ui="rex"] .cad-keys { display: flex; flex-wrap: wrap; gap: 0.25rem 0.875rem; margin: 0 0 0.5rem; padding: 0; list-style: none; font: 0.6875rem var(--font-mono); text-transform: uppercase; color: var(--muted-foreground); }
-[data-ui="rex"] .cad-key::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.375rem; border-radius: 2px; background: var(--k); }
-[data-ui="rex"] .cad-key--unit { --k: oklch(0.7 0.17 145); }
-[data-ui="rex"] .cad-key--copper { --k: oklch(0.7 0.15 50); }
-[data-ui="rex"] .cad-key--duct { --k: oklch(0.7 0.12 200); }
-[data-ui="rex"] .stage-quote { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-[data-ui="rex"] .stage-quote th, [data-ui="rex"] .stage-quote td { padding: 0.5rem 0.375rem; text-align: right; font-weight: 400; border-bottom: 1px solid var(--border); }
-[data-ui="rex"] .stage-quote thead th { font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase; color: var(--muted-foreground); }
-[data-ui="rex"] .stage-quote th:first-child { text-align: left; }
-[data-ui="rex"] .stage-quote tbody th span { display: block; }
-[data-ui="rex"] .stage-quote small { display: block; color: var(--muted-foreground); font-size: 0.75rem; }
-[data-ui="rex"] .stage-quote tfoot th, [data-ui="rex"] .stage-quote tfoot td { font-weight: 500; border-bottom: 0; }
+@media (min-width: 64rem) { [data-ui="rex"] .hero-stage { padding: 11% 6% 0; } }
 [data-ui="rex"] .hero-stage__band { position: absolute; inset: 0 0 -100% 0; pointer-events: none; background: linear-gradient(rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0) 10%, rgb(0 0 0 / 0.004) 15%, rgb(0 0 0 / 0.008) 25%, rgb(0 0 0 / 0.027) 35%, rgb(0 0 0 / 0.043) 45%, rgb(0 0 0 / 0.043) 55%, rgb(0 0 0 / 0.027) 65%, rgb(0 0 0 / 0.008) 75%, rgb(0 0 0 / 0.004) 85%, rgb(0 0 0 / 0) 90%, rgb(0 0 0 / 0) 100%); }
 [data-ui="rex"] .hero-stage__grain { position: absolute; inset: -20%; pointer-events: none; opacity: 0.12; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 @media (prefers-reduced-motion: no-preference) {
   [data-ui="rex"] .hero-stage__band { animation: stage-band 8s linear infinite; }
   [data-ui="rex"] .hero-stage__grain { animation: stage-grain 0.3333s steps(1) infinite; }
-  [data-ui="rex"] .stage-pipe { stroke-dasharray: 1; animation: stage-draw 14s var(--ease-reveal) infinite both; }
-  [data-ui="rex"] .stage-unit, [data-ui="rex"] .stage-row { animation: stage-in 14s var(--ease-reveal) infinite both; }
 }
 @keyframes stage-band { from { transform: translateY(-50%); } to { transform: translateY(0); } }
 @keyframes stage-grain { 0% { transform: translate(0, 0); } 33% { transform: translate(-6%, 4%); } 66% { transform: translate(5%, -7%); } }
-@keyframes stage-draw { 0% { stroke-dashoffset: 1; } 8% { stroke-dashoffset: 0; } 90% { stroke-dashoffset: 0; opacity: 1; } 97%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-@keyframes stage-in { 0% { opacity: 0; transform: translateY(6px); } 5% { opacity: 1; transform: none; } 90% { opacity: 1; } 97%, 100% { opacity: 0; } }
 
-[data-ui="rex"] .stage-lights { display: inline-flex; gap: 0.4rem; margin-right: 0.5rem; }
-[data-ui="rex"] .stage-lights i { width: 0.75rem; height: 0.75rem; border-radius: 50%; background: oklch(0.7 0.19 28); }
-[data-ui="rex"] .stage-lights i:nth-child(2) { background: oklch(0.84 0.16 90); }
-[data-ui="rex"] .stage-lights i:nth-child(3) { background: oklch(0.76 0.18 145); }
 @media (min-width: 64rem) {
-  [data-ui="rex"] .stage-win { display: flex; flex-direction: column; min-height: 41rem; }
-  [data-ui="rex"] .stage-win__body { flex: 1; align-items: stretch; }
-  [data-ui="rex"] .cad { display: flex; flex-direction: column; }
-  [data-ui="rex"] .cad__plan { flex: 1; min-height: 0; }
-}
-[data-ui="rex"] .stage-win__bar > span:first-of-type { display: inline-flex; align-items: center; }
+    }
 
 /* Ô 04 (elc-temp#115): chữ giới thiệu + film 3D. Nền ô khớp màu "thế giới" của ảnh render để ảnh hoà vào ô, mép trên mờ dần. */
 [data-ui="rex"] .intro-film { --film-bg: #cfcfcd; display: flex; flex-direction: column; overflow: hidden; background: var(--film-bg); color: oklch(0.2 0.012 150); }
@@ -375,3 +325,13 @@ html.dark [data-ui="rex"] .intro-film__img--dark { display: block; }
   html:not(.dark) [data-ui="rex"] .intro-film__img--light.intro-film__img--wide { display: block !important; }
   html:not(.dark) [data-ui="rex"] .intro-film__img--dark { display: none !important; }
 }
+
+/* Ô 02: bảng to, chữ lớn; thanh trạng thái nổi dưới cửa sổ (học thanh "Claude is active" của Rex) */
+[data-ui="rex"] .stage-status { position: relative; z-index: 1; align-self: center; margin: auto 0 0 !important; display: flex; align-items: center; gap: 0.625rem; max-width: 100%; padding: 0.625rem 1rem; border-radius: 999px; font-size: 0.8125rem; line-height: 1.3; color: var(--foreground); background: color-mix(in oklab, var(--pane) 92%, transparent); backdrop-filter: blur(20px); box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.2), 0 8px 24px rgb(10 10 50 / 0.25); }
+[data-ui="rex"] .stage-status__dot { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: oklch(0.7 0.17 145); }
+@media (min-width: 64rem) { [data-ui="rex"] .stage-status { position: absolute; left: 50%; bottom: 1.25rem; transform: translateX(-50%); margin: 0 !important; max-width: calc(100% - 2rem); } }
+
+/* Ô 02: ảnh cảnh 3D phủ kín ô (rộng cho ngang/điện thoại dọc dùng ảnh dọc) */
+[data-ui="rex"] .stage-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+[data-ui="rex"] .stage-art--wide { display: none; }
+@media (min-width: 40rem) and (max-width: 63.999rem) { [data-ui="rex"] .stage-art--wide { display: block; } [data-ui="rex"] .stage-art--tall { display: none; } }

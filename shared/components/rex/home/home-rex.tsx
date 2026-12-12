@@ -53,7 +53,6 @@ export function HomeRex() {
       <IntroFilm
         lead="Điện máy ELC là nhà thầu EPC điều hòa và thông gió: khảo sát, thiết kế, cung ứng và thi công cho biệt thự, văn phòng, nhà hàng và cơ sở kinh doanh."
         rest="Mỗi công trình đi từ bản vẽ, bóc tách khối lượng, báo giá tách thiết bị, vật tư, nhân công, tới thi công và bàn giao."
-        note="Một đầu mối cho cả công trình."
       />
 
       {/* 3 · story-row: hai pane bằng nhau */}

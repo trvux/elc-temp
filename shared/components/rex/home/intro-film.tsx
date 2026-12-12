@@ -9,21 +9,20 @@ const VARIANTS = [
   { theme: "dark", shape: "tall", w: 1400, h: 1800 },
 ] as const;
 
-export function IntroFilm({ lead, rest, note }: { lead: string; rest: string; note: string }) {
+export function IntroFilm({ lead, rest }: { lead: string; rest: string }) {
   return (
     <section aria-labelledby="intro-film-text" className="intro-film min-w-0 rounded-[14px] lg:min-h-[calc(100svh+40px)]">
       <div className="intro-film__copy">
         <p id="intro-film-text" className="text-2xl tracking-tight text-pretty lg:text-3xl">
           {lead} <span className="text-muted-foreground">{rest}</span>
         </p>
-        <p className="mt-6 text-xl text-muted-foreground lg:text-2xl">{note}</p>
       </div>
       <div className="intro-film__stage">
         {VARIANTS.map((v) => (
           <Image
             key={`${v.theme}-${v.shape}`}
             src={`/images/home/film-${v.shape}-${v.theme}.webp`}
-            alt={v.theme === "light" && v.shape === "wide" ? "Bản vẽ CAD mặt bằng điều hòa và thông gió nhà phố 3 tầng, hiển thị nghiêng theo phối cảnh (ví dụ minh hoạ)" : ""}
+            alt={v.theme === "light" && v.shape === "wide" ? "Bản vẽ CAD mặt bằng điều hòa và thông gió nhà phố 3 tầng, hiển thị nghiêng theo phối cảnh" : ""}
             aria-hidden={!(v.theme === "light" && v.shape === "wide") || undefined}
             width={v.w}
             height={v.h}

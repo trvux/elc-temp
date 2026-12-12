@@ -71,19 +71,15 @@ describe("khung trang chủ giao diện mới", () => {
     expect(sys.every((a) => a.getAttribute("aria-label") && a.getAttribute("href")?.startsWith("/"))).toBe(true);
   });
 
-  it("ô 02: cửa sổ báo giá có nhãn ví dụ, bảng đúng ngữ nghĩa, tổng khớp các dòng, không có dock", () => {
+  it("ô 02: cảnh 3D các lớp bản vẽ (ảnh rộng + dọc, một ảnh có chữ thay thế), không bảng, không tiền, không dock", () => {
     const el = mount();
-    const win = el.querySelector(".stage-win")!;
-    expect(win.textContent).toContain("Ví dụ minh hoạ");
-    expect([...win.querySelectorAll("thead th")].map((t) => t.textContent)).toEqual(["Hạng mục", "Thiết bị", "Vật tư", "Nhân công"]);
-    const num = (r: Element) => [...r.querySelectorAll("td")].map((c) => Number(c.textContent));
-    const rows = [...win.querySelectorAll("tbody tr")].map(num);
-    const total = num(win.querySelector("tfoot tr")!);
-    expect(total).toEqual([0, 1, 2].map((i) => rows.reduce((s, r) => s + r[i], 0)));
-    expect(win.querySelector("svg[role=img]")).toBeTruthy();
-    expect(win.textContent).toContain("BÓC_TÁCH");
-    expect(win.querySelectorAll(".stage-pipe").length).toBeGreaterThan(0);
-    expect(el.textContent).not.toMatch(/dock/i);
+    const stage = el.querySelector(".hero-stage")!;
+    const imgs = [...stage.querySelectorAll("img")];
+    expect(imgs.map((i) => i.getAttribute("src"))).toEqual(["/images/home/stage-tall.webp", "/images/home/stage-wide.webp"]);
+    expect(imgs.filter((i) => i.getAttribute("alt"))).toHaveLength(1);
+    expect(stage.querySelector("table")).toBeNull();
+    expect(stage.querySelector(".stage-status")?.textContent).toContain("5 lớp");
+    expect(el.textContent).not.toMatch(/triệu|dock/i);
   });
 
   it("ô chữ không nền và dải mời dùng viền đứt, các pane khác có nền pane", () => {
