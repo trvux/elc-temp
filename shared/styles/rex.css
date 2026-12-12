@@ -318,7 +318,7 @@ html.dark [data-ui="rex"] .hero-stage { background: url("/images/home/wallpaper-
 [data-ui="rex"] .intro-film__stage { position: relative; flex: none; aspect-ratio: 1 / 1; margin-top: 1rem; } /* điện thoại và máy tính bảng: cảnh vuông như Rex (đo 390, 820) */
 @media (min-width: 48rem) and (max-width: 63.999rem) { [data-ui="rex"] .intro-film__copy { max-width: 70%; } }
 @media (min-width: 64rem) { [data-ui="rex"] .intro-film__stage { flex: 1; aspect-ratio: auto; min-height: 24rem; margin-top: 9svh; } } /* Rex: giữa chữ và cảnh có một khoảng tối, cảnh nằm ở ~2/3 dưới */
-[data-ui="rex"] .intro-film__img { position: absolute; inset: 0; width: 100%; height: 100%; filter: brightness(0.8) contrast(0.94); object-fit: cover; object-position: center; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%); mask-image: linear-gradient(to bottom, transparent 0, #000 22%); }
+[data-ui="rex"] .intro-film__img { position: absolute; inset: 0; width: 100%; height: 100%; filter: brightness(0.58) contrast(0.92) saturate(0.82); object-fit: cover; object-position: center; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%); mask-image: linear-gradient(to bottom, transparent 0, #000 22%); }
 [data-ui="rex"] .intro-film__img--wide { display: none !important; }
 @media (min-width: 64rem) {
   [data-ui="rex"] .intro-film__img--wide { display: block !important; }
