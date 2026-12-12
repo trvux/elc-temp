@@ -6,7 +6,7 @@ const FEATURES = [
   { Icon: MapPin, title: "Khảo sát tận nơi", text: "Xem nhà hoặc bản vẽ, nghe bạn cần gì và định chi bao nhiêu." },
   { Icon: PenTool, title: "Thiết kế trước khi lắp", text: "Tính công suất từng phòng, vẽ đường ống rõ ràng." },
   { Icon: ReceiptText, title: "Báo giá từng khoản", text: "Tiền máy, tiền vật tư và tiền công ghi riêng." },
-  { Icon: HardHat, title: "Đội thi công riêng", text: "Người của ELC lắp và giám sát tại công trình." },
+  { Icon: HardHat, title: "Đội thi công riêng", text: "Thợ của ELC lắp, có người theo sát công trình." },
   { Icon: ClipboardCheck, title: "Chạy thử rồi mới giao", text: "Kiểm tra vận hành và nghiệm thu cùng bạn." },
   { Icon: CalendarClock, title: "Bảo trì định kỳ", text: "Vệ sinh máy theo lịch để máy chạy ổn." },
   { Icon: Wrench, title: "Sửa khi cần", text: "Cả máy ELC lắp lẫn máy bạn đang dùng." },
