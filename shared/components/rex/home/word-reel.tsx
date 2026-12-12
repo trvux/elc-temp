@@ -1,30 +1,19 @@
 "use client";
 
-import { Mail, Phone } from "lucide-react";
-import Image from "next/image";
-import NextLink from "next/link";
 import { useEffect, useRef, useState } from "react";
-
-import { useContacts } from "@/shared/providers/contact-provider";
 
 // Ô 03 của hero (elc-temp#115): pane chữ "câu cố định + danh sách chữ chạy lên" học superlogical.com (pane "We are building the multiplexer for ...").
 // Đo từ trang gốc (1420x840): câu 2 dòng màu sáng, chữ hiện tại màu cam, dưới là các chữ xám nhỏ dần, mờ dần, lệch phải dần; mỗi ~1,2 s trượt lên một dòng.
 // Từ khoá lấy từ trang giới thiệu ELC (loại công trình ELC thi công). Người dùng giảm chuyển động: đứng yên ở từ đầu. Đọc màn hình: một câu đầy đủ, danh sách chạy ẩn.
-// Ô 03 hiện các kênh liên hệ đang bật (cùng nguồn với chân trang: bảng liên hệ trong cài đặt), mỗi kênh một nút: logo + tên. Không có dữ liệu thì dùng nút "Xem dự án".
-const BRAND_LOGO: Record<string, string> = { zalo: "zalo", facebook: "facebook", messenger: "messenger", youtube: "youtube", tiktok: "tiktok", email: "gmail" };
-const CHANNELS = ["zalo", "phone", "messenger", "facebook", "email", "youtube", "tiktok"];
-const NAME: Record<string, string> = { zalo: "Zalo", messenger: "Messenger", facebook: "Facebook", youtube: "YouTube", tiktok: "TikTok", email: "Email" };
 
 const VISIBLE = 5;
 const STEP_MS = 1300;
 const HOLD_MS = 4200;
 
-const formatPhone = (v: string) => (/^\d{10}$/.test(v) ? `${v.slice(0, 4)} ${v.slice(4, 7)} ${v.slice(7)}` : v);
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
-export function WordReel({ lead, words, cta, summary }: { lead: string; words: string[]; cta: { label: string; href: string }; summary: string }) {
+export function WordReel({ lead, words, summary }: { lead: string; words: string[]; summary: string }) {
   const n = words.length;
-  const channels = useContacts().filter((c) => c.isActive !== false && CHANNELS.includes(c.type)).sort((a, b) => CHANNELS.indexOf(a.type) - CHANNELS.indexOf(b.type));
   const [tick, setTick] = useState(0); // từ đang dừng (số nguyên, tuyệt đối); vòng sau = tick tăng tiếp
   const [pos, setPos] = useState(0); // vị trí đang vẽ (số thực), đuổi theo target để trượt mượt
   const [still, setStill] = useState(true);
@@ -123,24 +112,6 @@ export function WordReel({ lead, words, cta, summary }: { lead: string; words: s
           ))}
         </div>
       </div>
-      {channels.length ? (
-        <ul aria-label="Liên hệ" className="word-reel__card" style={{ ["--rows" as string]: channels.length }}>
-          {channels.map((c) => {
-            const hint = c.type === "phone" || c.type === "zalo" ? formatPhone(c.value) : c.value;
-            return (
-              <li key={c.id}>
-                <a href={c.href} className="word-reel__row-link" {...(c.isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                  {BRAND_LOGO[c.type] ? <Image src={`/images/home/brand/${BRAND_LOGO[c.type]}.png`} alt="" width={24} height={24} unoptimized /> : <span aria-hidden className={`word-reel__tile word-reel__tile--${c.type}`}>{c.type === "phone" ? <Phone strokeWidth={2} /> : <Mail strokeWidth={2} />}</span>}
-                  <span>{c.type === "phone" ? "Gọi điện" : NAME[c.type] ?? c.label ?? c.value}</span>
-                  {hint ? <small>{hint}</small> : null}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <NextLink href={cta.href} className="word-reel__chip word-reel__chip--solo">{cta.label}</NextLink>
-      )}
     </section>
   );
 }

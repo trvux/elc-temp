@@ -30,11 +30,11 @@ describe("khung trang chủ giao diện mới", () => {
     const secs = [...el.querySelectorAll("section")];
     expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film"]);
     const labels = secs.map((s) => s.getAttribute("aria-label")?.slice(0, 2)).filter(Boolean);
-    expect(labels).toEqual(["03", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]);
+    expect(labels).toEqual(["03", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15"]); // ô 04 (liên hệ) chỉ có khi có dữ liệu liên hệ
     expect(el.querySelectorAll("h1")).toHaveLength(1);
   });
 
-  it("ô 03: câu cố định + danh sách chữ chạy (ẩn với trình đọc màn hình), một câu đầy đủ cho trình đọc, nút tới /du-an", () => {
+  it("ô 03: câu cố định + danh sách chữ chạy (ẩn với trình đọc màn hình), một câu đầy đủ cho trình đọc", () => {
     const el = mount();
     const reel = el.querySelector(".word-reel")!;
     expect(reel.querySelector("h2.sr-only")?.textContent).toContain("biệt thự, nhà ở cao cấp, văn phòng");
@@ -43,16 +43,16 @@ describe("khung trang chủ giao diện mới", () => {
     expect(rows).toHaveLength(10);
     expect(reel.querySelector("h2.sr-only")?.textContent).toContain("mọi hạng mục HVAC");
     expect(rows.find((r) => r.style.getPropertyValue("--k") === "0")?.textContent).toBe("biệt thự.");
-    expect(reel.querySelector("a")?.getAttribute("href")).toBe("/du-an"); // không có dữ liệu liên hệ: nút dự phòng
+    expect(el.querySelector(".contact-pane")).toBeNull(); // không có dữ liệu liên hệ: không vẽ ô 04
   });
 
-  it("ô 03: có dữ liệu liên hệ thì hiện nút logo + tên cho từng kênh đang bật, theo thứ tự Zalo, điện thoại, ...", () => {
+  it("ô 04: có dữ liệu liên hệ thì thành một pane riêng dưới ô 03, mỗi kênh đang bật một dòng logo + tên + giá trị, theo thứ tự Zalo, điện thoại, ...", () => {
     host = document.createElement("div");
     document.body.appendChild(host);
     root = createRoot(host);
     const c = (id: string, type: string, label: string | null, href: string, isActive = true) => ({ id, type, label, value: href.replace(/^\D+/, "").replace(/^.*\//, ""), isActive, orderIndex: 0, href, isExternal: type !== "phone" && type !== "email" });
     act(() => root!.render(<ContactProvider contacts={[c("1", "phone", "Số điện thoại", "tel:0789978898"), c("2", "zalo", "Zalo", "https://zalo.me/0789978898"), c("3", "tiktok", null, "https://tiktok.com/x", false)]}><HomeRex /></ContactProvider>));
-    const chips = [...host.querySelectorAll(".word-reel__row-link")];
+    const chips = [...host.querySelectorAll(".contact-pane__link")];
     expect(chips.map((a) => a.textContent)).toEqual(["Zalo0789 978 898", "Gọi điện0789 978 898"]);
     expect(chips[0].getAttribute("rel")).toContain("noopener");
     expect(chips[0].querySelector("img")?.getAttribute("src")).toBe("/images/home/brand/zalo.png");
@@ -116,7 +116,7 @@ describe("khung trang chủ giao diện mới", () => {
   it("ô chữ không nền và dải mời dùng viền đứt, các pane khác có nền pane", () => {
     const secs = [...mount().querySelectorAll("section")];
     const bare = secs.filter((s) => s.className.includes("border-dashed")).map((s) => s.getAttribute("aria-label")!.slice(0, 2));
-    expect(bare).toEqual(["09", "14"]);
+    expect(bare).toEqual(["10", "15"]);
     expect(secs.filter((s) => s.className.includes("bg-pane"))).toHaveLength(10);
   });
 });

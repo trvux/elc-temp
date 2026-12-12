@@ -284,11 +284,13 @@ html:has([data-ui="rex"]) {
 @media (min-width: 64rem) {
   [data-ui="rex"] .hero-pitch__cta { font-size: 0.62em; }
   [data-ui="rex"] .hero-grid { grid-template-columns: max(24.5rem, 25%) minmax(0, 1fr); grid-template-rows: minmax(calc(100svh - 12px), auto) auto; }
-  [data-ui="rex"] .hero-grid > .word-reel { grid-column: 1 / -1; min-height: 28rem; }
+  [data-ui="rex"] .hero-grid > .hero-side { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-ui="rex"] .hero-side > .word-reel { min-height: 28rem; }
 }
 @media (min-width: 100rem) {
   [data-ui="rex"] .hero-grid { grid-template-columns: max(24.5rem, 25%) minmax(0, 1.95fr) minmax(0, 1fr); grid-template-rows: none; }
-  [data-ui="rex"] .hero-grid > .word-reel { grid-column: auto; min-height: 0; }
+  [data-ui="rex"] .hero-grid > .hero-side { grid-column: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  [data-ui="rex"] .hero-side > .word-reel { min-height: 0; }
 }
 
 /* Ô 02 của hero (elc-temp#115): wallpaper + cửa sổ báo giá nổi + lớp "màn hình" học từ /rex (dải sáng 8s tuyến tính, hạt nhiễu 3 hình/giây). */
@@ -352,24 +354,23 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .word-reel__lead { margin: 0; max-width: 11em; text-wrap: balance; }
 [data-ui="rex"] .word-reel__list { position: relative; height: 1.15em; }
 [data-ui="rex"] .word-reel__row { position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: left center; transform: translateX(calc(var(--k) * 0.06em)) translateY(calc(var(--reel-radius) * sin(calc(var(--k) * var(--reel-step))))) scale(1, cos(calc(var(--k) * var(--reel-step)))); will-change: transform, opacity; }
-/* Thẻ liên hệ: tấm trượt từ đáy lên, rộng hết bề ngang ô, một lớp cao hơn (z-index 1, bóng hắt lên). Chiều cao biết trước theo số kênh (--rows) để ô chừa đúng chỗ, nên không bao giờ đè danh sách chữ. */
-[data-ui="rex"] .word-reel { --reel-pl: 1.5rem; --contact-call: oklch(0.72 0.17 145); position: relative; overflow: hidden; padding-bottom: calc(var(--reel-card-h, 0rem) + 1.5rem); }
+/* Ô 03 + ô 04 trong một cột: .hero-side. Dưới 64rem: một cột; 64rem tới 100rem: hai cột cùng hàng dưới cảnh; từ 100rem: cột phải của hero (ô 03 giãn, ô 04 cao theo nội dung). */
+[data-ui="rex"] .word-reel { --reel-pl: 1.5rem; --contact-call: oklch(0.72 0.17 145); position: relative; overflow: hidden; }
 @media (min-width: 64rem) { [data-ui="rex"] .word-reel { --reel-pl: 4.0625rem; } }
-[data-ui="rex"] .word-reel:has(.word-reel__card) { --reel-card-h: calc(var(--rows, 4) * 2.875rem + 0.75rem); }
-[data-ui="rex"] .word-reel__card { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; display: grid; gap: 0.125rem; margin: 0; padding: 0.375rem calc(var(--reel-pl) - 0.75rem) 0.5rem; list-style: none; font-size: 0.9375rem; border-radius: 14px 14px 0 0; background: color-mix(in oklab, var(--ink) 7%, var(--pane)); box-shadow: 0 -1px 0 color-mix(in oklab, var(--ink) 9%, transparent), 0 -16px 40px -12px rgb(0 0 0 / 0.35); }
-[data-ui="rex"] .word-reel__row-link { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; border-radius: 8px; color: var(--foreground); line-height: 1.2; transition: background-color var(--dur-base) ease; }
-[data-ui="rex"] .word-reel__row-link:hover { background: color-mix(in oklab, var(--ink) 7%, transparent); }
-[data-ui="rex"] .word-reel__row-link img, [data-ui="rex"] .word-reel__tile { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 0.375rem; }
-[data-ui="rex"] .word-reel__tile { display: grid; place-items: center; color: var(--color-white); }
-[data-ui="rex"] .word-reel__tile svg { width: 1rem; height: 1rem; }
-[data-ui="rex"] .word-reel__tile--phone { background: var(--contact-call); color: color-mix(in oklab, var(--color-black) 82%, var(--contact-call)); }
-[data-ui="rex"] .word-reel__tile--phone svg { fill: currentColor; stroke-width: 1.5; }
-[data-ui="rex"] .word-reel__tile--email { background: var(--muted-foreground); }
-[data-ui="rex"] .word-reel__row-link span:not(.word-reel__tile) { font-weight: 500; }
-[data-ui="rex"] .word-reel__row-link small { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font-size: 0.875rem; }
-@keyframes card-up { from { transform: translateY(100%); } }
-@media (prefers-reduced-motion: no-preference) { [data-ui="rex"] .word-reel__card { animation: card-up var(--dur-sheet) var(--ease-sheet) 0.5s both; } }
-[data-ui="rex"] .word-reel__chip--solo { align-self: flex-start; display: inline-flex; align-items: center; height: 2.5rem; padding-inline: 1.125rem; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-size: 0.9375rem; font-weight: 500; line-height: 1; }
+[data-ui="rex"] .hero-side { grid-template-columns: minmax(0, 1fr); }
+[data-ui="rex"] .contact-pane { --reel-pl: 1.5rem; --contact-call: oklch(0.72 0.17 145); padding: 0.75rem calc(var(--reel-pl) - 0.75rem); font-size: 0.9375rem; }
+@media (min-width: 64rem) { [data-ui="rex"] .contact-pane { --reel-pl: 4.0625rem; } }
+[data-ui="rex"] .contact-pane__list { display: grid; gap: 0.125rem; margin: 0; padding: 0; list-style: none; }
+[data-ui="rex"] .contact-pane__link { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; border-radius: 8px; color: var(--foreground); line-height: 1.2; transition: background-color var(--dur-base) ease; }
+[data-ui="rex"] .contact-pane__link:hover { background: color-mix(in oklab, var(--ink) 7%, transparent); }
+[data-ui="rex"] .contact-pane__link img, [data-ui="rex"] .contact-pane__tile { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 0.375rem; }
+[data-ui="rex"] .contact-pane__tile { display: grid; place-items: center; color: var(--color-white); }
+[data-ui="rex"] .contact-pane__tile svg { width: 1rem; height: 1rem; }
+[data-ui="rex"] .contact-pane__tile--phone { background: var(--contact-call); color: color-mix(in oklab, var(--color-black) 82%, var(--contact-call)); }
+[data-ui="rex"] .contact-pane__tile--phone svg { fill: currentColor; stroke-width: 1.5; }
+[data-ui="rex"] .contact-pane__tile--email { background: var(--muted-foreground); }
+[data-ui="rex"] .contact-pane__link span:not(.contact-pane__tile) { font-weight: 500; }
+[data-ui="rex"] .contact-pane__link small { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font-size: 0.875rem; }
 
 /* Nút tròn Tạm dừng / Phát của video ô 02 (WCAG 2.2.2: nội dung tự chạy phải có cách dừng) */
 [data-ui="rex"] .stage-toggle { position: absolute; z-index: 2; right: 1rem; bottom: 1rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; color: var(--color-white); background: color-mix(in oklab, var(--color-black) 45%, transparent); backdrop-filter: blur(12px) saturate(1.4); box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-white) 18%, transparent); transition: background-color var(--dur-base) ease; }
