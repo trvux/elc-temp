@@ -394,10 +394,19 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
   [data-ui="rex"] .sys-icon__pulse { stroke-dasharray: 0.35 1; animation: sys-pulse 3.6s var(--ease-reveal) infinite both; }
   [data-ui="rex"] .sys-icon__room { animation: sys-room 3.6s var(--ease-reveal) infinite both; }
   [data-ui="rex"] .sys-icon__flow { stroke-dasharray: 0.3 1.3; animation: sys-flow 2.8s linear infinite both; }
+  [data-ui="rex"] .sys-icon__fan { transform-box: fill-box; transform-origin: center; animation: sys-spin 2.4s linear infinite; }
+  [data-ui="rex"] .sys-icon__unit { transform-box: fill-box; transform-origin: center; animation: sys-pop 3.6s var(--ease-reveal) infinite both; }
+  [data-ui="rex"] .sys-icon__frame, [data-ui="rex"] .sys-icon__room { animation-name: sys-round; animation-duration: 3.6s; animation-timing-function: var(--ease-reveal); animation-iteration-count: infinite; animation-fill-mode: both; }
+  [data-ui="rex"] .sys-icon__room { animation-name: sys-room, sys-round; }
+  [data-ui="rex"] .sys-icon__wind { stroke-dasharray: 1 1; animation: sys-draw 2.8s var(--ease-reveal) infinite both; }
 }
 @media (prefers-reduced-motion: reduce) { [data-ui="rex"] .sys-icon__room { opacity: 0.85; } }
 @keyframes sys-pulse { 0% { stroke-dashoffset: 0.35; opacity: 0; } 6% { opacity: 1; } 24% { stroke-dashoffset: -0.65; opacity: 1; } 28%, 100% { stroke-dashoffset: -0.65; opacity: 0; } }
 @keyframes sys-room { 0%, 20% { opacity: 0; } 30% { opacity: 1; } 62% { opacity: 1; } 76%, 100% { opacity: 0; } }
+@keyframes sys-spin { to { transform: rotate(360deg); } }
+@keyframes sys-pop { 0%, 20% { transform: scale(1); } 30% { transform: scale(1.22); } 62% { transform: scale(1.1); } 76%, 100% { transform: scale(1); } }
+@keyframes sys-round { 0%, 20% { rx: 3px; } 32% { rx: 6px; } 62% { rx: 4px; } 76%, 100% { rx: 3px; } }
+@keyframes sys-draw { 0% { stroke-dashoffset: 1; } 45%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
 @keyframes sys-flow { 0% { stroke-dashoffset: 0.3; opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }
 [data-ui="rex"] .system-story__item h3 { margin: 1.125rem 0 0; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
 [data-ui="rex"] .system-story__item p { margin: 0.25rem 0 0; font-size: 0.875rem; line-height: 1.25rem; color: var(--muted-foreground); }
