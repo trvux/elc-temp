@@ -104,7 +104,7 @@ export function WordReel({ lead, words, summary }: { lead: string; words: string
   return (
     <section aria-label="03 hero · chữ chạy" className="word-reel min-w-0 rounded-[14px] bg-pane">
       <h2 className="sr-only">{summary}</h2>
-      <div ref={groupRef} aria-hidden className="word-reel__group text-hero font-normal" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <div ref={groupRef} aria-hidden className="word-reel__group font-normal" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
         <p className="word-reel__lead">{lead}</p>
         <div className="word-reel__list">
           {rows.map((r) => (
