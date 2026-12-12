@@ -28,9 +28,9 @@ describe("khung trang chủ giao diện mới", () => {
   it("đủ ô theo thứ tự của Rex: ô 01 (pane chữ) và ô 04 (giới thiệu) là thật, ô 02 là cửa sổ báo giá, các ô còn lại là khung rỗng; đúng một h1", () => {
     const el = mount();
     const secs = [...el.querySelectorAll("section")];
-    expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film", "system-story", "features-grid"]);
+    expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film", "room-pane", "system-story", "features-grid"]);
     const labels = secs.map((s) => s.getAttribute("aria-label")?.slice(0, 2)).filter(Boolean);
-    expect(labels).toEqual(["03", "06", "08", "09", "10", "11", "12", "13", "15"]); // ô 04 (liên hệ) chỉ có khi có dữ liệu liên hệ
+    expect(labels).toEqual(["03", "08", "09", "10", "11", "12", "13", "15"]); // ô 04 (liên hệ) chỉ có khi có dữ liệu liên hệ
     expect(el.querySelectorAll("h1")).toHaveLength(1);
   });
 
@@ -137,6 +137,36 @@ describe("khung trang chủ giao diện mới", () => {
     expect(items[0].querySelector("h3")?.textContent).toBe("Khảo sát tận nơi");
     expect(items[7].querySelector("h3")?.textContent).toBe("Đổi mới, thuê máy");
     expect(grid.textContent).not.toMatch(/\d+\s*(%|giờ|ngày|năm|tháng)|tiết kiệm|tốn điện/i);
+  });
+
+  it("ô 06: cảnh quay bảng điều khiển điều hòa, ảnh đứng theo sáng/tối và khổ, ghi rõ hình minh họa, một ảnh có chữ thay thế", () => {
+    const pane = mount().querySelector(".room-pane")!;
+    const imgs = [...pane.querySelectorAll("img")];
+    expect(imgs.map((i) => i.getAttribute("src"))).toEqual(["light-port", "light-wide", "dark-port", "dark-wide"].map((k) => { const [t, s] = k.split("-"); return `/images/home/o06-poster-${s}-${t}.webp`; }));
+    expect(imgs.filter((i) => i.getAttribute("alt"))).toHaveLength(1);
+    expect(pane.textContent).toContain("Hình minh họa");
+  });
+
+  it("ô 06: khi được phép chuyển động thì chạy video lặp, không tiếng, có nút tạm dừng", () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
+    try {
+      const pane = mount().querySelector(".room-pane")!;
+      const video = pane.querySelector("video")!;
+      expect(video.loop).toBe(true);
+      expect(video.muted).toBe(true);
+      expect(video.querySelector("source")?.getAttribute("src")).toBe("/images/home/o06-port-light.mp4");
+      const button = pane.querySelector("button")!;
+      act(() => { button.click(); });
+      expect(pause).toHaveBeenCalled();
+      expect(button.getAttribute("aria-label")).toBe("Phát video");
+    } finally {
+      vi.unstubAllGlobals();
+      play.mockRestore();
+      pause.mockRestore();
+    }
   });
 
   it("ô chữ không nền và dải mời dùng viền đứt, các pane khác có nền pane", () => {

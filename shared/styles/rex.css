@@ -423,3 +423,10 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .features-grid__list p { margin: 0; color: var(--muted-foreground); text-wrap: balance; }
 @media (min-width: 48rem) { [data-ui="rex"] .features-grid__list { gap: 3.6rem 1.5rem; } }
 @media (min-width: 64rem) { [data-ui="rex"] .features-grid { padding: 5.5rem 4.0625rem; min-height: 36.4rem; } [data-ui="rex"] .features-grid__list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6.5rem 3rem; } }
+
+/* Ô 06: cảnh quay bảng điều khiển (video o06), phủ kín pane. */
+[data-ui="rex"] .room-pane { position: relative; overflow: hidden; min-height: 34rem; }
+[data-ui="rex"] .room-pane__note { position: absolute; z-index: 2; left: 1rem; bottom: 1rem; margin: 0; padding: 0.25rem 0.625rem; border-radius: 999px; font-size: 0.75rem; line-height: 1.25rem; color: var(--muted-foreground); background: var(--pane); }
+@media (min-width: 64rem) { [data-ui="rex"] .room-pane { min-height: calc(100svh - 12px); } }
+[data-ui="rex"] .room-pane .stage-art, [data-ui="rex"] .room-pane .stage-video { object-position: center top; }
+@media (max-width: 39.999rem) { [data-ui="rex"] .room-pane { min-height: 0; aspect-ratio: 1000 / 1180; } }

@@ -8,6 +8,7 @@ import { Network, Snowflake, Wind, Wrench } from "lucide-react";
 import { FeaturesGrid } from "@/shared/components/rex/home/features-grid";
 import { IntroFilm } from "@/shared/components/rex/home/intro-film";
 import { ContactPane } from "@/shared/components/rex/home/contact-pane";
+import { RoomPane } from "@/shared/components/rex/home/room-pane";
 import { SystemStory } from "@/shared/components/rex/home/system-story";
 import { WordReel } from "@/shared/components/rex/home/word-reel";
 import { QuoteWindow } from "@/shared/components/rex/home/quote-window";
@@ -69,7 +70,7 @@ export function HomeRex() {
 
       {/* 3 · story-row: hai pane bằng nhau */}
       <div className="grid gap-[6px] lg:grid-cols-2">
-        <Slot id="06" role="hàng đôi · trái" size="50% · 100vh − 12px" className={FULL} />
+        <RoomPane />
         <SystemStory />
       </div>
 
