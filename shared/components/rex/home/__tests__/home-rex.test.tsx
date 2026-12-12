@@ -62,7 +62,7 @@ describe("khung trang chủ giao diện mới", () => {
   it("ô 04: đoạn giới thiệu hai tông và ba ảnh film luôn tối (rộng, vừa, vuông), chỉ một ảnh có chữ thay thế", () => {
     const el = mount();
     const film = el.querySelector(".intro-film")!;
-    expect(film.querySelector("p")?.textContent).toContain("nhà thầu EPC điều hòa và thông gió");
+    expect(film.querySelector("p")?.textContent).toContain("ELC khảo sát, thiết kế, bán máy và thi công");
     const imgs = [...film.querySelectorAll("img")];
     expect(imgs.map((i) => i.getAttribute("src"))).toEqual([
       "/images/home/film-wide-dark.webp", "/images/home/film-mid-dark.webp", "/images/home/film-sq-dark.webp",
@@ -114,13 +114,18 @@ describe("khung trang chủ giao diện mới", () => {
     expect(mount().querySelector("main")?.getAttribute("data-surface")).toBe("marketing");
   });
 
-  it("ô 07: pane chữ như local-card của /rex: tiêu đề, đoạn dẫn, hai hệ thống (lấy từ HOME_ENTRIES) có icon, ghi chú sau bàn giao có liên kết", () => {
+  it("ô 07: pane chữ như local-card của /rex: tiêu đề, đoạn dẫn, hai điểm có icon, ghi chú sau bàn giao có liên kết", () => {
     const el = mount();
     const story = el.querySelector(".system-story")!;
-    expect(story.querySelector("h2")?.textContent).toBe("Một công trình cần nhiều hơn một chiếc máy lạnh.");
-    expect([...story.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(["Điều hòa trung tâm VRV/VRF", "Cấp khí tươi thu hồi nhiệt (ERV/HRV)"]);
+    expect(story.querySelector("h2")?.textContent).toBe("Làm mát cả nhà, không chỉ một phòng.");
+    expect([...story.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(["Một dàn nóng, nhiều phòng", "Đóng cửa mà không ngột"]);
     expect(story.querySelectorAll(".system-story__item svg")).toHaveLength(2);
     expect(story.querySelector(".system-story__note a")?.getAttribute("href")).toBe("/dich-vu");
+  });
+
+  it("chữ trang chủ theo voice.md: ELC xưng ELC, gọi khách là bạn, không dùng EPC hay chúng tôi", () => {
+    const text = mount().textContent!;
+    expect(text).not.toMatch(/chúng tôi|quý khách|EPC/i);
   });
 
   it("ô chữ không nền và dải mời dùng viền đứt, các pane khác có nền pane", () => {

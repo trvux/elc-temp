@@ -52,9 +52,9 @@ export function HomeRex() {
         <QuoteWindow />
         <div className="hero-side grid min-w-0 gap-[6px]">
         <WordReel
-          lead="Chúng tôi nhận trọn gói điều hòa và thông gió cho"
+          lead="ELC làm trọn điều hòa và thông gió cho"
           words={["biệt thự.", "nhà ở cao cấp.", "văn phòng.", "showroom.", "trụ sở.", "nhà hàng.", "quán.", "cơ sở kinh doanh.", "nhà phố.", "căn hộ.", "chung cư.", "trường học.", "phòng khám.", "cơ sở y tế.", "mọi hạng mục HVAC."]}
-          summary="Chúng tôi nhận trọn gói điều hòa và thông gió cho biệt thự, nhà ở cao cấp, văn phòng, showroom, trụ sở, nhà hàng, quán, cơ sở kinh doanh, nhà phố, căn hộ, chung cư, trường học, phòng khám, cơ sở y tế, mọi hạng mục HVAC."
+          summary="ELC làm trọn điều hòa và thông gió cho biệt thự, nhà ở cao cấp, văn phòng, showroom, trụ sở, nhà hàng, quán, cơ sở kinh doanh, nhà phố, căn hộ, chung cư, trường học, phòng khám, cơ sở y tế, mọi hạng mục HVAC."
         />
         <ContactPane />
         </div>
@@ -62,8 +62,8 @@ export function HomeRex() {
 
       {/* 2 · intro-card: một pane đầy, cao hơn một màn (872px ở 830) */}
       <IntroFilm
-        lead="Điện máy ELC là nhà thầu EPC điều hòa và thông gió: khảo sát, thiết kế, cung ứng và thi công cho biệt thự, văn phòng, nhà hàng và cơ sở kinh doanh."
-        rest="Mỗi công trình đi từ bản vẽ, bóc tách khối lượng, báo giá tách thiết bị, vật tư, nhân công, tới thi công và bàn giao."
+        lead="ELC khảo sát, thiết kế, bán máy và thi công điều hòa, thông gió cho biệt thự, văn phòng, nhà hàng."
+        rest="Bạn gửi bản vẽ, ELC đo khối lượng, báo giá riêng máy, vật tư và công, rồi lắp và bàn giao."
       />
 
       {/* 3 · story-row: hai pane bằng nhau */}
