@@ -65,10 +65,10 @@ export function BuyBox({ product, children }: { product: ProductWithRelations; c
 
       </div>
 
-      <div data-pane="gia" className="flex min-w-0 flex-col justify-center gap-4 rounded-xl bg-card p-6 lg:flex-1">
+      <div data-pane="gia" className="flex min-w-0 flex-col gap-4 rounded-xl bg-card p-6 lg:flex-1">
       <div className="flex flex-col gap-2">
         <MonoLabel>Giá máy</MonoLabel>
-        <p className={cn("text-3xl tracking-tight", price > 0 && "font-mono tabular-nums")}>{price > 0 ? vnd(price) : "Liên hệ báo giá"}</p>
+        <p className={cn("text-4xl tracking-tight", price > 0 && "font-mono tabular-nums")}>{price > 0 ? vnd(price) : "Liên hệ báo giá"}</p>
         {variant && variant.discountPercent > 0 && (
           <p className="text-sm text-muted-foreground"><del>{vnd(variant.originalPrice)}</del> -{variant.discountPercent}%</p>
         )}
@@ -76,9 +76,9 @@ export function BuyBox({ product, children }: { product: ProductWithRelations; c
         {price > 0 ? (
           <dl aria-label="Giá gồm gì" className="flex flex-col gap-1 text-sm">
             {[["Gồm", "máy, VAT"], ["Chưa gồm", "lắp đặt, vật tư, giao hàng"]].map(([term, value]) => (
-              <div key={term} className="grid grid-cols-3 gap-3">
-                <dt className="min-w-0 text-muted-foreground">{term}</dt>
-                <dd className="col-span-2 min-w-0">{value}</dd>
+              <div key={term} className="flex gap-3">
+                <dt className="w-24 shrink-0 text-muted-foreground">{term}</dt>
+                <dd className="min-w-0">{value}</dd>
               </div>
             ))}
           </dl>
@@ -88,7 +88,7 @@ export function BuyBox({ product, children }: { product: ProductWithRelations; c
       </div>
 
       {/* Dưới lg đã có hai nút dính ở đáy, không lặp trong ô. */}
-      <div className="hidden gap-2 lg:grid lg:grid-cols-2">
+      <div className="mt-auto hidden gap-2 lg:grid lg:grid-cols-2">
         <ZaloProductButton product={product} price={price} label="Nhắn Zalo hỏi giá lắp" />
         <Link href="/form" prefetch={false} className={buttonVariants({ size: "lg", variant: "secondary" })}>Gửi bản vẽ</Link>
       </div>

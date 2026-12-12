@@ -123,9 +123,9 @@ export function ProductDetailView({ product, attributeGroups, description, relat
               {fit.length > 0 && (
                 <dl aria-label="Công suất và diện tích phù hợp" className="flex w-full flex-col gap-1 text-sm">
                   {fit.map((av) => (
-                    <div key={av.id} className="grid grid-cols-3 gap-3">
-                      <dt className="min-w-0 text-muted-foreground">{FIT_LABELS[av.code]}</dt>
-                      <dd className="col-span-2 min-w-0 wrap-anywhere">{av.code === "cong_suat_lam_lanh_btu" && hp ? `${hp} ngựa · ${fitValue(av)}` : fitValue(av)}</dd>
+                    <div key={av.id} className="flex gap-3">
+                      <dt className="w-24 shrink-0 text-muted-foreground">{FIT_LABELS[av.code]}</dt>
+                      <dd className="min-w-0 wrap-anywhere">{av.code === "cong_suat_lam_lanh_btu" && hp ? `${hp} ngựa · ${fitValue(av)}` : fitValue(av)}</dd>
                     </div>
                   ))}
                 </dl>
