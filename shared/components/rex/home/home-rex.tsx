@@ -62,8 +62,8 @@ export function HomeRex() {
 
       {/* 2 · intro-card: một pane đầy, cao hơn một màn (872px ở 830) */}
       <IntroFilm
-        lead="ELC khảo sát, thiết kế, bán máy và thi công điều hòa, thông gió cho biệt thự, văn phòng, nhà hàng."
-        rest="Bạn gửi bản vẽ, ELC đo khối lượng, báo giá riêng máy, vật tư và công, rồi lắp và bàn giao."
+        lead="ELC lo trọn điều hòa và thông gió cho biệt thự, văn phòng, nhà hàng: từ khảo sát, thiết kế đến mua máy và lắp đặt."
+        rest="Bạn gửi bản vẽ, ELC báo giá ghi rõ tiền máy, tiền vật tư và tiền công. Bạn đồng ý thì ELC thi công rồi bàn giao."
       />
 
       {/* 3 · story-row: hai pane bằng nhau */}

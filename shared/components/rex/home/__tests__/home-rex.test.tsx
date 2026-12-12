@@ -62,7 +62,7 @@ describe("khung trang chủ giao diện mới", () => {
   it("ô 04: đoạn giới thiệu hai tông và ba ảnh film luôn tối (rộng, vừa, vuông), chỉ một ảnh có chữ thay thế", () => {
     const el = mount();
     const film = el.querySelector(".intro-film")!;
-    expect(film.querySelector("p")?.textContent).toContain("ELC khảo sát, thiết kế, bán máy và thi công");
+    expect(film.querySelector("p")?.textContent).toContain("ELC lo trọn điều hòa và thông gió");
     const imgs = [...film.querySelectorAll("img")];
     expect(imgs.map((i) => i.getAttribute("src"))).toEqual([
       "/images/home/film-wide-dark.webp", "/images/home/film-mid-dark.webp", "/images/home/film-sq-dark.webp",
