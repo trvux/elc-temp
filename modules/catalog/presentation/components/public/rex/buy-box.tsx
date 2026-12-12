@@ -25,7 +25,6 @@ export function BuyBox({ product }: { product: ProductWithRelations }) {
   const variant = sellable.find((v) => v.id === selectedId) ?? sellable.find((v) => v.isDefault) ?? sellable[0]
   const price = variant?.displayPrice || 0
   const siblings = product.capacitySiblings ?? []
-  const warranty = product.brand?.warrantyPolicy
   const stock = variant && variant.stockStatus !== VARIANT_STOCK_STATUS.IN_STOCK ? toLegacyStockStatusForBadge(variant.stockStatus) : null
 
   return (
@@ -70,8 +69,6 @@ export function BuyBox({ product }: { product: ProductWithRelations }) {
           {variant?.sku && <p className="font-mono text-xs wrap-anywhere text-muted-foreground">{variant.sku}</p>}
         </div>
       ))}
-
-      {warranty && <p className="text-sm text-muted-foreground">{warranty}</p>}
 
       <div className="flex flex-col gap-2">
         <Link href="/form" prefetch={false} className={buttonVariants({ size: "lg" })}>Gửi bản vẽ / nhờ báo giá</Link>

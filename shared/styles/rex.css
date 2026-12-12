@@ -252,3 +252,13 @@ html.dark:has([data-ui="rex"] [data-surface="product"]) { --paper: #10120f; --pa
 /* Thử nhịp chữ và khoảng đệm theo Rex (chủ dự án xem thử 12/12, elc-temp#115). Gỡ: revert commit này. */
 [data-ui="rex"] [data-surface="product"] { --text-sm: 1rem; --text-sm--line-height: 1.45; --text-base: 1.25rem; --text-base--line-height: 1.4; }
 @media (min-width: 1024px) { [data-ui="rex"] [data-surface="product"] .bg-card { padding: 2.5rem; } }
+
+/* Vi tương tác trang chi tiết sản phẩm (interaction-motion.md mục 5 và 10, elc-temp#115). */
+[data-ui="rex"] [data-surface="product"] :is(button, summary):not(:disabled) { cursor: pointer; }
+@media (pointer: coarse) {
+  [data-ui="rex"] [data-surface="product"] :is([data-slot="button"], [class*="group/button"], [data-slot="accordion-trigger"], [data-slot="breadcrumb-link"]) { min-height: 2.75rem; min-width: 2.75rem; }
+  [data-ui="rex"] [data-surface="product"] :is(a.inline-flex, h3 a) { display: inline-flex; align-items: center; min-height: 2.75rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-ui="rex"] [data-surface="product"]) { scroll-behavior: smooth; }
+}

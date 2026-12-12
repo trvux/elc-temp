@@ -83,13 +83,45 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     expect(el.querySelector("[hidden]")?.textContent ?? "").not.toContain("Đoạn mô tả");
   });
 
-  it("mỗi thông số chỉ hiện một lần, giá nằm cột thông tin, cột phải chừa một ô trống", () => {
+  it("mức 1: cột thông tin có giá và dòng công suất, diện tích ngay cạnh tên máy", () => {
+    const p = props();
+    p.attributeGroups = [...p.attributeGroups, { label: null, rows: [av("4", "pham_vi_lam_lanh", "Phạm vi làm lạnh", "Dưới 15 m2")] }] as never;
+    const column = mount(<ProductDetailView {...p} />).querySelector("h1")!.closest("[data-column]")!;
+    const fit = column.querySelector('[aria-label="Công suất và diện tích phù hợp"]')!;
+    expect(fit.textContent).toContain("9200 BTU/h");
+    expect(fit.textContent).toContain("Dưới 15 m2");
+    expect(column.textContent).toContain("Giá");
+  });
+
+  it("mức 2: Mua và nhận máy nói công lắp, giao hàng, bảo hành, đổi trả theo đúng hãng của máy", () => {
+    const p = props();
+    (p.product as { brand: { name: string; warrantyPolicy?: string } }).brand = { name: "Menred", warrantyPolicy: "Bảo hành 24 tháng." };
+    const el = mount(<ProductDetailView {...p} />);
+    const buy = el.querySelector('[data-pane="mua-nhan-may"]')!;
+    expect(buy.querySelectorAll('[role="listitem"]')).toHaveLength(4);
+    for (const line of ["Công lắp đặt", "Chưa gồm trong giá", "Miễn phí khu vực gần ELC trong TP.HCM", "điều kiện của hãng Menred", "Bảo hành 24 tháng.", "Hãng quyết định"]) expect(buy.textContent).toContain(line);
+    expect(buy.textContent).not.toContain("Daikin");
+  });
+
+  it("thứ tự theo mức: mua và nhận máy → thông số → mô tả → chia sẻ", () => {
+    const t = text(mount(<ProductDetailView {...props()} />));
+    const at = ["Mua và nhận máy", "Thông số đầy đủ", "Mô tả chi tiết", "Chia sẻ"].map((s) => t.indexOf(s));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((x, y) => x - y)).toEqual(at);
+  });
+
+  it("thông số là bảng thật: có caption và th theo hàng", () => {
     const el = mount(<ProductDetailView {...props()} />);
-    expect(text(el).split("Công suất làm lạnh")).toHaveLength(2);
+    expect(el.querySelectorAll("table caption").length).toBeGreaterThan(0);
+    expect(el.querySelector('th[scope="row"]')?.textContent).toBe("Mã dàn lạnh");
     expect(text(el).split("Mã dàn nóng")).toHaveLength(2);
-    const h1Column = el.querySelector("h1")!.closest("[data-column]")!;
-    expect(h1Column.textContent).toContain("Giá");
-    expect(el.querySelector("[data-empty-pane]")?.textContent).toBe("");
+  });
+
+  it("câu hỏi là accordion, câu trả lời vẫn nằm trong HTML khi đóng", () => {
+    const el = mount(<ProductDetailView {...props()} />);
+    const trigger = el.querySelector('[data-slot="accordion-trigger"]')!;
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(text(el)).toContain("Có, theo hãng.");
   });
 
   it("ảnh là carousel: đủ mọi ảnh trong HTML, có mũi tên và ảnh nhỏ", () => {
@@ -132,6 +164,14 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     const share = el.querySelector('[aria-label="Chia sẻ"]')!;
     expect([...share.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["Zalo", "Facebook", "Messenger", "Sao chép liên kết"]);
     expect(share.querySelector('a[href*="facebook.com/sharer"]')).not.toBeNull();
+  });
+
+  it("chép liên kết xong thì nút đổi sang trạng thái đã chép", async () => {
+    Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+    const el = mount(<ProductDetailView {...props()} />);
+    const btn = [...el.querySelectorAll("button")].find((b) => b.textContent === "Sao chép liên kết")!;
+    await act(async () => btn.click());
+    expect(btn.textContent).toBe("Đã sao chép");
   });
 
   it("công suất khác là liên kết sang trang của nó, và có khối thiết bị đi kèm", () => {

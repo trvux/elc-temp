@@ -2,18 +2,25 @@
 
 // Chia sẻ trang: danh sách dọc, logo thương hiệu như ô liên hệ trang chủ (elc-temp#115). Zalo không có đường chia sẻ từ web
 // nếu không gắn SDK: trên điện thoại mở bảng chia sẻ của máy, máy tính thì chép liên kết rồi mở Zalo để dán.
-import { ArrowUpRight, Link2 } from "lucide-react"
+import { ArrowUpRight, Check, Link2 } from "lucide-react"
 import Image from "next/image"
-import type { ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
-const row = "flex min-h-12 w-full items-center gap-3 text-left text-sm transition-colors hover:text-muted-foreground"
+const row = "flex min-h-12 w-full items-center gap-3 text-left text-sm transition-colors duration-fast hover:text-muted-foreground"
 
-export function ShareList({ url, title }: { url: string; title: string }) {
+export function ShareList({ url, title, className }: { url: string; title: string; className?: string }) {
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(false), 2000)
+    return () => clearTimeout(timer)
+  }, [copied])
   const copy = async (message: string) => {
     try {
       await navigator.clipboard.writeText(url)
       toast.success(message)
+      return true
     } catch {
       toast.error("Không sao chép được, hãy chép liên kết trên thanh địa chỉ.")
     }
@@ -36,11 +43,11 @@ export function ShareList({ url, title }: { url: string; title: string }) {
   )
   const u = encodeURIComponent(url)
   return (
-    <ul>
+    <ul className={className}>
       <li><button type="button" className={row} onClick={zalo}>{label(logo("zalo"), "Zalo")}</button></li>
       <li><a className={row} target="_blank" rel="noopener noreferrer" href={`https://www.facebook.com/sharer/sharer.php?u=${u}`}>{label(logo("facebook"), "Facebook")}</a></li>
       <li><button type="button" className={row} onClick={() => { window.open("https://www.messenger.com/", "_blank", "noopener,noreferrer"); void copy("Đã chép liên kết, dán vào Messenger.") }}>{label(logo("messenger"), "Messenger")}</button></li>
-      <li><button type="button" className={row} onClick={() => copy("Đã sao chép liên kết.")}>{label(<span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-md bg-muted"><Link2 className="size-3.5" /></span>, "Sao chép liên kết")}</button></li>
+      <li><button type="button" className={row} onClick={async () => { if (await copy("Đã sao chép liên kết.")) setCopied(true) }}>{label(<span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-md bg-muted">{copied ? <Check className="size-3.5" /> : <Link2 className="size-3.5" />}</span>, copied ? "Đã sao chép" : "Sao chép liên kết")}</button></li>
     </ul>
   )
 }
