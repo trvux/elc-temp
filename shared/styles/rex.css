@@ -350,4 +350,4 @@ html.dark [data-ui="rex"] .intro-film__img--dark { display: block; }
 [data-ui="rex"] .word-reel__row-link small { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font-size: 0.875rem; }
 @keyframes card-up { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: no-preference) { [data-ui="rex"] .word-reel__card { animation: card-up var(--dur-sheet) var(--ease-sheet) 0.5s both; } }
-[data-ui="rex"] .word-reel__chip--solo { align-self: flex-start; display: inline-flex; font-size: 0.9375rem; }
+[data-ui="rex"] .word-reel__chip--solo { align-self: flex-start; display: inline-flex; align-items: center; height: 2.5rem; padding-inline: 1.125rem; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-size: 0.9375rem; font-weight: 500; line-height: 1; }
