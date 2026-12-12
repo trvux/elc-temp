@@ -36,10 +36,11 @@ describe("khung trang chủ giao diện mới", () => {
   it("ô 03: câu cố định + danh sách chữ chạy (ẩn với trình đọc màn hình), một câu đầy đủ cho trình đọc, nút tới /du-an", () => {
     const el = mount();
     const reel = el.querySelector(".word-reel")!;
-    expect(reel.querySelector("h2.sr-only")?.textContent).toContain("biệt thự, văn phòng, nhà hàng, cơ sở kinh doanh");
+    expect(reel.querySelector("h2.sr-only")?.textContent).toContain("biệt thự, nhà ở cao cấp, văn phòng");
     expect(reel.querySelector(".word-reel__lead")?.getAttribute("aria-hidden")).toBe("true");
     const rows = [...reel.querySelectorAll(".word-reel__row")];
-    expect(rows).toHaveLength(7);
+    expect(rows).toHaveLength(6);
+    expect(reel.querySelector("h2.sr-only")?.textContent).toContain("mọi hạng mục HVAC");
     expect(rows.find((r) => r.getAttribute("data-k") === "0")?.textContent).toBe("biệt thự.");
     expect(reel.querySelector("a")?.getAttribute("href")).toBe("/du-an");
   });

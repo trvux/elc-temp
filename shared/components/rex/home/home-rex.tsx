@@ -48,10 +48,10 @@ export function HomeRex() {
         />
         <QuoteWindow />
         <WordReel
-          lead="Điện máy ELC nhận trọn gói điều hòa và thông gió cho"
-          words={["biệt thự.", "văn phòng.", "nhà hàng.", "cơ sở kinh doanh."]}
+          lead="Chúng tôi nhận trọn gói điều hòa và thông gió cho"
+          words={["biệt thự.", "nhà ở cao cấp.", "văn phòng.", "showroom.", "trụ sở.", "nhà hàng.", "quán.", "cơ sở kinh doanh.", "nhà phố.", "căn hộ.", "chung cư.", "trường học.", "phòng khám.", "cơ sở y tế.", "mọi hạng mục HVAC."]}
           cta={{ label: "Xem dự án", href: "/du-an" }}
-          summary="Điện máy ELC nhận trọn gói điều hòa và thông gió cho biệt thự, văn phòng, nhà hàng, cơ sở kinh doanh."
+          summary="Chúng tôi nhận trọn gói điều hòa và thông gió cho biệt thự, nhà ở cao cấp, văn phòng, showroom, trụ sở, nhà hàng, quán, cơ sở kinh doanh, nhà phố, căn hộ, chung cư, trường học, phòng khám, cơ sở y tế, mọi hạng mục HVAC."
         />
       </div>
 
