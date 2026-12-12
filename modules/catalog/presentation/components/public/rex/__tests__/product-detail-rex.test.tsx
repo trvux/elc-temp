@@ -93,6 +93,11 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     expect(column.textContent).toContain("Giá");
   });
 
+  it("mức 1 nằm gọn trong một ô: tên, công suất, giá và nút", () => {
+    const pane = mount(<ProductDetailView {...props()} />).querySelector("h1")!.closest(".bg-card")!;
+    for (const t of ["9200 BTU/h", "Giá", "9.343.000", "Gửi bản vẽ / nhờ báo giá"]) expect(pane.textContent).toContain(t);
+  });
+
   it("mức 2: Mua và nhận máy nói công lắp, giao hàng, bảo hành, đổi trả theo đúng hãng của máy", () => {
     const p = props();
     (p.product as { brand: { name: string; warrantyPolicy?: string } }).brand = { name: "Menred", warrantyPolicy: "Bảo hành 24 tháng." };

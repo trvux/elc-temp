@@ -16,7 +16,7 @@ export function ServiceCards({ services, product }: { services: Service[]; produ
   const contacts = useContacts()
   const zalo = contacts.find((c) => c.type === "zalo" && c.isActive) ?? contacts.find((c) => c.type === "zalo")
   return (
-    <ul className={cn("grid gap-6", services.length === 2 && "md:grid-cols-2", services.length >= 3 && "md:grid-cols-3")}>
+    <ul className={cn("grid gap-6", services.length >= 2 && "sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2")}>
       {services.map((s) => (
         <li key={s.id} className="flex min-w-0 flex-col items-start gap-2 py-2">
           <h3 className="text-sm"><Link href={`/dich-vu/${s.slug}`} className="hover:underline">{s.title}</Link></h3>

@@ -1,4 +1,4 @@
-// Trang chi tiết sản phẩm, giao diện mới (elc-temp#115). Xếp theo mức của IA (design-system/ia/briefs/chi-tiet-san-pham.md): ảnh · (thông tin + giá) · mua và nhận máy, rồi dịch vụ, thông số + đánh giá, mô tả + câu hỏi, máy tương tự, chia sẻ.
+// Trang chi tiết sản phẩm, giao diện mới (elc-temp#115). Xếp theo mức của IA (design-system/ia/briefs/chi-tiet-san-pham.md): ảnh | mức 1 · mua và nhận máy | dịch vụ · thông số | mô tả · câu hỏi | đánh giá · máy tương tự · chia sẻ.
 // Khối không có dữ liệu thì không vẽ. Mọi chữ (thông số, mô tả, câu hỏi) nằm trong HTML kể cả khi đang gập.
 import { ArrowDown, ArrowRight } from "lucide-react"
 import Link from "next/link"
@@ -81,13 +81,13 @@ export function ProductDetailView({ product, attributeGroups, description, relat
 
   return (
     <main data-surface="product" className="flex min-w-0 flex-col gap-1.5 p-1.5">
-      <div className="grid gap-1.5 md:grid-cols-2 lg:grid-cols-4">
-        <div className="min-w-0 rounded-xl bg-card p-6 md:col-span-2">
+      {/* Hàng 1: ảnh và toàn bộ mức 1 trong một ô (máy tính bảng chia ô này làm hai cột). */}
+      <div className="grid gap-1.5 lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col justify-center rounded-xl bg-card p-6">
           <ProductGallery images={product.images ?? []} alt={[product.name, product.brand?.name].filter(Boolean).join(" - ")} />
         </div>
 
-        <div data-column className="grid min-w-0 gap-1.5 lg:grid-rows-2">
-          <div className="flex min-w-0 flex-col gap-4 rounded-xl bg-card p-6">
+        <div data-column className="flex min-w-0 flex-col gap-6 rounded-xl bg-card p-6">
           <Breadcrumb aria-label="Đường dẫn trang">
             <BreadcrumbList>
               <BreadcrumbItem><BreadcrumbLink href="/san-pham">Sản phẩm</BreadcrumbLink></BreadcrumbItem>
@@ -96,9 +96,9 @@ export function ProductDetailView({ product, attributeGroups, description, relat
               <BreadcrumbItem className="sr-only"><BreadcrumbPage>{product.name}</BreadcrumbPage></BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          {/* Ô kiểu Rex: tên, dòng xám cùng cỡ, hành động ở đáy ô. */}
-          <div className="mt-auto flex flex-col gap-2 pt-10">
-            <h1 className="text-2xl leading-snug tracking-tight text-balance wrap-break-word">{product.name}</h1>
+          <div className="grid min-w-0 flex-1 gap-6 md:grid-cols-2 lg:flex lg:flex-col">
+            <div className="flex min-w-0 flex-col items-start gap-2">
+            <h1 className="text-2xl leading-snug tracking-tight text-balance lg:text-3xl wrap-break-word">{product.name}</h1>
             <p className="text-2xl leading-snug tracking-tight text-muted-foreground">{[product.brand?.name, category.name].filter(Boolean).join(" · ")}</p>
             {fit.length > 0 && (
               <dl aria-label="Công suất và diện tích phù hợp" className="flex flex-col gap-1 text-base">
@@ -111,20 +111,22 @@ export function ProductDetailView({ product, attributeGroups, description, relat
               </dl>
             )}
             {sku && <p className="font-mono text-sm wrap-anywhere text-muted-foreground">{sku}</p>}
+              {all.length > 0 && <a href="#thong-so" className="inline-flex min-h-6 items-center gap-1 self-start text-base transition-colors duration-fast hover:text-muted-foreground">Xem thông số<ArrowDown aria-hidden className="size-4" /></a>}
+            </div>
+            <div className="flex min-w-0 flex-col lg:mt-auto"><BuyBox product={product} /></div>
           </div>
-          {all.length > 0 && <a href="#thong-so" className="inline-flex min-h-6 items-center gap-1 self-start text-base transition-colors duration-fast hover:text-muted-foreground">Xem thông số<ArrowDown aria-hidden className="size-4" /></a>}
         </div>
-          <div className="flex min-w-0 flex-col rounded-xl bg-card p-6"><BuyBox product={product} /></div>
-        </div>
-
-        <BuyAndReceive brand={product.brand} />
       </div>
 
+      {/* Hàng 2: mức 2, điều cần biết trước khi nhắn. */}
+      <div className="grid gap-1.5 md:grid-cols-2 md:*:only:col-span-2">
+        <BuyAndReceive brand={product.brand} />
       {services.length > 0 && (
         <Pane title="Lắp đặt và dịch vụ đi kèm" description="Nhắn Zalo để được khảo sát và báo giá đúng với nơi bạn lắp.">
           <ServiceCards services={services} product={{ name: product.name, slug: product.slug }} />
         </Pane>
       )}
+      </div>
 
       <div id="thong-so" className="grid scroll-mt-20 gap-1.5 lg:grid-cols-2 lg:*:only:col-span-2">
           {all.length > 0 && (
@@ -138,18 +140,15 @@ export function ProductDetailView({ product, attributeGroups, description, relat
               {all.length > LONG_TABLE ? <RevealMore>{specs}</RevealMore> : specs}
             </Pane>
           )}
-          <Pane title="Đánh giá">
-            <Reviews productId={product.id} productName={product.name} reviews={reviews} aggregate={aggregate} />
-          </Pane>
-      </div>
-
-      <div className="grid gap-1.5 lg:grid-cols-2 lg:*:only:col-span-2">
           {(description || highlights.length > 0) && (
             <Pane title="Mô tả chi tiết">
               {highlights.length > 0 && <ul className="list-disc pl-4 text-sm">{highlights.map((h) => <li key={h}>{h}</li>)}</ul>}
               {description && <RevealMore>{description}</RevealMore>}
             </Pane>
           )}
+      </div>
+
+      <div className="grid gap-1.5 lg:grid-cols-2 lg:*:only:col-span-2">
         {faqs.length > 0 && (
           <Pane title="Câu hỏi thường gặp">
             <Accordion>
@@ -163,6 +162,9 @@ export function ProductDetailView({ product, attributeGroups, description, relat
             </Accordion>
           </Pane>
         )}
+          <Pane title="Đánh giá">
+            <Reviews productId={product.id} productName={product.name} reviews={reviews} aggregate={aggregate} />
+          </Pane>
       </div>
 
       {related.length > 0 && (

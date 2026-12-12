@@ -16,7 +16,7 @@ export function BuyAndReceive({ brand }: { brand?: { name?: string | null; warra
   return (
     <div data-pane="mua-nhan-may" className="grid min-w-0">
       <Pane title="Mua và nhận máy">
-        <ItemGroup className="gap-6">
+        <ItemGroup className="grid gap-6 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
           {rows.map(({ icon: Icon, title, text }) => (
             <Item key={title} role="listitem" className="items-start border-0 p-0">
               <ItemMedia variant="icon"><Icon aria-hidden /></ItemMedia>
