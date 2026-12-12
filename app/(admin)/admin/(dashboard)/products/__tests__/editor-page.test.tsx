@@ -39,7 +39,8 @@ describe("thêm/sửa sản phẩm chọn giao diện theo công tắc (#183)", 
     cookie.value = undefined;
   });
 
-  it("chưa bật: form cũ", async () => {
+  it("admin_ui=old: form cũ", async () => {
+    cookie.value = "old";
     expect((await edit()).type).toBe(ProductForm);
     expect((await NewProductPage()).type).toBe(ProductForm);
   });

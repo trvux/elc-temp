@@ -4,7 +4,7 @@ import { connection } from "next/server";
 
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
-import { ADMIN_UI_COOKIE, ADMIN_UI_NEW } from "@/shared/lib/admin-ui";
+import { ADMIN_UI_COOKIE, isAdminUiNew } from "@/shared/lib/admin-ui";
 import { canSeeRouting, routingOverview } from "@/shared/lib/routing/overview";
 import { ensureRoutingClient, statics } from "@/shared/lib/routing/start";
 import { routingStats } from "@/shared/lib/routing/stats";
@@ -34,6 +34,6 @@ export default async function RoutingPage({ searchParams }: { searchParams: Prom
   });
 
   const cookieStore = await cookies();
-  if (cookieStore.get(ADMIN_UI_COOKIE)?.value !== ADMIN_UI_NEW) return <RoutingLegacy mode={mode} input={input} view={view} />;
+  if (!isAdminUiNew(cookieStore.get(ADMIN_UI_COOKIE)?.value)) return <RoutingLegacy mode={mode} input={input} view={view} />;
   return <RoutingRex mode={mode} input={input} view={view} />;
 }

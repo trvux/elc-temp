@@ -23,7 +23,8 @@ describe("/admin/redirects chọn giao diện theo công tắc (#171)", () => {
     cookie.value = undefined;
   });
 
-  it("chưa bật: trang cũ", async () => {
+  it("admin_ui=old: trang cũ", async () => {
+    cookie.value = "old";
     expect((await page()).type).toBe(RedirectManagement);
   });
 

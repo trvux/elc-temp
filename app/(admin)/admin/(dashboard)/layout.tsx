@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { countInquiriesAction } from "@/modules/inquiry";
 import { AdminShell } from "@/shared/components/rex/patterns/admin-shell";
-import { ADMIN_UI_COOKIE, ADMIN_UI_NEW } from "@/shared/lib/admin-ui";
+import { ADMIN_UI_COOKIE, isAdminUiNew } from "@/shared/lib/admin-ui";
 import AdminSidebar from "@/shared/components/organisms/layout/admin/sidebar";
 import AdminBreadcrumb from "@/shared/components/organisms/layout/admin/breadcrumb";
 import { Separator } from "@/shared/components/ui/separator";
@@ -43,7 +43,7 @@ export default async function AdminLayout({
   };
   const cookieStore = await cookies();
 
-  if (cookieStore.get(ADMIN_UI_COOKIE)?.value === ADMIN_UI_NEW) {
+  if (isAdminUiNew(cookieStore.get(ADMIN_UI_COOKIE)?.value)) {
     const { data: newInquiries } = await countInquiriesAction({ status: "new" });
     return (
       <AdminIconProvider>

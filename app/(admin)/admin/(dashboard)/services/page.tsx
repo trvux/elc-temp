@@ -5,7 +5,7 @@ import { ServiceManagement } from "@/modules/service";
 import { getServicesAction } from "@/modules/service";
 import { ServicesRex, ServicesRexSkeleton } from "@/modules/service/presentation/components/ServicesRex";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
-import { ADMIN_UI_COOKIE, ADMIN_UI_NEW } from "@/shared/lib/admin-ui";
+import { ADMIN_UI_COOKIE, isAdminUiNew } from "@/shared/lib/admin-ui";
 import { connection } from "next/server";
 
 export const metadata = { title: "Quản lý Dịch vụ - ELC Admin" };
@@ -26,7 +26,7 @@ export default async function ServicesPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const cookieStore = await cookies();
-  if (cookieStore.get(ADMIN_UI_COOKIE)?.value !== ADMIN_UI_NEW) return <OldServicesPage />;
+  if (!isAdminUiNew(cookieStore.get(ADMIN_UI_COOKIE)?.value)) return <OldServicesPage />;
   return (
     <Suspense fallback={<ServicesRexSkeleton />}>
       <ServicesRex searchParams={searchParams} />

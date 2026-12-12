@@ -63,12 +63,16 @@ describe("/admin/account and the Zalo section", () => {
     await expect(AccountPage()).rejects.toThrow("REDIRECT /login");
   });
 
-  it("công tắc tắt: bản cũ; admin_ui=rex: bản mới với khối Zalo kiểu mới (#235)", async () => {
+  it("admin_ui=old: bản cũ; mặc định hoặc admin_ui=rex: bản mới với khối Zalo kiểu mới (#235)", async () => {
     getUser.mockResolvedValue({ id: "1", role: "admin" });
+    cookie.value = "old";
     const old = (await AccountPage()) as { type: unknown };
+    cookie.value = undefined;
+    const byDefault = (await AccountPage()) as { type: unknown };
     cookie.value = "rex";
     const rex = (await AccountPage()) as { type: unknown; props: { children: { type: unknown; props: Record<string, unknown> } } };
     expect(rex.type).not.toBe(old.type);
+    expect(byDefault.type).toBe(rex.type);
     expect(rex.props.children.type).toBe(ZaloLinkSection);
     expect(rex.props.children.props.rex).toBe(true);
     expect(rex.props.children.props.initialStatus).toEqual({ data: { linked: false, displayName: "" }, error: null, status: 200 });

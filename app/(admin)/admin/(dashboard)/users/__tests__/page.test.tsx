@@ -40,7 +40,8 @@ describe("/admin/users: quyền và công tắc giao diện (#171, #236)", () =>
     await expect(page()).rejects.toThrow("REDIRECT /admin");
   });
 
-  it("chưa bật: trang cũ", async () => {
+  it("admin_ui=old: trang cũ", async () => {
+    state.cookie = "old";
     expect((await page()).type).toBe(UsersManagement);
   });
 
