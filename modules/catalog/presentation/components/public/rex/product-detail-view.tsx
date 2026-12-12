@@ -119,11 +119,11 @@ export function ProductDetailView({ product, attributeGroups, description, relat
                 {sku && <ModelCode code={sku} />}
               </div>
               {fit.length > 0 && (
-                <dl aria-label="Công suất và diện tích phù hợp" className="grid w-full grid-cols-2 gap-4">
+                <dl aria-label="Công suất và diện tích phù hợp" className="flex w-full flex-col gap-2 sm:grid sm:grid-cols-2 sm:gap-4">
                   {fit.map((av) => (
-                    <div key={av.id} className="min-w-0">
+                    <div key={av.id} className="flex min-w-0 justify-between gap-4 sm:flex-col sm:justify-start sm:gap-0">
                       <dt className="text-sm text-muted-foreground">{FIT_LABELS[av.code]}</dt>
-                      <dd className="text-base wrap-anywhere">
+                      <dd className="min-w-0 text-right text-base wrap-anywhere sm:text-left">
                         {av.code === "cong_suat_lam_lanh_btu" && hp ? <><span className="block">{hp} ngựa (HP)</span><span className="block text-sm">{fitValue(av)}</span></> : fitValue(av)}
                       </dd>
                     </div>
