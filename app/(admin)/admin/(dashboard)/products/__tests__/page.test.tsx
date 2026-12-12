@@ -33,7 +33,8 @@ describe("/admin/products chọn giao diện theo công tắc (#181)", () => {
     cookie.value = undefined;
   });
 
-  it("chưa bật: danh sách cũ", async () => {
+  it("admin_ui=old: danh sách cũ", async () => {
+    cookie.value = "old";
     expect((await list()).type).toBe(ProductManagement);
   });
 
@@ -42,7 +43,8 @@ describe("/admin/products chọn giao diện theo công tắc (#181)", () => {
     expect((await list()).props.children.type).toBe(ProductsRex);
   });
 
-  it("chưa bật: trang đã xoá về danh sách", async () => {
+  it("admin_ui=old: trang đã xoá về danh sách", async () => {
+    cookie.value = "old";
     await expect(DeletedProductsPage()).rejects.toThrow("redirect:/admin/products");
   });
 

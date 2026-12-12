@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/modules/auth/server";
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import ZaloLinkSection from "@/modules/auth/presentation/components/ZaloLinkSection";
 import { getZaloLinkStatusAction } from "@/modules/auth/presentation/zaloActions";
-import { ADMIN_UI_COOKIE, ADMIN_UI_NEW } from "@/shared/lib/admin-ui";
+import { ADMIN_UI_COOKIE, isAdminUiNew } from "@/shared/lib/admin-ui";
 
 import AccountForm from "./account-form";
 import AccountFormRex from "./account-form-rex";
@@ -17,7 +17,7 @@ export default async function AccountPage() {
 
   // Only those Go lets use /admin/zalo/* are asked; Go checks the role again.
   const zalo = canLinkZalo(user.role) ? await getZaloLinkStatusAction() : null;
-  const rex = (await cookies()).get(ADMIN_UI_COOKIE)?.value === ADMIN_UI_NEW;
+  const rex = isAdminUiNew((await cookies()).get(ADMIN_UI_COOKIE)?.value);
 
   // Cùng dữ liệu cho hai giao diện; công tắc chỉ chọn vỏ (elc-temp#235).
   if (rex) {

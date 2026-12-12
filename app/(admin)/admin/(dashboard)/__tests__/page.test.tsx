@@ -22,7 +22,8 @@ describe("/admin chọn dashboard theo công tắc giao diện (#177)", () => {
     cookie.value = undefined;
   });
 
-  it("chưa bật: dashboard cũ", async () => {
+  it("admin_ui=old: dashboard cũ", async () => {
+    cookie.value = "old";
     expect((await render()).type).toBe(DashboardOverview);
   });
 

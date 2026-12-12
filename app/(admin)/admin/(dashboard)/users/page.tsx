@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/modules/auth/server";
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { UsersManagement } from "@/modules/admin-users";
 import { UsersRex, UsersRexSkeleton } from "@/modules/admin-users/presentation/components/UsersRex";
-import { ADMIN_UI_COOKIE, ADMIN_UI_NEW } from "@/shared/lib/admin-ui";
+import { ADMIN_UI_COOKIE, isAdminUiNew } from "@/shared/lib/admin-ui";
 
 export const metadata = { title: "Quản lý người dùng" };
 
@@ -20,7 +20,7 @@ export default async function UsersPage({
   if (user.role === "user") redirect("/admin");
 
   const cookieStore = await cookies();
-  if (cookieStore.get(ADMIN_UI_COOKIE)?.value !== ADMIN_UI_NEW) return <UsersManagement currentUserId={user.id} />;
+  if (!isAdminUiNew(cookieStore.get(ADMIN_UI_COOKIE)?.value)) return <UsersManagement currentUserId={user.id} />;
   return (
     <Suspense fallback={<UsersRexSkeleton />}>
       <UsersRex searchParams={searchParams} currentUserId={user.id} />

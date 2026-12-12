@@ -34,7 +34,8 @@ describe("/admin/branches chọn giao diện theo công tắc (#216)", () => {
     cookie.value = undefined;
   });
 
-  it("chưa bật: trang cũ; trang sửa/thêm mới về danh sách", async () => {
+  it("admin_ui=old: trang cũ; trang sửa/thêm mới về danh sách", async () => {
+    cookie.value = "old";
     expect((await page()).type).toBe(BranchManagement);
     await expect(edit()).rejects.toThrow("redirect:/admin/branches");
     await expect(NewPage()).rejects.toThrow("redirect:/admin/branches");

@@ -75,7 +75,8 @@ describe("/admin/routing: quyền và công tắc (#237)", () => {
     state.cookie = "rex";
     await expect(page()).rejects.toThrow("REDIRECT /admin");
   });
-  it("chưa bật: trang cũ; admin_ui=rex: trang mới", async () => {
+  it("admin_ui=old: trang cũ; admin_ui=rex: trang mới", async () => {
+    state.cookie = "old";
     expect((await page()).type).toBe(RoutingLegacy);
     state.cookie = "rex";
     expect((await page()).type).toBe(RoutingRex);

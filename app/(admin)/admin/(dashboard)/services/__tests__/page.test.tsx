@@ -40,7 +40,8 @@ describe("/admin/services chọn giao diện theo công tắc (#207)", () => {
     cookie.value = undefined;
   });
 
-  it("chưa bật: trang cũ; trang sửa/thêm mới về danh sách", async () => {
+  it("admin_ui=old: trang cũ; trang sửa/thêm mới về danh sách", async () => {
+    cookie.value = "old";
     const el = await page();
     expect(el.type).not.toBe(ServicesRex);
     expect(el.props.children?.type).not.toBe(ServicesRex);
