@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
 
+import { ContactProvider } from "@/shared/providers/contact-provider";
 import { HomeRex } from "../home-rex";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -42,7 +43,20 @@ describe("khung trang chủ giao diện mới", () => {
     expect(rows).toHaveLength(7);
     expect(reel.querySelector("h2.sr-only")?.textContent).toContain("mọi hạng mục HVAC");
     expect(rows.find((r) => r.getAttribute("data-k") === "0")?.textContent).toBe("biệt thự.");
-    expect(reel.querySelector("a")?.getAttribute("href")).toBe("/du-an");
+    expect(reel.querySelector("a")?.getAttribute("href")).toBe("/du-an"); // không có dữ liệu liên hệ: nút dự phòng
+  });
+
+  it("ô 03: có dữ liệu liên hệ thì hiện nút logo + tên cho từng kênh đang bật, theo thứ tự Zalo, điện thoại, ...", () => {
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    const c = (id: string, type: string, label: string | null, href: string, isActive = true) => ({ id, type, label, value: href, isActive, orderIndex: 0, href, isExternal: type !== "phone" && type !== "email" });
+    act(() => root!.render(<ContactProvider contacts={[c("1", "phone", "0900 000 000", "tel:0900000000"), c("2", "zalo", null, "https://zalo.me/0900000000"), c("3", "tiktok", null, "https://tiktok.com/x", false)]}><HomeRex /></ContactProvider>));
+    const chips = [...host.querySelectorAll(".word-reel__chip")];
+    expect(chips.map((a) => a.textContent)).toEqual(["Zalo", "0900 000 000"]);
+    expect(chips[0].getAttribute("rel")).toContain("noopener");
+    expect(chips[0].querySelector("img")?.getAttribute("src")).toBe("/images/home/brand/zalo.png");
+    expect(chips[1].getAttribute("href")).toBe("tel:0900000000");
   });
 
   it("ô 04: đoạn giới thiệu hai tông và bốn ảnh film (sáng/tối, rộng/dọc), chỉ một ảnh có chữ thay thế", () => {
