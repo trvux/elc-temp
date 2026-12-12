@@ -46,7 +46,7 @@ export function Reviews({ productId, productName, reviews, aggregate }: { produc
           ))}
         </ul>
       )}
-      <Button type="button" size="sm" variant="secondary" onClick={() => setOpen(true)}>Viết đánh giá</Button>
+      <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>Viết đánh giá</Button>
       <SidePanel open={open} onOpenChange={setOpen} title="Đánh giá sản phẩm" description={productName}>
         <ReviewForm productId={productId} onDone={() => setOpen(false)} />
       </SidePanel>

@@ -103,9 +103,15 @@ export function ProductDetailView({ product, attributeGroups, description, relat
       </div>
 
       {(all.length > 0 || description) && (
-        <div className="grid items-start gap-1.5 lg:grid-cols-4">
+        <div className="grid gap-1.5 lg:grid-cols-4">
           {all.length > 0 && (
             <Pane title="Thông số đầy đủ" className="lg:col-span-2">
+              {accessories.length > 0 && (
+                <div role="group" aria-label="Thiết bị đi kèm" className="flex flex-col gap-2">
+                  <MonoLabel as="h3">Thiết bị đi kèm</MonoLabel>
+                  <SpecRows rows={accessories} />
+                </div>
+              )}
               {all.length > LONG_TABLE ? <RevealMore>{specs}</RevealMore> : specs}
             </Pane>
           )}
@@ -118,18 +124,13 @@ export function ProductDetailView({ product, attributeGroups, description, relat
         </div>
       )}
 
-      {accessories.length > 0 && (
-        <Pane title="Thiết bị đi kèm">
-          <div aria-label="Thiết bị đi kèm" role="group"><SpecRows rows={accessories} /></div>
-        </Pane>
-      )}
-
       {services.length > 0 && (
         <Pane title="Lắp đặt và dịch vụ đi kèm" description="Nhắn Zalo để được khảo sát và báo giá đúng với nơi bạn lắp.">
           <ServiceCards services={services} product={{ name: product.name, slug: product.slug }} />
         </Pane>
       )}
 
+      <div className="grid gap-1.5 lg:grid-cols-2 lg:*:only:col-span-2">
       {faqs.length > 0 && (
         <Pane title="Câu hỏi thường gặp">
           <div className="divide-y border-t">
@@ -146,6 +147,7 @@ export function ProductDetailView({ product, attributeGroups, description, relat
       <Pane title="Đánh giá">
         <Reviews productId={product.id} productName={product.name} reviews={reviews} aggregate={aggregate} />
       </Pane>
+      </div>
 
       {related.length > 0 && (
         <Pane title="Sản phẩm tương tự" action={<Link href={`/san-pham/${category.slug}`} className="text-sm text-muted-foreground hover:underline">Xem tất cả</Link>}>
