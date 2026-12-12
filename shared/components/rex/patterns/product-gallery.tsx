@@ -52,11 +52,11 @@ export function ProductGallery({ images, alt }: { images: { url: string; alt?: s
         )}
       </Carousel>
       {images.length > 1 && (
-        <ul ref={thumbs} aria-label="Chọn ảnh" className="flex gap-2 overflow-x-auto p-1">
+        <ul ref={thumbs} aria-label="Chọn ảnh" className="mx-auto flex w-fit max-w-full gap-2 overflow-x-auto rounded-lg bg-background p-2">
           {images.map((image, i) => (
             <li key={image.url} className="shrink-0">
               <button type="button" aria-label={`Xem ảnh ${i + 1}`} aria-pressed={i === index} onClick={() => api?.scrollTo(i)}
-                className={cn("relative block h-12 w-16 overflow-hidden rounded-md border bg-white transition-colors duration-fast hover:border-muted-foreground", i === index && "border-foreground hover:border-foreground")}>
+                className={cn("relative block h-12 w-16 overflow-hidden rounded-md bg-white opacity-50 transition-opacity duration-fast hover:opacity-100", i === index && "opacity-100 shadow-sm")}>
                 <Image src={image.url} alt="" fill sizes="64px" className="object-contain" />
               </button>
             </li>
