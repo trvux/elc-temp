@@ -28,9 +28,9 @@ describe("khung trang chủ giao diện mới", () => {
   it("đủ ô theo thứ tự của Rex: ô 01 (pane chữ) và ô 04 (giới thiệu) là thật, ô 02 là cửa sổ báo giá, các ô còn lại là khung rỗng; đúng một h1", () => {
     const el = mount();
     const secs = [...el.querySelectorAll("section")];
-    expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film"]);
+    expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film", "system-story"]);
     const labels = secs.map((s) => s.getAttribute("aria-label")?.slice(0, 2)).filter(Boolean);
-    expect(labels).toEqual(["03", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15"]); // ô 04 (liên hệ) chỉ có khi có dữ liệu liên hệ
+    expect(labels).toEqual(["03", "06", "08", "09", "10", "11", "12", "13", "14", "15"]); // ô 04 (liên hệ) chỉ có khi có dữ liệu liên hệ
     expect(el.querySelectorAll("h1")).toHaveLength(1);
   });
 
@@ -40,7 +40,7 @@ describe("khung trang chủ giao diện mới", () => {
     expect(reel.querySelector("h2.sr-only")?.textContent).toContain("biệt thự, nhà ở cao cấp, văn phòng");
     expect(reel.querySelector(".word-reel__group")?.getAttribute("aria-hidden")).toBe("true");
     const rows = [...reel.querySelectorAll<HTMLElement>(".word-reel__row")];
-    expect(rows).toHaveLength(10);
+    expect(rows).toHaveLength(10); // ô 07 cũng là pane bg-pane
     expect(reel.querySelector("h2.sr-only")?.textContent).toContain("mọi hạng mục HVAC");
     expect(rows.find((r) => r.style.getPropertyValue("--k") === "0")?.textContent).toBe("biệt thự.");
     expect(el.querySelector(".contact-pane")).toBeNull(); // không có dữ liệu liên hệ: không vẽ ô 04
@@ -114,10 +114,19 @@ describe("khung trang chủ giao diện mới", () => {
     expect(mount().querySelector("main")?.getAttribute("data-surface")).toBe("marketing");
   });
 
+  it("ô 07: pane chữ như local-card của /rex: tiêu đề, đoạn dẫn, hai hệ thống (lấy từ HOME_ENTRIES) có icon, ghi chú sau bàn giao có liên kết", () => {
+    const el = mount();
+    const story = el.querySelector(".system-story")!;
+    expect(story.querySelector("h2")?.textContent).toBe("Một công trình cần nhiều hơn một chiếc máy lạnh.");
+    expect([...story.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(["Điều hòa trung tâm VRV/VRF", "Cấp khí tươi thu hồi nhiệt (ERV/HRV)"]);
+    expect(story.querySelectorAll(".system-story__item svg")).toHaveLength(2);
+    expect(story.querySelector(".system-story__note a")?.getAttribute("href")).toBe("/dich-vu");
+  });
+
   it("ô chữ không nền và dải mời dùng viền đứt, các pane khác có nền pane", () => {
     const secs = [...mount().querySelectorAll("section")];
     const bare = secs.filter((s) => s.className.includes("border-dashed")).map((s) => s.getAttribute("aria-label")!.slice(0, 2));
     expect(bare).toEqual(["10", "15"]);
-    expect(secs.filter((s) => s.className.includes("bg-pane"))).toHaveLength(10);
+    expect(secs.filter((s) => s.className.includes("bg-pane"))).toHaveLength(10); // ô 07 cũng là pane bg-pane
   });
 });

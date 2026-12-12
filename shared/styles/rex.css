@@ -379,3 +379,17 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .stage-toggle { position: absolute; z-index: 2; right: 1rem; bottom: 1rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; color: var(--color-white); background: color-mix(in oklab, var(--color-black) 45%, transparent); backdrop-filter: blur(12px) saturate(1.4); box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-white) 18%, transparent); transition: background-color var(--dur-base) ease; }
 [data-ui="rex"] .stage-toggle:hover { background: color-mix(in oklab, var(--color-black) 62%, transparent); }
 [data-ui="rex"] .stage-toggle svg { width: 1.125rem; height: 1.125rem; fill: currentColor; stroke-width: 1.5; }
+
+/* Ô 07: pane chữ (đo local-card của /rex ở 390, 820, 1792: đệm 40/24 rồi 72/65; chữ tiêu đề và đoạn = chữ ô 05 (1rem + 0,36vw), dòng cách 1,3; hai điểm: icon 56px, chữ 14/20; ghi chú 13/22). */
+[data-ui="rex"] .system-story { display: flex; flex-direction: column; justify-content: space-between; gap: 2.875rem; padding: 2.5rem 1.5rem; }
+[data-ui="rex"] .system-story__body { display: flex; flex-direction: column; margin: auto 0; max-width: 42.125rem; }
+[data-ui="rex"] .system-story__title, [data-ui="rex"] .system-story__lead { margin: 0; font-size: calc(1rem + 0.36vw); line-height: 1.3; font-weight: 400; }
+[data-ui="rex"] .system-story__lead { margin-top: 1.125rem; color: var(--muted-foreground); }
+[data-ui="rex"] .system-story__items { display: grid; gap: 2.5rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
+[data-ui="rex"] .system-story__item svg { width: 3.5rem; height: 3.5rem; }
+[data-ui="rex"] .system-story__item h3 { margin: 1.125rem 0 0; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+[data-ui="rex"] .system-story__item p { margin: 0.25rem 0 0; font-size: 0.875rem; line-height: 1.25rem; color: var(--muted-foreground); }
+[data-ui="rex"] .system-story__note { margin: 0; max-width: 30rem; font-size: 0.8125rem; line-height: 1.375rem; color: var(--muted-foreground); }
+[data-ui="rex"] .system-story__note a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 48rem) { [data-ui="rex"] .system-story__items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; } }
+@media (min-width: 64rem) { [data-ui="rex"] .system-story { padding: 4.5rem 4.0625rem; min-height: calc(100svh - 12px); } }
