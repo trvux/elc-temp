@@ -4,8 +4,8 @@ import NextLink from "next/link";
 // Ô 07 (elc-temp#115): pane chữ bên phải của hàng đôi, học local-card của /rex (tiêu đề + đoạn dẫn, hai điểm có hình, ghi chú ở đáy).
 // Giọng văn theo design-system/rules/voice.md: nói với "bạn", ELC xưng "ELC", dùng chữ khách hay nói; không hứa số liệu. Số đo trong rex.css (.system-story).
 const ITEMS = [
-  { Icon: Network, title: "Một dàn nóng, nhiều phòng", text: "Ngoài trời đỡ phải treo nhiều máy. Trong nhà, phòng nào dùng thì bật phòng đó, chỉnh nhiệt độ riêng. Tên kỹ thuật là VRV/VRF." },
-  { Icon: Wind, title: "Đóng cửa mà không ngột", text: "Máy cấp khí tươi đưa không khí bên ngoài đã lọc vào, đẩy khí cũ ra và giữ lại hơi mát." },
+  { Icon: Network, title: "Gọn bên ngoài, thoải mái bên trong", text: "Một cụm dàn nóng phục vụ cả nhà, ban công không còn chen chúc máy. Phòng nào dùng, phòng đó mát theo ý bạn." },
+  { Icon: Wind, title: "Đóng cửa, không khí vẫn mới", text: "Gió ngoài trời được lọc rồi đưa vào, khí cũ được đẩy ra, hơi mát ở lại." },
 ];
 
 export function SystemStory() {

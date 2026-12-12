@@ -62,7 +62,7 @@ describe("khung trang chủ giao diện mới", () => {
   it("ô 04: đoạn giới thiệu hai tông và ba ảnh film luôn tối (rộng, vừa, vuông), chỉ một ảnh có chữ thay thế", () => {
     const el = mount();
     const film = el.querySelector(".intro-film")!;
-    expect(film.querySelector("p")?.textContent).toContain("ELC lo trọn điều hòa và thông gió");
+    expect(film.querySelector("p")?.textContent).toContain("Không khí dễ chịu bắt đầu từ bản vẽ");
     const imgs = [...film.querySelectorAll("img")];
     expect(imgs.map((i) => i.getAttribute("src"))).toEqual([
       "/images/home/film-wide-dark.webp", "/images/home/film-mid-dark.webp", "/images/home/film-sq-dark.webp",
@@ -118,7 +118,7 @@ describe("khung trang chủ giao diện mới", () => {
     const el = mount();
     const story = el.querySelector(".system-story")!;
     expect(story.querySelector("h2")?.textContent).toBe("Làm mát cả nhà, không chỉ một phòng.");
-    expect([...story.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(["Một dàn nóng, nhiều phòng", "Đóng cửa mà không ngột"]);
+    expect([...story.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(["Gọn bên ngoài, thoải mái bên trong", "Đóng cửa, không khí vẫn mới"]);
     expect(story.querySelectorAll(".system-story__item svg")).toHaveLength(2);
     expect(story.querySelector(".system-story__note a")?.getAttribute("href")).toBe("/dich-vu");
   });
