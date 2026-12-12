@@ -90,15 +90,19 @@ export function WordReel({ lead, words, cta, summary }: { lead: string; words: s
         </div>
       </div>
       {channels.length ? (
-        <ul aria-label="Liên hệ" className="word-reel__channels">
-          {channels.map((c) => (
-            <li key={c.id}>
-              <a href={c.href} className="word-reel__chip" {...(c.isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                {BRAND_LOGO[c.type] ? <Image src={`/images/home/brand/${BRAND_LOGO[c.type]}.png`} alt="" width={20} height={20} unoptimized /> : c.type === "phone" ? <Phone aria-hidden strokeWidth={1.75} /> : <Mail aria-hidden strokeWidth={1.75} />}
-                {c.type === "phone" ? c.label || c.value : NAME[c.type] ?? c.label ?? c.value}
-              </a>
-            </li>
-          ))}
+        <ul aria-label="Liên hệ" className="word-reel__card">
+          {channels.map((c) => {
+            const hint = c.type === "phone" || c.type === "email" ? c.label || c.value : c.label;
+            return (
+              <li key={c.id}>
+                <a href={c.href} className="word-reel__row-link" {...(c.isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                  {BRAND_LOGO[c.type] ? <Image src={`/images/home/brand/${BRAND_LOGO[c.type]}.png`} alt="" width={24} height={24} unoptimized /> : c.type === "phone" ? <Phone aria-hidden strokeWidth={1.75} /> : <Mail aria-hidden strokeWidth={1.75} />}
+                  <span>{c.type === "phone" ? "Gọi điện" : NAME[c.type] ?? c.label ?? c.value}</span>
+                  {hint ? <small>{hint}</small> : null}
+                </a>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <NextLink href={cta.href} className="word-reel__chip word-reel__chip--solo">{cta.label}</NextLink>

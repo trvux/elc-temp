@@ -52,8 +52,8 @@ describe("khung trang chủ giao diện mới", () => {
     root = createRoot(host);
     const c = (id: string, type: string, label: string | null, href: string, isActive = true) => ({ id, type, label, value: href, isActive, orderIndex: 0, href, isExternal: type !== "phone" && type !== "email" });
     act(() => root!.render(<ContactProvider contacts={[c("1", "phone", "0900 000 000", "tel:0900000000"), c("2", "zalo", null, "https://zalo.me/0900000000"), c("3", "tiktok", null, "https://tiktok.com/x", false)]}><HomeRex /></ContactProvider>));
-    const chips = [...host.querySelectorAll(".word-reel__chip")];
-    expect(chips.map((a) => a.textContent)).toEqual(["Zalo", "0900 000 000"]);
+    const chips = [...host.querySelectorAll(".word-reel__row-link")];
+    expect(chips.map((a) => a.textContent)).toEqual(["Zalo", "Gọi điện0900 000 000"]);
     expect(chips[0].getAttribute("rel")).toContain("noopener");
     expect(chips[0].querySelector("img")?.getAttribute("src")).toBe("/images/home/brand/zalo.png");
     expect(chips[1].getAttribute("href")).toBe("tel:0900000000");

@@ -16,6 +16,7 @@ const SYSTEM_ICONS = [Network, Snowflake, Wind, Wrench];
 const SYSTEMS = HOME_ENTRIES.slice(0, 4).map((e, i) => ({ label: e.title, href: e.links[0].href, icon: SYSTEM_ICONS[i] }));
 
 const FULL = "lg:min-h-[calc(100svh-12px)]";
+const HERO_FULL = "min-[100rem]:min-h-[calc(100svh-12px)]";
 
 /** Một ô của khung. `bare`: không nền (chữ nằm trực tiếp trên giấy, như ô "manifesto" của Rex). */
 function Slot({ id, role, size, bare, className }: { id: string; role: string; size: string; bare?: boolean; className?: string }) {
@@ -38,7 +39,7 @@ export function HomeRex() {
   return (
     <main className="flex flex-col gap-[6px] p-[6px]">
       {/* 1 · Hero: chữ | hình lớn | hình phụ (Rex: masthead showcase, 1 : 1.95 : 1, cao 100vh - 12px) */}
-      <div data-hero-section className={cn("hero-grid grid gap-[6px]", FULL)}>
+      <div data-hero-section className={cn("hero-grid grid gap-[6px]", HERO_FULL)}>
         <HeroPitch
           title="Điện máy ELC."
           lead="Nhà thầu điều hòa và thông gió, từ bản vẽ đến bàn giao."
