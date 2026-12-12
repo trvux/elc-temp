@@ -95,7 +95,7 @@ export function WordReel({ lead, words, summary }: { lead: string; words: string
   const rows = Array.from({ length: VISIBLE + 5 }, (_, i) => {
     const abs = base - 2 + i;
     const k = abs - pos;
-    const near = Math.max(0, 1 - Math.abs(k)); // 1 khi dòng đang ở vị trí hiện tại
+    const near = Math.max(0, 1 - Math.abs(k) * (k < 0 ? 3 : 1)); // 1 khi dòng đang ở vị trí hiện tại; dòng rời đi (k<0) tắt nhanh để không đè lên câu phía trên
     const below = k > 0 && Math.floor(abs / n) !== cycleNow ? 0 : Math.max(0, 0.85 - 0.17 * Math.max(k, 0));
     const opacity = k < -1 || k > VISIBLE + 0.5 ? 0 : Math.max(near, k >= 0 ? below : 0);
     return { abs, k, near, opacity, text: words[mod(abs, n)] };

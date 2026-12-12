@@ -352,7 +352,7 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .word-reel { --reel-step: 13.85deg; --reel-radius: 5.6em; display: flex; flex-direction: column; justify-content: space-between; padding: var(--hero-pad); font-size: clamp(1.625rem, 7.8vw, 1.9rem); letter-spacing: -0.02em; }
 [data-ui="rex"] .word-reel__group { position: relative; margin: auto 0; line-height: 1.15; padding-bottom: 5em; } /* chừa chỗ cho các dòng treo bên dưới để không bao giờ đè lên thẻ liên hệ */
 [data-ui="rex"] .word-reel__lead { margin: 0; max-width: 11em; text-wrap: balance; }
-[data-ui="rex"] .word-reel__list { position: relative; height: 1.15em; }
+[data-ui="rex"] .word-reel__list { position: relative; height: 1.15em; clip-path: inset(-0.02em -100% -8em -1em); } /* không vẽ gì phía trên dòng hiện tại: chữ trượt lên không đè "và thông gió cho" */
 [data-ui="rex"] .word-reel__row { --s: calc(1 / (1 + 0.3 * (1 - cos(calc(var(--k) * var(--reel-step)))))); position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: left center; transform: translateX(calc(var(--k) * 0.06em)) translateY(calc(var(--reel-radius) * sin(calc(var(--k) * var(--reel-step))) * var(--s))) scale(var(--s), calc(cos(calc(var(--k) * var(--reel-step))) * var(--s))); will-change: transform, opacity; }
 /* Ô 03 + ô 04 trong một cột: .hero-side. Dưới 64rem: một cột; 64rem tới 100rem: hai cột cùng hàng dưới cảnh; từ 100rem: cột phải của hero (ô 03 giãn, ô 04 cao theo nội dung). */
 /* Cỡ chữ ô 03 (đo iframe /rex: 390 → 30,4px; 820 → 26,5; 1024 → 27,6; 1280 → 28,9; 1728 → 33,9; 1792 → 34,9). Khác bậc hero: không co theo text-hero (hero ở 820 là 53px). */
