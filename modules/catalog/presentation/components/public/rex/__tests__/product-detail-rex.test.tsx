@@ -13,6 +13,10 @@ import { ProductDetailView, type ProductDetailViewProps } from "../product-detai
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia;
 
+// Embla cần các observer mà jsdom không có.
+class Observer { observe() {} unobserve() {} disconnect() {} }
+Object.assign(window, { IntersectionObserver: Observer, ResizeObserver: Observer });
+
 let root: Root | undefined;
 let host: HTMLElement | undefined;
 function mount(el: ReactElement): HTMLElement {
@@ -86,6 +90,17 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     const h1Column = el.querySelector("h1")!.closest("[data-column]")!;
     expect(h1Column.textContent).toContain("Giá");
     expect(el.querySelector("[data-empty-pane]")?.textContent).toBe("");
+  });
+
+  it("ảnh là carousel: đủ mọi ảnh trong HTML, có mũi tên và ảnh nhỏ", () => {
+    const p = props();
+    (p.product as { images: { url: string; alt: string }[] }).images = [{ url: "https://x/1.webp", alt: "một" }, { url: "https://x/2.webp", alt: "hai" }];
+    const el = mount(<ProductDetailView {...p} />);
+    const car = el.querySelector('[aria-roledescription="carousel"]')!;
+    expect(car.querySelectorAll('[aria-roledescription="slide"]')).toHaveLength(2);
+    expect(car.textContent).toContain("Ảnh trước");
+    expect(car.textContent).toContain("Ảnh sau");
+    expect(el.querySelectorAll('[aria-label^="Xem ảnh"]')).toHaveLength(2);
   });
 
   it("nút Xem thêm mở và thu khối dài", () => {
