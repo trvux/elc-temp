@@ -348,9 +348,9 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .stage-video[data-ready] { opacity: 1; }
 
 /* Ô 03: chữ chạy (học superlogical.com, đo ở 1420x840: dòng "multiplexer for" và từ hiện tại liền nhau, cách đúng một dòng cao 1,15em;
-   bánh xe bước 13,85deg, bán kính 5,4em). Màu, thời gian, đường cong dùng token; hằng số hình học của bánh xe khai báo một chỗ ở đây. */
-[data-ui="rex"] .word-reel { --reel-step: 13.85deg; --reel-radius: 5.4em; display: flex; flex-direction: column; justify-content: space-between; padding: var(--hero-pad); font-size: var(--hero-size); }
-[data-ui="rex"] .word-reel__group { position: relative; margin: auto 0; padding-bottom: 5.6em; } /* chừa chỗ cho các dòng treo bên dưới để không bao giờ đè lên thẻ liên hệ */
+   bánh xe bước 13,85deg, bán kính 4,2em (đo lại: các dòng cách 1,0em, 1,9em, 2,7em, 3,3em)). Màu, thời gian, đường cong dùng token; hằng số hình học của bánh xe khai báo một chỗ ở đây. */
+[data-ui="rex"] .word-reel { --reel-step: 13.85deg; --reel-radius: 4.2em; display: flex; flex-direction: column; justify-content: space-between; padding: var(--hero-pad); font-size: var(--hero-size); }
+[data-ui="rex"] .word-reel__group { position: relative; margin: auto 0; padding-bottom: 4.5em; } /* chừa chỗ cho các dòng treo bên dưới để không bao giờ đè lên thẻ liên hệ */
 [data-ui="rex"] .word-reel__lead { margin: 0; max-width: 11em; text-wrap: balance; }
 [data-ui="rex"] .word-reel__list { position: relative; height: 1.15em; }
 [data-ui="rex"] .word-reel__row { position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: left center; transform: translateX(calc(var(--k) * 0.06em)) translateY(calc(var(--reel-radius) * sin(calc(var(--k) * var(--reel-step))))) scale(1, cos(calc(var(--k) * var(--reel-step)))); will-change: transform, opacity; }
