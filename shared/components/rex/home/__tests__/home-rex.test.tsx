@@ -1,0 +1,117 @@
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
+
+import { ContactProvider } from "@/shared/providers/contact-provider";
+import { HomeRex } from "../home-rex";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let root: Root | undefined;
+let host: HTMLElement | undefined;
+function mount(): HTMLElement {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  act(() => root!.render(<HomeRex />));
+  return host;
+}
+afterEach(() => {
+  act(() => root?.unmount());
+  host?.remove();
+});
+
+// Khung rỗng của trang chủ (elc-temp#115), đo từ /rex. Nội dung từng pane điền sau theo IA.
+describe("khung trang chủ giao diện mới", () => {
+  it("đủ ô theo thứ tự của Rex: ô 01 (pane chữ) và ô 04 (giới thiệu) là thật, ô 02 là cửa sổ báo giá, các ô còn lại là khung rỗng; đúng một h1", () => {
+    const el = mount();
+    const secs = [...el.querySelectorAll("section")];
+    expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film"]);
+    const labels = secs.map((s) => s.getAttribute("aria-label")?.slice(0, 2)).filter(Boolean);
+    expect(labels).toEqual(["03", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]);
+    expect(el.querySelectorAll("h1")).toHaveLength(1);
+  });
+
+  it("ô 03: câu cố định + danh sách chữ chạy (ẩn với trình đọc màn hình), một câu đầy đủ cho trình đọc, nút tới /du-an", () => {
+    const el = mount();
+    const reel = el.querySelector(".word-reel")!;
+    expect(reel.querySelector("h2.sr-only")?.textContent).toContain("biệt thự, nhà ở cao cấp, văn phòng");
+    expect(reel.querySelector(".word-reel__group")?.getAttribute("aria-hidden")).toBe("true");
+    const rows = [...reel.querySelectorAll<HTMLElement>(".word-reel__row")];
+    expect(rows).toHaveLength(10);
+    expect(reel.querySelector("h2.sr-only")?.textContent).toContain("mọi hạng mục HVAC");
+    expect(rows.find((r) => r.style.getPropertyValue("--k") === "0")?.textContent).toBe("biệt thự.");
+    expect(reel.querySelector("a")?.getAttribute("href")).toBe("/du-an"); // không có dữ liệu liên hệ: nút dự phòng
+  });
+
+  it("ô 03: có dữ liệu liên hệ thì hiện nút logo + tên cho từng kênh đang bật, theo thứ tự Zalo, điện thoại, ...", () => {
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    const c = (id: string, type: string, label: string | null, href: string, isActive = true) => ({ id, type, label, value: href.replace(/^\D+/, "").replace(/^.*\//, ""), isActive, orderIndex: 0, href, isExternal: type !== "phone" && type !== "email" });
+    act(() => root!.render(<ContactProvider contacts={[c("1", "phone", "Số điện thoại", "tel:0789978898"), c("2", "zalo", "Zalo", "https://zalo.me/0789978898"), c("3", "tiktok", null, "https://tiktok.com/x", false)]}><HomeRex /></ContactProvider>));
+    const chips = [...host.querySelectorAll(".word-reel__row-link")];
+    expect(chips.map((a) => a.textContent)).toEqual(["Zalo0789 978 898", "Gọi điện0789 978 898"]);
+    expect(chips[0].getAttribute("rel")).toContain("noopener");
+    expect(chips[0].querySelector("img")?.getAttribute("src")).toBe("/images/home/brand/zalo.png");
+    expect(chips[1].getAttribute("href")).toBe("tel:0789978898");
+  });
+
+  it("ô 04: đoạn giới thiệu hai tông và bốn ảnh film (sáng/tối, rộng/dọc), chỉ một ảnh có chữ thay thế", () => {
+    const el = mount();
+    const film = el.querySelector(".intro-film")!;
+    expect(film.querySelector("p")?.textContent).toContain("nhà thầu EPC điều hòa và thông gió");
+    const imgs = [...film.querySelectorAll("img")];
+    expect(imgs.map((i) => i.getAttribute("src"))).toEqual([
+      "/images/home/film-wide-light.webp", "/images/home/film-sq-light.webp", "/images/home/film-wide-dark.webp", "/images/home/film-sq-dark.webp",
+    ]);
+    expect(imgs.filter((i) => i.getAttribute("alt"))).toHaveLength(1);
+  });
+
+  it("hero có mốc cho header ẩn-rồi-trượt và chia ba cột (pane chữ max(392px, 25%)) từ lg", () => {
+    const hero = mount().querySelector("[data-hero-section]")!;
+    expect(hero.className).toContain("hero-grid");
+    expect(hero.children).toHaveLength(3);
+  });
+
+  it("các hàng đôi chia hai cột bằng nhau từ lg; dưới lg là một cột (không có lớp cột ở mặc định)", () => {
+    const rows = [...mount().querySelectorAll("main > div")].filter((d) => !d.hasAttribute("data-hero-section"));
+    expect(rows).toHaveLength(3);
+    for (const r of rows) {
+      expect(r.className).toContain("lg:grid-cols-2");
+      expect(r.className).not.toMatch(/(^|\s)grid-cols-/);
+    }
+  });
+
+  it("pane chữ hero: tiêu đề hai tông, hai nút trỏ đúng, bốn hệ thống là liên kết có tên", () => {
+    const el = mount();
+    const h1 = el.querySelector("h1")!;
+    expect(h1.textContent).toContain("Điện máy ELC.");
+    expect(h1.querySelector(".hero-pitch__lead")?.textContent).toContain("từ bản vẽ đến bàn giao");
+    expect(el.querySelector("a[href='/form']")?.textContent).toBe("Gửi bản vẽ");
+    expect(el.querySelector("a[href='/du-an']")?.textContent).toBe("Dự án");
+    const sys = [...el.querySelectorAll(".hero-pitch__systems a")];
+    expect(sys).toHaveLength(4);
+    expect(sys.every((a) => a.getAttribute("aria-label") && a.getAttribute("href")?.startsWith("/"))).toBe(true);
+  });
+
+  it("ô 02: cảnh 3D các lớp bản vẽ (ảnh rộng + dọc, một ảnh có chữ thay thế), không bảng, không tiền, không dock", () => {
+    const el = mount();
+    const stage = el.querySelector(".hero-stage")!;
+    const imgs = [...stage.querySelectorAll("img")];
+    expect(imgs.map((i) => i.getAttribute("src"))).toEqual(["/images/home/stage-layers-tall.webp", "/images/home/stage-layers-wide.webp"]);
+    expect(imgs.filter((i) => i.getAttribute("alt"))).toHaveLength(1);
+    expect(stage.querySelector("table")).toBeNull();
+    expect(stage.querySelector(".stage-status")).toBeNull();
+    expect(el.textContent).not.toMatch(/triệu|dock/i);
+  });
+
+  it("ô chữ không nền và dải mời dùng viền đứt, các pane khác có nền pane", () => {
+    const secs = [...mount().querySelectorAll("section")];
+    const bare = secs.filter((s) => s.className.includes("border-dashed")).map((s) => s.getAttribute("aria-label")!.slice(0, 2));
+    expect(bare).toEqual(["09", "14"]);
+    expect(secs.filter((s) => s.className.includes("bg-pane"))).toHaveLength(10);
+  });
+});

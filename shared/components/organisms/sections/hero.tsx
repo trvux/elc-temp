@@ -37,7 +37,7 @@ export function HeroSection({ brands = [] }: HeroSectionProps) {
     // uneven. The card's height is the first viewport minus the sticky header
     // (--header-height) minus the bottom gap, so the whole card and its
     // rounded bottom corners are visible without scrolling.
-    <section aria-labelledby="hero-heading" className="w-full px-3 pb-3 sm:px-4 sm:pb-4">
+    <section data-hero-section aria-labelledby="hero-heading" className="w-full px-3 pb-3 sm:px-4 sm:pb-4">
       <div
         // Content is top-anchored (pt-*, items-start) rather than true-centered
         // so it sits in the clear sky area of the bg photo instead of getting

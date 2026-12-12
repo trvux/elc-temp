@@ -16,12 +16,12 @@ export function SkipLink() {
 
 /** Đầu trang: THANH tràn ngang dính trên cùng (rules/interaction-motion.md mục 2): logo trái; menu chính (menu lớn từ lg), ô tìm, nút chính phải;
  *  điện thoại chỉ logo + ☰ (tìm kiếm nằm trong menu). Truyền `menu` (có cột) HOẶC `nav` (liên kết phẳng).
- *  `hero`: trang có hero `[data-hero-section]` thì header ẩn ở màn đầu, trượt xuống khi cuộn qua hero. */
+ *  Trang có hero `[data-hero-section]` thì header ẩn ở màn đầu, trượt xuống khi cuộn qua hero (CSS theo mốc đó nên không nhảy bố cục; `hero` ép chế độ này khi đã biết trước). */
 export function SiteHeader({ nav, menu, action, current, cta, search, hero }: { nav?: [string, string][]; menu?: MenuGroup[]; action?: ReactNode; current?: string; cta?: { label: string; href: string }; search?: boolean; hero?: boolean }) {
   const groups: MenuGroup[] = menu ?? (nav ?? []).map(([label, href]) => ({ label, href }))
   return (
     <header data-site-header data-hero={hero ? "" : undefined} className="site-bar z-header flex items-center justify-between gap-4 px-4 lg:px-6">
-      {hero ? <HeroWatch /> : null}
+      <HeroWatch />
       <Logo />
       <div className="flex shrink-0 items-center gap-2">
         {groups.some((g) => g.columns) ? <MegaMenu menu={groups} current={current} /> : (
