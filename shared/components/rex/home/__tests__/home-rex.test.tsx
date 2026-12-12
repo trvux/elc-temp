@@ -119,7 +119,8 @@ describe("khung trang chủ giao diện mới", () => {
     const story = el.querySelector(".system-story")!;
     expect(story.querySelector("h2")?.textContent).toBe("Làm mát cả nhà, không chỉ một phòng.");
     expect([...story.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(["Gọn bên ngoài, thoải mái bên trong", "Đóng cửa, không khí vẫn mới"]);
-    expect(story.querySelectorAll(".system-story__item svg")).toHaveLength(2);
+    expect(story.querySelectorAll(".system-story__item svg.sys-icon")).toHaveLength(2);
+    expect(story.querySelectorAll(".sys-icon__pulse, .sys-icon__flow")).toHaveLength(6);
     expect(story.querySelector(".system-story__note a")?.getAttribute("href")).toBe("/dich-vu");
   });
 

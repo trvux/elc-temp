@@ -386,7 +386,19 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .system-story__title, [data-ui="rex"] .system-story__lead { margin: 0; font-size: calc(1rem + 0.36vw); line-height: 1.3; font-weight: 400; }
 [data-ui="rex"] .system-story__lead { margin-top: 1.125rem; color: var(--muted-foreground); }
 [data-ui="rex"] .system-story__items { display: grid; gap: 2.5rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
-[data-ui="rex"] .system-story__item svg { width: 3.5rem; height: 3.5rem; }
+[data-ui="rex"] .system-story__item svg { width: 3.5rem; height: 3.5rem; overflow: visible; }
+[data-ui="rex"] .sys-icon__line { fill: none; stroke: var(--foreground); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+[data-ui="rex"] .sys-icon__pulse, [data-ui="rex"] .sys-icon__flow { fill: none; stroke-width: 2.5px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+[data-ui="rex"] .sys-icon__room { opacity: 0.0; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-ui="rex"] .sys-icon__pulse { stroke-dasharray: 0.35 1; animation: sys-pulse 3.6s var(--ease-reveal) infinite both; }
+  [data-ui="rex"] .sys-icon__room { animation: sys-room 3.6s var(--ease-reveal) infinite both; }
+  [data-ui="rex"] .sys-icon__flow { stroke-dasharray: 0.3 1.3; animation: sys-flow 2.8s linear infinite both; }
+}
+@media (prefers-reduced-motion: reduce) { [data-ui="rex"] .sys-icon__room { opacity: 0.85; } }
+@keyframes sys-pulse { 0% { stroke-dashoffset: 0.35; opacity: 0; } 6% { opacity: 1; } 24% { stroke-dashoffset: -0.65; opacity: 1; } 28%, 100% { stroke-dashoffset: -0.65; opacity: 0; } }
+@keyframes sys-room { 0%, 20% { opacity: 0; } 30% { opacity: 1; } 62% { opacity: 1; } 76%, 100% { opacity: 0; } }
+@keyframes sys-flow { 0% { stroke-dashoffset: 0.3; opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }
 [data-ui="rex"] .system-story__item h3 { margin: 1.125rem 0 0; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
 [data-ui="rex"] .system-story__item p { margin: 0.25rem 0 0; font-size: 0.875rem; line-height: 1.25rem; color: var(--muted-foreground); }
 [data-ui="rex"] .system-story__note { margin: 0; max-width: 30rem; font-size: 0.8125rem; line-height: 1.375rem; color: var(--muted-foreground); }
