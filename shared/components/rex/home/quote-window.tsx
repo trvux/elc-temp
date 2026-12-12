@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 // Người bật "giảm chuyển động" hoặc chưa tải xong video chỉ thấy poster. Video chỉ tải một bản (đúng sáng/tối và khổ) và dừng khi cuộn ra khỏi màn hình.
 const SHAPES = ["port", "wide"] as const;
 const THEMES = ["light", "dark"] as const;
-const SIZE = { port: [1400, 1600], wide: [1600, 1070] } as const;
+const SIZE = { port: [1200, 1370], wide: [1440, 960] } as const;
 
 /** Video + nút tròn Tạm dừng/Phát. Gắn lại (key) mỗi khi đổi khổ hoặc sáng/tối nên trạng thái luôn bắt đầu từ "đang chạy". */
 function StageVideo({ src, wrap }: { src: string; wrap: React.RefObject<HTMLDivElement | null> }) {
