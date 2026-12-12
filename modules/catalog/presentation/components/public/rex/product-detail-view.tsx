@@ -72,7 +72,7 @@ export function ProductDetailView({ product, attributeGroups, description, relat
   )
 
   return (
-    <main className="flex min-w-0 flex-col gap-1.5 p-1.5">
+    <main data-surface="marketing" className="flex min-w-0 flex-col gap-1.5 p-1.5">
       <div className="grid gap-1.5 md:grid-cols-2 lg:grid-cols-4">
         <div className="min-w-0 rounded-xl bg-card p-6 md:col-span-2">
           <ProductGallery images={product.images ?? []} alt={[product.name, product.brand?.name].filter(Boolean).join(" - ")} />

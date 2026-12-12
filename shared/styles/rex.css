@@ -244,3 +244,7 @@ html:has([data-ui="rex"]) .menu-layer[data-starting-style] .burger line, html:ha
 
 /* Public mới dùng Geist, kể cả Sheet/Drawer render ra body (elc-temp#115). */
 html:has([data-ui="rex"][data-font="geist"]) { --font-sans: var(--font-geist); }
+
+/* Trang khách xem: nền ngoài trắng, pane xám (như trang chủ). Cùng quy tắc với nhánh trang chủ (elc-temp#115). */
+html:has([data-ui="rex"] [data-surface="marketing"]) { --paper: #ffffff; --pane: #f2f2f1; }
+html.dark:has([data-ui="rex"] [data-surface="marketing"]) { --paper: #0c0e0b; --pane: #191b18; }
