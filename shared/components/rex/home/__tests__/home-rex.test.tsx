@@ -65,7 +65,7 @@ describe("khung trang chủ giao diện mới", () => {
     expect(film.querySelector("p")?.textContent).toContain("nhà thầu EPC điều hòa và thông gió");
     const imgs = [...film.querySelectorAll("img")];
     expect(imgs.map((i) => i.getAttribute("src"))).toEqual([
-      "/images/home/film-wide-light.webp", "/images/home/film-tall-light.webp", "/images/home/film-wide-dark.webp", "/images/home/film-tall-dark.webp",
+      "/images/home/film-wide-light.webp", "/images/home/film-sq-light.webp", "/images/home/film-wide-dark.webp", "/images/home/film-sq-dark.webp",
     ]);
     expect(imgs.filter((i) => i.getAttribute("alt"))).toHaveLength(1);
   });

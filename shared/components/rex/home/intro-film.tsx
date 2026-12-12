@@ -1,12 +1,12 @@
 import Image from "next/image";
 
 // Ô 04 (elc-temp#115): đoạn giới thiệu hai tông + "film" cảnh 3D dựng sẵn, học /rex (intro-card: chữ trên, cảnh nghiêng phối cảnh, mờ theo chiều sâu bên dưới).
-// Cảnh là bản vẽ CAD ví dụ (nhãn "ví dụ" nằm trong bản vẽ) dựng bằng Blender; bản sáng/tối và rộng/dọc như Rex. Đổi ảnh: thay file trong public/images/home/film-*.webp.
+// Cảnh là bản vẽ CAD ví dụ (nhãn "ví dụ" nằm trong bản vẽ) dựng bằng Blender; bản sáng/tối và rộng (từ 1024px) / vuông (điện thoại, máy tính bảng) như Rex. Đổi ảnh: thay file trong public/images/home/film-*.webp.
 const VARIANTS = [
   { theme: "light", shape: "wide", w: 3560, h: 1420 },
-  { theme: "light", shape: "tall", w: 1400, h: 1800 },
+  { theme: "light", shape: "sq", w: 1500, h: 1500 },
   { theme: "dark", shape: "wide", w: 3560, h: 1420 },
-  { theme: "dark", shape: "tall", w: 1400, h: 1800 },
+  { theme: "dark", shape: "sq", w: 1500, h: 1500 },
 ] as const;
 
 export function IntroFilm({ lead, rest }: { lead: string; rest: string }) {
