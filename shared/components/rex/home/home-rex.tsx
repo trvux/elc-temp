@@ -6,6 +6,7 @@
 import { Network, Snowflake, Wind, Wrench } from "lucide-react";
 
 import { IntroFilm } from "@/shared/components/rex/home/intro-film";
+import { WordReel } from "@/shared/components/rex/home/word-reel";
 import { QuoteWindow } from "@/shared/components/rex/home/quote-window";
 import { HeroPitch } from "@/shared/components/rex/patterns/hero-pitch";
 import { HOME_ENTRIES } from "@/shared/lib/home-content";
@@ -46,7 +47,12 @@ export function HomeRex() {
           systems={SYSTEMS}
         />
         <QuoteWindow />
-        <Slot id="03" role="hero · hình phụ" size="1fr · 100vh − 12px" />
+        <WordReel
+          lead="Điện máy ELC nhận trọn gói điều hòa và thông gió cho"
+          words={["biệt thự.", "văn phòng.", "nhà hàng.", "cơ sở kinh doanh."]}
+          cta={{ label: "Xem dự án", href: "/du-an" }}
+          summary="Điện máy ELC nhận trọn gói điều hòa và thông gió cho biệt thự, văn phòng, nhà hàng, cơ sở kinh doanh."
+        />
       </div>
 
       {/* 2 · intro-card: một pane đầy, cao hơn một màn (872px ở 830) */}
