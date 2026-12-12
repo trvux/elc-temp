@@ -97,13 +97,14 @@ export function ProductDetailView({ product, attributeGroups, description, relat
 
   return (
     <main data-surface="product" className="flex min-w-0 flex-col gap-1.5 p-1.5">
-      {/* Hàng 1: ảnh và toàn bộ mức 1 trong một ô (máy tính bảng chia ô này làm hai cột). */}
+      {/* Hàng 1: ảnh | mức 1 gồm hai ô xếp chồng (chọn máy, mua). */}
       <div className="grid gap-1.5 lg:grid-cols-2">
         <div className="flex min-w-0 flex-col justify-center rounded-xl bg-card p-6">
           <ProductGallery images={product.images ?? []} alt={[product.name, product.brand?.name].filter(Boolean).join(" - ")} />
         </div>
 
-        <div data-column className="flex min-w-0 flex-col gap-6 rounded-xl bg-card p-6">
+        <div data-column className="flex min-w-0 flex-col gap-1.5">
+          <BuyBox product={product}>
           <Breadcrumb aria-label="Đường dẫn trang">
             <BreadcrumbList className="text-xs">
               <BreadcrumbItem><BreadcrumbLink href="/san-pham">Sản phẩm</BreadcrumbLink></BreadcrumbItem>
@@ -112,7 +113,6 @@ export function ProductDetailView({ product, attributeGroups, description, relat
               <BreadcrumbItem className="sr-only"><BreadcrumbPage>{product.name}</BreadcrumbPage></BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          <div className="grid min-w-0 flex-1 gap-6 md:grid-cols-2 lg:flex lg:flex-col">
             <div className="flex min-w-0 flex-col items-start gap-4">
               <div className="flex min-w-0 flex-col gap-1">
                 <h1 className="text-2xl leading-snug tracking-tight text-balance lg:text-3xl wrap-break-word">{product.name}</h1>
@@ -132,8 +132,7 @@ export function ProductDetailView({ product, attributeGroups, description, relat
               )}
               {all.length > 0 && <a href="#thong-so" className="inline-flex min-h-6 items-center gap-1 text-sm transition-colors duration-fast hover:text-muted-foreground">Xem thông số<ArrowDown aria-hidden className="size-4" /></a>}
             </div>
-            <div className="flex min-w-0 flex-col"><BuyBox product={product} /></div>
-          </div>
+          </BuyBox>
         </div>
       </div>
 

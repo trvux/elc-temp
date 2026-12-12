@@ -3,7 +3,7 @@
 // Ô giá và nút: chọn công suất (sang trang khác) và lựa chọn như điện áp (đổi giá tại chỗ); Zalo giữ đúng hành vi và sự kiện của bản cũ.
 import Image from "next/image"
 import Link from "next/link"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
 import { formatPrice, toLegacyStockStatusForBadge, VARIANT_STOCK_STATUS, type ProductWithRelations } from "@/modules/catalog/domain"
@@ -19,7 +19,9 @@ import { cn } from "@/shared/lib/utils"
 
 const STOCK_LABEL: Record<string, string> = { out_of_stock: "Hết hàng", contact: "Liên hệ", coming_soon: "Sắp về" }
 
-export function BuyBox({ product }: { product: ProductWithRelations }) {
+// Hai ô của mức 1: chọn máy (nội dung nhận diện do trang đưa vào, cộng công suất, điện áp) và mua (giá, nút).
+// Chung một component vì lựa chọn ở ô trên đổi giá ở ô dưới.
+export function BuyBox({ product, children }: { product: ProductWithRelations; children: ReactNode }) {
   const sellable = (product.variants ?? []).filter((v) => v.isStandalone)
   const [selectedId, setSelectedId] = useState<string | undefined>()
   const variant = sellable.find((v) => v.id === selectedId) ?? sellable.find((v) => v.isDefault) ?? sellable[0]
@@ -28,7 +30,9 @@ export function BuyBox({ product }: { product: ProductWithRelations }) {
   const stock = variant && variant.stockStatus !== VARIANT_STOCK_STATUS.IN_STOCK ? toLegacyStockStatusForBadge(variant.stockStatus) : null
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-4">
+    <>
+      <div className="flex min-w-0 flex-col gap-6 rounded-xl bg-card p-6">
+      {children}
       {siblings.length > 1 && (
         <nav aria-label="Công suất" className="flex flex-col gap-2">
           <MonoLabel>Công suất</MonoLabel>
@@ -58,7 +62,10 @@ export function BuyBox({ product }: { product: ProductWithRelations }) {
         </div>
       ))}
 
-      <div className="flex flex-col gap-2 border-t pt-4">
+      </div>
+
+      <div data-pane="gia" className="flex min-w-0 flex-col justify-center gap-4 rounded-xl bg-card p-6 lg:flex-1">
+      <div className="flex flex-col gap-2">
         <MonoLabel>Giá</MonoLabel>
         <p className={cn("text-3xl tracking-tight", price > 0 && "font-mono tabular-nums")}>{price > 0 ? formatPrice(price).replace(/\s/g, "") : "Liên hệ báo giá"}</p>
         {variant && variant.discountPercent > 0 && (
@@ -73,7 +80,8 @@ export function BuyBox({ product }: { product: ProductWithRelations }) {
         <Link href="/form" prefetch={false} className={buttonVariants({ size: "lg" })}>Gửi bản vẽ / nhờ báo giá</Link>
         <ZaloProductButton product={product} price={price} />
       </div>
-    </div>
+      </div>
+    </>
   )
 }
 

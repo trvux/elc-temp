@@ -96,14 +96,18 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     expect(column.textContent).toContain("Giá");
   });
 
-  it("mức 1 nằm gọn trong một ô: tên, công suất, giá và nút", () => {
-    const pane = mount(<ProductDetailView {...props()} />).querySelector("h1")!.closest(".bg-card")!;
-    for (const t of ["9200 BTU/h", "Giá", "9.343.000", "Gửi bản vẽ / nhờ báo giá"]) expect(pane.textContent).toContain(t);
+  it("mức 1 chia hai ô: ô chọn máy (tên, công suất) và ô mua (giá, nút)", () => {
+    const el = mount(<ProductDetailView {...props()} />);
+    const pick = el.querySelector("h1")!.closest(".bg-card")!;
+    for (const t of ["9200 BTU/h", "1.5 HP"]) expect(pick.textContent).toContain(t);
+    expect(pick.textContent).not.toContain("9.343.000");
+    const buy = el.querySelector('[data-pane="gia"]')!;
+    for (const t of ["Giá", "9.343.000₫", "Gửi bản vẽ / nhờ báo giá"]) expect(buy.textContent).toContain(t);
   });
 
   it("ô mức 1: tên → mã → công suất chọn → giá; không lặp dòng hãng, giá viết liền", () => {
-    const pane = mount(<ProductDetailView {...props()} />).querySelector("h1")!.closest(".bg-card")!;
-    const t = pane.textContent ?? "";
+    const column = mount(<ProductDetailView {...props()} />).querySelector("h1")!.closest("[data-column]")!;
+    const t = column.textContent ?? "";
     const at = ["FTKB25ZVMV / RKB25ZVMV", "1.5 HP", "9.343.000₫"].map((x) => t.indexOf(x));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
