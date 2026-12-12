@@ -59,7 +59,7 @@ export function WordReel({ lead, words, cta, summary }: { lead: string; words: s
     <section ref={ref} aria-label="03 hero · chữ chạy" className="word-reel min-w-0 rounded-[14px] bg-pane" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <h2 className="sr-only">{summary}</h2>
       <p aria-hidden className="word-reel__lead text-hero font-normal">{lead}</p>
-      <div aria-hidden className="word-reel__list text-hero font-normal" style={{ height: `${VISIBLE * 1.15}em` }}>
+      <div aria-hidden className="word-reel__list text-hero font-normal" style={{ height: "6.3em" }}>
         {rows.map((r) => (
           <span key={r.j} className="word-reel__row" data-k={r.k} style={{ ["--k" as string]: r.k }}>{r.text}</span>
         ))}
