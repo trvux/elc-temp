@@ -59,13 +59,13 @@ describe("khung trang chủ giao diện mới", () => {
     expect(chips[1].getAttribute("href")).toBe("tel:0789978898");
   });
 
-  it("ô 04: đoạn giới thiệu hai tông và bốn ảnh film (sáng/tối, rộng/dọc), chỉ một ảnh có chữ thay thế", () => {
+  it("ô 04: đoạn giới thiệu hai tông và hai ảnh film luôn tối (rộng, vuông), chỉ một ảnh có chữ thay thế", () => {
     const el = mount();
     const film = el.querySelector(".intro-film")!;
     expect(film.querySelector("p")?.textContent).toContain("nhà thầu EPC điều hòa và thông gió");
     const imgs = [...film.querySelectorAll("img")];
     expect(imgs.map((i) => i.getAttribute("src"))).toEqual([
-      "/images/home/film-wide-light.webp", "/images/home/film-sq-light.webp", "/images/home/film-wide-dark.webp", "/images/home/film-sq-dark.webp",
+      "/images/home/film-wide-dark.webp", "/images/home/film-sq-dark.webp",
     ]);
     expect(imgs.filter((i) => i.getAttribute("alt"))).toHaveLength(1);
   });
@@ -97,14 +97,15 @@ describe("khung trang chủ giao diện mới", () => {
     expect(sys.every((a) => a.getAttribute("aria-label") && a.getAttribute("href")?.startsWith("/"))).toBe(true);
   });
 
-  it("ô 02: cảnh 3D các lớp bản vẽ (ảnh rộng + dọc, một ảnh có chữ thay thế), không bảng, không tiền, không dock", () => {
+  it("ô 02: poster của video (4 ảnh: khổ dọc/ngang x sáng/tối, một ảnh có chữ thay thế), chưa chạy video khi chưa biết giảm chuyển động, không bảng, không tiền, không dock", () => {
     const el = mount();
     const stage = el.querySelector(".hero-stage")!;
     const imgs = [...stage.querySelectorAll("img")];
-    expect(imgs.map((i) => i.getAttribute("src"))).toEqual(["/images/home/stage-layers-tall.webp", "/images/home/stage-layers-wide.webp"]);
+    expect(imgs.map((i) => i.getAttribute("src"))).toEqual([
+      "/images/home/o02-poster-port-light.webp", "/images/home/o02-poster-wide-light.webp", "/images/home/o02-poster-port-dark.webp", "/images/home/o02-poster-wide-dark.webp",
+    ]);
     expect(imgs.filter((i) => i.getAttribute("alt"))).toHaveLength(1);
     expect(stage.querySelector("table")).toBeNull();
-    expect(stage.querySelector(".stage-status")).toBeNull();
     expect(el.textContent).not.toMatch(/triệu|dock/i);
   });
 
