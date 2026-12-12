@@ -97,15 +97,16 @@ describe("khung trang chủ giao diện mới", () => {
     expect(sys.every((a) => a.getAttribute("aria-label") && a.getAttribute("href")?.startsWith("/"))).toBe(true);
   });
 
-  it("ô 02: poster của video (4 ảnh: khổ dọc/ngang x sáng/tối, một ảnh có chữ thay thế), chưa chạy video khi chưa biết giảm chuyển động, không bảng, không tiền, không dock", () => {
+  it("ô 02: ảnh nền của video là khung đầu (khung cuối cho người giảm chuyển động), khổ dọc/ngang x sáng/tối, một ảnh có chữ thay thế, chưa chạy video khi chưa biết giảm chuyển động, không bảng, không tiền, không dock", () => {
     const el = mount();
     const stage = el.querySelector(".hero-stage")!;
     const imgs = [...stage.querySelectorAll("img")];
     expect(imgs.map((i) => i.getAttribute("src"))).toEqual([
-      "/images/home/o02-poster-port-light.webp", "/images/home/o02-poster-wide-light.webp", "/images/home/o02-poster-port-dark.webp", "/images/home/o02-poster-wide-dark.webp",
+      "/images/home/o02-start-port-light.webp", "/images/home/o02-start-wide-light.webp", "/images/home/o02-start-port-dark.webp", "/images/home/o02-start-wide-dark.webp",
     ]);
     expect(imgs.filter((i) => i.getAttribute("alt"))).toHaveLength(1);
     expect(stage.querySelector("table")).toBeNull();
+    expect([...stage.querySelectorAll("picture source")].map((x) => x.getAttribute("media"))).toEqual(Array(4).fill("(prefers-reduced-motion: reduce)"));
     expect(el.textContent).not.toMatch(/triệu|dock/i);
   });
 

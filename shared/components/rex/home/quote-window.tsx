@@ -2,7 +2,6 @@
 
 import { Pause, Play } from "lucide-react";
 import { useTheme } from "next-themes";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 // Ô 02 của hero (elc-temp#115): video dựng bằng Blender, học ô 04 của /rex nhưng thay terminal bằng bản vẽ CAD của ELC.
@@ -83,18 +82,21 @@ export function QuoteWindow() {
 
   return (
     <div ref={wrap} className="hero-stage min-w-0 rounded-[14px]">
+      {/* Ảnh nền của ô: khi được phép chuyển động là KHUNG ĐẦU của video (video đè lên mà không nhảy cảnh); người bật giảm chuyển động thấy KHUNG CUỐI (cửa sổ đã mở). */}
       {THEMES.flatMap((t) => SHAPES.map((s) => (
-        <Image
-          key={`${t}-${s}`}
-          src={`/images/home/o02-poster-${s}-${t}.webp`}
-          alt={t === "light" && s === "port" ? "Bản vẽ mặt bằng điều hòa và thông gió trong cửa sổ ứng dụng: mặt bằng, bảng thống kê thiết bị, lớp bản vẽ" : ""}
-          aria-hidden={!(t === "light" && s === "port") || undefined}
-          width={SIZE[s][0]}
-          height={SIZE[s][1]}
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          priority={t === "light" && s === "port"}
-          className={`stage-art stage-art--${s} stage-art--${t}`}
-        />
+        <picture key={`${t}-${s}`}>
+          <source media="(prefers-reduced-motion: reduce)" srcSet={`/images/home/o02-poster-${s}-${t}.webp`} />
+          <img
+            src={`/images/home/o02-start-${s}-${t}.webp`}
+            alt={t === "light" && s === "port" ? "Bản vẽ mặt bằng điều hòa và thông gió trong cửa sổ ứng dụng: mặt bằng, bảng thống kê thiết bị, lớp bản vẽ" : ""}
+            aria-hidden={!(t === "light" && s === "port") || undefined}
+            width={SIZE[s][0]}
+            height={SIZE[s][1]}
+            loading="lazy"
+            decoding="async"
+            className={`stage-art stage-art--${s} stage-art--${t}`}
+          />
+        </picture>
       )))}
       {still ? null : <StageVideo key={`${shape}-${theme}`} src={`/images/home/o02-${shape}-${theme}`} wrap={wrap} />}
       <span aria-hidden className="hero-stage__band" />
