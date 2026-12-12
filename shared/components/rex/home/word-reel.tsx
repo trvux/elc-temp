@@ -79,13 +79,15 @@ export function WordReel({ lead, words, cta, summary }: { lead: string; words: s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tick, still, paused, atEnd]);
 
-  // Cuộn chuột hoặc vuốt trackpad TRÊN danh sách: danh sách đi theo ngón tay liên tục (100px = một dòng), cuộn xuống thì chữ chạy lên, cuộn lên thì chạy xuống.
+  // Cuộn chuột hoặc vuốt trackpad TRÊN danh sách (chỉ màn hình lớn có chuột): danh sách đi theo ngón tay liên tục (100px = một dòng), cuộn xuống thì chữ chạy lên, cuộn lên thì chạy xuống.
   // Ngừng cuộn 140ms thì hít về dòng gần nhất.
   useEffect(() => {
     const el = groupRef.current;
     if (!el) return;
     let idle = 0;
     const onWheel = (e: WheelEvent) => {
+      // Chỉ chiếm cuộn ở màn hình lớn có chuột (ba cột như Rex, hero vừa một màn). Điện thoại, máy tính bảng, cửa sổ hẹp: cuộn trang bình thường, không bị kẹt trong ô.
+      if (!window.matchMedia("(min-width: 100rem) and (hover: hover) and (pointer: fine)").matches) return;
       e.preventDefault();
       const unit = e.deltaMode === 1 ? 33 : 1; // dòng -> px
       target.current += (e.deltaY * unit) / 100;
