@@ -85,17 +85,52 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
 
   it("mức 1: cột thông tin có giá và dòng công suất, diện tích ngay cạnh tên máy", () => {
     const p = props();
-    p.attributeGroups = [...p.attributeGroups, { label: null, rows: [av("4", "pham_vi_lam_lanh", "Phạm vi làm lạnh", "Dưới 15 m2")] }] as never;
+    p.attributeGroups = [...p.attributeGroups, { label: null, rows: [av("4", "pham_vi_lam_lanh", "Phạm vi làm lạnh", "Dưới 15 m2 (Từ 30 đến 45 m3)")] }] as never;
     const column = mount(<ProductDetailView {...p} />).querySelector("h1")!.closest("[data-column]")!;
     const fit = column.querySelector('[aria-label="Công suất và diện tích phù hợp"]')!;
     expect(fit.textContent).toContain("9200 BTU/h");
-    expect(fit.textContent).toContain("Dưới 15 m2");
+    expect(fit.textContent).toContain("Công suất lạnh");
+    expect(fit.textContent).toContain("Phòng phù hợp");
+    expect(fit.textContent).toContain("Dưới 15 m²");
+    expect(fit.textContent).not.toContain("m3");
     expect(column.textContent).toContain("Giá");
   });
 
   it("mức 1 nằm gọn trong một ô: tên, công suất, giá và nút", () => {
     const pane = mount(<ProductDetailView {...props()} />).querySelector("h1")!.closest(".bg-card")!;
     for (const t of ["9200 BTU/h", "Giá", "9.343.000", "Gửi bản vẽ / nhờ báo giá"]) expect(pane.textContent).toContain(t);
+  });
+
+  it("ô mức 1: tên → mã → công suất chọn → giá; không lặp dòng hãng, giá viết liền", () => {
+    const pane = mount(<ProductDetailView {...props()} />).querySelector("h1")!.closest(".bg-card")!;
+    const t = pane.textContent ?? "";
+    const at = ["FTKB25ZVMV / RKB25ZVMV", "1.5 HP", "9.343.000₫"].map((x) => t.indexOf(x));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(t).not.toContain("Daikin · Máy lạnh treo tường");
+  });
+
+  it("công suất ghi cả ngựa, lấy từ thuộc tính HP đã nhập; không có thì không tự tính", () => {
+    const fit = () => document.querySelector('[aria-label="Công suất và diện tích phù hợp"]')!.textContent ?? "";
+    mount(<ProductDetailView {...props()} />);
+    expect(fit()).not.toContain("ngựa");
+    act(() => root!.unmount());
+    document.body.innerHTML = "";
+    const p = props();
+    p.attributeGroups = [...p.attributeGroups, { label: null, rows: [av("5", "phan_khuc_hp", "Phân khúc công suất (HP)", "1.5 HP")] }] as never;
+    mount(<ProductDetailView {...p} />);
+    expect(fit()).toContain("1.5 ngựa (HP)");
+    expect(fit()).toContain("9200 BTU/h");
+  });
+
+  it("nút sao chép mã model chép đúng mã", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    const el = mount(<ProductDetailView {...props()} />);
+    const btn = el.querySelector('button[aria-label="Sao chép mã model"]') as HTMLButtonElement;
+    await act(async () => btn.click());
+    expect(writeText).toHaveBeenCalledWith("FTKB25ZVMV / RKB25ZVMV");
+    expect(el.querySelector('button[aria-label="Đã sao chép mã model"]')).not.toBeNull();
   });
 
   it("mức 2: Mua và nhận máy nói công lắp, giao hàng, bảo hành, đổi trả theo đúng hãng của máy", () => {
@@ -141,12 +176,12 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
   });
 
   it("nói rõ giá gồm gì; không có giá thì không nói", () => {
-    const line = "Giá thiết bị, đã gồm VAT. Chưa gồm công lắp, vật tư và vận chuyển.";
+    const line = "Thiết bị + VAT. Chưa gồm lắp đặt, vật tư, giao hàng.";
     expect(text(mount(<ProductDetailView {...props()} />))).toContain(line);
     const p = props();
     (p.product as { variants: { displayPrice: number }[] }).variants.forEach((v) => (v.displayPrice = 0));
     act(() => root!.unmount());
-    expect(text(mount(<ProductDetailView {...p} />))).not.toContain("đã gồm VAT");
+    expect(text(mount(<ProductDetailView {...p} />))).not.toContain("+ VAT");
   });
 
   it("giá làm tròn nghìn như bản đang chạy", () => {

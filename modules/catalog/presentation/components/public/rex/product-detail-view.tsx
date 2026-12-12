@@ -19,6 +19,7 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableRow } from "
 import { primaryImageUrl } from "@/shared/lib/image-asset"
 import { BuyAndReceive } from "./buy-and-receive"
 import { BuyBox, ProductDock } from "./buy-box"
+import { ModelCode } from "./model-code"
 import { ProductCards } from "./product-cards"
 import { RecentlyViewed } from "./recently-viewed"
 import { Reviews } from "./reviews"
@@ -58,14 +59,29 @@ function SpecTable({ caption, rows }: { caption: string; rows: Attribute[] }) {
 }
 
 // Mức 1: hợp phòng không. Chỉ các thuộc tính trả lời câu đó, có thì hiện.
-const FIT_CODES = ["cong_suat_lam_lanh_btu", "pham_vi_lam_lanh", "luu_luong_cap_gio_tuoi"]
+const FIT_LABELS: Record<string, string> = {
+  cong_suat_lam_lanh_btu: "Công suất lạnh",
+  pham_vi_lam_lanh: "Phòng phù hợp",
+  luu_luong_cap_gio_tuoi: "Lưu lượng gió tươi",
+}
+
+// Dữ liệu diện tích đang lặp đơn vị ("Dưới 15 m2 (Từ 30 đến 45 m3)" + "m²"): ô mức 1 chỉ lấy phần diện tích,
+// bảng thông số vẫn hiện nguyên giá trị.
+function fitValue(av: Attribute): string {
+  const text = av.valueText ?? ""
+  if (av.code === "pham_vi_lam_lanh" && /m(2|²)/.test(text)) return text.split("(")[0].trim().replace(/m2/g, "m²")
+  return formatAttributeValue(av)
+}
 
 export function ProductDetailView({ product, attributeGroups, description, related, reviews, aggregate, faqs, services, shareUrl }: ProductDetailViewProps) {
   const category = product.category!
   const all = attributeGroups.flatMap((g) => g.rows)
   const accessories = all.filter((a) => ACCESSORY_CODES.includes(a.code))
   const sku = (product.variants ?? []).find((v) => v.isDefault)?.sku
-  const fit = FIT_CODES.flatMap((code) => all.filter((a) => a.code === code))
+  const fit = Object.keys(FIT_LABELS).flatMap((code) => all.filter((a) => a.code === code))
+  // Ngựa (HP) không suy từ BTU: hãng đặt không đều, lấy đúng thuộc tính đã nhập (xem domain/attribute-format.ts).
+  const hpRow = all.find((a) => a.code === "phan_khuc_hp")
+  const hp = hpRow && formatAttributeValue(hpRow).replace(/\s*HP$/i, "")
   const highlights = (product.highlights ?? []).filter((h) => h.trim())
   const specs = (
     <div className="flex flex-col gap-6">
@@ -89,7 +105,7 @@ export function ProductDetailView({ product, attributeGroups, description, relat
 
         <div data-column className="flex min-w-0 flex-col gap-6 rounded-xl bg-card p-6">
           <Breadcrumb aria-label="Đường dẫn trang">
-            <BreadcrumbList>
+            <BreadcrumbList className="text-xs">
               <BreadcrumbItem><BreadcrumbLink href="/san-pham">Sản phẩm</BreadcrumbLink></BreadcrumbItem>
               <BreadcrumbSeparator>/</BreadcrumbSeparator>
               <BreadcrumbItem><BreadcrumbLink href={`/san-pham/${category.slug}`}>{category.name}</BreadcrumbLink></BreadcrumbItem>
@@ -97,23 +113,26 @@ export function ProductDetailView({ product, attributeGroups, description, relat
             </BreadcrumbList>
           </Breadcrumb>
           <div className="grid min-w-0 flex-1 gap-6 md:grid-cols-2 lg:flex lg:flex-col">
-            <div className="flex min-w-0 flex-col items-start gap-2">
-            <h1 className="text-2xl leading-snug tracking-tight text-balance lg:text-3xl wrap-break-word">{product.name}</h1>
-            <p className="text-2xl leading-snug tracking-tight text-muted-foreground">{[product.brand?.name, category.name].filter(Boolean).join(" · ")}</p>
-            {fit.length > 0 && (
-              <dl aria-label="Công suất và diện tích phù hợp" className="flex flex-col gap-1 text-base">
-                {fit.map((av) => (
-                  <div key={av.id}>
-                    <dt className="sr-only">{av.name}</dt>
-                    <dd className="wrap-anywhere">{formatAttributeValue(av)}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {sku && <p className="font-mono text-sm wrap-anywhere text-muted-foreground">{sku}</p>}
-              {all.length > 0 && <a href="#thong-so" className="inline-flex min-h-6 items-center gap-1 self-start text-base transition-colors duration-fast hover:text-muted-foreground">Xem thông số<ArrowDown aria-hidden className="size-4" /></a>}
+            <div className="flex min-w-0 flex-col items-start gap-4">
+              <div className="flex min-w-0 flex-col gap-1">
+                <h1 className="text-2xl leading-snug tracking-tight text-balance lg:text-3xl wrap-break-word">{product.name}</h1>
+                {sku && <ModelCode code={sku} />}
+              </div>
+              {fit.length > 0 && (
+                <dl aria-label="Công suất và diện tích phù hợp" className="grid w-full grid-cols-2 gap-4">
+                  {fit.map((av) => (
+                    <div key={av.id} className="min-w-0">
+                      <dt className="text-sm text-muted-foreground">{FIT_LABELS[av.code]}</dt>
+                      <dd className="text-base wrap-anywhere">
+                        {av.code === "cong_suat_lam_lanh_btu" && hp ? <><span className="block">{hp} ngựa (HP)</span><span className="block text-sm">{fitValue(av)}</span></> : fitValue(av)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {all.length > 0 && <a href="#thong-so" className="inline-flex min-h-6 items-center gap-1 text-sm transition-colors duration-fast hover:text-muted-foreground">Xem thông số<ArrowDown aria-hidden className="size-4" /></a>}
             </div>
-            <div className="flex min-w-0 flex-col lg:mt-auto"><BuyBox product={product} /></div>
+            <div className="flex min-w-0 flex-col"><BuyBox product={product} /></div>
           </div>
         </div>
       </div>

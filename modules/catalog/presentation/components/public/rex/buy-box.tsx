@@ -29,18 +29,6 @@ export function BuyBox({ product }: { product: ProductWithRelations }) {
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <MonoLabel>Giá</MonoLabel>
-        <p className={cn("text-3xl tracking-tight", price > 0 && "font-mono tabular-nums")}>{price > 0 ? formatPrice(price) : "Liên hệ báo giá"}</p>
-        {variant && variant.discountPercent > 0 && (
-          <p className="text-sm text-muted-foreground"><del>{formatPrice(variant.originalPrice)}</del> -{variant.discountPercent}%</p>
-        )}
-        {stock && <Badge variant="secondary">{STOCK_LABEL[stock] ?? stock}</Badge>}
-        <p className="text-base text-muted-foreground">{price > 0 ? "Giá thiết bị, đã gồm VAT. Chưa gồm công lắp, vật tư và vận chuyển." : "Nhắn Zalo để được báo giá đúng với nơi bạn lắp."}</p>
-      </div>
-
-      <div className="mt-auto flex flex-col gap-4 pt-6">
-
       {siblings.length > 1 && (
         <nav aria-label="Công suất" className="flex flex-col gap-2">
           <MonoLabel>Công suất</MonoLabel>
@@ -70,10 +58,20 @@ export function BuyBox({ product }: { product: ProductWithRelations }) {
         </div>
       ))}
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 border-t pt-4">
+        <MonoLabel>Giá</MonoLabel>
+        <p className={cn("text-3xl tracking-tight", price > 0 && "font-mono tabular-nums")}>{price > 0 ? formatPrice(price).replace(/\s/g, "") : "Liên hệ báo giá"}</p>
+        {variant && variant.discountPercent > 0 && (
+          <p className="text-sm text-muted-foreground"><del>{formatPrice(variant.originalPrice)}</del> -{variant.discountPercent}%</p>
+        )}
+        {stock && <Badge variant="secondary">{STOCK_LABEL[stock] ?? stock}</Badge>}
+        <p className="text-sm text-muted-foreground">{price > 0 ? "Thiết bị + VAT. Chưa gồm lắp đặt, vật tư, giao hàng." : "Nhắn Zalo để được báo giá đúng với nơi bạn lắp."}</p>
+      </div>
+
+      {/* Dưới lg đã có hai nút dính ở đáy, không lặp trong ô. */}
+      <div className="hidden gap-2 lg:grid lg:grid-cols-2">
         <Link href="/form" prefetch={false} className={buttonVariants({ size: "lg" })}>Gửi bản vẽ / nhờ báo giá</Link>
         <ZaloProductButton product={product} price={price} />
-      </div>
       </div>
     </div>
   )
