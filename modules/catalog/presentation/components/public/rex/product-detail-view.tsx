@@ -60,8 +60,8 @@ function SpecTable({ caption, rows }: { caption: string; rows: Attribute[] }) {
 
 // Mức 1: hợp phòng không. Chỉ các thuộc tính trả lời câu đó, có thì hiện.
 const FIT_LABELS: Record<string, string> = {
-  cong_suat_lam_lanh_btu: "Công suất lạnh",
-  pham_vi_lam_lanh: "Phòng phù hợp",
+  cong_suat_lam_lanh_btu: "Công suất",
+  pham_vi_lam_lanh: "Phòng",
   luu_luong_cap_gio_tuoi: "Lưu lượng gió tươi",
 }
 
@@ -70,7 +70,8 @@ const FIT_LABELS: Record<string, string> = {
 function fitValue(av: Attribute): string {
   const text = av.valueText ?? ""
   if (av.code === "pham_vi_lam_lanh" && /m(2|²)/.test(text)) return text.split("(")[0].trim().replace(/m2/g, "m²")
-  return formatAttributeValue(av)
+  // kW chỉ để ở bảng thông số, ô mức 1 giữ một con số BTU.
+  return formatAttributeValue(av).replace(/\s*\(≈[^)]*\)/, "")
 }
 
 export function ProductDetailView({ product, attributeGroups, description, related, reviews, aggregate, faqs, services, shareUrl }: ProductDetailViewProps) {
@@ -119,13 +120,11 @@ export function ProductDetailView({ product, attributeGroups, description, relat
                 {sku && <ModelCode code={sku} />}
               </div>
               {fit.length > 0 && (
-                <dl aria-label="Công suất và diện tích phù hợp" className="flex w-full flex-col gap-2 sm:grid sm:grid-cols-2 sm:gap-4">
+                <dl aria-label="Công suất và diện tích phù hợp" className="flex w-full flex-col gap-1 text-sm">
                   {fit.map((av) => (
-                    <div key={av.id} className="flex min-w-0 justify-between gap-4 sm:flex-col sm:justify-start sm:gap-0">
-                      <dt className="text-sm text-muted-foreground">{FIT_LABELS[av.code]}</dt>
-                      <dd className="min-w-0 text-right text-base wrap-anywhere sm:text-left">
-                        {av.code === "cong_suat_lam_lanh_btu" && hp ? <><span className="block">{hp} ngựa (HP)</span><span className="block text-sm">{fitValue(av)}</span></> : fitValue(av)}
-                      </dd>
+                    <div key={av.id} className="grid grid-cols-3 gap-3">
+                      <dt className="min-w-0 text-muted-foreground">{FIT_LABELS[av.code]}</dt>
+                      <dd className="col-span-2 min-w-0 wrap-anywhere">{av.code === "cong_suat_lam_lanh_btu" && hp ? `${hp} ngựa · ${fitValue(av)}` : fitValue(av)}</dd>
                     </div>
                   ))}
                 </dl>

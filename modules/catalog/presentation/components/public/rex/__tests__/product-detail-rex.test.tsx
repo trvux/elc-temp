@@ -89,8 +89,8 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     const column = mount(<ProductDetailView {...p} />).querySelector("h1")!.closest("[data-column]")!;
     const fit = column.querySelector('[aria-label="Công suất và diện tích phù hợp"]')!;
     expect(fit.textContent).toContain("9200 BTU/h");
-    expect(fit.textContent).toContain("Công suất lạnh");
-    expect(fit.textContent).toContain("Phòng phù hợp");
+    expect(fit.textContent).toContain("Công suất");
+    expect(fit.textContent).toContain("Phòng");
     expect(fit.textContent).toContain("Dưới 15 m²");
     expect(fit.textContent).not.toContain("m3");
     expect(column.textContent).toContain("Giá");
@@ -123,8 +123,8 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     const p = props();
     p.attributeGroups = [...p.attributeGroups, { label: null, rows: [av("5", "phan_khuc_hp", "Phân khúc công suất (HP)", "1.5 HP")] }] as never;
     mount(<ProductDetailView {...p} />);
-    expect(fit()).toContain("1.5 ngựa (HP)");
-    expect(fit()).toContain("9200 BTU/h");
+    expect(fit()).toContain("1.5 ngựa · 9200 BTU/h");
+    expect(fit()).not.toContain("kW");
   });
 
   it("nút sao chép mã model chép đúng mã", async () => {

@@ -35,7 +35,7 @@ export function BuyBox({ product, children }: { product: ProductWithRelations; c
       {children}
       {siblings.length > 1 && (
         <nav aria-label="Công suất" className="flex flex-col gap-2">
-          <MonoLabel>Công suất</MonoLabel>
+          <MonoLabel>Đổi công suất</MonoLabel>
           <ul className="flex flex-wrap gap-1">
             {siblings.map((s) => (
               <li key={s.id}>
