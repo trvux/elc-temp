@@ -1,5 +1,5 @@
 # IA brief: admin "Định tuyến"
-Trạng thái: **nháp, chờ chủ dự án duyệt** · 2026-12-12 · issue elc-temp#237 (thuộc #171) · **Rủi ro Lớn** (vùng định tuyến). Chỉ đổi **giao diện** trang xem; không đổi route, bảng `urls`, `proxy.ts`, redirect (luật định tuyến trong CLAUDE.md).
+Trạng thái: **đã duyệt 2026-12-12 (chủ dự án: "e2e pass thì merge", nhận đề xuất)** · 2026-12-12 · issue elc-temp#237 (thuộc #171) · **Rủi ro Lớn** (vùng định tuyến). Chỉ đổi **giao diện** trang xem; không đổi route, bảng `urls`, `proxy.ts`, redirect (luật định tuyến trong CLAUDE.md).
 
 ## 1. Loại trang
 Admin, trang **chỉ xem** (chẩn đoán). Route giữ `/admin/routing`; chỉ admin, super_admin (`canSeeRouting`).

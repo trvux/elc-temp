@@ -1,5 +1,5 @@
 # IA brief: admin "Quản lý người dùng"
-Trạng thái: **nháp, chờ chủ dự án duyệt** · 2026-12-12 · issue elc-temp#236 (thuộc #171) · **Rủi ro Lớn** (quyền truy cập).
+Trạng thái: **đã duyệt 2026-12-12 (chủ dự án: "e2e pass thì merge", nhận đề xuất)** · 2026-12-12 · issue elc-temp#236 (thuộc #171) · **Rủi ro Lớn** (quyền truy cập).
 
 ## 1. Loại trang
 Admin, khuôn **Danh sách** (lọc · bảng · hành động dòng). Route giữ `/admin/users`. Chỉ `admin` và `super_admin`; vai `user` bị chuyển về `/admin` như cũ **[app cũ]**.

@@ -1,5 +1,5 @@
 # IA brief: admin "Tài khoản"
-Trạng thái: **nháp, chờ chủ dự án duyệt** · 2026-12-12 · issue elc-temp#235 (thuộc #171) · **Rủi ro Lớn** (auth). Nhãn: **[app cũ]** mã hiện tại · **[đề xuất]** · **[hỏi]**.
+Trạng thái: **đã duyệt 2026-12-12 (chủ dự án: "e2e pass thì merge", nhận đề xuất)** · 2026-12-12 · issue elc-temp#235 (thuộc #171) · **Rủi ro Lớn** (auth). Nhãn: **[app cũ]** mã hiện tại · **[đề xuất]** · **[hỏi]**.
 
 ## 1. Loại trang
 Admin, trang **biểu mẫu một người** (không phải danh sách). Route giữ `/admin/account`. Mọi nhân viên có vai trò ngoài `member` vào từ menu người dùng và mục "Tài khoản".
