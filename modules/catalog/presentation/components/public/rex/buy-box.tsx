@@ -6,7 +6,7 @@ import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
-import { toLegacyStockStatusForBadge, VARIANT_STOCK_STATUS, type ProductWithRelations } from "@/modules/catalog/domain"
+import { formatPrice, toLegacyStockStatusForBadge, VARIANT_STOCK_STATUS, type ProductWithRelations } from "@/modules/catalog/domain"
 import { trackContactClick } from "@/modules/inquiry"
 import { MonoLabel } from "@/shared/components/rex/patterns/mono-label"
 import { SidePanel } from "@/shared/components/rex/patterns/side-panel"
@@ -17,7 +17,6 @@ import { useProductFloating } from "@/shared/providers/product-floating-provider
 import { buildZaloProductMessage, isMobileDevice } from "@/shared/lib/zalo-message"
 import { cn } from "@/shared/lib/utils"
 
-const money = (n: number) => `${new Intl.NumberFormat("vi-VN").format(n)}đ`
 const STOCK_LABEL: Record<string, string> = { out_of_stock: "Hết hàng", contact: "Liên hệ", coming_soon: "Sắp về" }
 
 export function BuyBox({ product }: { product: ProductWithRelations }) {
@@ -33,9 +32,9 @@ export function BuyBox({ product }: { product: ProductWithRelations }) {
     <div className="flex min-w-0 flex-1 flex-col gap-4">
       <div className="flex flex-col gap-2">
         <MonoLabel>Giá</MonoLabel>
-        <p className={cn("text-3xl tracking-tight", price > 0 && "font-mono tabular-nums")}>{price > 0 ? money(price) : "Liên hệ báo giá"}</p>
+        <p className={cn("text-3xl tracking-tight", price > 0 && "font-mono tabular-nums")}>{price > 0 ? formatPrice(price) : "Liên hệ báo giá"}</p>
         {variant && variant.discountPercent > 0 && (
-          <p className="text-sm text-muted-foreground"><del>{money(variant.originalPrice)}</del> -{variant.discountPercent}%</p>
+          <p className="text-sm text-muted-foreground"><del>{formatPrice(variant.originalPrice)}</del> -{variant.discountPercent}%</p>
         )}
         {stock && <Badge variant="secondary">{STOCK_LABEL[stock] ?? stock}</Badge>}
         <p className="text-base text-muted-foreground">{price > 0 ? "Giá thiết bị, đã gồm VAT. Chưa gồm công lắp, vật tư và vận chuyển." : "Nhắn Zalo để được báo giá đúng với nơi bạn lắp."}</p>

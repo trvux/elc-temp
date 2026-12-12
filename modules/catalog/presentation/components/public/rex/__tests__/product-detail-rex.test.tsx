@@ -67,7 +67,7 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     const el = mount(<ProductDetailView {...props()} />);
     expect(el.querySelectorAll("h1")).toHaveLength(1);
     expect(text(el)).toContain("FTKB25ZVMV / RKB25ZVMV");
-    expect(text(el)).toMatch(/Giá\s*9\.342\.593/);
+    expect(text(el)).toMatch(/Giá\s*9\.343\.000/);
   });
 
   it("không có giá thì ghi Liên hệ báo giá, không hiện 0", () => {
@@ -110,6 +110,12 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     (p.product as { variants: { displayPrice: number }[] }).variants.forEach((v) => (v.displayPrice = 0));
     act(() => root!.unmount());
     expect(text(mount(<ProductDetailView {...p} />))).not.toContain("đã gồm VAT");
+  });
+
+  it("giá làm tròn nghìn như bản đang chạy", () => {
+    const t = text(mount(<ProductDetailView {...props()} />));
+    expect(t).toContain("9.343.000");
+    expect(t).not.toContain("9.342.593");
   });
 
   it("nút Xem thêm mở và thu khối dài", () => {
