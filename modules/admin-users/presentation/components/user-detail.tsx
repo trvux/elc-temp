@@ -39,6 +39,12 @@ export function UserDetail({ user, isSelf, closeHref }: { user: AdminUser; isSel
   const mobile = useIsMobile();
   const [busy, startBusy] = useTransition();
   const [role, setRole] = useState<Role>(user.role);
+  // Vai trò thật đổi (lưu xong, hoặc người khác đổi): bản nháp theo vai trò mới, không đè lên nó.
+  const [seenRole, setSeenRole] = useState<Role>(user.role);
+  if (user.role !== seenRole) {
+    setSeenRole(user.role);
+    setRole(user.role);
+  }
   const [confirmLock, setConfirmLock] = useState(false);
   const locked = user.status === "disabled";
 
