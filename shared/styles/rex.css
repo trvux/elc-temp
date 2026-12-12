@@ -344,7 +344,8 @@ html.dark [data-ui="rex"] .intro-film__img--dark { display: block; }
 [data-ui="rex"] .word-reel__row-link img, [data-ui="rex"] .word-reel__tile { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 0.375rem; }
 [data-ui="rex"] .word-reel__tile { display: grid; place-items: center; color: var(--color-white); }
 [data-ui="rex"] .word-reel__tile svg { width: 1rem; height: 1rem; }
-[data-ui="rex"] .word-reel__tile--phone { background: var(--contact-call); }
+[data-ui="rex"] .word-reel__tile--phone { background: var(--contact-call); color: color-mix(in oklab, var(--color-black) 82%, var(--contact-call)); }
+[data-ui="rex"] .word-reel__tile--phone svg { fill: currentColor; stroke-width: 1.5; }
 [data-ui="rex"] .word-reel__tile--email { background: var(--muted-foreground); }
 [data-ui="rex"] .word-reel__row-link span:not(.word-reel__tile) { font-weight: 500; }
 [data-ui="rex"] .word-reel__row-link small { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font-size: 0.875rem; }
