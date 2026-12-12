@@ -39,10 +39,10 @@ describe("khung trang chủ giao diện mới", () => {
     const reel = el.querySelector(".word-reel")!;
     expect(reel.querySelector("h2.sr-only")?.textContent).toContain("biệt thự, nhà ở cao cấp, văn phòng");
     expect(reel.querySelector(".word-reel__group")?.getAttribute("aria-hidden")).toBe("true");
-    const rows = [...reel.querySelectorAll(".word-reel__row")];
-    expect(rows).toHaveLength(7);
+    const rows = [...reel.querySelectorAll<HTMLElement>(".word-reel__row")];
+    expect(rows).toHaveLength(10);
     expect(reel.querySelector("h2.sr-only")?.textContent).toContain("mọi hạng mục HVAC");
-    expect(rows.find((r) => r.getAttribute("data-k") === "0")?.textContent).toBe("biệt thự.");
+    expect(rows.find((r) => r.style.getPropertyValue("--k") === "0")?.textContent).toBe("biệt thự.");
     expect(reel.querySelector("a")?.getAttribute("href")).toBe("/du-an"); // không có dữ liệu liên hệ: nút dự phòng
   });
 
@@ -50,13 +50,13 @@ describe("khung trang chủ giao diện mới", () => {
     host = document.createElement("div");
     document.body.appendChild(host);
     root = createRoot(host);
-    const c = (id: string, type: string, label: string | null, href: string, isActive = true) => ({ id, type, label, value: href, isActive, orderIndex: 0, href, isExternal: type !== "phone" && type !== "email" });
-    act(() => root!.render(<ContactProvider contacts={[c("1", "phone", "0900 000 000", "tel:0900000000"), c("2", "zalo", null, "https://zalo.me/0900000000"), c("3", "tiktok", null, "https://tiktok.com/x", false)]}><HomeRex /></ContactProvider>));
+    const c = (id: string, type: string, label: string | null, href: string, isActive = true) => ({ id, type, label, value: href.replace(/^\D+/, "").replace(/^.*\//, ""), isActive, orderIndex: 0, href, isExternal: type !== "phone" && type !== "email" });
+    act(() => root!.render(<ContactProvider contacts={[c("1", "phone", "Số điện thoại", "tel:0789978898"), c("2", "zalo", "Zalo", "https://zalo.me/0789978898"), c("3", "tiktok", null, "https://tiktok.com/x", false)]}><HomeRex /></ContactProvider>));
     const chips = [...host.querySelectorAll(".word-reel__row-link")];
-    expect(chips.map((a) => a.textContent)).toEqual(["Zalo", "Gọi điện0900 000 000"]);
+    expect(chips.map((a) => a.textContent)).toEqual(["Zalo0789 978 898", "Gọi điện0789 978 898"]);
     expect(chips[0].getAttribute("rel")).toContain("noopener");
     expect(chips[0].querySelector("img")?.getAttribute("src")).toBe("/images/home/brand/zalo.png");
-    expect(chips[1].getAttribute("href")).toBe("tel:0900000000");
+    expect(chips[1].getAttribute("href")).toBe("tel:0789978898");
   });
 
   it("ô 04: đoạn giới thiệu hai tông và bốn ảnh film (sáng/tối, rộng/dọc), chỉ một ảnh có chữ thay thế", () => {

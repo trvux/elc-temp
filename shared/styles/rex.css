@@ -333,19 +333,21 @@ html.dark [data-ui="rex"] .intro-film__img--dark { display: block; }
 [data-ui="rex"] .word-reel__group { position: relative; margin: auto 0; padding-bottom: 5.6em; } /* chừa chỗ cho các dòng treo bên dưới để không bao giờ đè lên thẻ liên hệ */
 [data-ui="rex"] .word-reel__lead { margin: 0; max-width: 11em; text-wrap: balance; }
 [data-ui="rex"] .word-reel__list { position: relative; height: 1.15em; }
-[data-ui="rex"] .word-reel__row { position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: left center; color: var(--muted-foreground); opacity: calc(0.85 - var(--k) * 0.17); transform: translateX(calc(var(--k) * 0.06em)) translateY(calc(var(--reel-radius) * sin(calc(var(--k) * var(--reel-step))))) scale(1, cos(calc(var(--k) * var(--reel-step)))); transition: transform var(--dur-reveal) var(--ease-reveal), opacity var(--dur-reveal) var(--ease-reveal), color var(--dur-reveal) var(--ease-reveal); animation: reel-in var(--dur-reveal) var(--ease-reveal) both; }
-@keyframes reel-in { from { opacity: 0; translate: 0 1.1em; } }
-[data-ui="rex"] .word-reel__row[data-k="0"] { color: var(--accent-orange); opacity: 1; }
-[data-ui="rex"] .word-reel__row[data-k="-1"] { opacity: 0; }
-/* Thẻ liên hệ: một lớp cao hơn nằm trong luồng ở đáy ô, trượt từ dưới lên khi vào (không bao giờ đè lên danh sách chữ vì nằm sau nó theo luồng) */
-[data-ui="rex"] .word-reel__card { position: relative; z-index: 1; display: grid; gap: 0.125rem; margin: 0; padding: 0.375rem; list-style: none; font-size: 0.9375rem; border-radius: 12px; background: color-mix(in oklab, var(--ink) 7%, var(--pane)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 8%, transparent), 0 12px 32px -8px rgb(0 0 0 / 0.3); }
+[data-ui="rex"] .word-reel__row { position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: left center; transform: translateX(calc(var(--k) * 0.06em)) translateY(calc(var(--reel-radius) * sin(calc(var(--k) * var(--reel-step))))) scale(1, cos(calc(var(--k) * var(--reel-step)))); will-change: transform, opacity; }
+/* Thẻ liên hệ: tấm trượt từ đáy lên, rộng hết bề ngang ô, một lớp cao hơn (z-index 1, bóng hắt lên). Chiều cao biết trước theo số kênh (--rows) để ô chừa đúng chỗ, nên không bao giờ đè danh sách chữ. */
+[data-ui="rex"] .word-reel { --reel-pl: 1.5rem; --contact-call: oklch(0.72 0.17 145); position: relative; overflow: hidden; padding-bottom: calc(var(--reel-card-h, 0rem) + 1.5rem); }
+@media (min-width: 64rem) { [data-ui="rex"] .word-reel { --reel-pl: 4.0625rem; } }
+[data-ui="rex"] .word-reel:has(.word-reel__card) { --reel-card-h: calc(var(--rows, 4) * 2.875rem + 0.75rem); }
+[data-ui="rex"] .word-reel__card { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; display: grid; gap: 0.125rem; margin: 0; padding: 0.375rem calc(var(--reel-pl) - 0.75rem) 0.5rem; list-style: none; font-size: 0.9375rem; border-radius: 14px 14px 0 0; background: color-mix(in oklab, var(--ink) 7%, var(--pane)); box-shadow: 0 -1px 0 color-mix(in oklab, var(--ink) 9%, transparent), 0 -16px 40px -12px rgb(0 0 0 / 0.35); }
 [data-ui="rex"] .word-reel__row-link { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; border-radius: 8px; color: var(--foreground); line-height: 1.2; transition: background-color var(--dur-base) ease; }
 [data-ui="rex"] .word-reel__row-link:hover { background: color-mix(in oklab, var(--ink) 7%, transparent); }
-[data-ui="rex"] .word-reel__row-link img, [data-ui="rex"] .word-reel__row-link svg { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 0.375rem; }
-[data-ui="rex"] .word-reel__row-link svg { padding: 0.125rem; }
-[data-ui="rex"] .word-reel__row-link span { font-weight: 500; }
+[data-ui="rex"] .word-reel__row-link img, [data-ui="rex"] .word-reel__tile { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 0.375rem; }
+[data-ui="rex"] .word-reel__tile { display: grid; place-items: center; color: var(--color-white); }
+[data-ui="rex"] .word-reel__tile svg { width: 1rem; height: 1rem; }
+[data-ui="rex"] .word-reel__tile--phone { background: var(--contact-call); }
+[data-ui="rex"] .word-reel__tile--email { background: var(--muted-foreground); }
+[data-ui="rex"] .word-reel__row-link span:not(.word-reel__tile) { font-weight: 500; }
 [data-ui="rex"] .word-reel__row-link small { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font-size: 0.875rem; }
-@keyframes card-up { from { opacity: 0; transform: translateY(calc(100% + 1.5rem)); } }
+@keyframes card-up { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: no-preference) { [data-ui="rex"] .word-reel__card { animation: card-up var(--dur-sheet) var(--ease-sheet) 0.5s both; } }
 [data-ui="rex"] .word-reel__chip--solo { align-self: flex-start; display: inline-flex; font-size: 0.9375rem; }
-@media (prefers-reduced-motion: reduce) { [data-ui="rex"] .word-reel__row { transition: none; animation: none; } }
