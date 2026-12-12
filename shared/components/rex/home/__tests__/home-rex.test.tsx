@@ -109,6 +109,10 @@ describe("khung trang chủ giao diện mới", () => {
     expect(el.textContent).not.toMatch(/triệu|dock/i);
   });
 
+  it("trang chủ dùng bộ bề mặt quảng bá (data-surface=marketing) để token nền ngoài và pane đúng như /rex", () => {
+    expect(mount().querySelector("main")?.getAttribute("data-surface")).toBe("marketing");
+  });
+
   it("ô chữ không nền và dải mời dùng viền đứt, các pane khác có nền pane", () => {
     const secs = [...mount().querySelectorAll("section")];
     const bare = secs.filter((s) => s.className.includes("border-dashed")).map((s) => s.getAttribute("aria-label")!.slice(0, 2));

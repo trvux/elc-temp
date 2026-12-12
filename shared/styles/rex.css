@@ -78,7 +78,7 @@ html.dark:has([data-ui="rex"]) {
     --bar-mix: 86%; --bar-blur: 20px;
     --paper: #10120f;
     --ink: #ececea;
-    --pane: #191b18;
+    --pane: #181c17;
     --faint: #737b6f;
     --destructive: oklch(0.704 0.191 22.216);
     --border: color-mix(in oklab, var(--ink) 14%, transparent);
@@ -89,6 +89,11 @@ html.dark:has([data-ui="rex"]) {
     --chart-4: oklch(0.84 0.13 90);
     --chart-5: oklch(0.72 0.1 320);
 }
+
+/* Hai bộ bề mặt của Rex (đo 2026-12-12, ADR-0017). Mặc định = bề mặt "tài liệu" (/rex/docs): sáng nền #f5f5f4 pane #fff; tối nền #10120f pane #181c17.
+   Trang chủ đánh dấu data-surface="marketing" (như /rex): sáng nền ngoài #fff, pane #f2f2f1 (pane xám trên nền trắng); tối nền ngoài #0c0e0b, pane #191b18. */
+html:has([data-ui="rex"] [data-surface="marketing"]) { --paper: #ffffff; --pane: #f2f2f1; }
+html.dark:has([data-ui="rex"] [data-surface="marketing"]) { --paper: #0c0e0b; --pane: #191b18; }
 
 /* Vùng tô dither mờ dần từ đường xuống đáy (Area chart). */
 .dither-fade .recharts-area-area {

@@ -37,7 +37,7 @@ function Slot({ id, role, size, bare, className }: { id: string; role: string; s
 
 export function HomeRex() {
   return (
-    <main className="flex flex-col gap-[6px] p-[6px]">
+    <main data-surface="marketing" className="flex flex-col gap-[6px] p-[6px]">
       {/* 1 · Hero: chữ | hình lớn | hình phụ (Rex: masthead showcase, 1 : 1.95 : 1, cao 100vh - 12px) */}
       <div data-hero-section className={cn("hero-grid grid gap-[6px]", HERO_FULL)}>
         <HeroPitch
