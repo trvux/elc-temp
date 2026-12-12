@@ -1,7 +1,8 @@
 "use client"
 
-// Ảnh sản phẩm: carousel (vuốt, mũi tên, phím trái/phải) và hàng ảnh nhỏ. Không tự chuyển: khách đang soi chi tiết máy.
+// Ảnh sản phẩm: carousel (kéo chuột, vuốt ngón, vuốt trackpad, mũi tên, phím trái/phải) và hàng ảnh nhỏ. Không tự chuyển: khách đang soi chi tiết máy.
 // Mọi ảnh đều nằm trong HTML.
+import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures"
 import Image from "next/image"
 import { useEffect, useState } from "react"
 
@@ -11,6 +12,7 @@ import { cn } from "@/shared/lib/utils"
 export function ProductGallery({ images, alt }: { images: { url: string; alt?: string | null }[]; alt: string }) {
   const [api, setApi] = useState<CarouselApi>()
   const [index, setIndex] = useState(0)
+  const [plugins] = useState(() => [WheelGesturesPlugin()])
 
   useEffect(() => {
     if (!api) return
@@ -26,7 +28,7 @@ export function ProductGallery({ images, alt }: { images: { url: string; alt?: s
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <Carousel setApi={setApi} opts={{ loop: true }} aria-label="Ảnh sản phẩm">
+      <Carousel setApi={setApi} opts={{ loop: true }} plugins={plugins} aria-label="Ảnh sản phẩm" className="cursor-grab select-none active:cursor-grabbing">
         <CarouselContent>
           {images.map((image, i) => (
             <CarouselItem key={image.url} aria-label={`Ảnh ${i + 1} trên ${images.length}`}>
