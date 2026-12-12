@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const getUser = vi.hoisted(() => vi.fn());
 const getStatus = vi.hoisted(() => vi.fn());
+const cookie = vi.hoisted(() => ({ value: undefined as string | undefined }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => (cookie.value ? { value: cookie.value } : undefined) }),
+}));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
     throw new Error(`REDIRECT ${to}`);
@@ -12,6 +16,7 @@ vi.mock("@/modules/auth/server", () => ({ getCurrentUser: getUser }));
 vi.mock("@/modules/auth/infrastructure/authRepo", () => ({ authRepo: {} }));
 vi.mock("@/modules/auth/presentation/zaloActions", () => ({ getZaloLinkStatusAction: getStatus }));
 vi.mock("@/app/(admin)/admin/(dashboard)/account/account-form", () => ({ default: () => null }));
+vi.mock("@/app/(admin)/admin/(dashboard)/account/account-form-rex", () => ({ default: () => null }));
 
 import AccountPage from "@/app/(admin)/admin/(dashboard)/account/page";
 import ZaloLinkSection from "@/modules/auth/presentation/components/ZaloLinkSection";
@@ -23,6 +28,7 @@ function sectionOf(page: unknown) {
 }
 
 beforeEach(() => {
+  cookie.value = undefined;
   getUser.mockReset();
   getStatus.mockReset();
   getStatus.mockResolvedValue({ data: { linked: false, displayName: "" }, error: null, status: 200 });
@@ -55,5 +61,23 @@ describe("/admin/account and the Zalo section", () => {
   it("still sends a signed-out visitor to /login", async () => {
     getUser.mockResolvedValue(null);
     await expect(AccountPage()).rejects.toThrow("REDIRECT /login");
+  });
+
+  it("công tắc tắt: bản cũ; admin_ui=rex: bản mới với khối Zalo kiểu mới (#235)", async () => {
+    getUser.mockResolvedValue({ id: "1", role: "admin" });
+    const old = (await AccountPage()) as { type: unknown };
+    cookie.value = "rex";
+    const rex = (await AccountPage()) as { type: unknown; props: { children: { type: unknown; props: Record<string, unknown> } } };
+    expect(rex.type).not.toBe(old.type);
+    expect(rex.props.children.type).toBe(ZaloLinkSection);
+    expect(rex.props.children.props.rex).toBe(true);
+    expect(rex.props.children.props.initialStatus).toEqual({ data: { linked: false, displayName: "" }, error: null, status: 200 });
+  });
+
+  it("bản mới cũng không gọi Zalo cho thành viên", async () => {
+    getUser.mockResolvedValue({ id: "1", role: "member" });
+    cookie.value = "rex";
+    await AccountPage();
+    expect(getStatus).not.toHaveBeenCalled();
   });
 });
