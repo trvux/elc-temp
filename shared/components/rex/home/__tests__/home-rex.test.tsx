@@ -59,13 +59,13 @@ describe("khung trang chủ giao diện mới", () => {
     expect(chips[1].getAttribute("href")).toBe("tel:0789978898");
   });
 
-  it("ô 04: đoạn giới thiệu hai tông và hai ảnh film luôn tối (rộng, vuông), chỉ một ảnh có chữ thay thế", () => {
+  it("ô 04: đoạn giới thiệu hai tông và ba ảnh film luôn tối (rộng, vừa, vuông), chỉ một ảnh có chữ thay thế", () => {
     const el = mount();
     const film = el.querySelector(".intro-film")!;
     expect(film.querySelector("p")?.textContent).toContain("nhà thầu EPC điều hòa và thông gió");
     const imgs = [...film.querySelectorAll("img")];
     expect(imgs.map((i) => i.getAttribute("src"))).toEqual([
-      "/images/home/film-wide-dark.webp", "/images/home/film-sq-dark.webp",
+      "/images/home/film-wide-dark.webp", "/images/home/film-mid-dark.webp", "/images/home/film-sq-dark.webp",
     ]);
     expect(imgs.filter((i) => i.getAttribute("alt"))).toHaveLength(1);
   });
