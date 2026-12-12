@@ -16,7 +16,7 @@ export function RevealMore({ children }: { children: ReactNode }) {
         {children}
         {!open && <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-card to-transparent" />}
       </div>
-      <Button type="button" variant="secondary" size="sm" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+      <Button type="button" variant="link" className="px-0 has-data-[icon=inline-end]:pr-0" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         {open ? "Thu gọn" : "Xem thêm"}
         <ChevronDown aria-hidden data-icon="inline-end" className={cn(open && "rotate-180")} />
       </Button>

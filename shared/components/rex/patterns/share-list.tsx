@@ -36,7 +36,7 @@ export function ShareList({ url, title }: { url: string; title: string }) {
   )
   const u = encodeURIComponent(url)
   return (
-    <ul className="divide-y border-t">
+    <ul>
       <li><button type="button" className={row} onClick={zalo}>{label(logo("zalo"), "Zalo")}</button></li>
       <li><a className={row} target="_blank" rel="noopener noreferrer" href={`https://www.facebook.com/sharer/sharer.php?u=${u}`}>{label(logo("facebook"), "Facebook")}</a></li>
       <li><button type="button" className={row} onClick={() => { window.open("https://www.messenger.com/", "_blank", "noopener,noreferrer"); void copy("Đã chép liên kết, dán vào Messenger.") }}>{label(logo("messenger"), "Messenger")}</button></li>

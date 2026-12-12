@@ -248,3 +248,7 @@ html:has([data-ui="rex"][data-font="geist"]) { --font-sans: var(--font-geist); }
 /* Trang chi tiết sản phẩm: nền ngoài xám, pane trắng (chủ dự án chốt 12/12, elc-temp#115). */
 html:has([data-ui="rex"] [data-surface="product"]) { --paper: #f2f2f1; --pane: #ffffff; --secondary-foreground: var(--ink); }
 html.dark:has([data-ui="rex"] [data-surface="product"]) { --paper: #10120f; --pane: #191b18; }
+
+/* Thử nhịp chữ và khoảng đệm theo Rex (chủ dự án xem thử 12/12, elc-temp#115). Gỡ: revert commit này. */
+[data-ui="rex"] [data-surface="product"] { --text-sm: 1rem; --text-sm--line-height: 1.45; --text-base: 1.25rem; --text-base--line-height: 1.4; }
+@media (min-width: 1024px) { [data-ui="rex"] [data-surface="product"] .bg-card { padding: 2.5rem; } }

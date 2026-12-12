@@ -1,7 +1,7 @@
 "use client"
 
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema"
-import { Star } from "lucide-react"
+import { ArrowRight, Star } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { useForm, useWatch, type Resolver } from "react-hook-form"
@@ -36,7 +36,7 @@ export function Reviews({ productId, productName, reviews, aggregate }: { produc
       {reviews.length === 0 ? (
         <p className="text-sm text-muted-foreground">Chưa có đánh giá nào.</p>
       ) : (
-        <ul className="w-full divide-y border-t">
+        <ul className="w-full">
           {reviews.map((r) => (
             <li key={r.id} className="flex flex-col gap-1 py-4">
               <p className="flex justify-between gap-2 text-sm"><span>{r.reviewerName}</span><time dateTime={r.createdAt} className="text-muted-foreground">{new Date(r.createdAt).toLocaleDateString("vi-VN")}</time></p>
@@ -46,7 +46,7 @@ export function Reviews({ productId, productName, reviews, aggregate }: { produc
           ))}
         </ul>
       )}
-      <Button type="button" size="sm" variant="secondary" onClick={() => setOpen(true)}>Viết đánh giá</Button>
+      <Button type="button" variant="link" className="px-0 has-data-[icon=inline-end]:pr-0" onClick={() => setOpen(true)}>Viết đánh giá<ArrowRight aria-hidden data-icon="inline-end" /></Button>
       <SidePanel open={open} onOpenChange={setOpen} title="Đánh giá sản phẩm" description={productName}>
         <ReviewForm productId={productId} onDone={() => setOpen(false)} />
       </SidePanel>

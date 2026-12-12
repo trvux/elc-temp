@@ -1,5 +1,6 @@
 // Trang chi tiết sản phẩm, giao diện mới (elc-temp#115). Bố cục đã duyệt: ảnh · (thông tin + giá) · (chia sẻ + ô chừa trống), rồi thông số dưới ảnh và mô tả dưới hai cột còn lại.
 // Khối không có dữ liệu thì không vẽ. Mọi chữ (thông số, mô tả, câu hỏi) nằm trong HTML kể cả khi đang gập.
+import { ArrowRight } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
@@ -39,9 +40,9 @@ const LONG_TABLE = 8
 
 function SpecRows({ rows }: { rows: Attribute[] }) {
   return (
-    <dl className="divide-y border-t">
+    <dl>
       {rows.map((av) => (
-        <div key={av.id} className="grid grid-cols-5 gap-3 py-2 text-sm">
+        <div key={av.id} className="grid grid-cols-5 gap-3 py-1.5 text-sm">
           <dt className="col-span-2 min-w-0 text-muted-foreground">{av.name}</dt>
           <dd className="col-span-3 min-w-0 text-right wrap-anywhere">{formatAttributeValue(av)}</dd>
         </div>
@@ -86,7 +87,7 @@ export function ProductDetailView({ product, attributeGroups, description, relat
             </BreadcrumbList>
           </Breadcrumb>
           <MonoLabel>{[product.brand?.name, category.name].filter(Boolean).join(" · ")}</MonoLabel>
-          <h1 className="text-2xl leading-tight tracking-tight text-balance wrap-break-word">{product.name}</h1>
+          <h1 className="text-3xl leading-tight tracking-tight text-balance wrap-break-word">{product.name}</h1>
           {sku && <p className="font-mono text-sm wrap-anywhere">{sku}</p>}
         </div>
           <div className="min-w-0 rounded-xl bg-card p-6"><BuyBox product={product} /></div>
@@ -133,7 +134,7 @@ export function ProductDetailView({ product, attributeGroups, description, relat
       <div className="grid gap-1.5 lg:grid-cols-2 lg:*:only:col-span-2">
       {faqs.length > 0 && (
         <Pane title="Câu hỏi thường gặp">
-          <div className="divide-y border-t">
+          <div>
             {faqs.map((f) => (
               <details key={f.id} className="py-3 text-sm">
                 <summary className="min-h-6 cursor-pointer">{f.question}</summary>
@@ -150,7 +151,7 @@ export function ProductDetailView({ product, attributeGroups, description, relat
       </div>
 
       {related.length > 0 && (
-        <Pane title="Sản phẩm tương tự" action={<Link href={`/san-pham/${category.slug}`} className="text-sm text-muted-foreground hover:underline">Xem tất cả</Link>}>
+        <Pane title="Sản phẩm tương tự" action={<Link href={`/san-pham/${category.slug}`} className="inline-flex shrink-0 items-center gap-1 text-sm hover:text-muted-foreground">Xem tất cả<ArrowRight aria-hidden className="size-4" /></Link>}>
           <ProductCards items={related.slice(0, 4).map((p) => ({ id: p.id, slug: p.slug, name: p.name, image: primaryImageUrl(p.images) || null, price: p.displayPrice ? formatPrice(p.displayPrice) : "Liên hệ báo giá" }))} />
         </Pane>
       )}
