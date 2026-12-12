@@ -1,11 +1,11 @@
 "use client";
 
-import { ChevronsUpDown, LogOut, Monitor, Moon, PanelLeft, Search, Sun, Undo2, UserRound } from "lucide-react";
+import { ChevronsUpDown, Eye, LogOut, Monitor, Moon, PanelLeft, Search, Sun, Undo2, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 
 import { logoutAction } from "@/modules/auth";
-import { setAdminUiAction } from "@/modules/dashboard/presentation/ui-actions";
+import { setAdminUiAction, togglePublicUiAction } from "@/modules/dashboard/presentation/ui-actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/components/rex/ui/avatar";
 import {
   DropdownMenu,
@@ -111,6 +111,10 @@ export function AdminUserMenu({ user, onOpenSearch }: { user: AdminShellUser; on
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => togglePublicUiAction()}>
+          <Eye />
+          Bật/tắt giao diện mới cho trang công khai
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setAdminUiAction(false)}>
           <Undo2 />
           Về giao diện cũ
