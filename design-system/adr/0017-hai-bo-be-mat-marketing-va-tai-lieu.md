@@ -1,5 +1,5 @@
 # ADR-0017: hai bộ bề mặt (nền ngoài + pane) theo loại trang, như Rex
-- **Trạng thái:** Proposed, chờ chủ dự án duyệt (2026-12-12). Số đo do chủ dự án đọc từ superlogical.com và đã đối chiếu trên trang trước khi viết.
+- **Trạng thái:** Accepted. Duyệt: chủ dự án, 2026-12-12, trong phiên làm việc ("duyệt").
 - **Bổ sung:** token màu gốc `--paper`, `--pane` của `shared/styles/rex.css` (ADR-0015 mục token); không đổi `--ink`.
 
 ## Bối cảnh
@@ -20,4 +20,4 @@ Quảng bá: pane xám trên nền trắng (sáng) và pane sáng hơn nền (t�
 
 ## Hệ quả
 - Một thuộc tính mới (`data-surface`) và hai dòng token. Thêm loại trang mới thì thêm một giá trị, không thêm màu viết thẳng.
-- Chưa kiểm tương phản `contrast-stage` cho bộ "quảng bá" (chữ xám `--muted-foreground` trên pane `#F2F2F1`); cần chạy trước khi duyệt.
+- Chưa chạy `contrast-stage` cho bộ "quảng bá" (chữ xám `--muted-foreground` trên pane `#F2F2F1`); chủ dự án quyết bỏ qua khi duyệt (2026-12-12: "thôi khỏi cần chạy").

@@ -1,5 +1,5 @@
 # ADR-0016: màu xanh lá cho nút gọi điện và logo thương hiệu của kênh liên hệ (thẻ liên hệ ô 03 trang chủ)
-- **Trạng thái:** Proposed, chờ chủ dự án duyệt (viết 2026-12-12 theo yêu cầu "làm hết đi" sau khi báo token này còn chờ duyệt).
+- **Trạng thái:** Accepted. Duyệt: chủ dự án, 2026-12-12, trong phiên làm việc ("duyệt").
 - **Bổ sung:** DESIGN.md (màu), `PRINCIPLES.md` mục 3 ("không icon ngoài Lucide").
 
 ## Bối cảnh

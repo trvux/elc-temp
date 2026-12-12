@@ -16,6 +16,6 @@
 | 0013 | Bóng ba bậc, viền hướng sáng, màu phụ, token chuyển động (thay mục bóng của 0008) | Accepted (2026-12-08) |
 | 0014 | `ui/` sửa thẳng theo token Rex và dùng trực tiếp; `patterns/` chỉ để ghép (thay một phần 0005) | Accepted (2026-12-08) |
 | 0015 | Bậc chữ hero co giãn theo màn hình (theo Rex), dòng cách 1,15, font Inter | Accepted (2026-12-12) |
-| 0016 | Màu xanh lá nút gọi điện và logo thương hiệu của kênh liên hệ (thẻ ô 03) | Proposed (2026-12-12), chờ duyệt |
-| 0017 | Hai bộ bề mặt (nền ngoài + pane) theo loại trang: quảng bá và tài liệu, như Rex | Proposed (2026-12-12), chờ duyệt |
+| 0016 | Màu xanh lá nút gọi điện và logo thương hiệu của kênh liên hệ (thẻ ô 03) | Accepted (2026-12-12) |
+| 0017 | Hai bộ bề mặt (nền ngoài + pane) theo loại trang: quảng bá và tài liệu, như Rex | Accepted (2026-12-12) |
 Mẫu: `0000-mau.md`. Muốn đổi một quyết định: viết ADR mới, ghi "Superseded by", chờ chủ dự án duyệt.
