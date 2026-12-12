@@ -241,3 +241,6 @@ html:has([data-ui="rex"]) .menu-layer[data-starting-style] .burger line, html:ha
   html:has([data-ui="rex"]) .site-bar[data-hero], html:has([data-ui="rex"]) .menu-layer, html:has([data-ui="rex"]) .menu-slide, html:has([data-ui="rex"]) .burger line { transition: none; }
 }
 @media (max-height: 480px) and (orientation: landscape) { html:has([data-ui="rex"]) .site-bar:not([data-hero]) { position: static; } }
+
+/* Public mới dùng Geist, kể cả Sheet/Drawer render ra body (elc-temp#115). */
+html:has([data-ui="rex"][data-font="geist"]) { --font-sans: var(--font-geist); }

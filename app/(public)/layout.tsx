@@ -113,7 +113,7 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
       <div className="flex flex-col min-h-screen">
         <ChunkErrorListener />
         {useRex ? (
-          <div data-ui="rex" className="contents">
+          <div data-ui="rex" data-font="geist" className="contents">
             <SkipLink />
             <SiteHeader
               menu={buildNavGroups({ groupCategories, categoriesList, brands, services, projectTypes })}
