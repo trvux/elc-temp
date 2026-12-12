@@ -322,12 +322,16 @@ html.dark [data-ui="rex"] .intro-film__img--dark { display: block; }
 [data-ui="rex"] .stage-art--wide { display: none; }
 @media (min-width: 40rem) and (max-width: 63.999rem) { [data-ui="rex"] .stage-art--wide { display: block; } [data-ui="rex"] .stage-art--tall { display: none; } }
 
-/* Ô 03: chữ chạy (học superlogical.com). Cỡ chữ = bậc hero (ADR-0015). Hàng k: k=0 là từ hiện tại (cam), k>0 xám, nhỏ dần, mờ dần, lệch phải dần. */
-[data-ui="rex"] .word-reel { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: var(--hero-pad); font-size: var(--hero-size); }
-[data-ui="rex"] .word-reel__lead { margin: auto 0 0; max-width: 11em; text-wrap: balance; }
-[data-ui="rex"] .word-reel__list { position: relative; margin: 0 0 auto; overflow: hidden; }
-[data-ui="rex"] .word-reel__row { position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: left center; color: var(--muted-foreground); opacity: calc(0.85 - var(--k) * 0.17); transform: translateX(calc(var(--k) * 0.06em)) translateY(calc(5.4em * sin(calc(var(--k) * 13.85deg)))) scale(1, cos(calc(var(--k) * 13.85deg))); transition: transform 0.7s var(--ease-reveal), opacity 0.7s var(--ease-reveal), color 0.7s var(--ease-reveal); }
+/* Ô 03: chữ chạy (học superlogical.com, đo ở 1420x840: dòng "multiplexer for" và từ hiện tại liền nhau, cách đúng một dòng cao 1,15em;
+   bánh xe bước 13,85deg, bán kính 5,4em). Màu, thời gian, đường cong dùng token; hằng số hình học của bánh xe khai báo một chỗ ở đây. */
+[data-ui="rex"] .word-reel { --reel-step: 13.85deg; --reel-radius: 5.4em; display: flex; flex-direction: column; justify-content: space-between; padding: var(--hero-pad); font-size: var(--hero-size); }
+[data-ui="rex"] .word-reel__group { position: relative; margin: auto 0; }
+[data-ui="rex"] .word-reel__group::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 5.6em; } /* vùng cuộn chuột phủ cả các dòng treo bên dưới */
+[data-ui="rex"] .word-reel__lead { margin: 0; max-width: 11em; text-wrap: balance; }
+[data-ui="rex"] .word-reel__list { position: relative; height: 1.15em; }
+[data-ui="rex"] .word-reel__row { position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: left center; color: var(--muted-foreground); opacity: calc(0.85 - var(--k) * 0.17); transform: translateX(calc(var(--k) * 0.06em)) translateY(calc(var(--reel-radius) * sin(calc(var(--k) * var(--reel-step))))) scale(1, cos(calc(var(--k) * var(--reel-step)))); transition: transform var(--dur-reveal) var(--ease-reveal), opacity var(--dur-reveal) var(--ease-reveal), color var(--dur-reveal) var(--ease-reveal); animation: reel-in var(--dur-reveal) var(--ease-reveal) both; }
+@keyframes reel-in { from { opacity: 0; translate: 0 1.1em; } }
 [data-ui="rex"] .word-reel__row[data-k="0"] { color: var(--accent-orange); opacity: 1; }
 [data-ui="rex"] .word-reel__row[data-k="-1"] { opacity: 0; }
 [data-ui="rex"] .word-reel__cta { align-self: flex-start; display: inline-flex; align-items: center; height: 2.4em; padding-inline: 1.1em; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-size: 0.4em; font-weight: 500; line-height: 1; }
-@media (prefers-reduced-motion: reduce) { [data-ui="rex"] .word-reel__row { transition: none; } }
+@media (prefers-reduced-motion: reduce) { [data-ui="rex"] .word-reel__row { transition: none; animation: none; } }
