@@ -53,7 +53,9 @@ export function ReviewTable({ rows, params, pagination }: { rows: AdminReview[];
       renderItem={(r) => (
         <>
           <ItemContent className="min-w-0 gap-0.5">
-            <ItemTitle className="w-full truncate font-normal">{r.reviewerName}</ItemTitle>
+            <ItemTitle className="w-full min-w-0 font-normal">
+              <span className="truncate">{r.reviewerName}</span>
+            </ItemTitle>
             <ItemDescription className="line-clamp-2 text-xs">
               {r.productName ?? "Không rõ sản phẩm"} · {reviewDate(r.createdAt)}
             </ItemDescription>
