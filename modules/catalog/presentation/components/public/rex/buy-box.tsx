@@ -46,7 +46,7 @@ export function BuyBox({ product }: { product: ProductWithRelations }) {
           <ul className="flex flex-wrap gap-1">
             {siblings.map((s) => (
               <li key={s.id}>
-                <Link href={`/san-pham/${s.slug}`} aria-current={s.isCurrent ? "page" : undefined} className={buttonVariants({ size: "sm", variant: s.isCurrent ? "default" : "outline" })}>{s.capacityLabel}</Link>
+                <Link href={`/san-pham/${s.slug}`} aria-current={s.isCurrent ? "page" : undefined} className={buttonVariants({ size: "sm", variant: s.isCurrent ? "default" : "secondary" })}>{s.capacityLabel}</Link>
               </li>
             ))}
           </ul>
@@ -61,7 +61,7 @@ export function BuyBox({ product }: { product: ProductWithRelations }) {
               const match = sellable.find((v) => v.optionValueIds.includes(value.id))
               const on = variant?.optionValueIds.includes(value.id) ?? false
               return (
-                <Button key={value.id} type="button" size="sm" variant={on ? "default" : "outline"} aria-pressed={on} disabled={!match} onClick={() => match && setSelectedId(match.id)}>{value.value}</Button>
+                <Button key={value.id} type="button" size="sm" variant={on ? "default" : "secondary"} aria-pressed={on} disabled={!match} onClick={() => match && setSelectedId(match.id)}>{value.value}</Button>
               )
             })}
           </div>
@@ -97,7 +97,7 @@ export function ZaloProductButton({ product, price, label = "Nhắn Zalo", class
 
   return (
     <>
-      <a href={href} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg", variant: "outline" }), className)}
+      <a href={href} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg", variant: "secondary" }), className)}
         onClick={(e) => {
           if (isMobileDevice()) {
             // Điện thoại: để liên kết tự mở app Zalo (giữ cử chỉ người dùng), chép tin nhắn chạy kèm.

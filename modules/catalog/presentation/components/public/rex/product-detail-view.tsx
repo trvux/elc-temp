@@ -1,4 +1,4 @@
-// Trang chi tiết sản phẩm, giao diện mới (elc-temp#115). Bố cục đã duyệt: ảnh · thông tin · (giá + chia sẻ), rồi thông số dưới ảnh và mô tả dưới hai cột còn lại.
+// Trang chi tiết sản phẩm, giao diện mới (elc-temp#115). Bố cục đã duyệt: ảnh · (thông tin + giá) · (chia sẻ + ô chừa trống), rồi thông số dưới ảnh và mô tả dưới hai cột còn lại.
 // Khối không có dữ liệu thì không vẽ. Mọi chữ (thông số, mô tả, câu hỏi) nằm trong HTML kể cả khi đang gập.
 import Link from "next/link"
 import type { ReactNode } from "react"
@@ -34,8 +34,6 @@ export interface ProductDetailViewProps {
   shareUrl: string
 }
 
-// Thông số chính theo thứ tự khách hỏi; danh mục không có mã nào thì lấy các dòng đầu.
-const KEY_CODES = ["cong_suat_lam_lanh_btu", "pham_vi_lam_lanh", "cong_nghe_inverter", "do_on_dan_lanh", "loai_gas_lanh", "hieu_suat_cspf"]
 const ACCESSORY_CODES = ["ma_dan_lanh", "ma_dan_nong", "ma_mat_na"]
 const LONG_TABLE = 8
 
@@ -55,14 +53,13 @@ function SpecRows({ rows }: { rows: Attribute[] }) {
 export function ProductDetailView({ product, attributeGroups, description, related, reviews, aggregate, faqs, services, shareUrl }: ProductDetailViewProps) {
   const category = product.category!
   const all = attributeGroups.flatMap((g) => g.rows)
-  const picked = KEY_CODES.flatMap((code) => all.filter((a) => a.code === code))
-  const keySpecs = picked.length ? picked : all.slice(0, 6)
   const accessories = all.filter((a) => ACCESSORY_CODES.includes(a.code))
   const sku = (product.variants ?? []).find((v) => v.isDefault)?.sku
   const highlights = (product.highlights ?? []).filter((h) => h.trim())
   const specs = (
     <div className="flex flex-col gap-6">
-      {attributeGroups.map((g) => (
+      {/* mã thiết bị đã ở khối "Thiết bị đi kèm", không lặp lại trong bảng */}
+      {attributeGroups.map((g) => ({ ...g, rows: g.rows.filter((r) => !ACCESSORY_CODES.includes(r.code)) })).filter((g) => g.rows.length > 0).map((g) => (
         <div key={g.label ?? "chung"} className="flex flex-col gap-2">
           {g.label && <MonoLabel as="h3">{g.label}</MonoLabel>}
           <SpecRows rows={g.rows} />
@@ -72,13 +69,14 @@ export function ProductDetailView({ product, attributeGroups, description, relat
   )
 
   return (
-    <main data-surface="marketing" className="flex min-w-0 flex-col gap-1.5 p-1.5">
+    <main data-surface="product" className="flex min-w-0 flex-col gap-1.5 p-1.5">
       <div className="grid gap-1.5 md:grid-cols-2 lg:grid-cols-4">
         <div className="min-w-0 rounded-xl bg-card p-6 md:col-span-2">
           <ProductGallery images={product.images ?? []} alt={[product.name, product.brand?.name].filter(Boolean).join(" - ")} />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4 rounded-xl bg-card p-6">
+        <div data-column className="grid min-w-0 gap-1.5 lg:grid-rows-2">
+          <div className="flex min-w-0 flex-col gap-4 rounded-xl bg-card p-6">
           <Breadcrumb aria-label="Đường dẫn trang">
             <BreadcrumbList>
               <BreadcrumbItem><BreadcrumbLink href="/san-pham">Sản phẩm</BreadcrumbLink></BreadcrumbItem>
@@ -90,15 +88,17 @@ export function ProductDetailView({ product, attributeGroups, description, relat
           <MonoLabel>{[product.brand?.name, category.name].filter(Boolean).join(" · ")}</MonoLabel>
           <h1 className="text-2xl leading-tight tracking-tight text-balance wrap-break-word">{product.name}</h1>
           {sku && <p className="font-mono text-sm wrap-anywhere">{sku}</p>}
-          {keySpecs.length > 0 && <SpecRows rows={keySpecs} />}
+        </div>
+          <div className="min-w-0 rounded-xl bg-card p-6"><BuyBox product={product} /></div>
         </div>
 
         <div className="grid min-w-0 gap-1.5 lg:grid-rows-2">
-          <div className="rounded-xl bg-card p-6"><BuyBox product={product} /></div>
-          <section aria-label="Chia sẻ" className="flex flex-col gap-2 rounded-xl bg-card p-6 lg:order-first">
+          <section aria-label="Chia sẻ" className="flex flex-col gap-2 rounded-xl bg-card p-6">
             <MonoLabel as="h2">Chia sẻ</MonoLabel>
             <ShareList url={shareUrl} title={product.name} />
           </section>
+          {/* Chủ dự án giữ chỗ, chưa quyết nội dung (12/12). */}
+          <div data-empty-pane aria-hidden className="hidden rounded-xl bg-card lg:block" />
         </div>
       </div>
 

@@ -17,10 +17,10 @@ export function ServiceCards({ services, product }: { services: Service[]; produ
   return (
     <ul className={cn("grid gap-2", services.length === 2 && "md:grid-cols-2", services.length >= 3 && "md:grid-cols-3")}>
       {services.map((s) => (
-        <li key={s.id} className="flex min-w-0 flex-col items-start gap-2 rounded-lg bg-background p-4">
+        <li key={s.id} className="flex min-w-0 flex-col items-start gap-2 rounded-lg border p-4">
           <h3 className="text-sm"><Link href={`/dich-vu/${s.slug}`} className="hover:underline">{s.title}</Link></h3>
           {s.description && <p className="line-clamp-3 text-sm text-muted-foreground">{s.description}</p>}
-          <a href={zalo?.href ?? "https://zalo.me/0789978898"} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "sm", variant: "outline" }), "mt-auto")}
+          <a href={zalo?.href ?? "https://zalo.me/0789978898"} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "sm", variant: "secondary" }), "mt-auto")}
             onClick={() => {
               navigator.clipboard.writeText(buildZaloServiceMessage({ serviceName: s.title, serviceSlug: s.slug, opener: SERVICE_LINES[s.line].messageOpener, briefPrompts: s.briefPrompts, product })).catch(() => {})
               toast.success("Đã sao chép nội dung", { description: "Dán vào Zalo để gửi cho tư vấn viên." })

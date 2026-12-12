@@ -79,6 +79,15 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     expect(el.querySelector("[hidden]")?.textContent ?? "").not.toContain("Đoạn mô tả");
   });
 
+  it("mỗi thông số chỉ hiện một lần, giá nằm cột thông tin, cột phải chừa một ô trống", () => {
+    const el = mount(<ProductDetailView {...props()} />);
+    expect(text(el).split("Công suất làm lạnh")).toHaveLength(2);
+    expect(text(el).split("Mã dàn nóng")).toHaveLength(2);
+    const h1Column = el.querySelector("h1")!.closest("[data-column]")!;
+    expect(h1Column.textContent).toContain("Giá");
+    expect(el.querySelector("[data-empty-pane]")?.textContent).toBe("");
+  });
+
   it("nút Xem thêm mở và thu khối dài", () => {
     const el = mount(<ProductDetailView {...props()} />);
     const btn = [...el.querySelectorAll("button")].find((b) => b.textContent?.includes("Xem thêm"))!;
