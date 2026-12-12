@@ -28,7 +28,7 @@ describe("khung trang chủ giao diện mới", () => {
   it("đủ ô theo thứ tự của Rex: ô 01 (pane chữ) và ô 04 (giới thiệu) là thật, ô 02 là cửa sổ báo giá, các ô còn lại là khung rỗng; đúng một h1", () => {
     const el = mount();
     const secs = [...el.querySelectorAll("section")];
-    expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film", "room-pane", "system-story", "features-grid"]);
+    expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film", "tiles", "tiles", "tiles", "system-story", "features-grid"]);
     const labels = secs.map((s) => s.getAttribute("aria-label")?.slice(0, 2)).filter(Boolean);
     expect(labels).toEqual(["03", "08", "09", "10", "11", "12", "13", "15"]); // ô 04 (liên hệ) chỉ có khi có dữ liệu liên hệ
     expect(el.querySelectorAll("h1")).toHaveLength(1);
@@ -40,7 +40,7 @@ describe("khung trang chủ giao diện mới", () => {
     expect(reel.querySelector("h2.sr-only")?.textContent).toContain("biệt thự, nhà ở cao cấp, văn phòng");
     expect(reel.querySelector(".word-reel__group")?.getAttribute("aria-hidden")).toBe("true");
     const rows = [...reel.querySelectorAll<HTMLElement>(".word-reel__row")];
-    expect(rows).toHaveLength(10); // ô 07 cũng là pane bg-pane
+    expect(rows).toHaveLength(10);
     expect(reel.querySelector("h2.sr-only")?.textContent).toContain("mọi hạng mục HVAC");
     expect(rows.find((r) => r.style.getPropertyValue("--k") === "0")?.textContent).toBe("biệt thự.");
     expect(el.querySelector(".contact-pane")).toBeNull(); // không có dữ liệu liên hệ: không vẽ ô 04
@@ -139,40 +139,52 @@ describe("khung trang chủ giao diện mới", () => {
     expect(grid.textContent).not.toMatch(/\d+\s*(%|giờ|ngày|năm|tháng)|tiết kiệm|tốn điện/i);
   });
 
-  it("ô 06: cảnh quay bảng điều khiển điều hòa, ảnh đứng theo sáng/tối và khổ, ghi rõ hình minh họa, một ảnh có chữ thay thế", () => {
-    const pane = mount().querySelector(".room-pane")!;
-    const imgs = [...pane.querySelectorAll("img")];
-    expect(imgs.map((i) => i.getAttribute("src"))).toEqual(["light-port", "light-wide", "dark-port", "dark-wide"].map((k) => { const [t, s] = k.split("-"); return `/images/home/o06-poster-${s}-${t}.webp`; }));
-    expect(imgs.filter((i) => i.getAttribute("alt"))).toHaveLength(1);
-    expect(pane.textContent).toContain("Hình minh họa");
-  });
-
-  it("ô 06: khi được phép chuyển động thì chạy video lặp, không tiếng, có nút tạm dừng", () => {
-    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
-    const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
-    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  it("ô 06: ba ô theo hệ thống, mỗi ô một tên nhóm và một khung vẽ; ảnh thật nằm trong lưới đóng, tải lười", () => {
+    const made = vi.fn();
     vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
+    vi.stubGlobal("Image", class { constructor() { made(); } });
     try {
-      const pane = mount().querySelector(".room-pane")!;
-      const video = pane.querySelector("video")!;
-      expect(video.loop).toBe(true);
-      expect(video.muted).toBe(true);
-      expect(video.querySelector("source")?.getAttribute("src")).toBe("/images/home/o06-port-light.mp4");
-      const button = pane.querySelector("button")!;
-      act(() => { button.click(); });
-      expect(pause).toHaveBeenCalled();
-      expect(button.getAttribute("aria-label")).toBe("Phát video");
+      const panes = [...mount().querySelectorAll(".tiles")];
+      expect(panes.map((p) => p.querySelector("h2")?.textContent)).toEqual(["Điều hòa", "Khí tươi", "Nhà hoàn thiện"]);
+      expect(panes.every((p) => p.querySelector("canvas")?.getAttribute("aria-label"))).toBe(true);
+      expect(panes.every((p) => !p.querySelector("details")?.open)).toBe(true);
+      const imgs = panes.flatMap((p) => [...p.querySelectorAll("img")]);
+      expect(imgs.every((i) => i.closest("details") && i.getAttribute("loading") === "lazy" && i.getAttribute("width") && i.getAttribute("height"))).toBe(true);
+      expect(made).not.toHaveBeenCalled();
     } finally {
       vi.unstubAllGlobals();
-      play.mockRestore();
-      pause.mockRestore();
     }
+  });
+
+  it("ô 06: ảnh nào cũng có alt riêng, mô tả được ảnh", () => {
+    const alts = [...mount().querySelectorAll(".tiles img")].map((i) => i.getAttribute("alt") ?? "");
+    expect(alts.length).toBeGreaterThan(100);
+    expect(alts.filter((a) => a.length < 25)).toEqual([]);
+    expect(new Set(alts).size).toBe(alts.length);
+    expect(alts.filter((a) => /máy lạnh trung tâm/i.test(a))).toEqual([]); // không tranh từ khóa của trang dịch vụ
+  });
+
+  it("ô 06: từ khóa là link nội bộ về trang sở hữu, không nằm trong tiêu đề", () => {
+    const panes = [...mount().querySelectorAll(".tiles")];
+    const links = panes.map((p) => [...p.querySelectorAll<HTMLAnchorElement>(".tiles__head a")].map((a) => [a.textContent, a.getAttribute("href")]));
+    expect(links).toEqual([
+      [["Máy lạnh trung tâm VRV", "/dich-vu/dieu-hoa-trung-tam"], ["âm trần", "/san-pham/may-lanh-am-tran-da-huong-thoi"], ["giấu trần", "/san-pham/may-lanh-giau-tran-noi-ong-gio"]],
+      [["Cấp gió tươi thu hồi nhiệt", "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet"]],
+      [["Xem dự án", "/du-an"]],
+    ]);
+  });
+
+  it("ô 06: mỗi dải ảnh có nút tạm dừng riêng", () => {
+    const buttons = [...mount().querySelectorAll<HTMLButtonElement>(".tiles button")];
+    expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["Tạm dừng", "Tạm dừng", "Tạm dừng"]);
+    act(() => { buttons[1].click(); });
+    expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["Tạm dừng", "Cho chạy", "Tạm dừng"]);
   });
 
   it("ô chữ không nền và dải mời dùng viền đứt, các pane khác có nền pane", () => {
     const secs = [...mount().querySelectorAll("section")];
     const bare = secs.filter((s) => s.className.includes("border-dashed")).map((s) => s.getAttribute("aria-label")!.slice(0, 2));
     expect(bare).toEqual(["10", "15"]);
-    expect(secs.filter((s) => s.className.includes("bg-pane"))).toHaveLength(10); // ô 07 cũng là pane bg-pane
+    expect(secs.filter((s) => s.className.includes("bg-pane"))).toHaveLength(12); // ô 07 cũng là pane bg-pane
   });
 });
