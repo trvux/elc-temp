@@ -414,3 +414,12 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .system-story__note a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 48rem) { [data-ui="rex"] .system-story__items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; } }
 @media (min-width: 64rem) { [data-ui="rex"] .system-story { padding: 4.5rem 4.0625rem; min-height: calc(100svh - 12px); } }
+
+/* Ô 14: lưới tính năng (đo features-card của /rex ở 390, 820, 1792: đệm 40/24/48 rồi 88/65; lưới tối đa 76rem; khe 40x16, 57x25, 104x48; icon 40/45/61px; chữ 14,6/17/20px). */
+[data-ui="rex"] .features-grid { display: grid; align-content: center; padding: 2.5rem 1.5rem 3rem; }
+[data-ui="rex"] .features-grid__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1rem; width: 100%; max-width: 76rem; margin: 0 auto; padding: 0; list-style: none; text-align: center; font-size: calc(0.815rem + 0.4vw); line-height: 1.3; }
+[data-ui="rex"] .features-grid__list svg { display: block; width: calc(2rem + 1.62vw); height: calc(2rem + 1.62vw); margin: 0 auto 0.7rem; }
+[data-ui="rex"] .features-grid__list h3 { margin: 0; font-size: inherit; font-weight: 400; }
+[data-ui="rex"] .features-grid__list p { margin: 0; color: var(--muted-foreground); text-wrap: balance; }
+@media (min-width: 48rem) { [data-ui="rex"] .features-grid__list { gap: 3.6rem 1.5rem; } }
+@media (min-width: 64rem) { [data-ui="rex"] .features-grid { padding: 5.5rem 4.0625rem; min-height: 36.4rem; } [data-ui="rex"] .features-grid__list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6.5rem 3rem; } }

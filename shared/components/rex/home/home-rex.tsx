@@ -5,6 +5,7 @@
 // Dưới 1024px tất cả MỘT cột, pane cao theo nội dung (Rex ở 390 và 820). IA và chất liệu từng pane điền sau, theo từng brief.
 import { Network, Snowflake, Wind, Wrench } from "lucide-react";
 
+import { FeaturesGrid } from "@/shared/components/rex/home/features-grid";
 import { IntroFilm } from "@/shared/components/rex/home/intro-film";
 import { ContactPane } from "@/shared/components/rex/home/contact-pane";
 import { SystemStory } from "@/shared/components/rex/home/system-story";
@@ -91,7 +92,7 @@ export function HomeRex() {
       <Slot id="13" role="vật thể · một pane đầy" size="100% · 100vh − 60px" className="lg:min-h-[calc(100svh-60px)]" />
 
       {/* 8 · features-card: pane tính năng 554px */}
-      <Slot id="14" role="tính năng · lưới" size="100% · 554px" className="lg:min-h-[34.6rem]" />
+      <FeaturesGrid />
 
       {/* 9 · signup: dải mời, không nền (248px); chân trang nằm ngoài, ở layout */}
       <Slot id="15" role="dải mời · không nền" size="100% · 248px" bare className="min-h-48 lg:min-h-62" />

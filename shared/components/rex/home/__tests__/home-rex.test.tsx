@@ -28,9 +28,9 @@ describe("khung trang chủ giao diện mới", () => {
   it("đủ ô theo thứ tự của Rex: ô 01 (pane chữ) và ô 04 (giới thiệu) là thật, ô 02 là cửa sổ báo giá, các ô còn lại là khung rỗng; đúng một h1", () => {
     const el = mount();
     const secs = [...el.querySelectorAll("section")];
-    expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film", "system-story"]);
+    expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film", "system-story", "features-grid"]);
     const labels = secs.map((s) => s.getAttribute("aria-label")?.slice(0, 2)).filter(Boolean);
-    expect(labels).toEqual(["03", "06", "08", "09", "10", "11", "12", "13", "14", "15"]); // ô 04 (liên hệ) chỉ có khi có dữ liệu liên hệ
+    expect(labels).toEqual(["03", "06", "08", "09", "10", "11", "12", "13", "15"]); // ô 04 (liên hệ) chỉ có khi có dữ liệu liên hệ
     expect(el.querySelectorAll("h1")).toHaveLength(1);
   });
 
@@ -127,6 +127,16 @@ describe("khung trang chủ giao diện mới", () => {
   it("chữ trang chủ theo voice.md: ELC xưng ELC, gọi khách là bạn, không dùng EPC hay chúng tôi", () => {
     const text = mount().textContent!;
     expect(text).not.toMatch(/chúng tôi|quý khách|EPC/i);
+  });
+
+  it("ô 14: lưới 8 điều ELC làm từ khảo sát tới sau bàn giao, mỗi ô một icon, tên và một câu, không hứa số liệu", () => {
+    const grid = mount().querySelector(".features-grid")!;
+    const items = [...grid.querySelectorAll("li")];
+    expect(items).toHaveLength(8);
+    expect(items.every((li) => li.querySelector("svg") && li.querySelector("h3") && li.querySelector("p"))).toBe(true);
+    expect(items[0].querySelector("h3")?.textContent).toBe("Khảo sát tận nơi");
+    expect(items[7].querySelector("h3")?.textContent).toBe("Đổi mới, thuê máy");
+    expect(grid.textContent).not.toMatch(/\d+\s*(%|giờ|ngày|năm|tháng)|tiết kiệm|tốn điện/i);
   });
 
   it("ô chữ không nền và dải mời dùng viền đứt, các pane khác có nền pane", () => {
