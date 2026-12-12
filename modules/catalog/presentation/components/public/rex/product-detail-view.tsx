@@ -1,6 +1,6 @@
 // Trang chi tiết sản phẩm, giao diện mới (elc-temp#115). Bố cục đã duyệt: ảnh · (thông tin + giá) · (chia sẻ + ô chừa trống), rồi thông số dưới ảnh và mô tả dưới hai cột còn lại.
 // Khối không có dữ liệu thì không vẽ. Mọi chữ (thông số, mô tả, câu hỏi) nằm trong HTML kể cả khi đang gập.
-import { ArrowRight } from "lucide-react"
+import { ArrowDown, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
@@ -86,11 +86,15 @@ export function ProductDetailView({ product, attributeGroups, description, relat
               <BreadcrumbItem className="sr-only"><BreadcrumbPage>{product.name}</BreadcrumbPage></BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          <MonoLabel>{[product.brand?.name, category.name].filter(Boolean).join(" · ")}</MonoLabel>
-          <h1 className="text-3xl leading-tight tracking-tight text-balance wrap-break-word">{product.name}</h1>
-          {sku && <p className="font-mono text-sm wrap-anywhere">{sku}</p>}
+          {/* Ô kiểu Rex: tên, dòng xám cùng cỡ, hành động ở đáy ô. */}
+          <div className="mt-auto flex flex-col gap-2 pt-10">
+            <h1 className="text-2xl leading-snug tracking-tight text-balance wrap-break-word">{product.name}</h1>
+            <p className="text-2xl leading-snug tracking-tight text-muted-foreground">{[product.brand?.name, category.name].filter(Boolean).join(" · ")}</p>
+            {sku && <p className="font-mono text-sm wrap-anywhere text-muted-foreground">{sku}</p>}
+          </div>
+          {all.length > 0 && <a href="#thong-so" className="inline-flex min-h-6 items-center gap-1 self-start text-base hover:text-muted-foreground">Xem thông số<ArrowDown aria-hidden className="size-4" /></a>}
         </div>
-          <div className="min-w-0 rounded-xl bg-card p-6"><BuyBox product={product} /></div>
+          <div className="flex min-w-0 flex-col rounded-xl bg-card p-6"><BuyBox product={product} /></div>
         </div>
 
         <div className="grid min-w-0 gap-1.5 lg:grid-rows-2">
@@ -104,7 +108,7 @@ export function ProductDetailView({ product, attributeGroups, description, relat
       </div>
 
       {(all.length > 0 || description) && (
-        <div className="grid gap-1.5 lg:grid-cols-4">
+        <div id="thong-so" className="grid scroll-mt-20 gap-1.5 lg:grid-cols-4">
           {all.length > 0 && (
             <Pane title="Thông số đầy đủ" className="lg:col-span-2">
               {accessories.length > 0 && (

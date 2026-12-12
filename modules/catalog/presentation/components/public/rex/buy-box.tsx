@@ -30,15 +30,18 @@ export function BuyBox({ product }: { product: ProductWithRelations }) {
   const stock = variant && variant.stockStatus !== VARIANT_STOCK_STATUS.IN_STOCK ? toLegacyStockStatusForBadge(variant.stockStatus) : null
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-1 flex-col gap-4">
       <div className="flex flex-col gap-2">
         <MonoLabel>Giá</MonoLabel>
-        <p className={cn("text-2xl tracking-tight", price > 0 && "font-mono tabular-nums")}>{price > 0 ? money(price) : "Liên hệ báo giá"}</p>
+        <p className={cn("text-3xl tracking-tight", price > 0 && "font-mono tabular-nums")}>{price > 0 ? money(price) : "Liên hệ báo giá"}</p>
         {variant && variant.discountPercent > 0 && (
           <p className="text-sm text-muted-foreground"><del>{money(variant.originalPrice)}</del> -{variant.discountPercent}%</p>
         )}
         {stock && <Badge variant="secondary">{STOCK_LABEL[stock] ?? stock}</Badge>}
+        <p className="text-base text-muted-foreground">Nhắn Zalo để được báo giá đúng với nơi bạn lắp.</p>
       </div>
+
+      <div className="mt-auto flex flex-col gap-4 pt-6">
 
       {siblings.length > 1 && (
         <nav aria-label="Công suất" className="flex flex-col gap-2">
@@ -74,6 +77,7 @@ export function BuyBox({ product }: { product: ProductWithRelations }) {
       <div className="flex flex-col gap-2">
         <Link href="/form" prefetch={false} className={buttonVariants({ size: "lg" })}>Gửi bản vẽ / nhờ báo giá</Link>
         <ZaloProductButton product={product} price={price} />
+      </div>
       </div>
     </div>
   )
