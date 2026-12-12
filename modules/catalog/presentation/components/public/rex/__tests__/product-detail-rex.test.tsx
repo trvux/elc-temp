@@ -67,7 +67,7 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     const el = mount(<ProductDetailView {...props()} />);
     expect(el.querySelectorAll("h1")).toHaveLength(1);
     expect(text(el)).toContain("FTKB25ZVMV / RKB25ZVMV");
-    expect(text(el)).toMatch(/Giá\s*9\.343\.000/);
+    expect(text(el)).toMatch(/Giá máy\s*9\.343\.000/);
   });
 
   it("không có giá thì ghi Liên hệ báo giá, không hiện 0", () => {
@@ -102,13 +102,13 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     for (const t of ["9200 BTU/h", "1.5 HP"]) expect(pick.textContent).toContain(t);
     expect(pick.textContent).not.toContain("9.343.000");
     const buy = el.querySelector('[data-pane="gia"]')!;
-    for (const t of ["Giá", "9.343.000₫", "Gửi bản vẽ / nhờ báo giá"]) expect(buy.textContent).toContain(t);
+    for (const t of ["Giá máy", "9.343.000đ", "Gửi bản vẽ"]) expect(buy.textContent).toContain(t);
   });
 
   it("ô mức 1: tên → mã → công suất chọn → giá; không lặp dòng hãng, giá viết liền", () => {
     const column = mount(<ProductDetailView {...props()} />).querySelector("h1")!.closest("[data-column]")!;
     const t = column.textContent ?? "";
-    const at = ["FTKB25ZVMV / RKB25ZVMV", "1.5 HP", "9.343.000₫"].map((x) => t.indexOf(x));
+    const at = ["FTKB25ZVMV / RKB25ZVMV", "1.5 HP", "9.343.000đ"].map((x) => t.indexOf(x));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(t).not.toContain("Daikin · Máy lạnh treo tường");
@@ -179,13 +179,23 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     expect(el.querySelectorAll('[aria-label^="Xem ảnh"]')).toHaveLength(2);
   });
 
-  it("nói rõ giá gồm gì; không có giá thì không nói", () => {
-    const line = "Thiết bị + VAT. Chưa gồm lắp đặt, vật tư, giao hàng.";
-    expect(text(mount(<ProductDetailView {...props()} />))).toContain(line);
+  it("nói rõ giá gồm gì và chưa gồm gì; không có giá thì không nói", () => {
+    const rows = (el: HTMLElement) => [...el.querySelectorAll('[aria-label="Giá gồm gì"] > div')].map((d) => d.textContent);
+    expect(rows(mount(<ProductDetailView {...props()} />))).toEqual(["Gồmmáy, VAT", "Chưa gồmlắp đặt, vật tư, giao hàng"]);
     const p = props();
     (p.product as { variants: { displayPrice: number }[] }).variants.forEach((v) => (v.displayPrice = 0));
     act(() => root!.unmount());
-    expect(text(mount(<ProductDetailView {...p} />))).not.toContain("+ VAT");
+    document.body.innerHTML = "";
+    expect(rows(mount(<ProductDetailView {...p} />))).toEqual([]);
+  });
+
+  it("Zalo là nút chính, đứng trước Gửi bản vẽ", () => {
+    const pane = mount(<ProductDetailView {...props()} />).querySelector('[data-pane="gia"]')!;
+    const [first, second] = [...pane.querySelectorAll("a")];
+    expect(first.textContent).toBe("Nhắn Zalo hỏi giá lắp");
+    expect(first.className).toContain("bg-primary");
+    expect(second.textContent).toBe("Gửi bản vẽ");
+    expect(second.className).toContain("bg-secondary");
   });
 
   it("giá làm tròn nghìn như bản đang chạy", () => {

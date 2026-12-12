@@ -6,7 +6,7 @@ import Link from "next/link"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
-import { formatPrice, toLegacyStockStatusForBadge, VARIANT_STOCK_STATUS, type ProductWithRelations } from "@/modules/catalog/domain"
+import { toLegacyStockStatusForBadge, VARIANT_STOCK_STATUS, type ProductWithRelations } from "@/modules/catalog/domain"
 import { trackContactClick } from "@/modules/inquiry"
 import { MonoLabel } from "@/shared/components/rex/patterns/mono-label"
 import { SidePanel } from "@/shared/components/rex/patterns/side-panel"
@@ -16,6 +16,7 @@ import { useContacts } from "@/shared/providers/contact-provider"
 import { useProductFloating } from "@/shared/providers/product-floating-provider"
 import { buildZaloProductMessage, isMobileDevice } from "@/shared/lib/zalo-message"
 import { cn } from "@/shared/lib/utils"
+import { vnd } from "./money"
 
 const STOCK_LABEL: Record<string, string> = { out_of_stock: "Hết hàng", contact: "Liên hệ", coming_soon: "Sắp về" }
 
@@ -66,19 +67,30 @@ export function BuyBox({ product, children }: { product: ProductWithRelations; c
 
       <div data-pane="gia" className="flex min-w-0 flex-col justify-center gap-4 rounded-xl bg-card p-6 lg:flex-1">
       <div className="flex flex-col gap-2">
-        <MonoLabel>Giá</MonoLabel>
-        <p className={cn("text-3xl tracking-tight", price > 0 && "font-mono tabular-nums")}>{price > 0 ? formatPrice(price).replace(/\s/g, "") : "Liên hệ báo giá"}</p>
+        <MonoLabel>Giá máy</MonoLabel>
+        <p className={cn("text-3xl tracking-tight", price > 0 && "font-mono tabular-nums")}>{price > 0 ? vnd(price) : "Liên hệ báo giá"}</p>
         {variant && variant.discountPercent > 0 && (
-          <p className="text-sm text-muted-foreground"><del>{formatPrice(variant.originalPrice)}</del> -{variant.discountPercent}%</p>
+          <p className="text-sm text-muted-foreground"><del>{vnd(variant.originalPrice)}</del> -{variant.discountPercent}%</p>
         )}
         {stock && <Badge variant="secondary">{STOCK_LABEL[stock] ?? stock}</Badge>}
-        <p className="text-sm text-muted-foreground">{price > 0 ? "Thiết bị + VAT. Chưa gồm lắp đặt, vật tư, giao hàng." : "Nhắn Zalo để được báo giá đúng với nơi bạn lắp."}</p>
+        {price > 0 ? (
+          <dl aria-label="Giá gồm gì" className="flex flex-col gap-1 text-sm">
+            {[["Gồm", "máy, VAT"], ["Chưa gồm", "lắp đặt, vật tư, giao hàng"]].map(([term, value]) => (
+              <div key={term} className="grid grid-cols-3 gap-3">
+                <dt className="min-w-0 text-muted-foreground">{term}</dt>
+                <dd className="col-span-2 min-w-0">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="text-sm text-muted-foreground">Nhắn Zalo để được báo giá đúng với nơi bạn lắp.</p>
+        )}
       </div>
 
       {/* Dưới lg đã có hai nút dính ở đáy, không lặp trong ô. */}
       <div className="hidden gap-2 lg:grid lg:grid-cols-2">
-        <Link href="/form" prefetch={false} className={buttonVariants({ size: "lg" })}>Gửi bản vẽ / nhờ báo giá</Link>
-        <ZaloProductButton product={product} price={price} />
+        <ZaloProductButton product={product} price={price} label="Nhắn Zalo hỏi giá lắp" />
+        <Link href="/form" prefetch={false} className={buttonVariants({ size: "lg", variant: "secondary" })}>Gửi bản vẽ</Link>
       </div>
       </div>
     </>
@@ -103,7 +115,7 @@ export function ZaloProductButton({ product, price, label = "Nhắn Zalo", class
 
   return (
     <>
-      <a href={href} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg", variant: "secondary" }), className)}
+      <a href={href} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg" }), className)}
         onClick={(e) => {
           if (isMobileDevice()) {
             // Điện thoại: để liên kết tự mở app Zalo (giữ cử chỉ người dùng), chép tin nhắn chạy kèm.
@@ -144,8 +156,8 @@ export function ProductDock({ product }: { product: ProductWithRelations }) {
   const price = (product.variants ?? []).find((v) => v.isDefault)?.displayPrice || 0
   return (
     <div className="sticky bottom-0 z-raised grid grid-cols-2 gap-2 bg-background p-2 lg:hidden">
-      <Link href="/form" prefetch={false} className={buttonVariants({ size: "lg" })}>Gửi bản vẽ</Link>
       <ZaloProductButton product={product} price={price} />
+      <Link href="/form" prefetch={false} className={buttonVariants({ size: "lg", variant: "secondary" })}>Gửi bản vẽ</Link>
     </div>
   )
 }

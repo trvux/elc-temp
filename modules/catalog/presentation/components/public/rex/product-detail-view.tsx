@@ -4,7 +4,7 @@ import { ArrowDown, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-import { formatAttributeValue, formatPrice, type ProductWithRelations } from "@/modules/catalog/domain"
+import { formatAttributeValue, type ProductWithRelations } from "@/modules/catalog/domain"
 import type { FAQ } from "@/modules/faq/domain/types"
 import type { Review, ReviewAggregate } from "@/modules/review/domain"
 import type { Service } from "@/modules/service/domain/types"
@@ -20,6 +20,7 @@ import { primaryImageUrl } from "@/shared/lib/image-asset"
 import { BuyAndReceive } from "./buy-and-receive"
 import { BuyBox, ProductDock } from "./buy-box"
 import { ModelCode } from "./model-code"
+import { vnd } from "./money"
 import { ProductCards } from "./product-cards"
 import { RecentlyViewed } from "./recently-viewed"
 import { Reviews } from "./reviews"
@@ -186,7 +187,7 @@ export function ProductDetailView({ product, attributeGroups, description, relat
 
       {related.length > 0 && (
         <Pane title="Sản phẩm tương tự" action={<Link href={`/san-pham/${category.slug}`} className="inline-flex shrink-0 items-center gap-1 text-sm transition-colors duration-fast hover:text-muted-foreground">Xem tất cả<ArrowRight aria-hidden className="size-4" /></Link>}>
-          <ProductCards items={related.slice(0, 4).map((p) => ({ id: p.id, slug: p.slug, name: p.name, image: primaryImageUrl(p.images) || null, price: p.displayPrice ? formatPrice(p.displayPrice) : "Liên hệ báo giá" }))} />
+          <ProductCards items={related.slice(0, 4).map((p) => ({ id: p.id, slug: p.slug, name: p.name, image: primaryImageUrl(p.images) || null, price: p.displayPrice ? vnd(p.displayPrice) : "Liên hệ báo giá" }))} />
         </Pane>
       )}
 
