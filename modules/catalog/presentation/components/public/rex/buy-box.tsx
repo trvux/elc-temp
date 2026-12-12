@@ -38,7 +38,7 @@ export function BuyBox({ product }: { product: ProductWithRelations }) {
           <p className="text-sm text-muted-foreground"><del>{money(variant.originalPrice)}</del> -{variant.discountPercent}%</p>
         )}
         {stock && <Badge variant="secondary">{STOCK_LABEL[stock] ?? stock}</Badge>}
-        <p className="text-base text-muted-foreground">Nhắn Zalo để được báo giá đúng với nơi bạn lắp.</p>
+        <p className="text-base text-muted-foreground">{price > 0 ? "Giá thiết bị, đã gồm VAT. Chưa gồm công lắp, vật tư và vận chuyển." : "Nhắn Zalo để được báo giá đúng với nơi bạn lắp."}</p>
       </div>
 
       <div className="mt-auto flex flex-col gap-4 pt-6">

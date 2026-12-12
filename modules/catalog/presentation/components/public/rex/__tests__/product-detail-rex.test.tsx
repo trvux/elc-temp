@@ -103,6 +103,15 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     expect(el.querySelectorAll('[aria-label^="Xem ảnh"]')).toHaveLength(2);
   });
 
+  it("nói rõ giá gồm gì; không có giá thì không nói", () => {
+    const line = "Giá thiết bị, đã gồm VAT. Chưa gồm công lắp, vật tư và vận chuyển.";
+    expect(text(mount(<ProductDetailView {...props()} />))).toContain(line);
+    const p = props();
+    (p.product as { variants: { displayPrice: number }[] }).variants.forEach((v) => (v.displayPrice = 0));
+    act(() => root!.unmount());
+    expect(text(mount(<ProductDetailView {...p} />))).not.toContain("đã gồm VAT");
+  });
+
   it("nút Xem thêm mở và thu khối dài", () => {
     const el = mount(<ProductDetailView {...props()} />);
     const btn = [...el.querySelectorAll("button")].find((b) => b.textContent?.includes("Xem thêm"))!;
