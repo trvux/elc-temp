@@ -231,6 +231,10 @@ html:has([data-ui="rex"])::view-transition-new(root) { animation-duration: 0.28s
 html:has([data-ui="rex"]) .site-bar { position: sticky; top: 0; height: var(--header-h); isolation: isolate; }
 html:has([data-ui="rex"]) .site-bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--paper) var(--bar-mix), transparent);
   backdrop-filter: blur(var(--bar-blur)) saturate(1.4); box-shadow: 0 0.5px 0 color-mix(in srgb, var(--ink) 12%, transparent); } /* vạch mảnh nửa pixel như header Rex (đo 13/12: ink 12%, 0.5px), không phải border */
+/* Bảng menu lớn dùng CÙNG nền kính với header (giấy 76% + blur) nên header và bảng liền một khối như Framer. */
+html:has([data-ui="rex"]) [data-slot="navigation-menu-popup"] { background: color-mix(in srgb, var(--paper) var(--bar-mix), transparent); backdrop-filter: blur(var(--bar-blur)) saturate(1.4); }
+/* Menu lớn mở: trang phía sau mờ đi (kiểu Framer). Lớp mờ nằm dưới header (z-header) và dưới bảng menu (z-popover), không bắt chuột. */
+html:has([data-ui="rex"]) body:has(.site-bar [data-popup-open])::after { content: ""; position: fixed; inset: 0; z-index: calc(var(--z-header) - 1); pointer-events: none; background: color-mix(in srgb, var(--ink) 35%, transparent); }
 /* Trang có hero: ẩn ở màn đầu, trượt xuống khi cuộn qua hero (data-shown do HeroWatch đặt). Ẩn thì không bắt chuột; focus bàn phím vào thì hiện. */
 html:has([data-ui="rex"]) .site-bar[data-hero], html:has([data-ui="rex"]):has([data-hero-section]) .site-bar { position: fixed; inset: 0 0 auto; transition: transform var(--dur-sheet) var(--ease-sheet); }
 html:has([data-ui="rex"]) .site-bar[data-hero]:not([data-shown]):not(:focus-within), html:has([data-ui="rex"]):has([data-hero-section]) .site-bar:not([data-shown]):not(:focus-within) { transform: translateY(calc(-100% - 2px)); pointer-events: none; }
