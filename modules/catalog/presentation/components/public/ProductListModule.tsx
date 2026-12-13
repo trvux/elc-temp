@@ -17,6 +17,7 @@ import { trackableSearch } from "@/modules/event/domain/search";
 import { TrackSearch } from "@/modules/event/presentation/components/TrackSearch";
 import { ProductSortSelect } from "@/modules/catalog/presentation/components/public/ProductSortSelect";
 import { ResolvedEntity } from "@/modules/catalog/presentation/resolveProductPath";
+import type { SearchEntity } from "@/modules/catalog/presentation/search-entity";
 import { MERCHANT_RETURN_POLICY, MERCHANT_SHIPPING_DETAILS } from "@/modules/catalog/presentation/components/public/ProductDetailModule";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import { CategoryWithGroup } from "@/modules/category/domain/types";
@@ -59,11 +60,11 @@ function firstParam(sp: SearchParams, key: string): string | undefined {
 }
 
 interface ProductListModuleProps {
-  entity: ResolvedEntity;
+  entity: ResolvedEntity | SearchEntity;
   searchParams?: SearchParams;
 }
 
-async function getCachedListModuleData(entity: ResolvedEntity, sp: SearchParams) {
+async function getCachedListModuleData(entity: ResolvedEntity | SearchEntity, sp: SearchParams) {
   if (!entity) {
     throw new Error("Entity is required");
   }
@@ -445,6 +446,7 @@ export async function ProductListModule({
   if (!entity || entity.type === "product") return notFound();
 
   const pageTitle = entity.data.name;
+  const isSearch = entity.type === "search";
   const heroImageUrl = entity.type === "brand" ? entity.data.logoUrl : entity.data.imageUrl;
   // Resolves any contentVariable nodes (product count / price range for
   // this group/category/brand) against the live catalog before render —
@@ -499,7 +501,7 @@ export async function ProductListModule({
           items={[
             { label: "Sản phẩm", href: "/san-pham" },
             ...(breadcrumbParent ? [breadcrumbParent] : []),
-            { label: pageTitle, href: `/san-pham/${entity.data.slug}`, active: true },
+            { label: pageTitle, href: isSearch ? "/san-pham" : `/san-pham/${entity.data.slug}`, active: true },
           ]}
         />
 
@@ -604,7 +606,9 @@ export async function ProductListModule({
         ) : (
           <div className="py-24 text-center min-h-75 w-full">
             <p className="text-muted-foreground/60 italic type-body-sm">
-              Không tìm thấy sản phẩm nào.
+              {entity.type === "search"
+                ? `Không có sản phẩm khớp “${entity.data.term}”. Thử mã model hoặc từ ngắn hơn.`
+                : "Không tìm thấy sản phẩm nào."}
             </p>
           </div>
         )}
@@ -637,7 +641,8 @@ export async function ProductListModule({
 
       {/* BreadcrumbList JSON-LD is emitted by <Breadcrumbs> above, from the
           same items — not duplicated here. */}
-      {(() => {
+      {/* Trang kết quả tìm kiếm là noindex: không dựng CollectionPage. */}
+      {isSearch ? null : (() => {
         const pageUrl = `${BASE_URL}/san-pham/${entity.data.slug}`;
 
         // Nesting a full Product (with offers) under each ListItem, not just

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getCatalogPageAction, getProductsAction } from "@/modules/catalog/presentation/actions";
 import { PRODUCT_STATUS } from "@/modules/catalog/domain";
 import { slimProductForCard } from "@/modules/catalog/presentation/lib/slim-product-card";
+import { ProductListModule } from "@/modules/catalog/presentation/components/public/ProductListModule";
+import { searchEntity } from "@/modules/catalog/presentation/search-entity";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import {
   CategorySectionsGrid,
@@ -31,7 +33,23 @@ const DEFAULT_META_TITLE = "Sản phẩm điện lạnh chính hãng | Điện M
 const DEFAULT_META_DESCRIPTION =
   "Danh mục sản phẩm điện lạnh chính hãng tại Điện máy ELC: máy lạnh Daikin, LG, hệ thống cấp khí tươi Menred, máy lọc nước, nhà thông minh. Giao hàng nhanh, lắp đặt chuyên nghiệp, bảo hành chính hãng.";
 
-export async function generateMetadata(): Promise<Metadata> {
+type SearchParams = Record<string, string | string[] | undefined>;
+
+// ?search= là từ khoá của hộp tìm ở header: trang kết quả (noindex, canonical về hub) hay lưới danh mục.
+function searchTerm(sp: SearchParams): string {
+  const v = sp.search;
+  return ((Array.isArray(v) ? v[0] : v) ?? "").trim();
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
+  const term = searchTerm(await searchParams);
+  if (term) {
+    return {
+      title: `Tìm “${term}” | Điện Máy ELC`,
+      robots: { index: false, follow: true },
+      alternates: { canonical: PAGE_URL },
+    };
+  }
   const { data: catalogPage } = await getCatalogPageAction();
   const title = catalogPage?.metaTitle || DEFAULT_META_TITLE;
   const description =
@@ -135,7 +153,11 @@ async function getCachedCategorySections(): Promise<CategorySectionData[]> {
     );
 }
 
-export default async function ProductsPage() {
+export default async function ProductsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const sp = await searchParams;
+  const term = searchTerm(sp);
+  if (term) return <ProductListModule entity={searchEntity(term)} searchParams={sp} />;
+
   const [sections, { data: catalogPage }] = await Promise.all([
     getCachedCategorySections(),
     getCatalogPageAction(),
