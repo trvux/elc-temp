@@ -1,23 +1,34 @@
 "use server";
 
-import type { PublicSearchHit } from "@/shared/lib/public-search";
+import { PUBLIC_KIND_ORDER, type PublicSearchHit, type PublicSearchKind } from "@/shared/lib/public-search";
 
-// TẠM (elc-temp#245): dữ liệu giả cho đến khi elc-go#142 (GET /search) xong.
-// Nối thật: thay thân hàm bằng một lần gọi GET /search?q=… rồi trả nguyên mảng
-// (hợp đồng: kind, id, title, meta?, path). Giữ nguyên chữ ký để giao diện không đổi.
-const SAMPLE: PublicSearchHit[] = [
-  { kind: "product", id: "s1", title: "Daikin FCNQ18MV1", meta: "Daikin · Cassette âm trần", path: "/san-pham/daikin-fcnq18mv1" },
-  { kind: "product", id: "s2", title: "Daikin FTKB25YVMV", meta: "Daikin · Treo tường", path: "/san-pham/daikin-ftkb25yvmv" },
-  { kind: "category", id: "s3", title: "Điều hòa cassette âm trần", path: "/danh-muc/cassette-am-tran" },
-  { kind: "service", id: "s4", title: "Lắp đặt điều hòa trung tâm VRV", path: "/dich-vu/lap-dat-vrv" },
-  { kind: "project", id: "s5", title: "Văn phòng 12 tầng quận 7", path: "/du-an/van-phong-quan-7" },
-  { kind: "branch", id: "s7", title: "Chi nhánh quận 7", meta: "TP. Hồ Chí Minh", path: "/chi-nhanh/quan-7" },
-  { kind: "page", id: "s8", title: "Chính sách bảo hành", path: "/bao-hanh" },
-  { kind: "news", id: "s6", title: "Cách chọn công suất BTU cho phòng", meta: "Hướng dẫn chọn công suất", path: "/tin-tuc/chon-cong-suat-btu" },
-];
+// Hộp tìm ⌘K ở header public (elc-temp#245) gọi GET /search của elc-go (#143): công khai, 60 req/phút/IP,
+// tối đa 5 dòng mỗi loại, path lấy từ bảng urls. Lỗi bất kỳ thì trả [] để hộp không vỡ
+// (dòng "Xem tất cả kết quả" vẫn dùng được).
+const KINDS = new Set<string>(PUBLIC_KIND_ORDER);
+const TIMEOUT_MS = 4000;
+
+function toHit(row: unknown): PublicSearchHit | null {
+  if (!row || typeof row !== "object") return null;
+  const r = row as Record<string, unknown>;
+  const { kind, id, title, meta, path } = r;
+  if (typeof kind !== "string" || !KINDS.has(kind)) return null; // kind lạ (ví dụ brand) bị bỏ
+  if (typeof id !== "string" || !id || typeof title !== "string" || !title) return null;
+  // path chỉ là đường dẫn trong site: chặn "https://…" và "//host" trước khi đưa vào router.push.
+  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) return null;
+  return { kind: kind as PublicSearchKind, id, title, ...(typeof meta === "string" && meta ? { meta } : {}), path };
+}
 
 export async function publicSearchAction(query: string): Promise<PublicSearchHit[]> {
-  const q = query.trim().toLowerCase();
-  if (q.length < 2) return [];
-  return SAMPLE.filter((h) => `${h.title} ${h.meta ?? ""}`.toLowerCase().includes(q)).slice(0, 5);
+  const q = query.trim();
+  const base = process.env.GO_API_URL;
+  if ([...q].length < 2 || !base) return [];
+  try {
+    const res = await fetch(`${base}/search?q=${encodeURIComponent(q)}`, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (!res.ok) return [];
+    const body: unknown = await res.json();
+    return Array.isArray(body) ? body.map(toHit).filter((h): h is PublicSearchHit => h !== null) : [];
+  } catch {
+    return [];
+  }
 }
