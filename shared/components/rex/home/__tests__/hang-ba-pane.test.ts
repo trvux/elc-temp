@@ -28,6 +28,14 @@ describe("hàng ba pane theo token", () => {
     expect(css).toMatch(/\.tiles__media \{[^}]*height: calc\(var\(--cards-pad-y\) \+ var\(--cards-media-h\)\)/);
     expect(css).toMatch(/\.tiles__body \{[^}]*padding: 0 var\(--cards-pad-x\) var\(--cards-pad-y\)[^}]*font-size: var\(--pane-text\)/);
   });
+  it("nút (xem ảnh, tạm dừng) ở góc phải dưới của pane theo token đo từ Rex: 28px, icon 15px, cách mép clamp(14px, 1.6vw, 22px)", () => {
+    expect(css).toMatch(/--cards-btn:\s*1\.75rem/);
+    expect(css).toMatch(/--cards-btn-icon:\s*0\.9375rem/);
+    expect(css).toMatch(/--cards-btn-inset:\s*clamp\(14px, 1\.6vw, 22px\)/);
+    expect(css).toMatch(/\.tiles__pause, \[data-ui="rex"\] \.tiles__all summary \{[^}]*bottom: var\(--cards-btn-inset\)/);
+    expect(css).toMatch(/\.tiles__pause \{ right: var\(--cards-btn-inset\)/);
+    expect(css).not.toMatch(/\.tiles__(pause|all summary)[^{]*\{[^}]*top: 0\.75rem/);
+  });
   it("không còn khối cũ: chồng ba dải, tiêu đề đè lên canvas", () => {
     expect(css).not.toContain(".tiles-stack");
     expect(css).not.toContain(".tiles__head");

@@ -272,6 +272,9 @@ html:has([data-ui="rex"]) {
   --cards-pad-x: 1.5rem;                         /* hàng ba pane: lề ngang, điện thoại */
   --cards-pad-y: 2.5rem;                         /* lề dọc, điện thoại */
   --cards-media-h: 12rem;                        /* phần hình, điện thoại */
+  --cards-btn: 1.75rem;                          /* nút góc phải dưới: 28px (Rex) */
+  --cards-btn-icon: 0.9375rem;                   /* icon trong nút: 15px */
+  --cards-btn-inset: clamp(14px, 1.6vw, 22px);   /* cách mép pane: 14 / 16 / 19 / 22px ở 900 / 1024 / 1200 / 1440 */
   --hero-h-min: 672px;                           /* hero Rex không thấp hơn 672px (900 và 1024 ở cao 800/1000) */
   --hero-h-ratio: 62.5vw;                        /* ... tăng theo bề ngang (750 ở 1200, 900 ở 1440) ... */
   --hero-h: min(var(--pane-fill), max(var(--hero-h-min), var(--hero-h-ratio)));  /* ... và không vượt một màn */
@@ -479,14 +482,13 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .tiles__body a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
 [data-ui="rex"] .pane-empty { min-height: 12rem; }
 @media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .pane-empty { min-height: var(--pane-fill); } }
-[data-ui="rex"] .tiles__pause { position: absolute; right: 0.75rem; top: 0.75rem; z-index: 1; display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; border-radius: 999px; background: var(--background); color: var(--foreground); cursor: pointer; }
-[data-ui="rex"] .tiles__pause svg { width: 0.875rem; height: 0.875rem; }
-[data-ui="rex"] .tiles__all summary { position: absolute; right: 3.25rem; top: 0.75rem; z-index: 3; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; background: var(--background); color: var(--foreground); cursor: pointer; list-style: none; }
+[data-ui="rex"] .tiles__pause, [data-ui="rex"] .tiles__all summary { position: absolute; bottom: var(--cards-btn-inset); z-index: 3; display: grid; place-items: center; width: var(--cards-btn); height: var(--cards-btn); border: 0; border-radius: 999px; background: color-mix(in oklab, var(--foreground) 8%, transparent); color: var(--foreground); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); cursor: pointer; list-style: none; }
+[data-ui="rex"] .tiles__pause { right: var(--cards-btn-inset); }
+[data-ui="rex"] .tiles__all summary { right: calc(var(--cards-btn-inset) + var(--cards-btn) + 6px); }
+[data-ui="rex"] .tiles__pause svg, [data-ui="rex"] .tiles__all summary svg { width: var(--cards-btn-icon); height: var(--cards-btn-icon); }
 [data-ui="rex"] .tiles__all summary::-webkit-details-marker { display: none; }
-[data-ui="rex"] .tiles__all summary svg { width: 0.875rem; height: 0.875rem; }
 [data-ui="rex"] .tiles__all:not([open]) summary svg:last-child, [data-ui="rex"] .tiles__all[open] summary svg:first-child { display: none; }
-[data-ui="rex"] .tiles__all ul { position: absolute; inset: 0; z-index: 2; margin: 0; padding: 3.5rem 0.75rem 0.75rem; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); align-content: start; gap: 0.5rem; list-style: none; background: var(--pane, var(--background)); }
+[data-ui="rex"] .tiles__all ul { position: absolute; inset: 0; z-index: 2; margin: 0; padding: var(--cards-pad-y) var(--cards-pad-x) calc(var(--cards-btn-inset) * 2 + var(--cards-btn)); overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); align-content: start; gap: 0.5rem; list-style: none; background: var(--pane, var(--background)); }
 [data-ui="rex"] .tiles__all figure { margin: 0; }
 [data-ui="rex"] .tiles__all img { display: block; width: 100%; height: auto; border-radius: 10px; }
 [data-ui="rex"] .tiles__all figcaption { margin-top: 0.25rem; font-size: 0.75rem; line-height: 1rem; color: var(--muted-foreground); }
-[data-ui="rex"] .tiles__pause { z-index: 3; }

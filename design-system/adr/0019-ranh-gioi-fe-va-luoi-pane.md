@@ -49,6 +49,9 @@ Tên `pane2/pane3/wide` thành tiện ích Tailwind (`pane2:grid-cols-2`) và d�
 | `--cards-pad-x` | `min(4rem, 3.5vw)` từ pane2 (1.5rem trên điện thoại) | hàng ba pane: 31,5 / 42 / 50,4 / 64px |
 | `--cards-pad-y` | `max(2.5rem, 4vw)` từ pane2 (2.5rem trên điện thoại) | 40 / 48 / 57,6 / 76,8px |
 | `--cards-media-h` | `min(16.8vw, 16.5rem)` từ pane2 (12rem trên điện thoại) | phần hình trong pane: 149 / 200 / 240 / 264px |
+| `--cards-btn` / `--cards-btn-icon` | 1.75rem / 0.9375rem | nút điều khiển của Rex (Pause ở pane video): 28px, icon 15px, tròn, nền kính mờ |
+| `--cards-btn-inset` | `clamp(14px, 1.6vw, 22px)` | nút cách mép phải và mép dưới pane: 14 ở 390 đến 900, 16 / 19 / 22 ở 1024 / 1200 / 1440 và 1920 |
+Nút xem ảnh và tạm dừng nằm góc phải dưới của pane, nút phụ cách nút chính 6px (khe pane). Hai dải ảnh thành vòng xoay: dải trên cong lên, dải dưới cong xuống (Rex không có hình này, là ý của ELC).
 Bỏ token `--pane-third` (không còn pane cần chia ba cột đầy màn).
 **Bố cục (quyết định của chủ dự án):** hàng đôi (ô trống | ô 07) rồi hàng ba pane bằng nhau từ pane2 (Rex ở 900 đã là ba pane 292px). Mỗi pane: hai dải ảnh cong xoay ở trên, tiêu đề và một câu mô tả ở dưới. Ba pane cũ 06a/06b/06c gộp thành một ô trống `pane-empty` để chủ dự án tự điền. Chữ trong hàng ba pane là **bản nháp**, chủ dự án sửa.
 **Lệch còn lại:** chiều cao pane ở 900 và 1024 lệch Rex ±26px vì câu mô tả của ELC dài hoặc ngắn hơn Rex (khác số dòng chữ, không phải khác lưới); từ 1200 trở lên lệch tối đa 2px.

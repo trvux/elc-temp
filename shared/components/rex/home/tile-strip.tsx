@@ -121,21 +121,22 @@ function ArcStrip({ group }: { group: number }) {
       return s;
     };
 
-    // Hai dải cong: hai mép thấp hơn giữa, thẻ nghiêng theo tiếp tuyến. Thẻ chẵn đi dải trên, lẻ đi dải dưới.
+    // Hai dải thành một vòng xoay: dải trên cong lên (mép thấp), dải dưới cong xuống (mép cao), khép lại ở hai mép và phình ở giữa; thẻ nghiêng theo tiếp tuyến. Thẻ chẵn đi dải trên, lẻ đi dải dưới.
     const place = () => {
-      const sag = Math.min(30, W * 0.035);
+      const sag = Math.min(44, W * 0.06);
       const gap = w * STEP;
       cards = [0, 1].flatMap((r) => {
         const own = list.map((_, i) => i).filter((i) => i % 2 === r);
         // đủ thẻ để phủ kín bề ngang dù nhóm ít ảnh
         const count = own.length * Math.ceil((W + w * 2) / (gap * own.length));
         const period = gap * count;
-        const cy = top + (H - top) * (r ? 0.73 : 0.27);
+        const cy = top + (H - top) * (r ? 0.7 : 0.3);
+        const dir = r ? -1 : 1; // dải dưới cong ngược lại
         return Array.from({ length: count }, (_, k) => {
           const at = (((k * gap + time * SPEED[group][r]) % period) + period) % period;
           const x = at - (period - W) / 2;
           const u = (x - W / 2) / (W / 2);
-          return { i: own[k % own.length], x, y: cy + sag * (u * u - 0.5), turn: Math.atan((2 * sag * u) / (W / 2)) };
+          return { i: own[k % own.length], x, y: cy + dir * sag * (u * u - 0.5), turn: Math.atan((dir * 2 * sag * u) / (W / 2)) };
         }).sort((a, b) => b.x - a.x); // thẻ bên trái nằm trên
       });
     };
@@ -323,27 +324,27 @@ function ArcStrip({ group }: { group: number }) {
     <section aria-labelledby={id} className="tiles min-w-0 rounded-[14px] bg-pane">
       <div className="tiles__media">
         <canvas ref={canvas} className="tiles__canvas" role="img" aria-label={`Ảnh công trình ELC: ${title.toLowerCase()}`} />
-        <details className="tiles__all">
-          <summary aria-label={`Xem ${list.length} ảnh ${title.toLowerCase()}`}>
-            <Images aria-hidden="true" />
-            <X aria-hidden="true" />
-          </summary>
-          <ul>
-            {list.map(([name, caption, , alt]) => (
-              <li key={name}>
-                <figure>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã cắt đúng cỡ */}
-                  <img src={`/images/home/o06-tiles/${name}.webp`} alt={alt} width={720} height={540} loading="lazy" decoding="async" />
-                  <figcaption>{caption}</figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
-        </details>
-        <button type="button" className="tiles__pause" aria-label={paused ? "Cho chạy" : "Tạm dừng"} onClick={() => { stop.current = !paused; setPaused(!paused); }}>
-          {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-        </button>
       </div>
+      <details className="tiles__all">
+        <summary aria-label={`Xem ${list.length} ảnh ${title.toLowerCase()}`}>
+          <Images aria-hidden="true" />
+          <X aria-hidden="true" />
+        </summary>
+        <ul>
+          {list.map(([name, caption, , alt]) => (
+            <li key={name}>
+              <figure>
+                {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã cắt đúng cỡ */}
+                <img src={`/images/home/o06-tiles/${name}.webp`} alt={alt} width={720} height={540} loading="lazy" decoding="async" />
+                <figcaption>{caption}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <button type="button" className="tiles__pause" aria-label={paused ? "Cho chạy" : "Tạm dừng"} onClick={() => { stop.current = !paused; setPaused(!paused); }}>
+        {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+      </button>
       <div className="tiles__body">
         <h2 id={id}>{copy.title}</h2>
         <p>{copy.parts.map((part, k) => (typeof part === "string" ? part : <NextLink key={k} href={part[1]}>{part[0]}</NextLink>))}</p>

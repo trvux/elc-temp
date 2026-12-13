@@ -174,14 +174,13 @@ describe("khung trang chủ giao diện mới", () => {
     expect(empty.parentElement?.contains(row)).toBe(false);
   });
 
-  it("mỗi pane ba pane: hình ở trên (khung vẽ, nút), chữ ở dưới (tiêu đề + mô tả)", () => {
+  it("mỗi pane ba pane: hình ở trên (khung vẽ), chữ ở dưới (tiêu đề + mô tả), hai nút nằm trực tiếp trong pane (để đặt ở góc phải dưới)", () => {
     const pane = mount().querySelector(".tiles")!;
-    const [media, body] = [...pane.children];
-    expect(media.className).toBe("tiles__media");
-    expect(media.querySelector("canvas")).not.toBeNull();
-    expect(body.className).toBe("tiles__body");
-    expect(body.querySelector("h2")).not.toBeNull();
-    expect(body.querySelector("p")?.textContent).toMatch(/ELC|bạn/);
+    const kids = [...pane.children].map((c) => c.className);
+    expect(kids).toEqual(["tiles__media", "tiles__all", "tiles__pause", "tiles__body"]);
+    expect(pane.querySelector(".tiles__media canvas")).not.toBeNull();
+    expect(pane.querySelector(".tiles__body h2")).not.toBeNull();
+    expect(pane.querySelector(".tiles__body p")?.textContent).toMatch(/ELC|bạn/);
   });
 
 });
