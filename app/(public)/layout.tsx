@@ -15,7 +15,7 @@ import { sortByOrderIndex } from "@/shared/lib/helpers";
 import Script from "next/script";
 import { cookies } from "next/headers";
 import { buildNavGroups } from "@/modules/settings/domain/navigation";
-import { PUBLIC_UI_COOKIE, PUBLIC_UI_NEW } from "@/shared/lib/admin-ui";
+import { PUBLIC_UI_COOKIE, isPublicUiNew } from "@/shared/lib/admin-ui";
 import { SiteHeader, SkipLink } from "@/shared/components/rex/patterns/site-header";
 import { SiteFooter } from "@/shared/components/rex/patterns/site-footer";
 
@@ -49,8 +49,8 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
   const storedConsent = await getStoredConsent();
   const initialConsentPayload = toGtagConsentPayload(storedConsent ?? DEFAULT_CONSENT);
 
-  // Giao diện mới (elc-temp#115): chỉ khi chủ dự án bật công tắc public_ui (cookie riêng, không dính admin_ui). Khách thường không có cookie nên không đổi.
-  const useRex = (await cookies()).get(PUBLIC_UI_COOKIE)?.value === PUBLIC_UI_NEW;
+  // Giao diện mới (elc-temp#115): mặc định cho mọi khách; chỉ cookie public_ui=old mới ra header/footer cũ.
+  const useRex = isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value);
 
   return (
     <ContactProvider contacts={contacts || []}>

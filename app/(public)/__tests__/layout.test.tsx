@@ -57,16 +57,7 @@ describe("(public) chọn khung theo công tắc (elc-temp#115)", () => {
     cookie.admin = undefined;
   });
 
-  it("khách thường (không cookie): khung cũ, không có khung mới", async () => {
-    const t = types(await PublicLayout({ children: <p>trang</p> }));
-    expect(t.has(Header)).toBe(true);
-    expect(t.has(Footer)).toBe(true);
-    expect(t.has(SiteHeader)).toBe(false);
-    expect(t.has(SiteFooter)).toBe(false);
-  });
-
-  it("public_ui=rex: khung mới, không còn khung cũ", async () => {
-    cookie.value = "rex";
+  it("khách thường (không cookie): khung mới, mặc định cho mọi khách (13/12)", async () => {
     const t = types(await PublicLayout({ children: <p>trang</p> }));
     expect(t.has(SiteHeader)).toBe(true);
     expect(t.has(SiteFooter)).toBe(true);
@@ -74,19 +65,26 @@ describe("(public) chọn khung theo công tắc (elc-temp#115)", () => {
     expect(t.has(Footer)).toBe(false);
   });
 
-  it("cookie giá trị khác rex: vẫn khung cũ", async () => {
-    cookie.value = "old";
+  it("public_ui=rex: vẫn khung mới", async () => {
+    cookie.value = "rex";
     const t = types(await PublicLayout({ children: <p>trang</p> }));
-    expect(t.has(Header)).toBe(true);
-    expect(t.has(SiteHeader)).toBe(false);
+    expect(t.has(SiteHeader)).toBe(true);
+    expect(t.has(Header)).toBe(false);
   });
 
-  it("admin_ui=rex một mình KHÔNG đổi trang công khai (cookie tách riêng)", async () => {
-    cookie.admin = "rex";
+  it("public_ui=old (đường lui): khung cũ, không có khung mới", async () => {
+    cookie.value = "old";
     const t = types(await PublicLayout({ children: <p>trang</p> }));
     expect(t.has(Header)).toBe(true);
     expect(t.has(Footer)).toBe(true);
     expect(t.has(SiteHeader)).toBe(false);
     expect(t.has(SiteFooter)).toBe(false);
+  });
+
+  it("admin_ui=old một mình KHÔNG đổi trang công khai (cookie tách riêng)", async () => {
+    cookie.admin = "old";
+    const t = types(await PublicLayout({ children: <p>trang</p> }));
+    expect(t.has(SiteHeader)).toBe(true);
+    expect(t.has(Header)).toBe(false);
   });
 });

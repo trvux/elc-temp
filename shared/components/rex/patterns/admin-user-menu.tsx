@@ -115,7 +115,7 @@ export function AdminUserMenu({ user, onOpenSearch }: { user: AdminShellUser; on
         {canPreviewPublicUi(user.email) && (
           <DropdownMenuItem onClick={() => togglePublicUiAction()}>
             <Eye />
-            Bật/tắt giao diện mới cho trang công khai
+            Xem trang công khai bản cũ / bản mới
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onClick={() => setAdminUiAction(false)}>
