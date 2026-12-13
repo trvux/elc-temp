@@ -275,6 +275,8 @@ html:has([data-ui="rex"]) {
   --cards-pad-x: 1.5rem;                         /* hàng ba pane: lề ngang, điện thoại */
   --cards-pad-y: 2.5rem;                         /* lề dọc, điện thoại */
   --cards-media-h: 9.5rem;                       /* phần hình, điện thoại: đủ chỗ cho hai dải thẻ (Rex chỉ có một hình, cao 169px) */
+  --stage-btn-bg: rgba(30, 30, 32, 0.42);          /* nền kính của nút trên video (Rex đo được rgba(30,30,32,0.42)) */
+  --stage-btn-bg-hover: rgba(30, 30, 32, 0.62);
   --cards-btn: 1.75rem;                          /* nút góc phải dưới: 28px (Rex) */
   --cards-btn-icon: 0.9375rem;                   /* icon trong nút: 15px */
   --cards-btn-inset: clamp(14px, 1.6vw, 22px);   /* cách mép pane: 14 / 16 / 19 / 22px ở 900 / 1024 / 1200 / 1440 */
@@ -454,10 +456,13 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .contact-pane__link span:not(.contact-pane__tile) { font-weight: 500; }
 [data-ui="rex"] .contact-pane__link small { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font-size: 0.875rem; }
 
-/* Nút tròn Tạm dừng / Phát của video ô 02 (WCAG 2.2.2: nội dung tự chạy phải có cách dừng) */
-[data-ui="rex"] .stage-toggle { position: absolute; z-index: 2; right: 1rem; bottom: 1rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; color: var(--color-white); background: color-mix(in oklab, var(--color-black) 45%, transparent); backdrop-filter: blur(12px) saturate(1.4); box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-white) 18%, transparent); transition: background-color var(--dur-base) ease; }
-[data-ui="rex"] .stage-toggle:hover { background: color-mix(in oklab, var(--color-black) 62%, transparent); }
-[data-ui="rex"] .stage-toggle svg { width: 1.125rem; height: 1.125rem; fill: currentColor; stroke-width: 1.5; }
+/* Nút tròn Tạm dừng / Phát của video ô 02 (WCAG 2.2.2: nội dung tự chạy phải có cách dừng). Số đo y hệt nút của Rex trên pane video: 28px, icon 15px, cách mép clamp(14px, 1.6vw, 22px), kính tối blur 14px saturate 1.6 (đo 13/12/2026 ở 390, 820, 1432: 14 / 14 / 22px). */
+[data-ui="rex"] .stage-toggle { position: absolute; z-index: 2; right: var(--cards-btn-inset); bottom: var(--cards-btn-inset); display: grid; place-items: center; width: var(--cards-btn); height: var(--cards-btn); border: 0; border-radius: 999px; color: var(--color-white); background: var(--stage-btn-bg); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); cursor: pointer; transition: background-color var(--dur-base) ease; }
+@media (hover: hover) { [data-ui="rex"] .stage-toggle:hover { background: var(--stage-btn-bg-hover); } }
+[data-ui="rex"] .stage-toggle svg { width: var(--cards-btn-icon); height: var(--cards-btn-icon); fill: currentColor; stroke-width: 1.5; }
+/* iPhone: video không được hiện điều khiển gốc của hệ điều hành (nút phát, tua 10s, thanh thời gian, toàn màn hình). Chạm vào video không làm gì; chỉ có nút tròn ở trên. */
+[data-ui="rex"] .stage-video { pointer-events: none; }
+[data-ui="rex"] .stage-video::-webkit-media-controls, [data-ui="rex"] .stage-video::-webkit-media-controls-panel, [data-ui="rex"] .stage-video::-webkit-media-controls-start-playback-button, [data-ui="rex"] .stage-video::-webkit-media-controls-overlay-play-button, [data-ui="rex"] .stage-video::-webkit-media-controls-enclosure { display: none !important; -webkit-appearance: none; opacity: 0; }
 
 /* Ô 07: pane chữ (đo local-card của /rex ở 390, 820, 1792: đệm 40/24 rồi 72/65; chữ tiêu đề và đoạn = chữ ô 05 (1rem + 0,36vw), dòng cách 1,3; hai điểm: icon 56px, chữ 14/20; ghi chú 13/22). */
 [data-ui="rex"] .system-story { display: flex; flex-direction: column; justify-content: space-between; gap: 2.875rem; padding: var(--cards-pad-y) var(--cards-pad-x); }

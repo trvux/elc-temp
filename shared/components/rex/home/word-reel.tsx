@@ -58,7 +58,7 @@ export function WordReel({ lead, words, summary }: { lead: string; words: string
     chase();
   };
 
-  // Tự chạy: mỗi STEP_MS một dòng; tới từ cuối thì dừng HOLD_MS rồi chạy tiếp vòng mới. Rê chuột vào danh sách thì tạm dừng.
+  // Tự chạy: mỗi STEP_MS một dòng; tới từ cuối thì dừng HOLD_MS rồi chạy tiếp vòng mới. Rê CHUỘT vào danh sách thì tạm dừng (chỉ con trỏ chuột: trên điện thoại, chạm hoặc vuốt cuộn qua ô sẽ bắn mouseenter giả rồi không bao giờ bắn mouseleave, làm chữ đứng yên mãi).
   useEffect(() => {
     if (still || paused) return;
     const id = window.setTimeout(() => {
@@ -104,7 +104,7 @@ export function WordReel({ lead, words, summary }: { lead: string; words: string
   return (
     <section aria-label="03 hero · chữ chạy" className="word-reel min-w-0 rounded-[14px] bg-pane">
       <h2 className="sr-only">{summary}</h2>
-      <div ref={groupRef} aria-hidden className="word-reel__group font-normal" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <div ref={groupRef} aria-hidden className="word-reel__group font-normal" onPointerEnter={(e) => { if (e.pointerType === "mouse") setPaused(true); }} onPointerLeave={(e) => { if (e.pointerType === "mouse") setPaused(false); }}>
         <p className="word-reel__lead">{lead}</p>
         <div className="word-reel__list">
           {rows.map((r) => (
