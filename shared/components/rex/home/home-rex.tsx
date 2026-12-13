@@ -5,7 +5,6 @@
 // Dưới 1024px tất cả MỘT cột, pane cao theo nội dung (Rex ở 390 và 820). IA và chất liệu từng pane điền sau, theo từng brief.
 import { Network, Snowflake, Wind, Wrench } from "lucide-react";
 
-import { FeaturesGrid } from "@/shared/components/rex/home/features-grid";
 import { IntroFilm } from "@/shared/components/rex/home/intro-film";
 import { ContactPane } from "@/shared/components/rex/home/contact-pane";
 import { TileStrip } from "@/shared/components/rex/home/tile-strip";
@@ -19,25 +18,7 @@ import { cn } from "@/shared/lib/utils";
 const SYSTEM_ICONS = [Network, Snowflake, Wind, Wrench];
 const SYSTEMS = HOME_ENTRIES.slice(0, 4).map((e, i) => ({ label: e.title, href: e.links[0].href, icon: SYSTEM_ICONS[i] }));
 
-const FULL = "lg:min-h-[calc(100svh-12px)]";
 const HERO_FULL = "min-[100rem]:min-h-[calc(100svh-12px)]";
-
-/** Một ô của khung. `bare`: không nền (chữ nằm trực tiếp trên giấy, như ô "manifesto" của Rex). */
-function Slot({ id, role, size, bare, className }: { id: string; role: string; size: string; bare?: boolean; className?: string }) {
-  return (
-    <section
-      aria-label={`${id} ${role}`}
-      className={cn(
-        "relative flex min-h-96 min-w-0 flex-col justify-between rounded-[14px] p-5 font-mono text-xs uppercase text-muted-foreground",
-        bare ? "border border-dashed border-border" : "bg-pane",
-        className,
-      )}
-    >
-      <span>{id} · {role}</span>
-      <span className="normal-case">{size}</span>
-    </section>
-  );
-}
 
 export function HomeRex() {
   return (
@@ -73,30 +54,6 @@ export function HomeRex() {
         <TileStrip />
         <SystemStory />
       </div>
-
-      {/* 4 · scripting-card: một pane đầy */}
-      <Slot id="08" role="một pane đầy" size="100% · 100vh − 12px" className={FULL} />
-
-      {/* 5 · pair-row: một pane + một ô chữ không nền */}
-      <div className="grid gap-[6px] lg:grid-cols-2">
-        <Slot id="09" role="hàng đôi · pane" size="50% · 100vh − 12px" className={FULL} />
-        <Slot id="10" role="hàng đôi · chữ không nền" size="50% · không nền" bare className={FULL} />
-      </div>
-
-      {/* 6 · pair-row: hai pane */}
-      <div className="grid gap-[6px] lg:grid-cols-2">
-        <Slot id="11" role="hàng đôi · trái" size="50% · 100vh − 12px" className={FULL} />
-        <Slot id="12" role="hàng đôi · phải" size="50% · 100vh − 12px" className={FULL} />
-      </div>
-
-      {/* 7 · capsules-card: một pane đầy, thấp hơn một màn (770px ở 830) */}
-      <Slot id="13" role="vật thể · một pane đầy" size="100% · 100vh − 60px" className="lg:min-h-[calc(100svh-60px)]" />
-
-      {/* 8 · features-card: pane tính năng 554px */}
-      <FeaturesGrid />
-
-      {/* 9 · signup: dải mời, không nền (248px); chân trang nằm ngoài, ở layout */}
-      <Slot id="15" role="dải mời · không nền" size="100% · 248px" bare className="min-h-48 lg:min-h-62" />
     </main>
   );
 }

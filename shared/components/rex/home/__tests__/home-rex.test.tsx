@@ -28,9 +28,9 @@ describe("khung trang chủ giao diện mới", () => {
   it("đủ ô theo thứ tự của Rex: ô 01 (pane chữ) và ô 04 (giới thiệu) là thật, ô 02 là cửa sổ báo giá, các ô còn lại là khung rỗng; đúng một h1", () => {
     const el = mount();
     const secs = [...el.querySelectorAll("section")];
-    expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film", "tiles", "tiles", "tiles", "system-story", "features-grid"]);
+    expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film", "tiles", "tiles", "tiles", "system-story"]);
     const labels = secs.map((s) => s.getAttribute("aria-label")?.slice(0, 2)).filter(Boolean);
-    expect(labels).toEqual(["03", "08", "09", "10", "11", "12", "13", "15"]); // ô 04 (liên hệ) chỉ có khi có dữ liệu liên hệ
+    expect(labels).toEqual(["03"]); // ô 04 (liên hệ) chỉ có khi có dữ liệu liên hệ
     expect(el.querySelectorAll("h1")).toHaveLength(1);
   });
 
@@ -74,15 +74,6 @@ describe("khung trang chủ giao diện mới", () => {
     const hero = mount().querySelector("[data-hero-section]")!;
     expect(hero.className).toContain("hero-grid");
     expect(hero.children).toHaveLength(3);
-  });
-
-  it("các hàng đôi chia hai cột bằng nhau từ lg; dưới lg là một cột (không có lớp cột ở mặc định)", () => {
-    const rows = [...mount().querySelectorAll("main > div")].filter((d) => !d.hasAttribute("data-hero-section"));
-    expect(rows).toHaveLength(3);
-    for (const r of rows) {
-      expect(r.className).toContain("lg:grid-cols-2");
-      expect(r.className).not.toMatch(/(^|\s)grid-cols-/);
-    }
   });
 
   it("pane chữ hero: tiêu đề hai tông, hai nút trỏ đúng, bốn hệ thống là liên kết có tên", () => {
@@ -129,16 +120,6 @@ describe("khung trang chủ giao diện mới", () => {
     expect(text).not.toMatch(/chúng tôi|quý khách|EPC/i);
   });
 
-  it("ô 14: lưới 8 điều ELC làm từ khảo sát tới sau bàn giao, mỗi ô một icon, tên và một câu, không hứa số liệu", () => {
-    const grid = mount().querySelector(".features-grid")!;
-    const items = [...grid.querySelectorAll("li")];
-    expect(items).toHaveLength(8);
-    expect(items.every((li) => li.querySelector("svg") && li.querySelector("h3") && li.querySelector("p"))).toBe(true);
-    expect(items[0].querySelector("h3")?.textContent).toBe("Khảo sát tận nơi");
-    expect(items[7].querySelector("h3")?.textContent).toBe("Đổi mới, thuê máy");
-    expect(grid.textContent).not.toMatch(/\d+\s*(%|giờ|ngày|năm|tháng)|tiết kiệm|tốn điện/i);
-  });
-
   it("ô 06: ba ô theo hệ thống, mỗi ô một tên nhóm và một khung vẽ; ảnh thật nằm trong lưới đóng, tải lười", () => {
     const made = vi.fn();
     vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
@@ -181,10 +162,4 @@ describe("khung trang chủ giao diện mới", () => {
     expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["Tạm dừng", "Cho chạy", "Tạm dừng"]);
   });
 
-  it("ô chữ không nền và dải mời dùng viền đứt, các pane khác có nền pane", () => {
-    const secs = [...mount().querySelectorAll("section")];
-    const bare = secs.filter((s) => s.className.includes("border-dashed")).map((s) => s.getAttribute("aria-label")!.slice(0, 2));
-    expect(bare).toEqual(["10", "15"]);
-    expect(secs.filter((s) => s.className.includes("bg-pane"))).toHaveLength(12); // ô 07 cũng là pane bg-pane
-  });
 });

@@ -75,38 +75,17 @@ describe("khung public mới: header và chân trang (elc-temp#115)", () => {
     expect(mount(<SkipLink />).querySelector("a")?.getAttribute("href")).toBe("#main");
   });
 
-  it("chân trang: cột liên kết, địa chỉ chi nhánh, liên hệ và dòng pháp lý", () => {
-    const el = mount(
-      <SiteFooter
-        columns={[{ title: "Công ty", links: [["Tin tức", "/tin-tuc"]] }]}
-        branches={[{ name: "Q1", address: "1 A" }]}
-        contact={[{ label: "0900", href: "tel:0900" }]}
-      >
-        © 2026 Điện máy ELC
-      </SiteFooter>,
-    );
-    expect(el.querySelector("nav[aria-label='Công ty']")).toBeTruthy();
-    expect(el.textContent).toContain("1 A");
-    expect(link(el, "0900")?.getAttribute("href")).toBe("tel:0900");
-    expect(el.textContent).toContain("© 2026");
-  });
-
-  it("chân trang kiểu Aside: dải mời gửi bản vẽ, lưới cột, đường kẻ, bản quyền trái, liên hệ phải", () => {
-    const el = mount(
-      <SiteFooter
-        cta={{ text: "Gửi bản vẽ để ELC tư vấn.", primary: { label: "Gửi bản vẽ", href: "/form" } }}
-        columns={[{ title: "Công ty", links: [["Tin tức", "/tin-tuc"]] }]}
-        branches={[{ name: "Q1", address: "1 A" }]}
-        contact={[{ label: "0900", href: "tel:0900" }]}
-      >
-        © 2026
-      </SiteFooter>,
-    );
-    expect(link(el, "Gửi bản vẽ")?.getAttribute("href")).toBe("/form");
-    expect(el.querySelector("nav[aria-label='Công ty']")).toBeTruthy();
-    const legal = el.querySelector("small")!.parentElement!;
-    expect(legal.className).toContain("border-t");
-    expect(legal.textContent).toContain("© 2026");
-    expect(legal.querySelector("ul[aria-label='Liên hệ'] a")?.getAttribute("href")).toBe("tel:0900");
+  it("chân trang như Rex: logo, đường kẻ, một câu nói ELC làm gì (VRV, thông gió, toàn quốc) và không ghi bản quyền; không lặp menu header", () => {
+    const el = mount(<SiteFooter />);
+    const about = el.querySelector("footer p")!.textContent!;
+    expect(about).toMatch(/điều hòa VRV/);
+    expect(about).toMatch(/VRV\/VRF/);
+    expect(about).toMatch(/ERV\/HRV/);
+    expect(about).toMatch(/thông gió/);
+    expect(about).toMatch(/toàn quốc/);
+    expect(el.textContent).not.toContain("©");
+    expect(el.querySelector("hr")).toBeTruthy();
+    expect(el.querySelector("a[aria-label^='Điện máy ELC']")).toBeTruthy();
+    expect(el.querySelector("footer nav")).toBeNull();
   });
 });

@@ -16,7 +16,6 @@ import Script from "next/script";
 import { cookies } from "next/headers";
 import { buildNavGroups } from "@/modules/settings/domain/navigation";
 import { ADMIN_UI_COOKIE, ADMIN_UI_NEW } from "@/shared/lib/admin-ui";
-import { buildFooterData } from "@/shared/lib/rex-footer-data";
 import { SiteHeader, SkipLink } from "@/shared/components/rex/patterns/site-header";
 import { SiteFooter } from "@/shared/components/rex/patterns/site-footer";
 
@@ -121,18 +120,7 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
               search
             />
             <div id="main" className="flex-1">{children}</div>
-            <SiteFooter
-              {...buildFooterData({
-                groups: groupCategories,
-                projectTypes: projectTypesWithProjects,
-                pages: sortByOrderIndex(pages || []),
-                contacts: contacts || [],
-                branches: branches || [],
-              })}
-              cta={{ text: "Gửi bản vẽ hoặc mô tả công trình để ELC tư vấn.", primary: { label: "Gửi bản vẽ", href: "/form" } }}
-            >
-              © {currentYear} Điện máy ELC
-            </SiteFooter>
+            <SiteFooter />
           </div>
         ) : (
           <>
