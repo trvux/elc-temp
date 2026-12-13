@@ -18,3 +18,9 @@ const PUBLIC_UI_PREVIEW_EMAILS = ["huynhdong1115@gmail.com"];
 export function canPreviewPublicUi(email: string | null | undefined): boolean {
   return !!email && PUBLIC_UI_PREVIEW_EMAILS.includes(email.trim().toLowerCase());
 }
+
+/** Sáng/tối mặc định. Giao diện mới theo máy của người xem (như Rex, không có nút đổi); giao diện cũ giữ "light".
+ *  Lựa chọn đã lưu (menu admin: Sáng, Tối, Theo máy) luôn thắng giá trị này. */
+export function defaultThemeFor(uiCookie: string | undefined): "system" | "light" {
+  return uiCookie === ADMIN_UI_NEW ? "system" : "light";
+}

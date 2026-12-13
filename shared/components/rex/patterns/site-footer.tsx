@@ -1,44 +1,20 @@
-// Chân trang: thương hiệu + các cột liên kết + liên hệ + địa chỉ chi nhánh + dòng pháp lý (`children`).
-import NextLink from "next/link"
+// Chân trang như /rex: không nền, logo + đường kẻ mảnh + một câu nói ELC làm gì (chữ thật, để người và AI fetch hiểu ngay). Không lặp menu của header.
+// Đổi theo cỡ màn như Rex: dưới 640px logo ở hàng trên (không đường kẻ); 640-1279px logo + đường kẻ ở hàng trên, câu xuống hàng dưới; từ 1280px một hàng, câu nằm bên phải.
 import { Logo } from "@/shared/components/rex/patterns/logo"
-import type { ReactNode } from "react"
 
-function FooterLinks({ links, external }: { links: [string, string][]; external?: boolean }) {
-  const cls = "inline-flex min-h-8 items-center text-sm"
-  return <ul>{links.map(([t, h]) => (<li key={t}>{external ? <a href={h} className={cls}>{t}</a> : <NextLink href={h} className={cls}>{t}</NextLink>}</li>))}</ul>
-}
+export const FOOTER_ABOUT =
+  "Điện máy ELC là nhà thầu thiết kế và thi công điều hòa VRV/VRF (máy lạnh trung tâm), máy lạnh dân dụng, thông gió thu hồi nhiệt ERV/HRV và cấp khí tươi, từ bản vẽ đến bàn giao, trên toàn quốc."
 
-function FooterGroup({ title, asNav, children }: { title: string; asNav?: boolean; children: ReactNode }) {
-  const Box = asNav ? "nav" : "div"
+export function SiteFooter() {
   return (
-    <Box aria-label={asNav ? title : undefined} className="grid min-w-0 content-start gap-2">
-      <h2 className="font-mono text-xs leading-normal text-muted-foreground uppercase">{title}</h2>
-      {children}
-    </Box>
-  )
-}
-
-export type FooterColumn = { title: string; links: [string, string][] }
-
-/** Chân trang: thương hiệu + các cột liên kết + liên hệ + dòng pháp lý (`children`). Nội dung cột/liên hệ lấy từ DB (cấu hình, chi nhánh) khi nối dữ liệu. */
-export function SiteFooter({ children, columns, contact, tagline, branches }: { children: ReactNode; columns?: FooterColumn[]; contact?: { label: string; href: string }[]; tagline?: string; branches?: { name: string; address: string }[] }) {
-  return (
-    <footer className="grid gap-8 p-2 pb-8 pl-6">
-      {columns?.length || contact?.length || branches?.length ? (
-        <div className="grid gap-8 pt-6 md:grid-cols-3 lg:grid-cols-5">
-          <div className="grid min-w-0 content-start gap-3"><Logo />{tagline ? <p className="text-sm text-muted-foreground">{tagline}</p> : null}</div>
-          {columns?.map((c) => (
-            <FooterGroup key={c.title} title={c.title} asNav><FooterLinks links={c.links} /></FooterGroup>
-          ))}
-          {branches?.length ? (
-            <FooterGroup title="Địa chỉ"><ul className="grid gap-2">{branches.map((b) => (<li key={b.name} className="text-sm"><span className="block">{b.name}</span><span className="text-muted-foreground">{b.address}</span></li>))}</ul></FooterGroup>
-          ) : null}
-          {contact?.length ? (
-            <FooterGroup title="Liên hệ"><FooterLinks links={contact.map((c) => [c.label, c.href] as [string, string])} external /></FooterGroup>
-          ) : null}
+    <footer className="px-4 pt-12 pb-6 lg:px-6">
+      <div className="flex w-full flex-col gap-3 xl:flex-row xl:items-center xl:gap-4">
+        <div className="flex items-center gap-4 xl:flex-1">
+          <Logo twoTone />
+          <hr aria-hidden="true" className="hidden h-px min-w-6 flex-1 sm:block border-0 bg-border" />
         </div>
-      ) : null}
-      <p className="text-sm text-muted-foreground"><small>{children}</small></p>
+        <p className="min-w-0 font-mono text-sm leading-relaxed text-muted-foreground text-balance xl:w-4xl xl:flex-none">{FOOTER_ABOUT}</p>
+      </div>
     </footer>
   )
 }

@@ -2,7 +2,8 @@ import { act, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: () => {} }) }));
+vi.mock("@/modules/catalog/presentation/public-search-actions", () => ({ publicSearchAction: async () => [] }));
 vi.mock("next/image", () => ({ default: (p: { alt: string }) => <span data-img={p.alt} /> }));
 
 import { SiteFooter } from "../site-footer";
@@ -39,22 +40,17 @@ const button = (el: HTMLElement, name: string) =>
 describe("khung public mới: header và chân trang (elc-temp#115)", () => {
   it("header có logo về trang chủ, mục không có menu con là liên kết thẳng, và nút chính", () => {
     const el = mount(<SiteHeader menu={menu} cta={{ label: "Gửi bản vẽ", href: "/form" }} search />);
-    expect(link(el, "Điện máy ELC")?.getAttribute("href")).toBe("/");
+    const logo = el.querySelector<HTMLAnchorElement>("a[aria-label='Điện máy ELC, về trang chủ']"); // chữ hiện là "ELC" như "Rex" ở Rex; tên đầy đủ nằm ở nhãn trợ năng
+    expect(logo?.getAttribute("href")).toBe("/");
+    expect(logo?.textContent).toBe("ELC");
     expect(link(el, "Tin tức")?.getAttribute("href")).toBe("/tin-tuc");
     expect(link(el, "Gửi bản vẽ")?.getAttribute("href")).toBe("/form");
     expect(button(el, "Sản phẩm")).toBeTruthy(); // mục có menu lớn là nút mở, không phải liên kết
     expect(link(el, "Sản phẩm")).toBeUndefined();
   });
 
-  it("ô tìm gửi tới danh sách sản phẩm bằng tham số search (đã được trang đó xử lý)", () => {
-    const el = mount(<SiteHeader menu={menu} search />);
-    const form = el.querySelector("form[role=search]")!;
-    expect(form.getAttribute("action")).toBe("/san-pham");
-    expect(form.querySelector("input")?.getAttribute("name")).toBe("search");
-  });
-
-  it("không bật ô tìm thì không có ô tìm", () => {
-    expect(mount(<SiteHeader menu={menu} />).querySelector("form[role=search]")).toBeNull();
+  it("bật search thì có pill mở hộp tìm (chi tiết ở public-search.test.tsx), không bật thì không có", () => {
+    expect(mount(<SiteHeader menu={menu} search />).querySelector("[data-public-search-trigger]")).toBeTruthy();
   });
 
   it("có nút mở menu điện thoại với tên đọc được", () => {
@@ -65,23 +61,25 @@ describe("khung public mới: header và chân trang (elc-temp#115)", () => {
     expect(mount(<SiteHeader menu={menu} hero />).querySelector("header")?.hasAttribute("data-hero")).toBe(true);
   });
 
+  it("header luôn có bộ theo dõi hero (trang nào có [data-hero-section] thì CSS ẩn-rồi-trượt, không cần biết trước)", () => {
+    expect(mount(<SiteHeader menu={menu} />).querySelector("header span[hidden]")).toBeTruthy();
+  });
+
   it("skip link trỏ tới #main", () => {
     expect(mount(<SkipLink />).querySelector("a")?.getAttribute("href")).toBe("#main");
   });
 
-  it("chân trang: cột liên kết, địa chỉ chi nhánh, liên hệ và dòng pháp lý", () => {
-    const el = mount(
-      <SiteFooter
-        columns={[{ title: "Công ty", links: [["Tin tức", "/tin-tuc"]] }]}
-        branches={[{ name: "Q1", address: "1 A" }]}
-        contact={[{ label: "0900", href: "tel:0900" }]}
-      >
-        © 2026 Điện máy ELC
-      </SiteFooter>,
-    );
-    expect(el.querySelector("nav[aria-label='Công ty']")).toBeTruthy();
-    expect(el.textContent).toContain("1 A");
-    expect(link(el, "0900")?.getAttribute("href")).toBe("tel:0900");
-    expect(el.textContent).toContain("© 2026");
+  it("chân trang như Rex: logo, đường kẻ, một câu nói ELC làm gì (VRV, thông gió, toàn quốc) và không ghi bản quyền; không lặp menu header", () => {
+    const el = mount(<SiteFooter />);
+    const about = el.querySelector("footer p")!.textContent!;
+    expect(about).toMatch(/điều hòa VRV/);
+    expect(about).toMatch(/VRV\/VRF/);
+    expect(about).toMatch(/ERV\/HRV/);
+    expect(about).toMatch(/thông gió/);
+    expect(about).toMatch(/toàn quốc/);
+    expect(el.textContent).not.toContain("©");
+    expect(el.querySelector("hr")).toBeTruthy();
+    expect(el.querySelector("a[aria-label^='Điện máy ELC']")).toBeTruthy();
+    expect(el.querySelector("footer nav")).toBeNull();
   });
 });

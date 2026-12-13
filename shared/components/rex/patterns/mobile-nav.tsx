@@ -3,11 +3,12 @@
 // trượt vào từ phải (--dur-sheet --ease-sheet), nút ☰ thành X TẠI CHỖ (nút đóng của menu nằm đúng chỗ nút mở, không trượt theo lớp menu).
 // Nội dung: hàng logo, ô tìm (tùy chọn), liên kết lớn xếp dọc, nút chính ở đáy. Mục có menu con đi sâu MỘT cấp bằng cách trượt ngang cùng đường cong.
 // Khác Rex (ADR-0012 mục 1): Base UI lo bẫy focus, phần còn lại của trang không tương tác được, khoá cuộn, Esc đóng, trả focus về nút ☰.
-import { ChevronLeft, ChevronRight, Search } from "lucide-react"
+import { ArrowUpRight, ChevronLeft, ChevronRight, Search } from "lucide-react"
 import NextLink from "next/link"
 import { useEffect, useState } from "react"
 import { Burger } from "@/shared/components/rex/patterns/burger"
 import { Logo } from "@/shared/components/rex/patterns/logo"
+import { openPublicSearch } from "@/shared/components/rex/patterns/public-search"
 import { MonoLabel as Label } from "@/shared/components/rex/patterns/mono-label"
 import { Button, buttonVariants } from "@/shared/components/rex/ui/button"
 import { Sheet, SheetClose, SheetDescription, SheetPopup, SheetPortal, SheetTitle, SheetTrigger } from "@/shared/components/rex/ui/sheet"
@@ -38,13 +39,11 @@ export function MobileNav({ menu, current, cta, search }: { menu: MenuGroup[]; c
             <SheetTitle className="sr-only">Menu</SheetTitle>
             <SheetDescription className="sr-only">Các mục chính của trang</SheetDescription>
             {search ? (
-              <form role="search" action="/san-pham" className="px-4 pt-2">
-                <label htmlFor="menu-search" className="sr-only">Tìm theo mã model hoặc tên</label>
-                <div className="relative">
-                  <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <input id="menu-search" name="search" type="search" autoComplete="off" placeholder="Tìm mã model" className="h-12 w-full rounded-full bg-secondary pr-4 pl-10 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
-                </div>
-              </form>
+              <div className="px-4 pt-2">
+                <button type="button" data-menu-search onClick={() => { setOpen(false); setView(null); setTimeout(openPublicSearch, 0) }} aria-keyshortcuts="Meta+K Control+K" className="search-pill flex h-12 w-full items-center gap-3 rounded-full px-4 text-left text-base text-faint focus-visible:ring-0">
+                  <Search aria-hidden className="size-4 shrink-0" />Tìm mã model
+                </button>
+              </div>
             ) : null}
             <nav aria-label="Điều hướng chính (điện thoại)" className="relative mt-4 min-h-0 flex-1 overflow-hidden">
               <div className="flex h-full w-full transition-transform duration-sheet ease-sheet motion-reduce:transition-none" style={{ transform: sub ? "translateX(-100%)" : "translateX(0)" }}>
@@ -54,7 +53,7 @@ export function MobileNav({ menu, current, cta, search }: { menu: MenuGroup[]; c
                       {g.columns ? (
                         <button type="button" onClick={() => { setShown(g.label); setView(g.label) }} aria-current={current === g.label ? "page" : undefined} className={ROW}>{g.label}<ChevronRight aria-hidden className="size-5" /></button>
                       ) : (
-                        <SheetClose nativeButton={false} render={<NextLink href={g.href} aria-current={current === g.label ? "page" : undefined} className={ROW} />}>{g.label}</SheetClose>
+                        <SheetClose nativeButton={false} render={<NextLink href={g.href} aria-current={current === g.label ? "page" : undefined} className={ROW} />}>{g.label}<ArrowUpRight aria-hidden className="size-5" /></SheetClose>
                       )}
                     </li>
                   ))}

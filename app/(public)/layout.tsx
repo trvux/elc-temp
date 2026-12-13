@@ -16,7 +16,6 @@ import Script from "next/script";
 import { cookies } from "next/headers";
 import { buildNavGroups } from "@/modules/settings/domain/navigation";
 import { PUBLIC_UI_COOKIE, PUBLIC_UI_NEW } from "@/shared/lib/admin-ui";
-import { buildFooterData } from "@/shared/lib/rex-footer-data";
 import { SiteHeader, SkipLink } from "@/shared/components/rex/patterns/site-header";
 import { SiteFooter } from "@/shared/components/rex/patterns/site-footer";
 
@@ -121,18 +120,7 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
               search
             />
             <div id="main" className="flex-1">{children}</div>
-            <SiteFooter
-              {...buildFooterData({
-                groups: groupCategories,
-                projectTypes: projectTypesWithProjects,
-                pages: sortByOrderIndex(pages || []),
-                contacts: contacts || [],
-                branches: branches || [],
-              })}
-              tagline="Máy lạnh, thông gió và cấp khí tươi cho nhà ở và công trình."
-            >
-              © {currentYear} Điện máy ELC
-            </SiteFooter>
+            <SiteFooter />
           </div>
         ) : (
           <>

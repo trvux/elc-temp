@@ -2,10 +2,12 @@ import { ThemeWatcher } from "@/shared/components/organisms/layout/user/theme-th
 import { ThemeProvider } from "@/shared/components/theme-provider";
 import { Toaster } from "@/shared/components/ui/sonner";
 import { TooltipProvider } from "@/shared/components/ui/tooltip";
+import { ADMIN_UI_COOKIE, defaultThemeFor } from "@/shared/lib/admin-ui";
 import { cn } from "@/shared/lib/utils";
 import { QueryProvider } from "@/shared/providers/query-provider";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 
@@ -86,11 +88,12 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const defaultTheme = defaultThemeFor((await cookies()).get(ADMIN_UI_COOKIE)?.value);
   return (
     <html
       lang="vi"
@@ -114,7 +117,7 @@ export default function RootLayout({
         <TooltipProvider>
           <ThemeProvider
             attribute="class"
-            defaultTheme="light"
+            defaultTheme={defaultTheme}
             enableSystem={true}
             disableTransitionOnChange
           >
