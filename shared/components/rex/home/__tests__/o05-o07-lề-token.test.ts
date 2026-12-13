@@ -22,4 +22,11 @@ describe("lề ô 05 và ô 07 theo token", () => {
   it("ô 05: lề trên và trái của đoạn chữ là --pane-pad", () => {
     expect(rule(".intro-film__copy", "(width >= theme(--breakpoint-pane2))")).toContain("padding: var(--pane-pad) 1.5rem var(--film-reserve) var(--pane-pad)");
   });
+  it("ô 05 và ô 07 dùng chung token cỡ chữ; khối chữ ô 07 rộng tối đa 30 lần cỡ chữ (Rex: 687px ở 1920)", () => {
+    expect(css).toMatch(/--pane-text:\s*calc\(1rem \+ 0\.36vw\)/);
+    expect(css).toMatch(/\.intro-film__text \{[^}]*font-size: var\(--pane-text\)/);
+    expect(css).toMatch(/\.system-story__title, \[data-ui="rex"\] \.system-story__lead \{[^}]*font-size: var\(--pane-text\)/);
+    expect(css).toMatch(/\.system-story__body \{[^}]*max-width: calc\(var\(--pane-text\) \* 30\)/);
+    expect(css).not.toMatch(/calc\(1rem \+ 0\.36vw\);\s*line-height: 1\.3/);
+  });
 });
