@@ -18,6 +18,10 @@ describe("video ô 02 trên iPhone", () => {
     expect(css).toMatch(/\.stage-video \{ pointer-events: none; \}/);
     expect(css).toMatch(/stage-video::-webkit-media-controls-start-playback-button/);
     expect(qw).toMatch(/disablePictureInPicture/);
+    // Video chỉ chạy trong pane, không bao giờ bung ra trình phát gốc (kể cả trình duyệt trong Zalo/Messenger): playsinline + webkit-playsinline, không có controls/fullscreen.
+    expect(qw).toMatch(/\bplaysInline\b/);
+    expect(qw).toMatch(/"webkit-playsinline": "true"/);
+    expect(qw).not.toMatch(/\bcontrols\b/);
     expect(qw).toMatch(/disableRemotePlayback/);
   });
   it("nút Tạm dừng/Phát đúng số đo Rex: cùng token với nút của hàng ba pane (28px, icon 15px, cách mép clamp(14px,1.6vw,22px))", () => {

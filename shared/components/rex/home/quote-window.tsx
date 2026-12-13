@@ -51,6 +51,7 @@ function StageVideo({ src, wrap }: { src: string; wrap: React.RefObject<HTMLDivE
         aria-hidden
         muted
         playsInline
+        {...{ "webkit-playsinline": "true" }}
         autoPlay
         preload="auto"
         disablePictureInPicture
