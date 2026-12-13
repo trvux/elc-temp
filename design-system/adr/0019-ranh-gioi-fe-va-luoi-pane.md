@@ -56,6 +56,16 @@ Nút xem ảnh và tạm dừng nằm góc phải dưới của pane, nút phụ
 | `--breakpoint-cards` | 36rem (576px) | pane trong hàng ba pane chuyển từ xếp dọc sang xếp ngang (hình nửa trái, chữ nửa phải); `--cards-row-h: clamp(12rem, 31vw, 16.75rem)` cho chiều cao (205 / 254 / 268 ở 600 / 820 / 895) |
 | `--breakpoint-visual` | 40rem (640px) | từ đây pane hình vuông (`aspect-ratio: 1`) và tối đa `--pane-fill`: 628 / 688 / 788 ở 640 / 700 / 820 |
 Pane chữ (ô 07) dưới pane2 dùng lại `--cards-pad-x` và `--cards-pad-y` (24px và 40px, đo ở Rex 390 đến 895), không có số riêng.
+**Lưới tính năng** (pane dưới hàng ba pane, tám mục icon + tên + một câu; component `features-grid.tsx`). Đo Rex ở 16 độ rộng từ 390 đến 1920; số đo trùng ELC sau khi sửa ở mọi độ rộng:
+| Token | Dưới 30rem | Từ 30rem (`--breakpoint-compact`) | Từ pane2 (896px) |
+|---|---|---|---|
+| `--feat-text` | `calc(0.84rem + 0.3vw)` | `calc(0.9rem + 0.324vw)` | như cột trước |
+| `--feat-icon` | 2.5rem | `max(2.75rem, calc(2rem + 1.62vw))` | như cột trước |
+| `--feat-gap-x` | 1rem | `max(1.5rem, 3vw)` | `min(3rem, 3vw)` |
+| `--feat-gap-y` | 2.5rem | `max(3.5rem, 7vw)` | `min(6.5rem, 7vw)` |
+| `--feat-pad-x` | `--cards-pad-x` | như cột trước | `--pane-pad` |
+| `--feat-pad-y` | `--cards-pad-y` | như cột trước | `min(5.5rem, 6vw)` |
+Lề dưới dày hơn lề trên `--feat-pad-extra` (0.5rem). Hai cột dưới pane2, bốn cột từ pane2 (trước đây là 64rem, lệch Rex), lưới tối đa 76rem. Chiều cao pane ELC cao hơn Rex khoảng 30px ở màn lớn vì mô tả của ELC dài hơn một dòng (nội dung, không phải lưới).
 Bỏ token `--pane-third` (không còn pane cần chia ba cột đầy màn).
 **Bố cục (quyết định của chủ dự án):** hàng đôi (ô trống | ô 07) rồi hàng ba pane bằng nhau từ pane2 (Rex ở 900 đã là ba pane 292px). Mỗi pane: hai dải ảnh cong xoay ở trên, tiêu đề và một câu mô tả ở dưới. Ba pane cũ 06a/06b/06c gộp thành một ô trống `pane-empty` để chủ dự án tự điền. Chữ trong hàng ba pane là **bản nháp**, chủ dự án sửa.
 **Lệch còn lại:** chiều cao pane ở 900 và 1024 lệch Rex ±26px vì câu mô tả của ELC dài hoặc ngắn hơn Rex (khác số dòng chữ, không phải khác lưới); từ 1200 trở lên lệch tối đa 2px.

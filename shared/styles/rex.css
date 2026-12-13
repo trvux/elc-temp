@@ -259,7 +259,7 @@ html:has([data-ui="rex"]) .menu-layer[data-starting-style] .burger line, html:ha
 /* Lưới pane của trang quảng bá (design-system/adr/0019). Ngưỡng và chiều cao là TOKEN; luật và trang không viết số.
    Số đo từ /rex (iframe ở 23 độ rộng, ba chiều cao cửa sổ 600/800/1000). pane2 = ngưỡng chính 56rem của design-system. */
 @theme {
-  --breakpoint-cards: 36rem; --breakpoint-visual: 40rem; --breakpoint-pane2: 56rem;  /* hero và hàng đôi: một cột -> hai cột */
+  --breakpoint-compact: 30rem; --breakpoint-cards: 36rem; --breakpoint-visual: 40rem; --breakpoint-pane2: 56rem;  /* hero và hàng đôi: một cột -> hai cột */
   --breakpoint-pane3: 75rem;  /* hero: hai cột -> ba pane (Rex đổi giữa 1199 và 1200) */
   --breakpoint-wide: 100rem;  /* cột phải hero đủ rộng cho lề chữ 4.0625rem của ELC (Rex không có: pane 3 của Rex là khung điện thoại) */
 }
@@ -276,6 +276,13 @@ html:has([data-ui="rex"]) {
   --cards-btn: 1.75rem;                          /* nút góc phải dưới: 28px (Rex) */
   --cards-btn-icon: 0.9375rem;                   /* icon trong nút: 15px */
   --cards-btn-inset: clamp(14px, 1.6vw, 22px);   /* cách mép pane: 14 / 16 / 19 / 22px ở 900 / 1024 / 1200 / 1440 */
+  --feat-text: calc(0.84rem + 0.3vw);            /* lưới tính năng: chữ, icon, khe, lề; dưới 30rem (Rex 14,6px ở 390) */
+  --feat-icon: 2.5rem;
+  --feat-gap-x: 1rem;
+  --feat-gap-y: 2.5rem;
+  --feat-pad-x: var(--cards-pad-x);
+  --feat-pad-y: var(--cards-pad-y);
+  --feat-pad-extra: 0.5rem;                      /* lề dưới dày hơn lề trên 8px (Rex: 48 và 40 ở 390 đến 820) */
   --hero-h-min: 672px;                           /* hero Rex không thấp hơn 672px (900 và 1024 ở cao 800/1000) */
   --hero-h-ratio: 62.5vw;                        /* ... tăng theo bề ngang (750 ở 1200, 900 ở 1440) ... */
   --hero-h: min(var(--pane-fill), max(var(--hero-h-min), var(--hero-h-ratio)));  /* ... và không vượt một màn */
@@ -462,14 +469,16 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 @media (min-width: 48rem) { [data-ui="rex"] .system-story__items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; } }
 @media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .system-story { padding: var(--pane-pad-y) var(--pane-pad); min-height: var(--pane-fill); } }
 
-/* Ô 14: lưới tính năng (đo features-card của /rex ở 390, 820, 1792: đệm 40/24/48 rồi 88/65; lưới tối đa 76rem; khe 40x16, 57x25, 104x48; icon 40/45/61px; chữ 14,6/17/20px). */
-[data-ui="rex"] .features-grid { display: grid; align-content: center; padding: 2.5rem 1.5rem 3rem; }
-[data-ui="rex"] .features-grid__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1rem; width: 100%; max-width: 76rem; margin: 0 auto; padding: 0; list-style: none; text-align: center; font-size: calc(0.815rem + 0.4vw); line-height: 1.3; }
-[data-ui="rex"] .features-grid__list svg { display: block; width: calc(2rem + 1.62vw); height: calc(2rem + 1.62vw); margin: 0 auto 0.7rem; }
+/* Ô 14: lưới tính năng. Đo /rex ở 390 đến 1920: dưới 30rem chữ 0,84rem + 0,3vw, icon 40px, khe 16x40; từ 30rem chữ 0,9rem + 0,324vw, icon max(44px, 2rem + 1,62vw), khe max(24px, 3vw) x max(56px, 7vw);
+   từ pane2 (896px) bốn cột, lề ngang 65px, lề dọc min(88px, 6vw), khe min(48px, 3vw) x min(104px, 7vw), lưới tối đa 76rem. Mọi số nằm ở token trong khối html:has ở đầu tệp. */
+@media (width >= theme(--breakpoint-compact)) { html:has([data-ui="rex"]) { --feat-text: calc(0.9rem + 0.324vw); --feat-icon: max(2.75rem, calc(2rem + 1.62vw)); --feat-gap-x: max(1.5rem, 3vw); --feat-gap-y: max(3.5rem, 7vw); } }
+@media (width >= theme(--breakpoint-pane2)) { html:has([data-ui="rex"]) { --feat-pad-x: var(--pane-pad); --feat-pad-y: min(5.5rem, 6vw); --feat-gap-x: min(3rem, 3vw); --feat-gap-y: min(6.5rem, 7vw); } }
+[data-ui="rex"] .features-grid { display: grid; align-content: center; padding: var(--feat-pad-y) var(--feat-pad-x) calc(var(--feat-pad-y) + var(--feat-pad-extra)); }
+[data-ui="rex"] .features-grid__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--feat-gap-y) var(--feat-gap-x); width: 100%; max-width: 76rem; margin: 0 auto; padding: 0; list-style: none; text-align: center; font-size: var(--feat-text); line-height: 1.3; }
+[data-ui="rex"] .features-grid__list svg { display: block; width: var(--feat-icon); height: var(--feat-icon); margin: 0 auto 0.7rem; }
 [data-ui="rex"] .features-grid__list h3 { margin: 0; font-size: inherit; font-weight: 400; }
 [data-ui="rex"] .features-grid__list p { margin: 0; color: var(--muted-foreground); text-wrap: balance; }
-@media (min-width: 48rem) { [data-ui="rex"] .features-grid__list { gap: 3.6rem 1.5rem; } }
-@media (min-width: 64rem) { [data-ui="rex"] .features-grid { padding: 5.5rem 4.0625rem; min-height: 36.4rem; } [data-ui="rex"] .features-grid__list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6.5rem 3rem; } }
+@media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .features-grid__list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* Ô 06: ba ô theo hệ thống, mỗi ô một dải ảnh trên đường cong (vẽ trên canvas). */
 [data-ui="rex"] .tiles-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }

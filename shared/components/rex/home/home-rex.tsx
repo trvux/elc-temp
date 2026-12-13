@@ -5,6 +5,7 @@
 // Dưới 1024px tất cả MỘT cột, pane cao theo nội dung (Rex ở 390 và 820). IA và chất liệu từng pane điền sau, theo từng brief.
 import { Network, Snowflake, Wind, Wrench } from "lucide-react";
 
+import { FeaturesGrid } from "@/shared/components/rex/home/features-grid";
 import { IntroFilm } from "@/shared/components/rex/home/intro-film";
 import { ContactPane } from "@/shared/components/rex/home/contact-pane";
 import { TileStrip } from "@/shared/components/rex/home/tile-strip";
@@ -54,6 +55,9 @@ export function HomeRex() {
 
       {/* 4 · hàng ba pane bằng nhau: hai dải ảnh cong ở trên, chữ ở dưới (Rex ô 6 đến 8) */}
       <TileStrip />
+
+      {/* 5 · lưới tính năng: tám điều ELC làm, icon nét mảnh, căn giữa (Rex ô features-card) */}
+      <FeaturesGrid />
     </main>
   );
 }
