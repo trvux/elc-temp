@@ -21,7 +21,7 @@ html:has([data-ui="rex"]) {
     /* Header public cũ không có ở đây: đừng để sidebar điện thoại chừa chỗ cho nó. */
     --header-height: 0px;
     /* Khung public (elc-temp#115): thanh header cao 56px, kính theo Rex (sáng 76% giấy blur 10). z-index: một thang theo vai trò (ADR-0011). */
-    --header-h: 3.5rem; --bar-mix: 76%; --bar-blur: 10px;
+    --header-h: 3.5rem; --bar-mix: 76%; --panel-mix: 92%; --bar-blur: 10px;
     --z-raised: 10; --z-header: 20; --z-overlay: 40; --z-dialog: 50; --z-popover: 55; --z-tooltip: 58; --z-toast: 60;
   /* thời lượng (interaction-motion.md mục 1). fast: hover nhỏ · base: hover nút · morph: nút bung thành hộp · sheet: trượt (menu, thanh bên) · reveal: vào khung nhìn. */
   --dur-fast: 100ms; --dur-base: 150ms; --dur-morph: 280ms; --dur-sheet: 320ms; --dur-reveal: 600ms;
@@ -232,9 +232,11 @@ html:has([data-ui="rex"]) .site-bar { position: sticky; top: 0; height: var(--he
 html:has([data-ui="rex"]) .site-bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--paper) var(--bar-mix), transparent);
   backdrop-filter: blur(var(--bar-blur)) saturate(1.4); box-shadow: 0 0.5px 0 color-mix(in srgb, var(--ink) 12%, transparent); } /* vạch mảnh nửa pixel như header Rex (đo 13/12: ink 12%, 0.5px), không phải border */
 /* Bảng menu lớn dùng CÙNG nền kính với header (giấy 76% + blur) nên header và bảng liền một khối như Framer. */
-html:has([data-ui="rex"]) [data-slot="navigation-menu-popup"] { background: color-mix(in srgb, var(--paper) var(--bar-mix), transparent); backdrop-filter: blur(var(--bar-blur)) saturate(1.4); }
+html:has([data-ui="rex"]) [data-slot="navigation-menu-popup"] { background: color-mix(in srgb, var(--paper) var(--panel-mix), transparent); backdrop-filter: blur(var(--bar-blur)) saturate(1.4); }
 /* Menu lớn mở: trang phía sau mờ đi (kiểu Framer). Lớp mờ nằm dưới header (z-header) và dưới bảng menu (z-popover), không bắt chuột. */
-html:has([data-ui="rex"]) body:has(.site-bar [data-popup-open])::after { content: ""; position: fixed; inset: 0; z-index: calc(var(--z-header) - 1); pointer-events: none; background: color-mix(in srgb, var(--ink) 35%, transparent); }
+html:has([data-ui="rex"]) body:has(.site-bar [data-popup-open])::after { content: ""; position: fixed; inset: 0; z-index: calc(var(--z-header) - 1); pointer-events: none; background: color-mix(in srgb, var(--ink) 35%, transparent); animation: menu-dim var(--dur-sheet) var(--ease-sheet); }
+@keyframes menu-dim { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html:has([data-ui="rex"]) body:has(.site-bar [data-popup-open])::after { animation: none; } }
 /* Trang có hero: ẩn ở màn đầu, trượt xuống khi cuộn qua hero (data-shown do HeroWatch đặt). Ẩn thì không bắt chuột; focus bàn phím vào thì hiện. */
 html:has([data-ui="rex"]) .site-bar[data-hero], html:has([data-ui="rex"]):has([data-hero-section]) .site-bar { position: fixed; inset: 0 0 auto; transition: transform var(--dur-sheet) var(--ease-sheet); }
 html:has([data-ui="rex"]) .site-bar[data-hero]:not([data-shown]):not(:focus-within), html:has([data-ui="rex"]):has([data-hero-section]) .site-bar:not([data-shown]):not(:focus-within) { transform: translateY(calc(-100% - 2px)); pointer-events: none; }

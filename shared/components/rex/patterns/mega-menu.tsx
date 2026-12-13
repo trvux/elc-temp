@@ -10,7 +10,7 @@ import type { MenuGroup } from "@/shared/lib/rex-menu"
 export function MegaMenu({ menu, current }: { menu: MenuGroup[]; current?: string }) {
   // Bảng lớn bám vào cả <header>, không bám theo nút: mọi mục mở ra cùng một vị trí và cùng bề rộng (không nhảy, không đổi hướng).
   return (
-    <NavigationMenu aria-label="Điều hướng chính" align="center" sideOffset={0} anchor={() => document.querySelector("header")} className="hidden lg:flex">
+    <NavigationMenu aria-label="Điều hướng chính" align="center" sideOffset={0} delay={80} closeDelay={220} anchor={() => document.querySelector("header")} className="hidden lg:flex">
       <NavigationMenuList className="gap-1">
         {menu.map((g) => (
           <NavigationMenuItem key={g.label}>
