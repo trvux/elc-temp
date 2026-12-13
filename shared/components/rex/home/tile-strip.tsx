@@ -1,6 +1,6 @@
 "use client";
 
-// Ô 06: hàng ba pane bằng nhau theo hệ thống (điều hòa, khí tươi, nhà hoàn thiện); phần hình ở trên có hai dải thẻ ảnh trôi ngược chiều trên đường cong
+// Ô 06: hàng ba pane bằng nhau theo hệ thống (điều hòa, khí tươi, nhà hoàn thiện); phần hình ở trên có hai dải thẻ ảnh trôi ngược chiều, bện nhau xuyên ba pane
 // (thẻ kiểu "press kit" của /rex). Rê chuột hoặc chạm thì thẻ nhảy to, thẻ có video thì chạy clip.
 // Vẽ trên canvas; ảnh chỉ tải khi sắp cuộn tới, ảnh lớn và clip chỉ tải khi rê tới.
 // Canvas không cho máy tìm kiếm thấy ảnh, nên mỗi ô có lưới "Xem ảnh" là <img> thật kèm alt, đóng sẵn và tải lười.
@@ -121,22 +121,23 @@ function ArcStrip({ group }: { group: number }) {
       return s;
     };
 
-    // Hai dải thành một vòng xoay: dải trên cong lên (mép thấp), dải dưới cong xuống (mép cao), khép lại ở hai mép và phình ở giữa; thẻ nghiêng theo tiếp tuyến. Thẻ chẵn đi dải trên, lẻ đi dải dưới.
+    // Hai dải bện nhau xuyên ba pane: mỗi dải là một nhịp sin (cung parabol) chạm đường giữa ở hai mép pane, nên hai dải giao nhau đúng ở khe giữa các pane;
+    // pane kề nhau đảo chiều cung, đọc liền thành một sợi bện. Thẻ nghiêng theo tiếp tuyến. Thẻ chẵn đi dải trên, lẻ đi dải dưới.
     const place = () => {
-      const sag = Math.min(44, W * 0.06);
+      const lift = Math.max(0, Math.min(H / 2 - h / 2 - 8, h * 0.75)); // độ vồng, không để thẻ ra ngoài khung
       const gap = w * STEP;
       cards = [0, 1].flatMap((r) => {
         const own = list.map((_, i) => i).filter((i) => i % 2 === r);
         // đủ thẻ để phủ kín bề ngang dù nhóm ít ảnh
         const count = own.length * Math.ceil((W + w * 2) / (gap * own.length));
         const period = gap * count;
-        const cy = top + (H - top) * (r ? 0.7 : 0.3);
-        const dir = r ? -1 : 1; // dải dưới cong ngược lại
+        const cy = top + (H - top) / 2;
+        const dir = (r ? -1 : 1) * (group % 2 ? -1 : 1); // +1: cung vồng lên
         return Array.from({ length: count }, (_, k) => {
           const at = (((k * gap + time * SPEED[group][r]) % period) + period) % period;
           const x = at - (period - W) / 2;
-          const u = (x - W / 2) / (W / 2);
-          return { i: own[k % own.length], x, y: cy + dir * sag * (u * u - 0.5), turn: Math.atan((dir * 2 * sag * u) / (W / 2)) };
+          const u = Math.max(-1.4, Math.min(1.4, (x - W / 2) / (W / 2)));
+          return { i: own[k % own.length], x, y: cy + dir * lift * (u * u - 1), turn: Math.atan((dir * 2 * lift * u) / (W / 2)) };
         }).sort((a, b) => b.x - a.x); // thẻ bên trái nằm trên
       });
     };
