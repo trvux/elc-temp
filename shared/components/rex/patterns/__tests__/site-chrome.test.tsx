@@ -39,7 +39,9 @@ const button = (el: HTMLElement, name: string) =>
 describe("khung public mới: header và chân trang (elc-temp#115)", () => {
   it("header có logo về trang chủ, mục không có menu con là liên kết thẳng, và nút chính", () => {
     const el = mount(<SiteHeader menu={menu} cta={{ label: "Gửi bản vẽ", href: "/form" }} search />);
-    expect(link(el, "Điện máy ELC")?.getAttribute("href")).toBe("/");
+    const logo = el.querySelector<HTMLAnchorElement>("a[aria-label='Điện máy ELC, về trang chủ']"); // chữ hiện là "ELC" như "Rex" ở Rex; tên đầy đủ nằm ở nhãn trợ năng
+    expect(logo?.getAttribute("href")).toBe("/");
+    expect(logo?.textContent).toBe("ELC");
     expect(link(el, "Tin tức")?.getAttribute("href")).toBe("/tin-tuc");
     expect(link(el, "Gửi bản vẽ")?.getAttribute("href")).toBe("/form");
     expect(button(el, "Sản phẩm")).toBeTruthy(); // mục có menu lớn là nút mở, không phải liên kết

@@ -230,7 +230,7 @@ html:has([data-ui="rex"])::view-transition-new(root) { animation-duration: 0.28s
 
 html:has([data-ui="rex"]) .site-bar { position: sticky; top: 0; height: var(--header-h); isolation: isolate; }
 html:has([data-ui="rex"]) .site-bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--paper) var(--bar-mix), transparent);
-  backdrop-filter: blur(var(--bar-blur)) saturate(1.4); box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 14%, transparent); }
+  backdrop-filter: blur(var(--bar-blur)) saturate(1.4); box-shadow: 0 0.5px 0 color-mix(in srgb, var(--ink) 12%, transparent); } /* vạch mảnh nửa pixel như header Rex (đo 13/12: ink 12%, 0.5px), không phải border */
 /* Trang có hero: ẩn ở màn đầu, trượt xuống khi cuộn qua hero (data-shown do HeroWatch đặt). Ẩn thì không bắt chuột; focus bàn phím vào thì hiện. */
 html:has([data-ui="rex"]) .site-bar[data-hero], html:has([data-ui="rex"]):has([data-hero-section]) .site-bar { position: fixed; inset: 0 0 auto; transition: transform var(--dur-sheet) var(--ease-sheet); }
 html:has([data-ui="rex"]) .site-bar[data-hero]:not([data-shown]):not(:focus-within), html:has([data-ui="rex"]):has([data-hero-section]) .site-bar:not([data-shown]):not(:focus-within) { transform: translateY(calc(-100% - 2px)); pointer-events: none; }
