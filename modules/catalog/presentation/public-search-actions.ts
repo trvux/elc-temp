@@ -8,8 +8,7 @@ import type { PublicSearchHit } from "@/shared/lib/public-search";
 const SAMPLE: PublicSearchHit[] = [
   { kind: "product", id: "s1", title: "Daikin FCNQ18MV1", meta: "Daikin · Cassette âm trần", path: "/san-pham/daikin-fcnq18mv1" },
   { kind: "product", id: "s2", title: "Daikin FTKB25YVMV", meta: "Daikin · Treo tường", path: "/san-pham/daikin-ftkb25yvmv" },
-  { kind: "category", id: "s3", title: "Điều hòa cassette âm trần", path: "/danh-muc/cassette-am-tran" },
-  { kind: "brand", id: "s4", title: "Daikin", path: "/thuong-hieu/daikin" },
+  { kind: "service", id: "s4", title: "Lắp đặt điều hòa trung tâm VRV", path: "/dich-vu/lap-dat-vrv" },
   { kind: "project", id: "s5", title: "Văn phòng 12 tầng quận 7", path: "/du-an/van-phong-quan-7" },
   { kind: "news", id: "s6", title: "Cách chọn công suất BTU cho phòng", meta: "Hướng dẫn chọn công suất", path: "/tin-tuc/chon-cong-suat-btu" },
 ];

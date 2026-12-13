@@ -79,6 +79,8 @@ describe("header public: pill tìm + hộp ⌘K (elc-temp#245)", () => {
   it("gõ từ 2 ký tự: hỏi server sau 200ms, hiện kết quả theo loại và dòng 'Xem tất cả kết quả'", async () => {
     action.mockResolvedValue([
       { kind: "product", id: "1", title: "Daikin FCNQ18MV1", meta: "Daikin · VRV", path: "/san-pham/fcnq18mv1" },
+      { kind: "project", id: "3", title: "Văn phòng quận 7", path: "/du-an/van-phong-quan-7" },
+      { kind: "service", id: "4", title: "Lắp đặt VRV", path: "/dich-vu/lap-dat-vrv" },
       { kind: "news", id: "2", title: "Cách chọn BTU", path: "/tin-tuc/chon-btu" },
     ]);
     mount(<SiteHeader menu={menu} search />);
@@ -90,6 +92,8 @@ describe("header public: pill tìm + hộp ⌘K (elc-temp#245)", () => {
     const text = document.querySelector("[cmdk-list]")!.textContent!;
     expect(text).toContain("Daikin FCNQ18MV1");
     expect(text).toContain("Cách chọn BTU");
+    // đúng 4 nhóm của backend, theo thứ tự sản phẩm → dự án → dịch vụ → tin tức
+    expect([...document.querySelectorAll("[cmdk-group-heading]")].map((h) => h.textContent)).toEqual(["Sản phẩm", "Dự án", "Dịch vụ", "Tin tức"]);
     expect(document.querySelector<HTMLElement>("[cmdk-item][data-value='all']")?.textContent).toContain("Xem tất cả kết quả");
   });
 
