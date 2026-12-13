@@ -1,3 +1,7 @@
+import NextLink from "next/link";
+
+import { PAIN_GROUPS } from "@/shared/lib/home-content";
+
 import { LogoLed } from "./logo-led";
 
 // Pane trống thứ nhất của hàng đôi: bàn phím keycap xếp so le phủ cả pane. Mỗi keycap ghi một điều khách hay phàn nàn (bản nháp, chủ dự án sửa),
@@ -47,6 +51,24 @@ export function PainKeys() {
           </div>
         );
       })}
+      </div>
+      {/* Chữ cho trình đọc màn hình, bot tìm kiếm và AI: gom nỗi đau theo chủ đề, trỏ về trang trả lời. Cùng nguồn với bản Markdown (PAIN_GROUPS). */}
+      <div className="sr-only">
+        {PAIN_GROUPS.map((g) => (
+          <div key={g.title}>
+            <h3>{g.title}</h3>
+            <p>
+              {g.text}{" "}
+              {g.links.map((l, i) => (
+                <span key={l.href}>
+                  {i > 0 ? ", " : "Xem "}
+                  <NextLink href={l.href}>{l.label}</NextLink>
+                </span>
+              ))}
+              .
+            </p>
+          </div>
+        ))}
       </div>
     </section>
   );

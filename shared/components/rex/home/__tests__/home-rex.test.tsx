@@ -1,3 +1,4 @@
+import { PAIN_GROUPS } from "@/shared/lib/home-content";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -112,7 +113,23 @@ describe("khung trang chủ giao diện mới", () => {
     expect([...story.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(["Gọn bên ngoài, thoải mái bên trong", "Đóng cửa, không khí vẫn mới"]);
     expect(story.querySelectorAll(".system-story__item svg.sys-icon")).toHaveLength(2);
     expect(story.querySelectorAll(".sys-icon__pulse, .sys-icon__flow")).toHaveLength(6);
-    expect(story.querySelector(".system-story__note a")?.getAttribute("href")).toBe("/dich-vu");
+    const hrefs = [...story.querySelectorAll(".system-story__note a")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual([
+      "/dich-vu/cung-cap-lap-dat-cac-dong-may-lanh",
+      "/dich-vu/dieu-hoa-trung-tam",
+      "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet",
+      "/dich-vu/sua-chua-cac-dong-may-lanh",
+      "/dich-vu/ve-sinh-bao-tri-cac-dong-may-lanh",
+      "/du-an",
+    ]);
+  });
+
+  it("pane bàn phím: chữ cho bot và trình đọc màn hình gom theo chủ đề, mỗi nhóm trỏ về trang đã có (cùng nguồn PAIN_GROUPS)", () => {
+    const box = mount().querySelector(".pain-keys > div.sr-only")!;
+    expect([...box.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(PAIN_GROUPS.map((g) => g.title));
+    const hrefs = [...box.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual(PAIN_GROUPS.flatMap((g) => g.links.map((l) => l.href)));
+    expect(box.textContent).not.toMatch(/chúng tôi|quý khách|EPC|\d+ (ngày|giờ|phút)/i);
   });
 
   it("chữ trang chủ theo voice.md: ELC xưng ELC, gọi khách là bạn, không dùng EPC hay chúng tôi", () => {

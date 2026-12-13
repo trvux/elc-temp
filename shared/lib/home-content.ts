@@ -160,3 +160,40 @@ export const HOME_FAQS: { question: string; answer: string }[] = [
     answer: `Thiết bị ELC cung cấp và lắp đặt đến từ ${HOME_BRANDS}. Chủng loại và mã máy được chọn theo tải lạnh tính cho từng công trình, không áp một mẫu cho mọi nhà.`,
   },
 ];
+
+// Nỗi đau khách hay gặp, gom theo chủ đề. Một nguồn cho: pane bàn phím trên trang chủ (chữ chỉ đọc bằng trình đọc màn hình), trang chủ bản Markdown cho AI, llms.txt.
+// Chỉ trỏ về trang đã có; không hứa số liệu hay thời gian (design-system/rules/voice.md).
+export type PainGroup = {
+  title: string;
+  text: string;
+  links: { label: string; href: string }[];
+};
+
+export const PAIN_GROUPS: PainGroup[] = [
+  {
+    title: "Máy lạnh ồn, chỗ nóng chỗ lạnh, hóa đơn điện cao",
+    text: "Phòng này mát phòng kia nóng, máy chạy ồn hay tiền điện cao thường do chọn công suất và bố trí máy chưa đúng từ đầu. ELC tính tải lạnh theo bản vẽ rồi mới chọn máy.",
+    links: [{ label: "điều hòa trung tâm VRV", href: "/dich-vu/dieu-hoa-trung-tam" }],
+  },
+  {
+    title: "Nhà bí, bụi, phải mở cửa mới dễ thở",
+    text: "Nhà đóng kín thường ngột ngạt. Hệ thống cấp gió tươi thu hồi nhiệt đưa gió ngoài trời đã lọc bụi vào nhà, đẩy khí cũ ra, hơi mát ở lại.",
+    links: [{ label: "cấp gió tươi thu hồi nhiệt", href: "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet" }],
+  },
+  {
+    title: "Máy hỏng, hết bảo hành, không có người bảo trì",
+    text: "Máy hỏng không ai sửa, sửa xong lại hỏng hay không biết máy còn bảo hành không: ELC sửa chữa, vệ sinh và bảo trì, kể cả máy bạn đang dùng sẵn.",
+    links: [
+      { label: "sửa chữa máy lạnh", href: "/dich-vu/sua-chua-cac-dong-may-lanh" },
+      { label: "vệ sinh bảo trì máy lạnh", href: "/dich-vu/ve-sinh-bao-tri-cac-dong-may-lanh" },
+    ],
+  },
+  {
+    title: "Báo giá phát sinh, thợ hẹn không đến, thi công không sạch",
+    text: "Giá một đằng làm một nẻo, thợ hẹn rồi không đến hay thi công xong không dọn: ELC báo giá rõ từng khoản trước khi bạn quyết định, rồi thi công theo bản vẽ đã thống nhất.",
+    links: [
+      { label: "lắp đặt máy lạnh", href: "/dich-vu/cung-cap-lap-dat-cac-dong-may-lanh" },
+      { label: "công trình ELC đã làm", href: "/du-an" },
+    ],
+  },
+];

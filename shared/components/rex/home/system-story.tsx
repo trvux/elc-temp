@@ -26,7 +26,9 @@ export function SystemStory() {
         </ul>
       </div>
       <p className="system-story__note">
-        Bàn giao xong, ELC vẫn vệ sinh, bảo trì và sửa chữa, kể cả máy bạn đang dùng sẵn. <NextLink href="/dich-vu">Xem dịch vụ</NextLink>
+        Máy ồn, chỗ nóng chỗ lạnh, báo giá phát sinh hay không ai sửa? ELC lo từ khảo sát đến bảo hành: <NextLink href="/dich-vu/cung-cap-lap-dat-cac-dong-may-lanh">lắp đặt máy lạnh</NextLink>,{" "}
+        <NextLink href="/dich-vu/dieu-hoa-trung-tam">điều hòa trung tâm</NextLink>, <NextLink href="/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet">gió tươi thu hồi nhiệt</NextLink>,{" "}
+        <NextLink href="/dich-vu/sua-chua-cac-dong-may-lanh">sửa chữa</NextLink> và <NextLink href="/dich-vu/ve-sinh-bao-tri-cac-dong-may-lanh">vệ sinh bảo trì</NextLink>. Xem <NextLink href="/du-an">công trình ELC đã làm</NextLink>.
       </p>
     </section>
   );

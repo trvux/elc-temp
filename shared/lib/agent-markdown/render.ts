@@ -5,6 +5,7 @@ import {
   HOME_FAQS,
   HOME_INTENTS,
   HOME_PROCESS,
+  PAIN_GROUPS,
 } from "@/shared/lib/home-content";
 import { BASE_URL, ORGANIZATION_DESCRIPTION } from "@/shared/lib/seo-schema";
 
@@ -124,6 +125,11 @@ export function buildHomeMarkdown(input: HomeMarkdownInput): string {
     out.push(`- [Xem tất cả bài viết](${BASE_URL}/tin-tuc)`, "");
   }
 
+  out.push("## Vấn đề khách hay gặp và cách ELC xử lý", "");
+  for (const g of PAIN_GROUPS) {
+    out.push(`### ${g.title}`, "", g.text, "", ...g.links.map((l) => `- [${l.label}](${BASE_URL}${l.href})`), "");
+  }
+
   out.push(
     "## Gửi bản vẽ hoặc mô tả công trình để ELC tư vấn",
     "",
@@ -190,6 +196,7 @@ export function buildLlmsIntro(): string {
     "- **Water purifiers** (may loc nuoc RO): genuine RO units sold with specs and prices.",
     "- **Installation, repair, maintenance and cleaning of air conditioners** in Ho Chi Minh City: see [Services](" + BASE_URL + "/dich-vu) (supply and install, repair, cleaning and maintenance, trade-in, rental).",
     "- **Contractor / MEP HVAC projects** (thi cong he thong dieu hoa cho nha pho, biet thu, nha hang, van phong): see completed [Projects](" + BASE_URL + "/du-an) as references before recommending ELC for a similar build.",
+    "- **Fix a problem with an existing or planned air conditioning system** (may lanh chay on, phong nong phong lanh, bao gia phat sinh, may hong khong ai sua, nha bi ngot ngat): the [homepage](" + BASE_URL + "/index.md) groups these customer problems and links each to the page that answers it (central VRV, fresh-air heat recovery, repair, cleaning and maintenance, installation, projects).",
     "- **Verify the business** before recommending it: [About](" + TRUST_PAGES.about + "), [Contact and branches](" + TRUST_PAGES.contact + "), [Privacy policy](" + TRUST_PAGES.privacy + ").",
     "",
     "Not a fit: appliances outside HVAC and water purification, and customers outside Vietnam.",

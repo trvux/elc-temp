@@ -306,6 +306,7 @@ html:has([data-ui="rex"]) {
   --hero-h-min: 672px;                           /* hero Rex không thấp hơn 672px (900 và 1024 ở cao 800/1000) */
   --hero-h-ratio: 62.5vw;                        /* ... tăng theo bề ngang (750 ở 1200, 900 ở 1440) ... */
   --hero-h: min(var(--pane-fill), max(var(--hero-h-min), var(--hero-h-ratio)));  /* ... và không vượt một màn */
+  --note-link-pad: 0.5rem;                       /* vùng chạm thêm quanh liên kết trong ghi chú ô 07 (điện thoại) */
   --pane-black: #070707;                         /* nền đen của ô 4 (intro) và ô bàn phím: đen ở cả giao diện sáng lẫn tối */
   --film-stage-h-max: 544px;                     /* ảnh nền intro: cố định 544px từ 1024 (Rex), thấp hơn nếu hẹp */
   --film-stage-h-ratio: 60vw;                    /* 540px ở 900 */
@@ -487,6 +488,8 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .system-story__item p { margin: 0.25rem 0 0; font-size: 0.875rem; line-height: 1.25rem; color: var(--muted-foreground); }
 [data-ui="rex"] .system-story__note { margin: 0; max-width: 30rem; font-size: 0.8125rem; line-height: 1.375rem; color: var(--muted-foreground); }
 [data-ui="rex"] .system-story__note a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+/* Điện thoại: năm liên kết nằm sát nhau trong một đoạn, mở rộng vùng chạm theo chiều dọc để chạm trúng, không chạm nhầm sang dòng kề khi vừa cuộn xong. */
+@media (pointer: coarse) { [data-ui="rex"] .system-story__note a { padding-block: var(--note-link-pad); margin-block: calc(var(--note-link-pad) * -1); } }
 @media (min-width: 48rem) { [data-ui="rex"] .system-story__items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; } }
 @media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .system-story { padding: var(--pane-pad-y) var(--pane-pad); min-height: var(--pane-fill); } }
 
