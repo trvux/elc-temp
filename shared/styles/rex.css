@@ -283,9 +283,30 @@ html:has([data-ui="rex"]) {
   --feat-pad-x: var(--cards-pad-x);
   --feat-pad-y: var(--cards-pad-y);
   --feat-pad-extra: 0.5rem;                      /* lề dưới dày hơn lề trên 8px (Rex: 48 và 40 ở 390 đến 820) */
+  --key-h: clamp(2.25rem, calc(100cqh / 9.5), 4rem);   /* bàn phím keycap trong pane trống (công thức theo keycap của Raycast: phẳng, bo nhỏ, nền sáng từ đáy, bốn lớp bóng mảnh) */
+  --key-gap: calc(var(--key-h) * 0.14);
+  --key-text: max(0.75rem, calc(var(--key-h) * 0.25));   /* điện thoại: không nhỏ hơn 12px */
+  --key-pad: calc(var(--key-h) * 0.42);
+  --key-radius: calc(var(--key-h) * 0.12);
+  --key-travel: calc(var(--key-h) * 0.05);        /* phím lún khi sáng lên */
+  --led-blue: #243f95;                            /* hai màu logo ELC, dạng đèn LED */
+  --led-yellow: #f5b419;
+  --led-on-dur: 0.55s;                            /* một nét bật sáng */
+  --led-step: 0.2s;                               /* nét sau bật trễ hơn nét trước */
+  --led-glow-blur: calc(var(--key-h) * 0.34);      /* quầng LED: bản sao logo bị làm mờ, mỏng và to hơn phím (công thức bloom của Raycast: blur + saturate + brightness + contrast, độ đục thấp) */
+  --led-glow-scale: 1.7;
+  --led-glow-bright: 1.15;
+  --led-glow-contrast: 1.2;
+  --key-mask: 46%;                                /* vùng giữa pane giữ rõ, ra mép tắt dần */
+  --key-sway: calc(var(--key-h) * 2);             /* biên độ trôi của một hàng */
+  --key-drift: 38s;
+  --key-press: 11s;
+  --key-hover: 0.2s;                              /* phím sáng lên khi rê chuột */
+  --key-breath: 6s;                               /* nhịp thở của ánh đèn */
   --hero-h-min: 672px;                           /* hero Rex không thấp hơn 672px (900 và 1024 ở cao 800/1000) */
   --hero-h-ratio: 62.5vw;                        /* ... tăng theo bề ngang (750 ở 1200, 900 ở 1440) ... */
   --hero-h: min(var(--pane-fill), max(var(--hero-h-min), var(--hero-h-ratio)));  /* ... và không vượt một màn */
+  --pane-black: #070707;                         /* nền đen của ô 4 (intro) và ô bàn phím: đen ở cả giao diện sáng lẫn tối */
   --film-stage-h-max: 544px;                     /* ảnh nền intro: cố định 544px từ 1024 (Rex), thấp hơn nếu hẹp */
   --film-stage-h-ratio: 60vw;                    /* 540px ở 900 */
   --film-reserve: clamp(7.7rem, calc(7.7rem + (100vw - 56.25rem) * 0.034), 9.9rem);  /* chỗ chữ dưới đoạn intro: Rex 123px ở 900 tới 158px ở 1920 */
@@ -356,7 +377,7 @@ html.dark [data-ui="rex"] .hero-stage { background: url("/images/home/wallpaper-
 @keyframes stage-grain { 0% { transform: translate(0, 0); } 33% { transform: translate(-6%, 4%); } 66% { transform: translate(5%, -7%); } }
 
 /* Ô 04 (elc-temp#115): chữ giới thiệu + film 3D. Nền ô khớp màu "thế giới" của ảnh render để ảnh hoà vào ô, mép trên mờ dần. */
-[data-ui="rex"] .intro-film { --film-bg: #070707; display: flex; flex-direction: column; overflow: hidden; background: var(--film-bg); color: oklch(0.96 0.005 100); }
+[data-ui="rex"] .intro-film { --film-bg: var(--pane-black); display: flex; flex-direction: column; overflow: hidden; background: var(--film-bg); color: oklch(0.96 0.005 100); }
 /* Số đo Rex ô 04 (iframe /rex ở 390, 820, 1792): chữ = 1rem + 0,36vw (17,4px, 19px, 22,5px), dòng cách 1,3, cột chữ tối đa 29,3em; đệm 40/24/48; cảnh KHÔNG có khe với chữ,
    tỉ lệ cảnh 378:384 (điện thoại), 808:492 (tablet), 1780:710 (máy tính). Pane cao theo nội dung, không ép theo chiều cao màn hình. */
 [data-ui="rex"] .intro-film__copy { padding: 2.5rem 1.5rem 5.5rem; } /* đáy dư = chỗ đoạn chữ thứ hai của Rex, để pane cao bằng Rex: 671 / 747 / 1048 */
@@ -496,6 +517,59 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
   [data-ui="rex"] .tiles__media { flex: 0 0 50%; height: var(--cards-row-h); }
   [data-ui="rex"] .tiles__body { flex: 1; min-width: 0; align-self: center; padding: var(--cards-pad-y) var(--cards-pad-x); }
 }
+/* Pane bàn phím luôn đen ở cả hai giao diện (như bản tối), nên bộ màu nằm ngay trên pane, không theo html.dark. */
+[data-ui="rex"] .pain-keys {
+  --key-board: var(--pane-black);                 /* nền pane, cùng đen với ô 4 */
+  --key-dim: 0.45;                                /* độ rõ của phím đang tắt; phím sáng là 1 */
+  --key-face-a: #1f201e;                          /* nền phím: gradient tròn, sáng ở đáy */
+  --key-face-b: #121311;
+  --key-ring: rgba(0, 0, 0, 0.4);                 /* vòng bóng ngoài, viền mảnh, bóng trong mép trên, vệt sáng mép trên */
+  --key-outline: #000;
+  --key-shade: rgba(0, 0, 0, 0.25);
+  --key-hi: rgba(255, 255, 255, 0.14);
+  --key-text-color: rgba(255, 255, 255, 0.92);
+  --key-face-lit: #cfd0cc;                        /* mặt phím logo: xám sáng, sáng hơn các phím quanh nhưng không trắng */
+  --key-face-top: color-mix(in oklab, #fff 45%, var(--key-face-lit));
+  --key-logo-shadow: rgba(20, 24, 60, 0.3);       /* bóng dưới logo ELC để logo nổi lên khỏi mặt phím */
+  --led-off: color-mix(in oklab, #000 28%, var(--key-face-lit));   /* nét logo khi chưa bật */
+  --led-glow-sat: 1.5;                            /* độ bão hoà của quầng LED trên nền đen */
+  --led-glow-base: 0.4;                           /* quầng sáng khi mờ và khi sáng nhất (Raycast dùng 0.23, đây là một mảng nhỏ nên cao hơn chút) */
+  --led-glow-peak: 0.62;
+  --light-top-a: rgba(255, 236, 205, 0.10);       /* đèn rọi từ mép trên xuống: ấm rồi chuyển lạnh, rất nhạt */
+  --light-top-b: rgba(208, 218, 255, 0.07);
+  --light-top-c: rgba(238, 240, 255, 0.015);
+  --light-spill: rgba(255, 205, 120, 0.2);        /* ánh sáng từ LED cộng thêm lên các phím quanh nó */
+  --light-spill-size: calc(var(--key-h) * 8);
+  --pane-edge-hi: rgba(255, 255, 255, 0.14);      /* đường sáng mảnh ở mép trên pane */
+  background: var(--key-board);
+  box-shadow: inset 0 0.5px 0 var(--pane-edge-hi);
+}
+/* Pane trống thứ nhất của hàng đôi: bàn phím keycap (xem pain-keys.tsx). Số nằm ở token --key-* đầu tệp. */
+[data-ui="rex"] .pain-keys { container-type: size; position: relative; overflow: hidden; display: flex; flex-direction: column; }  /* flex: để cqh đọc được chiều cao pane (min-height / aspect-ratio) */
+[data-ui="rex"] .pain-keys__board { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--key-gap); -webkit-mask-image: radial-gradient(ellipse at center, #000 var(--key-mask), transparent 100%); mask-image: radial-gradient(ellipse at center, #000 var(--key-mask), transparent 100%); }
+[data-ui="rex"] .pain-keys__board::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(85% 50% at 51% 0%, var(--light-top-a) 0%, var(--light-top-b) 46%, var(--light-top-c) 100%); mix-blend-mode: screen; pointer-events: none; }
+[data-ui="rex"] .pain-keys__board::after { content: ""; position: absolute; left: 50%; top: 50%; z-index: 3; width: calc(var(--light-spill-size) * 2); height: calc(var(--light-spill-size) * 1.4); translate: -50% -50%; background: radial-gradient(closest-side, var(--light-spill), transparent); mix-blend-mode: screen; opacity: 0; transition: opacity 1.2s var(--ease-reveal); pointer-events: none; }
+[data-ui="rex"] .pain-keys__board:has(.logo-led[data-on])::after { opacity: 1; animation: pain-keys-spill var(--key-breath) ease-in-out 1.2s infinite alternate; }
+[data-ui="rex"] .pain-keys__row { display: flex; flex: none; gap: var(--key-gap); width: max-content; margin: 0; padding: 0; list-style: none; position: relative; left: 50%; transform: translateX(calc(-50% + var(--shift) * var(--key-h) + var(--dir) * var(--key-sway) * -0.5)); animation: pain-keys-drift var(--key-drift) ease-in-out infinite alternate; }
+[data-ui="rex"] .pain-keys__key { flex: none; display: grid; place-items: center; height: var(--key-h); padding: 0 var(--key-pad); border-radius: var(--key-radius); background: radial-gradient(75% 75% at 50% 92%, var(--key-face-a) 0%, var(--key-face-b) 100%); color: var(--key-text-color); font-size: var(--key-text); font-weight: 500; line-height: 1; white-space: nowrap; opacity: var(--key-dim); box-shadow: 0 calc(var(--key-h) * 0.014) calc(var(--key-h) * 0.005) calc(var(--key-h) * 0.023) var(--key-ring), 0 0 calc(var(--key-h) * 0.005) calc(var(--key-h) * 0.009) var(--key-outline), inset 0 calc(var(--key-h) * 0.018) calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) var(--key-shade), inset 0 calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) var(--key-hi); animation: pain-keys-lit var(--key-press) ease-in-out infinite; animation-delay: var(--wait); }
+[data-ui="rex"] .pain-keys__row--logo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); width: 100%; left: 0; transform: none; animation: none; }
+[data-ui="rex"] .pain-keys__side { display: flex; gap: var(--key-gap); min-width: 0; margin: 0; padding: 0; list-style: none; }
+[data-ui="rex"] .pain-keys__side:first-child { justify-content: flex-end; }
+[data-ui="rex"] .pain-keys__logo { position: relative; z-index: 2; isolation: isolate; display: grid; place-items: center; width: var(--key-h); height: var(--key-h); border-radius: var(--key-radius); background: radial-gradient(75% 75% at 50% 92%, var(--key-face-top) 0%, var(--key-face-lit) 100%); box-shadow: 0 calc(var(--key-h) * 0.014) calc(var(--key-h) * 0.005) calc(var(--key-h) * 0.023) var(--key-ring), 0 0 calc(var(--key-h) * 0.005) calc(var(--key-h) * 0.009) var(--key-outline), inset 0 calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) var(--key-face-top); }
+[data-ui="rex"] .logo-led { position: relative; display: block; width: calc(var(--key-h) * 0.58); height: calc(var(--key-h) * 0.58); }
+[data-ui="rex"] .logo-led svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+[data-ui="rex"] .logo-led__glow { z-index: -1; filter: blur(var(--led-glow-blur)) saturate(var(--led-glow-sat)) brightness(var(--led-glow-bright)) contrast(var(--led-glow-contrast)); scale: var(--led-glow-scale); opacity: 0; }
+[data-ui="rex"] .logo-led path { fill: var(--led-off); transition: fill var(--led-on-dur) var(--ease-reveal); transition-delay: calc(var(--i) * var(--led-step)); }
+[data-ui="rex"] .logo-led[data-on] path[data-tone="blue"] { fill: var(--led-blue); }
+[data-ui="rex"] .logo-led[data-on] path[data-tone="yellow"] { fill: var(--led-yellow); }
+[data-ui="rex"] .logo-led[data-on] .logo-led__glow { opacity: var(--led-glow-base); animation: logo-led-breath var(--key-breath) ease-in-out calc(var(--led-step) * 6) infinite alternate; transition: opacity var(--led-on-dur) var(--ease-reveal) calc(var(--led-step) * 2); }
+[data-ui="rex"] .logo-led__mark { filter: drop-shadow(0 calc(var(--key-h) * 0.012) calc(var(--key-h) * 0.012) var(--key-logo-shadow)); }
+@keyframes pain-keys-drift { to { transform: translateX(calc(-50% + var(--shift) * var(--key-h) + var(--dir) * var(--key-sway) * 0.5)); } }
+@keyframes pain-keys-lit { 0%, 78%, 100% { opacity: var(--key-dim); translate: 0 0; } 86%, 90% { opacity: 1; translate: 0 var(--key-travel); } }
+@keyframes pain-keys-spill { from { opacity: 0.55; } to { opacity: 1; } }
+@keyframes logo-led-breath { to { opacity: var(--led-glow-peak); } }
+@media (hover: hover) { [data-ui="rex"] .pain-keys__key { transition: opacity var(--key-hover) var(--ease-reveal), translate var(--key-hover) var(--ease-reveal); } [data-ui="rex"] .pain-keys__key:hover { animation: none; opacity: 1; translate: 0 var(--key-travel); } }
+@media (prefers-reduced-motion: reduce) { [data-ui="rex"] .pain-keys__row, [data-ui="rex"] .pain-keys__key, [data-ui="rex"] .logo-led__glow, [data-ui="rex"] .pain-keys__board::after { animation: none !important; } [data-ui="rex"] .logo-led path { transition: none; } [data-ui="rex"] .logo-led path[data-tone="blue"] { fill: var(--led-blue); } [data-ui="rex"] .logo-led path[data-tone="yellow"] { fill: var(--led-yellow); } [data-ui="rex"] .logo-led__glow { opacity: var(--led-glow-base); } }
 [data-ui="rex"] .pane-empty { min-height: var(--pane-half); }
 @media (width >= theme(--breakpoint-visual)) and (width < theme(--breakpoint-pane2)) { [data-ui="rex"] .pane-empty { aspect-ratio: 1; min-height: 0; max-height: var(--pane-fill); } }
 @media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .pane-empty { min-height: var(--pane-fill); } }

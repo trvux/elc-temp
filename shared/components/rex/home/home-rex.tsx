@@ -6,6 +6,7 @@
 import { Network, Snowflake, Wind, Wrench } from "lucide-react";
 
 import { FeaturesGrid } from "@/shared/components/rex/home/features-grid";
+import { PainKeys } from "@/shared/components/rex/home/pain-keys";
 import { IntroFilm } from "@/shared/components/rex/home/intro-film";
 import { ContactPane } from "@/shared/components/rex/home/contact-pane";
 import { TileStrip } from "@/shared/components/rex/home/tile-strip";
@@ -49,7 +50,7 @@ export function HomeRex() {
 
       {/* 3 · story-row: hai pane bằng nhau */}
       <div className="grid gap-[6px] pane2:grid-cols-2">
-        <div data-slot="pane-empty" aria-hidden="true" className="pane-empty min-w-0 rounded-[14px] bg-pane" />
+        <PainKeys />
         <SystemStory />
       </div>
 

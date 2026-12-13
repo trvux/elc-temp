@@ -28,7 +28,7 @@ describe("khung trang chủ giao diện mới", () => {
   it("đủ ô theo thứ tự của Rex: ô 01 (pane chữ) và ô 04 (giới thiệu) là thật, ô 02 là cửa sổ báo giá, các ô còn lại là khung rỗng; đúng một h1", () => {
     const el = mount();
     const secs = [...el.querySelectorAll("section")];
-    expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film", "system-story", "tiles", "tiles", "tiles", "features-grid"]);
+    expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film", "pane-empty", "system-story", "tiles", "tiles", "tiles", "features-grid"]);
     const labels = secs.map((s) => s.getAttribute("aria-label")?.slice(0, 2)).filter(Boolean);
     expect(labels).toEqual(["03"]); // ô 04 (liên hệ) chỉ có khi có dữ liệu liên hệ
     expect(el.querySelectorAll("h1")).toHaveLength(1);
@@ -162,12 +162,15 @@ describe("khung trang chủ giao diện mới", () => {
     expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["Tạm dừng", "Cho chạy", "Tạm dừng"]);
   });
 
-  it("ô 06 gộp: một pane trống (cho chủ dự án tự điền) nằm cạnh ô 07, và hàng ba pane nằm riêng bên dưới", () => {
+  it("ô 06 gộp: pane bàn phím keycap (nỗi đau của khách, trang trí) nằm cạnh ô 07, và hàng ba pane nằm riêng bên dưới", () => {
     const el = mount();
     const empty = el.querySelector<HTMLElement>("[data-slot='pane-empty']")!;
     expect(empty).not.toBeNull();
-    expect(empty.getAttribute("aria-hidden")).toBe("true");
-    expect(empty.textContent).toBe("");
+    expect(empty.classList.contains("pain-keys")).toBe(true);
+    expect(empty.querySelectorAll(".pain-keys__key").length).toBeGreaterThan(30);
+    expect(empty.querySelectorAll(".pain-keys__logo")).toHaveLength(1);
+    expect(empty.querySelectorAll(".logo-led path")).toHaveLength(10); // 5 nét x (quầng + nét)
+    expect(empty.querySelector("h2")?.className).toContain("sr-only");
     expect(empty.nextElementSibling?.className).toContain("system-story");
     const row = el.querySelector(".tiles-row")!;
     expect(row.children).toHaveLength(3);

@@ -70,5 +70,19 @@ Bỏ token `--pane-third` (không còn pane cần chia ba cột đầy màn).
 **Bố cục (quyết định của chủ dự án):** hàng đôi (ô trống | ô 07) rồi hàng ba pane bằng nhau từ pane2 (Rex ở 900 đã là ba pane 292px). Mỗi pane: hai dải ảnh cong xoay ở trên, tiêu đề và một câu mô tả ở dưới. Ba pane cũ 06a/06b/06c gộp thành một ô trống `pane-empty` để chủ dự án tự điền. Chữ trong hàng ba pane là **bản nháp**, chủ dự án sửa.
 **Lệch còn lại:** chiều cao pane ở 900 và 1024 lệch Rex ±26px vì câu mô tả của ELC dài hoặc ngắn hơn Rex (khác số dòng chữ, không phải khác lưới); từ 1200 trở lên lệch tối đa 2px.
 
+### Pane bàn phím keycap (ô 06, bên trái ô 07)
+Pane trang trí (`aria-hidden` cho nội dung; tiêu đề `sr-only`), học cách Raycast: phím phẳng bo nhỏ, nền gradient sáng từ đáy, bốn lớp bóng mảnh; ánh sáng là cộng thêm (đèn rọi mép trên, bloom mờ, `screen`), độ đục thấp. Pane **luôn đen** ở cả giao diện sáng lẫn tối, cùng `--pane-black` với ô 4.
+
+| Nhóm | Token |
+|---|---|
+| Nền | `--pane-black` (dùng chung ô 4), `--key-board` |
+| Phím | `--key-h` (= cao pane/9,5, 36 đến 64px), `--key-gap`, `--key-text` (tối thiểu 12px), `--key-pad`, `--key-radius`, `--key-travel`, `--key-dim`, `--key-face-a/b`, `--key-ring/outline/shade/hi`, `--key-text-color` |
+| Chuyển động | `--key-drift`, `--key-sway`, `--key-press`, `--key-hover`, `--key-breath` |
+| Phím logo | `--key-face-lit`, `--key-face-top`, `--key-logo-shadow`, `--key-mask` |
+| LED logo | `--led-blue/yellow/off`, `--led-on-dur`, `--led-step`, `--led-glow-blur/scale/bright/contrast/sat/base/peak` |
+| Ánh sáng | `--light-top-a/b/c`, `--light-spill`, `--light-spill-size`, `--pane-edge-hi` |
+
+Logo LED (`logo-led.tsx`) là SVG nội tuyến, năm nét lấy nguyên từ `public/logo/elc-mark.svg`; bật lần lượt một lần khi vào khung nhìn; giảm chuyển động thì sáng sẵn. Logo ở header không đổi.
+
 ## Hệ quả
 Một nơi định nghĩa lưới pane; đổi theo Rex là đổi vài token. Người đọc biết ngay mình đang ở FE cũ, `v2/` hay FE mới.
