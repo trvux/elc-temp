@@ -13,19 +13,22 @@ const SHAPES = ["port", "wide"] as const;
 const THEMES = ["light", "dark"] as const;
 const SIZE = { port: [1200, 1370], wide: [1440, 960] } as const;
 
-/** Video + nút tròn Tạm dừng/Phát. Gắn lại (key) mỗi khi đổi khổ hoặc sáng/tối nên trạng thái luôn bắt đầu từ "đang chạy". */
+/** Video + nút tròn Tạm dừng/Phát. Gắn lại (key) mỗi khi đổi khổ hoặc sáng/tối.
+ *  Trạng thái nút phản ánh video THẬT (sự kiện play/pause/ended), không đoán: iPhone ở chế độ Pin thấp hoặc trình duyệt chặn tự chạy thì video đứng, nút phải hiện "Phát" và bấm là chạy (bấm là cử chỉ của người dùng nên được phép). */
 function StageVideo({ src, wrap }: { src: string; wrap: React.RefObject<HTMLDivElement | null> }) {
   const vid = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
-  const [state, setState] = useState<"playing" | "paused" | "ended">("playing"); // paused = người xem bấm dừng; ended = đã chạy hết một lượt
-  const stateRef = useRef(state);
-  useEffect(() => { stateRef.current = state; }, [state]);
+  const [state, setState] = useState<"playing" | "paused" | "ended">("paused"); // luôn bắt đầu "paused" cho tới khi video báo đang chạy
+  const userPaused = useRef(false); // người xem tự bấm dừng: cuộn lại không tự chạy tiếp
 
   useEffect(() => {
     const el = wrap.current, v = vid.current;
     if (!el || !v) return;
-    // Cuộn ra khỏi màn hình thì dừng, cuộn lại thì chạy tiếp, trừ khi người xem đã bấm dừng hoặc video đã chạy hết.
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (stateRef.current === "playing") void v.play().catch(() => {}); } else v.pause(); });
+    // Cuộn ra khỏi màn hình thì dừng, cuộn lại thì chạy tiếp (trừ khi người xem đã bấm dừng hoặc đã chạy hết). Chạy mà bị chặn thì chỉ im lặng, nút vẫn hiện "Phát".
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { if (!userPaused.current && !v.ended) void v.play().catch(() => {}); }
+      else v.pause();
+    });
     io.observe(el);
     return () => io.disconnect();
   }, [wrap]);
@@ -33,9 +36,9 @@ function StageVideo({ src, wrap }: { src: string; wrap: React.RefObject<HTMLDivE
   const toggle = () => {
     const v = vid.current;
     if (!v) return;
-    if (state === "playing") { v.pause(); setState("paused"); return; }
-    if (state === "ended") v.currentTime = 0;
-    setState("playing");
+    if (!v.paused && !v.ended) { userPaused.current = true; v.pause(); return; }
+    userPaused.current = false;
+    if (v.ended) v.currentTime = 0;
     void v.play().catch(() => {});
   };
 
@@ -48,9 +51,15 @@ function StageVideo({ src, wrap }: { src: string; wrap: React.RefObject<HTMLDivE
         aria-hidden
         muted
         playsInline
+        {...{ "webkit-playsinline": "true" }}
         autoPlay
         preload="auto"
-        onPlaying={() => setReady(true)}
+        disablePictureInPicture
+        disableRemotePlayback
+        x-webkit-airplay="deny"
+        tabIndex={-1}
+        onPlaying={() => { setReady(true); setState("playing"); }}
+        onPause={(e) => { if (!e.currentTarget.ended) setState("paused"); }}
         onEnded={() => setState("ended")}
       >
         <source src={`${src}.mp4`} type="video/mp4" />
