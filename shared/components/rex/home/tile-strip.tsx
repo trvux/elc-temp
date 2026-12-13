@@ -13,7 +13,7 @@ import { GROUPS } from "./tile-strip.data";
 
 const ATLAS = { cols: 8, w: 256, h: 192 };
 const SPEED = [24, -20]; // px mỗi giây theo dải (trên, dưới), dấu = chiều; cả ba pane cùng chiều để dải đọc liền qua khe
-const CURVE = 0; // độ vồng theo bề rộng pane; 0 = thẳng (thử trước), cong nhẹ làm sau
+const CURVE = 0.018; // biên độ sóng theo bề rộng pane; 0 = thẳng
 // Chữ dưới mỗi pane (bản nháp, chủ dự án sửa): tiêu đề một câu ngắn, mô tả một câu; từ khóa chỉ nằm trong link về trang sở hữu.
 const COPY: { title: string; parts: (string | [string, string])[] }[] = [
   { title: "Điều hòa gọn trên trần.", parts: ["ELC chọn và lắp ", ["máy lạnh trung tâm VRV", "/dich-vu/dieu-hoa-trung-tam"], ", ", ["âm trần", "/san-pham/may-lanh-am-tran-da-huong-thoi"], " hay ", ["giấu trần", "/san-pham/may-lanh-giau-tran-noi-ong-gio"], " cho hợp nhà bạn."] },
@@ -122,7 +122,7 @@ function ArcStrip({ group }: { group: number }) {
       return s;
     };
 
-    // Hai dải tách biệt, song song, thẳng và ngang bằng nhau ở cả ba pane (CURVE = 0); nếu cong thì cùng một nụ cười nhẹ, thẻ nghiêng theo tiếp tuyến.
+    // Hai dải tách biệt, song song, ngang bằng nhau ở cả ba pane, uốn sóng nhẹ đúng một nhịp mỗi pane: đầu và cuối pane cùng độ cao và cùng độ dốc nên dải liền qua khe giữa các pane, không chùng xuống ở mép. Thẻ nghiêng theo tiếp tuyến.
     // Thẻ chẵn đi dải trên, lẻ đi dải dưới.
     const place = () => {
       const sag = W * CURVE;
@@ -136,8 +136,8 @@ function ArcStrip({ group }: { group: number }) {
         return Array.from({ length: count }, (_, k) => {
           const at = (((k * gap + time * SPEED[r]) % period) + period) % period;
           const x = at - (period - W) / 2;
-          const u = (x - W / 2) / (W / 2);
-          return { i: own[k % own.length], x, y: cy + sag * (u * u - 0.5), turn: Math.atan((2 * sag * u) / (W / 2)) };
+          const ph = (2 * Math.PI * x) / W;
+          return { i: own[k % own.length], x, y: cy + sag * Math.sin(ph), turn: Math.atan(((2 * Math.PI * sag) / W) * Math.cos(ph)) };
         }).sort((a, b) => b.x - a.x); // thẻ bên trái nằm trên
       });
     };
