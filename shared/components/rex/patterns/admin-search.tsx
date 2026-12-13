@@ -35,12 +35,12 @@ const POPUP = "[data-slot=dialog-content]";
  * và ẩn đi khi hộp mở. Trình duyệt không hỗ trợ, nút đang khuất (Sheet điện thoại) hoặc bật giảm
  * chuyển động thì mở thẳng.
  */
-export function useSearchMorph() {
+export function useSearchMorph(triggerSelector: string = TRIGGER) {
   const [open, setOpenState] = useState(false);
 
   const setOpen = useCallback((next: boolean) => {
     // Có hai nút mở (Sidebar và thanh trên ở màn hẹp): lấy nút đang hiện.
-    const trigger = [...document.querySelectorAll<HTMLElement>(TRIGGER)].find((el) => el.offsetParent) ?? null;
+    const trigger = [...document.querySelectorAll<HTMLElement>(triggerSelector)].find((el) => el.offsetParent) ?? null;
     const canMorph =
       "startViewTransition" in document &&
       !!trigger?.offsetParent &&
@@ -101,12 +101,12 @@ export function useSearchMorph() {
         focusTrigger();
       });
     }
-  }, []);
+  }, [triggerSelector]);
 
   return [open, setOpen] as const;
 }
 
-function Highlight({ text, query, tone }: { text: string; query: string; tone: "title" | "sub" }) {
+export function Highlight({ text, query, tone }: { text: string; query: string; tone: "title" | "sub" }) {
   return (
     <>
       {splitMatch(text, query).map((p, i) =>
@@ -147,7 +147,7 @@ export function AdminSearchTrigger({ onOpen, hidden }: { onOpen: () => void; hid
   );
 }
 
-function ResultItem({
+export function ResultItem({
   value,
   title,
   sub,
@@ -183,7 +183,7 @@ function ResultItem({
   );
 }
 
-const GROUP_CLASS =
+export const GROUP_CLASS =
   "p-0 pt-2 **:[[cmdk-group-heading]]:px-3 **:[[cmdk-group-heading]]:pb-1 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-normal **:[[cmdk-group-heading]]:text-faint";
 
 /**

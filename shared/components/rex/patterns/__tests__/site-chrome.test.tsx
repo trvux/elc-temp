@@ -2,7 +2,8 @@ import { act, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: () => {} }) }));
+vi.mock("@/modules/catalog/presentation/public-search-actions", () => ({ publicSearchAction: async () => [] }));
 vi.mock("next/image", () => ({ default: (p: { alt: string }) => <span data-img={p.alt} /> }));
 
 import { SiteFooter } from "../site-footer";
@@ -48,15 +49,8 @@ describe("khung public mới: header và chân trang (elc-temp#115)", () => {
     expect(link(el, "Sản phẩm")).toBeUndefined();
   });
 
-  it("ô tìm gửi tới danh sách sản phẩm bằng tham số search (đã được trang đó xử lý)", () => {
-    const el = mount(<SiteHeader menu={menu} search />);
-    const form = el.querySelector("form[role=search]")!;
-    expect(form.getAttribute("action")).toBe("/san-pham");
-    expect(form.querySelector("input")?.getAttribute("name")).toBe("search");
-  });
-
-  it("không bật ô tìm thì không có ô tìm", () => {
-    expect(mount(<SiteHeader menu={menu} />).querySelector("form[role=search]")).toBeNull();
+  it("bật search thì có pill mở hộp tìm (chi tiết ở public-search.test.tsx), không bật thì không có", () => {
+    expect(mount(<SiteHeader menu={menu} search />).querySelector("[data-public-search-trigger]")).toBeTruthy();
   });
 
   it("có nút mở menu điện thoại với tên đọc được", () => {

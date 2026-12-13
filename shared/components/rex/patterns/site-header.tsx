@@ -1,7 +1,7 @@
 // Đầu trang, skip link, chân trang: một nơi duy nhất cho mọi trang public và admin.
 import NextLink from "next/link"
 import { Logo } from "@/shared/components/rex/patterns/logo"
-import { HeaderSearch } from "@/shared/components/rex/patterns/header-search"
+import { PublicSearch } from "@/shared/components/rex/patterns/public-search"
 import { HeroWatch } from "@/shared/components/rex/patterns/hero-watch"
 import { MegaMenu } from "@/shared/components/rex/patterns/mega-menu"
 import { MobileNav } from "@/shared/components/rex/patterns/mobile-nav"
@@ -31,7 +31,7 @@ export function SiteHeader({ nav, menu, action, current, cta, search, hero }: { 
             </ul>
           </nav>
         )}
-        {search ? <HeaderSearch /> : null}
+        {search ? <PublicSearch /> : null}
         {cta ? <NextLink href={cta.href} prefetch={false} className={cn(buttonVariants({ size: "sm" }), "hidden lg:inline-flex")}>{cta.label}</NextLink> : null}
         {action}
         <MobileNav menu={groups} current={current} cta={cta} search={search} />
