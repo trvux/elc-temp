@@ -82,6 +82,8 @@ Pane trang trí (`aria-hidden` cho nội dung; tiêu đề `sr-only`), học cá
 | LED logo | `--led-blue/yellow/off`, `--led-on-dur`, `--led-step`, `--led-glow-blur/scale/bright/contrast/sat/base/peak` |
 | Ánh sáng | `--light-top-a/b/c`, `--light-spill`, `--light-spill-size`, `--pane-edge-hi` |
 
+Mỗi phím là liên kết về trang trả lời nỗi đau đó (44 phím, 7 đích: VRV, gió tươi, vệ sinh bảo trì, sửa chữa, lắp đặt, thu cũ đổi mới, `/form`; bảng `PAIN_TARGET`, đối chiếu nội dung từng trang 13/12/2026, test khóa đủ 44 phím). Bàn phím `aria-hidden` và link `tabindex=-1` (đã có khối `sr-only` cùng đích cho trình đọc màn hình, không thêm 44 điểm dừng Tab); `prefetch={false}`. Hành vi: con trỏ bàn tay, hover sáng và lún, nhấn lún sâu hơn (`--key-press-in`) rồi đi; trên điện thoại vuốt cuộn không kích hoạt, chạm đứng yên mới đi.
+
 Logo LED (`logo-led.tsx`) là SVG nội tuyến, năm nét lấy nguyên từ `public/logo/elc-mark.svg`; bật lần lượt một lần khi vào khung nhìn; giảm chuyển động thì sáng sẵn. Logo ở header không đổi.
 
 ## Hệ quả

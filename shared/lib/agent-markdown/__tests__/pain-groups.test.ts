@@ -11,7 +11,7 @@ describe("nỗi đau khách hay gặp", () => {
       expect(g.title.length).toBeGreaterThan(10);
       expect(g.text.length).toBeGreaterThan(60);
       expect(g.links.length).toBeGreaterThan(0);
-      for (const l of g.links) expect(l.href).toMatch(/^\/(dich-vu|du-an)/);
+      for (const l of g.links) expect(l.href).toMatch(/^\/(dich-vu|du-an|form)/);
     }
   });
   it("giọng theo voice.md: xưng ELC, không hứa số liệu hay thời gian", () => {

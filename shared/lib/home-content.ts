@@ -186,6 +186,7 @@ export const PAIN_GROUPS: PainGroup[] = [
     links: [
       { label: "sửa chữa máy lạnh", href: "/dich-vu/sua-chua-cac-dong-may-lanh" },
       { label: "vệ sinh bảo trì máy lạnh", href: "/dich-vu/ve-sinh-bao-tri-cac-dong-may-lanh" },
+      { label: "thu cũ đổi mới", href: "/dich-vu/thu-cu-doi-moi-cac-dong-may-lanh" },
     ],
   },
   {
@@ -193,6 +194,7 @@ export const PAIN_GROUPS: PainGroup[] = [
     text: "Giá một đằng làm một nẻo, thợ hẹn rồi không đến hay thi công xong không dọn: ELC báo giá rõ từng khoản trước khi bạn quyết định, rồi thi công theo bản vẽ đã thống nhất.",
     links: [
       { label: "lắp đặt máy lạnh", href: "/dich-vu/cung-cap-lap-dat-cac-dong-may-lanh" },
+      { label: "gửi bản vẽ nhận báo giá", href: "/form" },
       { label: "công trình ELC đã làm", href: "/du-an" },
     ],
   },
