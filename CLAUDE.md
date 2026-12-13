@@ -24,6 +24,8 @@ Từ 1.6 (elc-temp#69): `live.py`, timer và map nginx đã xoá; nginx chỉ ch
 
 ## Thiết kế lại frontend: nguồn sự thật là `design-system/`
 
+> **Ba bản, đừng nhầm (ADR-0019):** FE cũ (`app/`, `shared/components/{ui,molecules,organisms}`), `v2/` (đóng băng từ 2026-12-08, chỉ tham khảo) và **FE mới = `shared/components/rex/` + `shared/styles/rex.css`** (đang làm, bật bằng cookie). Việc giao diện mới dùng token và component của FE mới; phần dưới nhắc `v2/` là lịch sử và cách làm của các chốt chặn.
+
 Mọi việc giao diện của app mới `v2/` (trang, component, màu, chữ, layout, giọng văn UI) bắt đầu bằng đọc `design-system/README.md`, rồi `PRINCIPLES.md`, `DESIGN.md`, `rules/`. Mã và token ở `v2/` (`v2/app/globals.css` là nguồn duy nhất của token).
 
 1. Học cơ chế của trang tham chiếu, không sao chép bố cục (`PRINCIPLES.md` mục 1, ADR 0006).

@@ -2,6 +2,14 @@
 
 **Mọi việc về giao diện (trang, component, màu, chữ, layout, nội dung giao diện) phải bắt đầu bằng việc đọc thư mục này.** Không có nguồn thứ hai. Nếu code và thư mục này mâu thuẫn, thư mục này đúng, trừ khi có ADR mới được duyệt thay đổi nó.
 
+## Đọc cái nào: FE cũ, `v2/` hay FE mới (ADR-0019)
+| | Mã | Token | Trạng thái |
+|---|---|---|---|
+| FE cũ | `app/`, `shared/components/{ui,molecules,organisms}` | `app/globals.css` | chạy production |
+| `v2/` | `v2/` | `v2/app/globals.css` | **đóng băng từ 2026-12-08**, chỉ tham khảo; giữ các script `check-*` |
+| **FE mới (rex)** | `shared/components/rex/` | **`shared/styles/rex.css`** | **đang làm**, bật bằng cookie, merge từng trang (elc-temp#171) |
+Việc giao diện mới: đọc cột "FE mới". Các mục dưới đây nhắc `v2/` là mô tả lịch sử và cách làm của chốt chặn; token và component của FE mới nằm ở cột "FE mới".
+
 ## Đọc theo thứ tự
 1. `PRINCIPLES.md`: các nguyên tắc không thương lượng (làm giống Rex về cơ chế và cấu trúc, không chép tài sản và nội dung, ADR-0012; một nguồn duy nhất; token là luật).
 2. `DESIGN.md`: bản thiết kế hiện hành (khách hàng, ngôn ngữ thiết kế 17 mục, kiến trúc, quy trình, lát cắt, việc còn mở).
