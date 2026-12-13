@@ -126,7 +126,7 @@ describe("khung trang chủ giao diện mới", () => {
     vi.stubGlobal("Image", class { constructor() { made(); } });
     try {
       const panes = [...mount().querySelectorAll(".tiles")];
-      expect(panes.map((p) => p.querySelector("h2")?.textContent)).toEqual(["Điều hòa làm mát đều.", "Khí tươi giữ không khí sạch.", "Trần hoàn thiện giấu gọn máy."]);
+      expect(panes.map((p) => p.querySelector("h2")?.textContent)).toEqual(["Mát đều mọi phòng.", "Không khí trong nhà luôn mới.", "Trần nhà không lộ máy."]);
       expect(panes.every((p) => p.querySelector("canvas")?.getAttribute("aria-label"))).toBe(true);
       expect(panes.every((p) => !p.querySelector("details")?.open)).toBe(true);
       const imgs = panes.flatMap((p) => [...p.querySelectorAll("img")]);

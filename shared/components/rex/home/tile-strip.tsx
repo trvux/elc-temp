@@ -14,12 +14,12 @@ import { GROUPS } from "./tile-strip.data";
 const ATLAS = { cols: 8, w: 256, h: 192 };
 const SPEED = [24, -20]; // px mỗi giây theo dải (trên, dưới), dấu = chiều; cả ba pane cùng chiều để dải đọc liền qua khe
 const CURVE = 0.018; // biên độ sóng theo bề rộng pane; 0 = thẳng
-// Chữ dưới mỗi pane đọc như một mạch (giọng theo design-system/rules/voice.md, bản nháp chủ dự án sửa): ba tiêu đề cùng khuôn "danh từ + động từ + đối tượng",
+// Chữ dưới mỗi pane đọc như một mạch (giọng theo design-system/rules/voice.md, bản nháp chủ dự án sửa): ba tiêu đề là ba lợi ích khách thấy được (mát, không khí mới, trần gọn), viết bằng chữ khách dùng,
 // ba mô tả cùng mở bằng "ELC" và dài ngang nhau. Từ khóa chỉ nằm trong link về trang sở hữu.
 const COPY: { title: string; parts: (string | [string, string])[] }[] = [
-  { title: "Điều hòa làm mát đều.", parts: ["ELC chọn và lắp ", ["máy lạnh trung tâm VRV", "/dich-vu/dieu-hoa-trung-tam"], ", ", ["âm trần", "/san-pham/may-lanh-am-tran-da-huong-thoi"], " hay ", ["giấu trần", "/san-pham/may-lanh-giau-tran-noi-ong-gio"], " cho hợp nhà bạn."] },
-  { title: "Khí tươi giữ không khí sạch.", parts: ["ELC lắp hệ ", ["cấp gió tươi thu hồi nhiệt", "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet"], ", đưa gió ngoài vào đã lọc bụi, hơi mát vẫn ở lại."] },
-  { title: "Trần hoàn thiện giấu gọn máy.", parts: ["ELC bố trí máy và ống cho trần nhà gọn tới ngày bàn giao. ", ["Xem dự án", "/du-an"], " đã làm."] },
+  { title: "Mát đều mọi phòng.", parts: ["ELC chọn và lắp ", ["máy lạnh trung tâm VRV", "/dich-vu/dieu-hoa-trung-tam"], ", ", ["âm trần", "/san-pham/may-lanh-am-tran-da-huong-thoi"], " hay ", ["giấu trần", "/san-pham/may-lanh-giau-tran-noi-ong-gio"], " cho hợp nhà bạn."] },
+  { title: "Không khí trong nhà luôn mới.", parts: ["ELC lắp hệ ", ["cấp gió tươi thu hồi nhiệt", "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet"], ", đưa gió ngoài vào nhà đã lọc bụi mà hơi mát vẫn ở lại."] },
+  { title: "Trần nhà không lộ máy.", parts: ["ELC giấu máy và ống trong trần, nhà bàn giao nhìn rất gọn. ", ["Xem dự án", "/du-an"], " ELC đã làm."] },
 ];
 const STEP = 0.86; // khoảng cách thẻ theo bề rộng thẻ, <1 là đè mép
 const PAD = 30; // chừa chỗ cho bóng đổ quanh thẻ
