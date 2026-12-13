@@ -259,7 +259,7 @@ html:has([data-ui="rex"]) .menu-layer[data-starting-style] .burger line, html:ha
 /* Lưới pane của trang quảng bá (design-system/adr/0019). Ngưỡng và chiều cao là TOKEN; luật và trang không viết số.
    Số đo từ /rex (iframe ở 23 độ rộng, ba chiều cao cửa sổ 600/800/1000). pane2 = ngưỡng chính 56rem của design-system. */
 @theme {
-  --breakpoint-pane2: 56rem;  /* hero và hàng đôi: một cột -> hai cột */
+  --breakpoint-cards: 36rem; --breakpoint-pane2: 56rem;  /* hero và hàng đôi: một cột -> hai cột */
   --breakpoint-pane3: 75rem;  /* hero: hai cột -> ba pane (Rex đổi giữa 1199 và 1200) */
   --breakpoint-wide: 100rem;  /* cột phải hero đủ rộng cho lề chữ 4.0625rem của ELC (Rex không có: pane 3 của Rex là khung điện thoại) */
 }
@@ -271,7 +271,7 @@ html:has([data-ui="rex"]) {
   --pane-pad-y: min(4.5rem, 5vw);                /* lề dọc của pane chữ cao một màn: 45 / 60 / 72px ở 900 / 1200 / 1440 (Rex) */
   --cards-pad-x: 1.5rem;                         /* hàng ba pane: lề ngang, điện thoại */
   --cards-pad-y: 2.5rem;                         /* lề dọc, điện thoại */
-  --cards-media-h: 12rem;                        /* phần hình, điện thoại */
+  --cards-media-h: 9.5rem;                       /* phần hình, điện thoại: đủ chỗ cho hai dải thẻ (Rex chỉ có một hình, cao 169px) */
   --cards-btn: 1.75rem;                          /* nút góc phải dưới: 28px (Rex) */
   --cards-btn-icon: 0.9375rem;                   /* icon trong nút: 15px */
   --cards-btn-inset: clamp(14px, 1.6vw, 22px);   /* cách mép pane: 14 / 16 / 19 / 22px ở 900 / 1024 / 1200 / 1440 */
@@ -480,6 +480,12 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .tiles__body h2 { margin: 0; font-size: inherit; line-height: inherit; font-weight: 400; color: var(--foreground); text-wrap: balance; }
 [data-ui="rex"] .tiles__body p { margin: 0.5em 0 0; color: var(--muted-foreground); }
 [data-ui="rex"] .tiles__body a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+@media (width >= theme(--breakpoint-cards)) and (width < theme(--breakpoint-pane2)) {
+  html:has([data-ui="rex"]) { --cards-row-h: clamp(12rem, 31vw, 16.75rem); }  /* Rex: pane xếp ngang cao 205 / 254 / 268 ở 600 / 820 / 895 */
+  [data-ui="rex"] .tiles { flex-direction: row; }
+  [data-ui="rex"] .tiles__media { flex: 0 0 50%; height: var(--cards-row-h); }
+  [data-ui="rex"] .tiles__body { flex: 1; min-width: 0; align-self: center; padding: var(--cards-pad-y) var(--cards-pad-x); }
+}
 [data-ui="rex"] .pane-empty { min-height: 12rem; }
 @media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .pane-empty { min-height: var(--pane-fill); } }
 [data-ui="rex"] .tiles__pause, [data-ui="rex"] .tiles__all summary { position: absolute; bottom: var(--cards-btn-inset); z-index: 3; display: grid; place-items: center; width: var(--cards-btn); height: var(--cards-btn); border: 0; border-radius: 999px; background: color-mix(in oklab, var(--foreground) 8%, transparent); color: var(--foreground); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); cursor: pointer; list-style: none; }

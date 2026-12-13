@@ -56,7 +56,7 @@ function ArcStrip({ group }: { group: number }) {
       dpr = Math.min(window.innerWidth < 640 ? 1.5 : 2, window.devicePixelRatio || 1); // điện thoại: bớt điểm ảnh cho nhẹ
       W = el.clientWidth;
       H = el.clientHeight;
-      w = window.innerWidth < 640 ? 100 : Math.max(104, Math.min(136, Math.round(H * 0.38)));
+      w = window.innerWidth < 640 ? Math.round(Math.min(100, H * 0.4)) : Math.max(104, Math.min(136, Math.round(H * 0.38)));
       h = w * 0.75;
       el.width = Math.round(W * dpr);
       el.height = Math.round(H * dpr);

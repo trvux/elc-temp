@@ -15,11 +15,18 @@ describe("hàng ba pane theo token", () => {
   it("token hàng ba pane: mặc định cho điện thoại, công thức Rex từ pane2", () => {
     expect(css).toMatch(/--cards-pad-x:\s*1\.5rem/);
     expect(css).toMatch(/--cards-pad-y:\s*2\.5rem/);
-    expect(css).toMatch(/--cards-media-h:\s*12rem/);
+    expect(css).toMatch(/--cards-media-h:\s*9\.5rem/);
     const p2 = rule("--cards-pad-x", "(width >= theme(--breakpoint-pane2))");
     expect(p2).toContain("--cards-pad-x: min(4rem, 3.5vw)");
     expect(p2).toContain("--cards-pad-y: max(2.5rem, 4vw)");
     expect(p2).toContain("--cards-media-h: min(16.8vw, 16.5rem)");
+  });
+  it("từ 36rem đến pane2: pane xếp ngang, hình nửa trái, chữ nửa phải, chiều cao theo token (đo từ Rex ở 600 / 820 / 895)", () => {
+    const q = "(width >= theme(--breakpoint-cards)) and (width < theme(--breakpoint-pane2))";
+    expect(css).toContain("--breakpoint-cards: 36rem");
+    expect(css).toMatch(/--cards-row-h: clamp\(12rem, 31vw, 16\.75rem\)/);
+    const m = css.slice(css.indexOf("@media " + q));
+    expect(m.slice(0, 700)).toMatch(/\.tiles \{ flex-direction: row; \}[\s\S]*\.tiles__media \{ flex: 0 0 50%; height: var\(--cards-row-h\)/);
   });
   it("ba cột bằng nhau từ pane2", () => {
     expect(rule(".tiles-row", "(width >= theme(--breakpoint-pane2))")).toContain("grid-template-columns: repeat(3, minmax(0, 1fr))");
