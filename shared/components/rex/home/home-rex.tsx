@@ -13,18 +13,15 @@ import { WordReel } from "@/shared/components/rex/home/word-reel";
 import { QuoteWindow } from "@/shared/components/rex/home/quote-window";
 import { HeroPitch } from "@/shared/components/rex/patterns/hero-pitch";
 import { HOME_ENTRIES } from "@/shared/lib/home-content";
-import { cn } from "@/shared/lib/utils";
 
 const SYSTEM_ICONS = [Network, Snowflake, Wind, Wrench];
 const SYSTEMS = HOME_ENTRIES.slice(0, 4).map((e, i) => ({ label: e.title, href: e.links[0].href, icon: SYSTEM_ICONS[i] }));
-
-const HERO_FULL = "min-[100rem]:min-h-[calc(100svh-12px)]";
 
 export function HomeRex() {
   return (
     <main data-surface="marketing" className="flex flex-col gap-[6px] p-[6px]">
       {/* 1 · Hero: chữ | hình lớn | hình phụ (Rex: masthead showcase, 1 : 1.95 : 1, cao 100vh - 12px) */}
-      <div data-hero-section className={cn("hero-grid grid gap-[6px]", HERO_FULL)}>
+      <div data-hero-section className="hero-grid grid gap-[6px]">
         <HeroPitch
           title="Điện máy ELC."
           lead="Nhà thầu điều hòa và thông gió, từ bản vẽ đến bàn giao."
@@ -50,7 +47,7 @@ export function HomeRex() {
       />
 
       {/* 3 · story-row: hai pane bằng nhau */}
-      <div className="grid gap-[6px] lg:grid-cols-2">
+      <div className="grid gap-[6px] pane2:grid-cols-2">
         <TileStrip />
         <SystemStory />
       </div>

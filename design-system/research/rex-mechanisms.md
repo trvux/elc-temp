@@ -66,6 +66,8 @@ Phạm vi: `/rex`, `/rex/download`, `/rex/docs/what-is-rex`, `/rex/changelog`, `
 ### 5. Responsive: bản đồ ngưỡng
 `30rem`(480) · `36rem` · `40rem`(640, kèm `(pointer: coarse)`) · `48rem`(768) · **`56rem`(896, ngưỡng chính: đổi header + lưới)** · `64rem`(1024) · `80rem`(1280) · `96rem`(1536) · `120rem`(1920). Có cả điều kiện theo **chiều cao** (`height >= 36rem`, `>= 1006px`, `>= 1298px`) để hero không bị cắt trên cửa sổ thấp/cao. Có `(hover: hover)` bọc mọi hover (không có hover giả trên cảm ứng), `(scripting: none)`, `print`.
 
+**Đo thêm 2026-12-13 (iframe /rex ở 23 độ rộng, cao 600/800/1000), hero và hàng đôi:** một cột đến 890, hai cột từ 900 (≈56rem), ba pane từ 1200 (75rem; ở 900 đến 1199 "cột 3" là panel Vite/Vercel nằm trong pane giữa), cột trái 392px rồi 25% từ ≈1568px, giữa : phải = 1,95 : 1. Hero cao `min(100svh − 12px, max(672px, 62,5vw))`; intro cao `max(100svh − 12px, nội dung)` với ảnh nền cố định 544px; hàng đôi cao `max(100svh − 12px, nội dung)`. Dùng làm token ở ADR-0019.
+
 ### 6. Ngữ nghĩa, SEO, GEO (rất đáng học)
 - `og:image` 2400x1260 có `alt` mô tả đầy đủ; `og:locale`, `twitter:card=summary_large_image`, `theme-color`; `lang` đặt đúng; ảnh sản phẩm có `alt` tả đúng nội dung ("Rex, with Claude Code, Vite and a deploy in three panes").
 - Changelog: `<ol>` + `<li id>` + `<article>` + `<h2><a href="#id">` + `<time datetime>` + `<nav aria-label="Platforms">` + `aria-current="page"` trên bộ lọc.
