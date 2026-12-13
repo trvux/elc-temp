@@ -43,9 +43,9 @@ describe("hero và hàng đôi đi theo token", () => {
     expect(b).toMatch(/\.contact-pane \{ --reel-pl: 1\.5rem/);
     expect(b).toMatch(/\.contact-pane__link \{[^}]*flex-wrap: wrap/);
   });
-  it("hàng đôi, ô cao một màn, ảnh nền intro dùng token", () => {
+  it("hàng đôi, ô trống, ô cao một màn, ảnh nền intro dùng token", () => {
     expect(blocks("(width >= theme(--breakpoint-pane2))", ".system-story")).toContain("min-height: var(--pane-fill)");
-    expect(blocks("(width >= theme(--breakpoint-pane2))", ".tiles")).toContain("min-height: var(--pane-third)");
+    expect(blocks("(width >= theme(--breakpoint-pane2))", ".pane-empty")).toContain("min-height: var(--pane-fill)");
     expect(blocks("(width >= theme(--breakpoint-pane2))", ".intro-film__copy")).toContain("min-height: var(--pane-fill)");
     expect(blocks("(width >= theme(--breakpoint-pane2))", ".intro-film__copy")).toContain("var(--film-reserve)");
     expect(blocks("(width >= theme(--breakpoint-pane2))", ".intro-film__stage")).toContain("height: min(var(--film-stage-h-max), var(--film-stage-h-ratio))");

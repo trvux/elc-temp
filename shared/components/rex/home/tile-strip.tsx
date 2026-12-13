@@ -1,6 +1,6 @@
 "use client";
 
-// Ô 06: ba ô theo hệ thống (điều hòa, khí tươi, nhà hoàn thiện), mỗi ô hai dải thẻ ảnh trôi ngược chiều trên đường cong
+// Ô 06: hàng ba pane bằng nhau theo hệ thống (điều hòa, khí tươi, nhà hoàn thiện); phần hình ở trên có hai dải thẻ ảnh trôi ngược chiều trên đường cong
 // (thẻ kiểu "press kit" của /rex). Rê chuột hoặc chạm thì thẻ nhảy to, thẻ có video thì chạy clip.
 // Vẽ trên canvas; ảnh chỉ tải khi sắp cuộn tới, ảnh lớn và clip chỉ tải khi rê tới.
 // Canvas không cho máy tìm kiếm thấy ảnh, nên mỗi ô có lưới "Xem ảnh" là <img> thật kèm alt, đóng sẵn và tải lười.
@@ -13,10 +13,11 @@ import { GROUPS } from "./tile-strip.data";
 
 const ATLAS = { cols: 8, w: 256, h: 192 };
 const SPEED = [[24, -20], [-22, 18], [20, -24]]; // px mỗi giây theo ô và dải, dấu = chiều
-const NOTES: { links: [string, string][]; tail?: string }[] = [
-  { links: [["Máy lạnh trung tâm VRV", "/dich-vu/dieu-hoa-trung-tam"], ["âm trần", "/san-pham/may-lanh-am-tran-da-huong-thoi"], ["giấu trần", "/san-pham/may-lanh-giau-tran-noi-ong-gio"]] },
-  { links: [["Cấp gió tươi thu hồi nhiệt", "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet"]], tail: "lọc bụi trước khi vào nhà" },
-  { links: [["Xem dự án", "/du-an"]], tail: "trần gọn, không lộ máy" },
+// Chữ dưới mỗi pane (bản nháp, chủ dự án sửa): tiêu đề một câu ngắn, mô tả một câu; từ khóa chỉ nằm trong link về trang sở hữu.
+const COPY: { title: string; parts: (string | [string, string])[] }[] = [
+  { title: "Điều hòa gọn trên trần.", parts: ["ELC chọn và lắp ", ["máy lạnh trung tâm VRV", "/dich-vu/dieu-hoa-trung-tam"], ", ", ["âm trần", "/san-pham/may-lanh-am-tran-da-huong-thoi"], " hay ", ["giấu trần", "/san-pham/may-lanh-giau-tran-noi-ong-gio"], " cho hợp nhà bạn."] },
+  { title: "Khí tươi vào, bụi ở lại ngoài.", parts: ["Hệ ", ["cấp gió tươi thu hồi nhiệt", "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet"], " đưa gió ngoài trời vào nhà đã lọc bụi, hơi mát vẫn ở lại."] },
+  { title: "Nhà xong, trần vẫn gọn.", parts: ["Trần gọn, không lộ máy. ", ["Xem dự án", "/du-an"], " ELC đã bàn giao."] },
 ];
 const STEP = 0.86; // khoảng cách thẻ theo bề rộng thẻ, <1 là đè mép
 const PAD = 30; // chừa chỗ cho bóng đổ quanh thẻ
@@ -25,8 +26,7 @@ type Card = { x: number; y: number; turn: number; i: number };
 
 function ArcStrip({ group }: { group: number }) {
   const { title, cards: list } = GROUPS[group];
-  const { links, tail } = NOTES[group];
-  const head = useRef<HTMLDivElement>(null);
+  const copy = COPY[group];
   const canvas = useRef<HTMLCanvasElement>(null);
   const [paused, setPaused] = useState(false);
   const stop = useRef(false);
@@ -39,7 +39,7 @@ function ArcStrip({ group }: { group: number }) {
     let atlas: HTMLImageElement | null = null;
     let base: HTMLCanvasElement | null = null;
     let sprites: HTMLCanvasElement[] = [];
-    let top = 56; // chỗ cho tên nhóm ở đầu ô, đo lại theo số dòng chữ
+    const top = 0; // hình chiếm cả khung vẽ, chữ nằm dưới khung
     let W = 0, H = 0, w = 0, h = 0, dpr = 1;
     let paper = "white";
     let font = "sans-serif";
@@ -55,7 +55,6 @@ function ArcStrip({ group }: { group: number }) {
       dpr = Math.min(window.innerWidth < 640 ? 1.5 : 2, window.devicePixelRatio || 1); // điện thoại: bớt điểm ảnh cho nhẹ
       W = el.clientWidth;
       H = el.clientHeight;
-      top = head.current!.offsetTop + head.current!.offsetHeight;
       w = window.innerWidth < 640 ? 100 : Math.max(104, Math.min(136, Math.round(H * 0.38)));
       h = w * 0.75;
       el.width = Math.round(W * dpr);
@@ -322,43 +321,40 @@ function ArcStrip({ group }: { group: number }) {
   const id = `tiles-title-${group}`;
   return (
     <section aria-labelledby={id} className="tiles min-w-0 rounded-[14px] bg-pane">
-      <div ref={head} className="tiles__head">
-        <h2 id={id}>{title}</h2>
-        <p>
-          {links.map(([label, href], k) => (
-            <span key={href}>{k > 0 && " · "}<NextLink href={href}>{label}</NextLink></span>
-          ))}
-          {tail && `, ${tail}`}
-        </p>
+      <div className="tiles__media">
+        <canvas ref={canvas} className="tiles__canvas" role="img" aria-label={`Ảnh công trình ELC: ${title.toLowerCase()}`} />
+        <details className="tiles__all">
+          <summary aria-label={`Xem ${list.length} ảnh ${title.toLowerCase()}`}>
+            <Images aria-hidden="true" />
+            <X aria-hidden="true" />
+          </summary>
+          <ul>
+            {list.map(([name, caption, , alt]) => (
+              <li key={name}>
+                <figure>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã cắt đúng cỡ */}
+                  <img src={`/images/home/o06-tiles/${name}.webp`} alt={alt} width={720} height={540} loading="lazy" decoding="async" />
+                  <figcaption>{caption}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </details>
+        <button type="button" className="tiles__pause" aria-label={paused ? "Cho chạy" : "Tạm dừng"} onClick={() => { stop.current = !paused; setPaused(!paused); }}>
+          {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+        </button>
       </div>
-      <canvas ref={canvas} className="tiles__canvas" role="img" aria-label={`Ảnh công trình ELC: ${title.toLowerCase()}`} />
-      <details className="tiles__all">
-        <summary aria-label={`Xem ${list.length} ảnh ${title.toLowerCase()}`}>
-          <Images aria-hidden="true" />
-          <X aria-hidden="true" />
-        </summary>
-        <ul>
-          {list.map(([name, caption, , alt]) => (
-            <li key={name}>
-              <figure>
-                {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã cắt đúng cỡ */}
-                <img src={`/images/home/o06-tiles/${name}.webp`} alt={alt} width={720} height={540} loading="lazy" decoding="async" />
-                <figcaption>{caption}</figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
-      </details>
-      <button type="button" className="tiles__pause" aria-label={paused ? "Cho chạy" : "Tạm dừng"} onClick={() => { stop.current = !paused; setPaused(!paused); }}>
-        {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-      </button>
+      <div className="tiles__body">
+        <h2 id={id}>{copy.title}</h2>
+        <p>{copy.parts.map((part, k) => (typeof part === "string" ? part : <NextLink key={k} href={part[1]}>{part[0]}</NextLink>))}</p>
+      </div>
     </section>
   );
 }
 
 export function TileStrip() {
   return (
-    <div className="tiles-stack">
+    <div className="tiles-row">
       {GROUPS.map((g, i) => <ArcStrip key={g.title} group={i} />)}
     </div>
   );

@@ -48,9 +48,12 @@ export function HomeRex() {
 
       {/* 3 · story-row: hai pane bằng nhau */}
       <div className="grid gap-[6px] pane2:grid-cols-2">
-        <TileStrip />
+        <div data-slot="pane-empty" aria-hidden="true" className="pane-empty min-w-0 rounded-[14px] bg-pane" />
         <SystemStory />
       </div>
+
+      {/* 4 · hàng ba pane bằng nhau: hai dải ảnh cong ở trên, chữ ở dưới (Rex ô 6 đến 8) */}
+      <TileStrip />
     </main>
   );
 }

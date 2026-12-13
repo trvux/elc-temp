@@ -39,5 +39,19 @@ Tên `pane2/pane3/wide` thành tiện ích Tailwind (`pane2:grid-cols-2`) và d�
 - Lệch còn lại sau khi áp token (đo 2026-12-13): intro thấp hơn Rex 4 đến 12px ở 1024 đến 1440; hero ELC không thể thấp hơn nội dung cột phải (cao 625 thay vì 588 ở cửa sổ cao 600); hàng đôi ở cửa sổ thấp (600) ELC thấp hơn Rex vì nội dung Rex dài hơn. Đó là khác nội dung, không phải khác lưới.
 - Ô 04 trở đi của Rex (ba pane bằng nhau, v.v.) ELC chưa dựng: chưa có số để đưa thành token.
 
+## Bổ sung 2026-12-13 (#251): ô 05 đến 07 và hàng ba pane
+Đo thêm Rex ở 820, 900, 1024, 1200, 1440, 1920. Token mới trong `rex.css`:
+| Token | Giá trị | Đo từ Rex |
+|---|---|---|
+| `--pane-pad` | 4.0625rem | lề ngang và lề trên của pane chữ lớn: 65px |
+| `--pane-pad-y` | `min(4.5rem, 5vw)` | lề dọc pane chữ cao một màn: 45 / 60 / 72 ở 900 / 1200 / 1440 |
+| `--pane-text` | `calc(1rem + 0.36vw)` | chữ dẫn của pane lớn: 19,2px ở 900 tới 22,9px ở 1920 |
+| `--cards-pad-x` | `min(4rem, 3.5vw)` từ pane2 (1.5rem trên điện thoại) | hàng ba pane: 31,5 / 42 / 50,4 / 64px |
+| `--cards-pad-y` | `max(2.5rem, 4vw)` từ pane2 (2.5rem trên điện thoại) | 40 / 48 / 57,6 / 76,8px |
+| `--cards-media-h` | `min(16.8vw, 16.5rem)` từ pane2 (12rem trên điện thoại) | phần hình trong pane: 149 / 200 / 240 / 264px |
+Bỏ token `--pane-third` (không còn pane cần chia ba cột đầy màn).
+**Bố cục (quyết định của chủ dự án):** hàng đôi (ô trống | ô 07) rồi hàng ba pane bằng nhau từ pane2 (Rex ở 900 đã là ba pane 292px). Mỗi pane: hai dải ảnh cong xoay ở trên, tiêu đề và một câu mô tả ở dưới. Ba pane cũ 06a/06b/06c gộp thành một ô trống `pane-empty` để chủ dự án tự điền. Chữ trong hàng ba pane là **bản nháp**, chủ dự án sửa.
+**Lệch còn lại:** chiều cao pane ở 900 và 1024 lệch Rex ±26px vì câu mô tả của ELC dài hoặc ngắn hơn Rex (khác số dòng chữ, không phải khác lưới); từ 1200 trở lên lệch tối đa 2px.
+
 ## Hệ quả
 Một nơi định nghĩa lưới pane; đổi theo Rex là đổi vài token. Người đọc biết ngay mình đang ở FE cũ, `v2/` hay FE mới.
