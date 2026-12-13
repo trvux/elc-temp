@@ -14,11 +14,12 @@ import { GROUPS } from "./tile-strip.data";
 const ATLAS = { cols: 8, w: 256, h: 192 };
 const SPEED = [24, -20]; // px mỗi giây theo dải (trên, dưới), dấu = chiều; cả ba pane cùng chiều để dải đọc liền qua khe
 const CURVE = 0.018; // biên độ sóng theo bề rộng pane; 0 = thẳng
-// Chữ dưới mỗi pane (bản nháp, chủ dự án sửa): tiêu đề một câu ngắn, mô tả một câu; từ khóa chỉ nằm trong link về trang sở hữu.
+// Chữ dưới mỗi pane đọc như một mạch (giọng theo design-system/rules/voice.md, bản nháp chủ dự án sửa): ba tiêu đề cùng khuôn "danh từ + động từ + đối tượng",
+// ba mô tả cùng mở bằng "ELC" và dài ngang nhau. Từ khóa chỉ nằm trong link về trang sở hữu.
 const COPY: { title: string; parts: (string | [string, string])[] }[] = [
-  { title: "Điều hòa gọn trên trần.", parts: ["ELC chọn và lắp ", ["máy lạnh trung tâm VRV", "/dich-vu/dieu-hoa-trung-tam"], ", ", ["âm trần", "/san-pham/may-lanh-am-tran-da-huong-thoi"], " hay ", ["giấu trần", "/san-pham/may-lanh-giau-tran-noi-ong-gio"], " cho hợp nhà bạn."] },
-  { title: "Khí tươi vào, bụi ở lại ngoài.", parts: ["Hệ ", ["cấp gió tươi thu hồi nhiệt", "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet"], " đưa gió ngoài trời vào nhà đã lọc bụi, hơi mát vẫn ở lại."] },
-  { title: "Nhà xong, trần vẫn gọn.", parts: ["Trần gọn, không lộ máy. ", ["Xem dự án", "/du-an"], " ELC đã bàn giao."] },
+  { title: "Điều hòa làm mát đều.", parts: ["ELC chọn và lắp ", ["máy lạnh trung tâm VRV", "/dich-vu/dieu-hoa-trung-tam"], ", ", ["âm trần", "/san-pham/may-lanh-am-tran-da-huong-thoi"], " hay ", ["giấu trần", "/san-pham/may-lanh-giau-tran-noi-ong-gio"], " cho hợp nhà bạn."] },
+  { title: "Khí tươi giữ không khí sạch.", parts: ["ELC lắp hệ ", ["cấp gió tươi thu hồi nhiệt", "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet"], ", đưa gió ngoài vào đã lọc bụi, hơi mát vẫn ở lại."] },
+  { title: "Trần hoàn thiện giấu gọn máy.", parts: ["ELC bố trí máy và ống cho trần nhà gọn tới ngày bàn giao. ", ["Xem dự án", "/du-an"], " đã làm."] },
 ];
 const STEP = 0.86; // khoảng cách thẻ theo bề rộng thẻ, <1 là đè mép
 const PAD = 30; // chừa chỗ cho bóng đổ quanh thẻ
