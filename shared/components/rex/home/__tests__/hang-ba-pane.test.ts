@@ -43,6 +43,13 @@ describe("hàng ba pane theo token", () => {
     expect(css).toMatch(/\.tiles__pause \{ right: var\(--cards-btn-inset\)/);
     expect(css).not.toMatch(/\.tiles__(pause|all summary)[^{]*\{[^}]*top: 0\.75rem/);
   });
+  it("ô trống và ô 07 dưới pane2 theo Rex: pane hình nửa màn rồi vuông từ 40rem (tối đa một màn), pane chữ lề bằng lề hàng ba pane", () => {
+    expect(css).toContain("--breakpoint-visual: 40rem");
+    expect(css).toMatch(/--pane-half:\s*calc\(\(100svh - 12px\) \/ 2\)/);
+    expect(css).toMatch(/\.pane-empty \{ min-height: var\(--pane-half\); \}/);
+    expect(css).toMatch(/\(width >= theme\(--breakpoint-visual\)\) and \(width < theme\(--breakpoint-pane2\)\) \{ \[data-ui="rex"\] \.pane-empty \{ aspect-ratio: 1; min-height: 0; max-height: var\(--pane-fill\); \}/);
+    expect(css).toMatch(/\.system-story \{[^}]*padding: var\(--cards-pad-y\) var\(--cards-pad-x\)/);
+  });
   it("không còn khối cũ: chồng ba dải, tiêu đề đè lên canvas", () => {
     expect(css).not.toContain(".tiles-stack");
     expect(css).not.toContain(".tiles__head");
