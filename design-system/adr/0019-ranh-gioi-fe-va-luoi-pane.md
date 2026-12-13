@@ -1,5 +1,5 @@
 # ADR-0019: ranh giới FE cũ / `v2/` / FE mới, và lưới pane của trang quảng bá thành token
-- **Trạng thái:** Proposed, chờ chủ dự án duyệt (2026-12-13). Thay một phần ADR-0007 (đổi app một lần ở `v2/`).
+- **Trạng thái:** Accepted (chủ dự án, 2026-12-13). Thay một phần ADR-0007 (đổi app một lần ở `v2/`).
 - **Bổ sung:** `research/rex-mechanisms.md` mục 5 (bản đồ ngưỡng đo thêm), `tokens/README.md`, `README.md`.
 
 ## Bối cảnh

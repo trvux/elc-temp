@@ -18,5 +18,5 @@
 | 0015 | Bậc chữ hero co giãn theo màn hình (theo Rex), dòng cách 1,15, font Inter | Accepted (2026-12-12) |
 | 0016 | Màu xanh lá nút gọi điện và logo thương hiệu của kênh liên hệ (thẻ ô 03) | Accepted (2026-12-12) |
 | 0017 | Hai bộ bề mặt (nền ngoài + pane) theo loại trang: quảng bá và tài liệu, như Rex | Accepted (2026-12-12) |
-| 0019 | Ranh giới FE cũ / `v2/` / FE mới (rex); lưới pane của trang quảng bá thành token | **Proposed** (2026-12-13, chờ chủ dự án duyệt) |
+| 0019 | Ranh giới FE cũ / `v2/` / FE mới (rex); lưới pane của trang quảng bá thành token | Accepted (chủ dự án, 2026-12-13) |
 Mẫu: `0000-mau.md`. Muốn đổi một quyết định: viết ADR mới, ghi "Superseded by", chờ chủ dự án duyệt.
