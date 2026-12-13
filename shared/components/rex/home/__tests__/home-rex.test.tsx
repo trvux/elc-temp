@@ -180,7 +180,8 @@ describe("khung trang chủ giao diện mới", () => {
     expect(kids).toEqual(["tiles__media", "tiles__all", "tiles__pause", "tiles__body"]);
     expect(pane.querySelector(".tiles__media canvas")).not.toBeNull();
     expect(pane.querySelector(".tiles__body h2")).not.toBeNull();
-    expect(pane.querySelector(".tiles__body p")?.textContent).toMatch(/ELC|bạn/);
+    expect(pane.querySelector(".tiles__body p")?.textContent?.length).toBeGreaterThan(40);
+    expect(pane.querySelector(".tiles__body p a")).not.toBeNull();
   });
 
 });

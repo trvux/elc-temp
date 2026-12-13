@@ -15,11 +15,11 @@ const ATLAS = { cols: 8, w: 256, h: 192 };
 const SPEED = [24, -20]; // px mỗi giây theo dải (trên, dưới), dấu = chiều; cả ba pane cùng chiều để dải đọc liền qua khe
 const CURVE = 0.018; // biên độ sóng theo bề rộng pane; 0 = thẳng
 // Chữ dưới mỗi pane đọc như một mạch (giọng theo design-system/rules/voice.md, bản nháp chủ dự án sửa): ba tiêu đề là ba lợi ích khách thấy được (mát, không khí mới, trần gọn), viết bằng chữ khách dùng,
-// ba mô tả cùng mở bằng "ELC" và dài ngang nhau. Từ khóa chỉ nằm trong link về trang sở hữu.
+// ba mô tả nói điều khách nhận được, mỗi câu mở một kiểu, dài ngang nhau. Từ khóa chỉ nằm trong link về trang sở hữu.
 const COPY: { title: string; parts: (string | [string, string])[] }[] = [
-  { title: "Mát đều mọi phòng.", parts: ["ELC chọn và lắp ", ["máy lạnh trung tâm VRV", "/dich-vu/dieu-hoa-trung-tam"], ", ", ["âm trần", "/san-pham/may-lanh-am-tran-da-huong-thoi"], " hay ", ["giấu trần", "/san-pham/may-lanh-giau-tran-noi-ong-gio"], " cho hợp nhà bạn."] },
-  { title: "Không khí trong nhà luôn mới.", parts: ["ELC lắp hệ ", ["cấp gió tươi thu hồi nhiệt", "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet"], ", đưa gió ngoài vào nhà đã lọc bụi mà hơi mát vẫn ở lại."] },
-  { title: "Trần nhà không lộ máy.", parts: ["ELC giấu máy và ống trong trần, nhà bàn giao nhìn rất gọn. ", ["Xem dự án", "/du-an"], " ELC đã làm."] },
+  { title: "Mát đều mọi phòng.", parts: ["Một cụm ", ["máy lạnh trung tâm VRV", "/dich-vu/dieu-hoa-trung-tam"], " cho cả nhà, dàn lạnh ", ["âm trần", "/san-pham/may-lanh-am-tran-da-huong-thoi"], " hay ", ["giấu trần", "/san-pham/may-lanh-giau-tran-noi-ong-gio"], " tùy từng phòng."] },
+  { title: "Không khí trong nhà luôn mới.", parts: ["Gió ngoài trời được lọc bụi rồi mới vào nhà, nhờ ", ["cấp gió tươi thu hồi nhiệt", "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet"], " nên hơi mát không mất đi."] },
+  { title: "Trần nhà không lộ máy.", parts: ["Máy và ống nằm gọn trong trần, nhà bàn giao nhìn rất sạch. ", ["Xem dự án", "/du-an"], " ELC đã làm."] },
 ];
 const STEP = 0.86; // khoảng cách thẻ theo bề rộng thẻ, <1 là đè mép
 const PAD = 30; // chừa chỗ cho bóng đổ quanh thẻ
