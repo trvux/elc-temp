@@ -3,7 +3,7 @@
 // trượt vào từ phải (--dur-sheet --ease-sheet), nút ☰ thành X TẠI CHỖ (nút đóng của menu nằm đúng chỗ nút mở, không trượt theo lớp menu).
 // Nội dung: hàng logo, ô tìm (tùy chọn), liên kết lớn xếp dọc, nút chính ở đáy. Mục có menu con đi sâu MỘT cấp bằng cách trượt ngang cùng đường cong.
 // Khác Rex (ADR-0012 mục 1): Base UI lo bẫy focus, phần còn lại của trang không tương tác được, khoá cuộn, Esc đóng, trả focus về nút ☰.
-import { ChevronLeft, ChevronRight, Search } from "lucide-react"
+import { ArrowUpRight, ChevronLeft, ChevronRight, Search } from "lucide-react"
 import NextLink from "next/link"
 import { useEffect, useState } from "react"
 import { Burger } from "@/shared/components/rex/patterns/burger"
@@ -54,7 +54,7 @@ export function MobileNav({ menu, current, cta, search }: { menu: MenuGroup[]; c
                       {g.columns ? (
                         <button type="button" onClick={() => { setShown(g.label); setView(g.label) }} aria-current={current === g.label ? "page" : undefined} className={ROW}>{g.label}<ChevronRight aria-hidden className="size-5" /></button>
                       ) : (
-                        <SheetClose nativeButton={false} render={<NextLink href={g.href} aria-current={current === g.label ? "page" : undefined} className={ROW} />}>{g.label}</SheetClose>
+                        <SheetClose nativeButton={false} render={<NextLink href={g.href} aria-current={current === g.label ? "page" : undefined} className={ROW} />}>{g.label}<ArrowUpRight aria-hidden className="size-5" /></SheetClose>
                       )}
                     </li>
                   ))}

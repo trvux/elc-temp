@@ -1,6 +1,7 @@
 "use client"
 // Menu chính trên máy tính (từ lg, 1024px). Mục có `columns` mở bảng lớn nhiều cột (shadcn NavigationMenu, Base UI: bàn phím, Esc, hover và bấm); mục không có là liên kết thẳng.
 // Cột đầu (`big`) chữ lớn hơn: "thứ ELC bán", các cột sau thu hẹp dần.
+import { ArrowUpRight } from "lucide-react"
 import NextLink from "next/link"
 import { MonoLabel as Label } from "@/shared/components/rex/patterns/mono-label"
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger } from "@/shared/components/rex/ui/navigation-menu"
@@ -34,7 +35,7 @@ export function MegaMenu({ menu, current }: { menu: MenuGroup[]; current?: strin
                 </NavigationMenuContent>
               </>
             ) : (
-              <NavigationMenuLink render={<NextLink href={g.href} aria-current={current === g.label ? "page" : undefined} />} className="min-h-9 px-4 py-2 font-medium">{g.label}</NavigationMenuLink>
+              <NavigationMenuLink render={<NextLink href={g.href} aria-current={current === g.label ? "page" : undefined} />} className="min-h-9 gap-1 px-4 py-2 font-medium">{g.label}<ArrowUpRight aria-hidden className="size-3.5" /></NavigationMenuLink>
             )}
           </NavigationMenuItem>
         ))}
