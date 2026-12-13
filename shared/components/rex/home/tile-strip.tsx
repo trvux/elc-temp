@@ -12,7 +12,8 @@ import { useEffect, useRef, useState } from "react";
 import { GROUPS } from "./tile-strip.data";
 
 const ATLAS = { cols: 8, w: 256, h: 192 };
-const SPEED = [[24, -20], [-22, 18], [20, -24]]; // px mỗi giây theo ô và dải, dấu = chiều
+const SPEED = [24, -20]; // px mỗi giây theo dải (trên, dưới), dấu = chiều; cả ba pane cùng chiều để dải đọc liền qua khe
+const CURVE = 0; // độ vồng theo bề rộng pane; 0 = thẳng (thử trước), cong nhẹ làm sau
 // Chữ dưới mỗi pane (bản nháp, chủ dự án sửa): tiêu đề một câu ngắn, mô tả một câu; từ khóa chỉ nằm trong link về trang sở hữu.
 const COPY: { title: string; parts: (string | [string, string])[] }[] = [
   { title: "Điều hòa gọn trên trần.", parts: ["ELC chọn và lắp ", ["máy lạnh trung tâm VRV", "/dich-vu/dieu-hoa-trung-tam"], ", ", ["âm trần", "/san-pham/may-lanh-am-tran-da-huong-thoi"], " hay ", ["giấu trần", "/san-pham/may-lanh-giau-tran-noi-ong-gio"], " cho hợp nhà bạn."] },
@@ -121,10 +122,10 @@ function ArcStrip({ group }: { group: number }) {
       return s;
     };
 
-    // Hai dải tách biệt, song song, cùng cong như một nụ cười nhẹ (hai mép thấp hơn giữa), không chạm nhau; thẻ nghiêng theo tiếp tuyến.
+    // Hai dải tách biệt, song song, thẳng và ngang bằng nhau ở cả ba pane (CURVE = 0); nếu cong thì cùng một nụ cười nhẹ, thẻ nghiêng theo tiếp tuyến.
     // Thẻ chẵn đi dải trên, lẻ đi dải dưới.
     const place = () => {
-      const sag = Math.min(36, W * 0.045);
+      const sag = W * CURVE;
       const gap = w * STEP;
       cards = [0, 1].flatMap((r) => {
         const own = list.map((_, i) => i).filter((i) => i % 2 === r);
@@ -133,7 +134,7 @@ function ArcStrip({ group }: { group: number }) {
         const period = gap * count;
         const cy = top + (H - top) * (r ? 0.72 : 0.28);
         return Array.from({ length: count }, (_, k) => {
-          const at = (((k * gap + time * SPEED[group][r]) % period) + period) % period;
+          const at = (((k * gap + time * SPEED[r]) % period) + period) % period;
           const x = at - (period - W) / 2;
           const u = (x - W / 2) / (W / 2);
           return { i: own[k % own.length], x, y: cy + sag * (u * u - 0.5), turn: Math.atan((2 * sag * u) / (W / 2)) };
