@@ -31,6 +31,7 @@ function Mark({ glow }: { glow?: boolean }) {
 export function LogoLed() {
   const ref = useRef<HTMLSpanElement>(null);
   const [on, setOn] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     const el = ref.current;
@@ -46,13 +47,25 @@ export function LogoLed() {
       { threshold: 0.6 },
     );
     io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      if (timer.current) clearTimeout(timer.current);
+    };
   }, []);
 
+  // Chạm hoặc bấm vào phím logo: LED tắt rồi bật lại lần lượt. Không dẫn đi đâu (như phím thường nhưng không phải liên kết), nên cuộn trên điện thoại không gây gì.
+  const replay = () => {
+    if (timer.current) clearTimeout(timer.current);
+    setOn(false);
+    timer.current = setTimeout(() => setOn(true), 500);
+  };
+
   return (
-    <span ref={ref} className="logo-led" data-on={on ? "" : undefined} aria-hidden="true">
-      <Mark glow />
-      <Mark />
-    </span>
+    <div className="pain-keys__logo" aria-hidden="true" onClick={replay}>
+      <span ref={ref} className="logo-led" data-on={on ? "" : undefined}>
+        <Mark glow />
+        <Mark />
+      </span>
+    </div>
   );
 }

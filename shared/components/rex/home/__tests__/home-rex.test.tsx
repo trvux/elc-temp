@@ -124,6 +124,22 @@ describe("khung trang chủ giao diện mới", () => {
     ]);
   });
 
+  it("phím logo ELC: chạm tắt LED rồi bật lại, không dẫn đi đâu và không là liên kết", () => {
+    vi.useFakeTimers();
+    try {
+      const el = mount();
+      const key = el.querySelector<HTMLElement>(".pain-keys__logo")!;
+      const led = key.querySelector(".logo-led")!;
+      expect(key.closest("a")).toBeNull();
+      act(() => { key.click(); });
+      expect(led.hasAttribute("data-on")).toBe(false);
+      act(() => { vi.advanceTimersByTime(600); });
+      expect(led.hasAttribute("data-on")).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("pane bàn phím: chữ cho bot và trình đọc màn hình gom theo chủ đề, mỗi nhóm trỏ về trang đã có (cùng nguồn PAIN_GROUPS)", () => {
     const box = mount().querySelector(".pain-keys > div.sr-only")!;
     expect([...box.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(PAIN_GROUPS.map((g) => g.title));

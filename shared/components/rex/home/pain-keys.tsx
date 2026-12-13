@@ -72,9 +72,7 @@ export function PainKeys() {
         return (
           <div key={r} className="pain-keys__row pain-keys__row--logo">
             <ul className="pain-keys__side">{keys(row.keys.slice(0, half), 0)}</ul>
-            <div className="pain-keys__logo" aria-hidden="true">
-              <LogoLed />
-            </div>
+            <LogoLed />
             <ul className="pain-keys__side">{keys(row.keys.slice(half), half)}</ul>
           </div>
         );
