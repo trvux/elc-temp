@@ -292,12 +292,12 @@ html:has([data-ui="rex"]) {
   --led-blue: #243f95;                            /* hai màu logo ELC, dạng đèn LED */
   --led-yellow: #f5b419;
   --led-on-dur: var(--dur-reveal);                            /* một nét bật sáng */
-  --led-step: 0.2s;                               /* nét sau bật trễ hơn nét trước */
+  --led-step: 40ms;                               /* nét sau bật trễ hơn nét trước: 40ms như hiệu ứng vào khung nhìn (rules/interaction-motion.md) */
   --led-glow-blur: calc(var(--key-h) * 0.34);      /* quầng LED: bản sao logo bị làm mờ, mỏng và to hơn phím (công thức bloom của Raycast: blur + saturate + brightness + contrast, độ đục thấp) */
   --led-glow-scale: 1.7;
   --led-glow-bright: 1.15;
   --led-glow-contrast: 1.2;
-  --key-mask: 46%;                                /* vùng giữa pane giữ rõ, ra mép tắt dần */
+  --key-fade: 0.75rem;                            /* dải mờ ở mép pane; phần còn lại giữ nguyên độ rõ để chữ đạt 4,5 : 1 */
   --key-sway: calc(var(--key-h) * 2);             /* biên độ trôi của một hàng */
   --key-drift: 38s;
   --key-press: 11s;
@@ -552,7 +552,7 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 }
 /* Pane trống thứ nhất của hàng đôi: bàn phím keycap (xem pain-keys.tsx). Số nằm ở token --key-* đầu tệp. */
 [data-ui="rex"] .pain-keys { container-type: size; position: relative; overflow: hidden; display: flex; flex-direction: column; }  /* flex: để cqh đọc được chiều cao pane (min-height / aspect-ratio) */
-[data-ui="rex"] .pain-keys__board { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--key-gap); -webkit-mask-image: radial-gradient(ellipse at center, #000 var(--key-mask), transparent 100%); mask-image: radial-gradient(ellipse at center, #000 var(--key-mask), transparent 100%); }
+[data-ui="rex"] .pain-keys__board { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--key-gap); -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--key-fade), #000 calc(100% - var(--key-fade)), transparent), linear-gradient(to bottom, transparent, #000 var(--key-fade), #000 calc(100% - var(--key-fade)), transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 var(--key-fade), #000 calc(100% - var(--key-fade)), transparent), linear-gradient(to bottom, transparent, #000 var(--key-fade), #000 calc(100% - var(--key-fade)), transparent); mask-composite: intersect; }
 [data-ui="rex"] .pain-keys__board::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(85% 50% at 51% 0%, var(--light-top-a) 0%, var(--light-top-b) 46%, var(--light-top-c) 100%); mix-blend-mode: screen; pointer-events: none; }
 [data-ui="rex"] .pain-keys__board::after { content: ""; position: absolute; left: 50%; top: 50%; z-index: 3; width: calc(var(--light-spill-size) * 2); height: calc(var(--light-spill-size) * 1.4); translate: -50% -50%; background: radial-gradient(closest-side, var(--light-spill), transparent); mix-blend-mode: screen; opacity: 0; transition: opacity 1.2s var(--ease-reveal); pointer-events: none; }
 [data-ui="rex"] .pain-keys__board:has(.logo-led[data-on])::after { opacity: 1; animation: pain-keys-spill var(--key-breath) ease-in-out 1.2s infinite alternate; }
@@ -580,7 +580,7 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 @keyframes pain-keys-lit { 0%, 78%, 100% { opacity: var(--key-dim); translate: 0 0; } 86%, 90% { opacity: 1; translate: 0 var(--key-travel); } }
 @keyframes pain-keys-spill { from { opacity: 0.55; } to { opacity: 1; } }
 @keyframes logo-led-breath { to { opacity: var(--led-glow-peak); } }
-@media (hover: hover) { [data-ui="rex"] .pain-keys__logo { transition: translate var(--key-hover) var(--ease-reveal); } [data-ui="rex"] .pain-keys__logo:hover { translate: 0 var(--key-travel); } [data-ui="rex"] .pain-keys__logo:hover .logo-led[data-on] .logo-led__glow { opacity: var(--led-glow-peak); } [data-ui="rex"] .pain-keys__key { transition: opacity var(--key-hover) var(--ease-reveal), translate var(--key-hover) var(--ease-reveal); } [data-ui="rex"] .pain-keys__key:hover { animation: none; opacity: 1; translate: 0 var(--key-travel); } [data-ui="rex"] .pain-keys__key:active { translate: 0 calc(var(--key-travel) * 1.6); transition-duration: var(--key-press-in); } [data-ui="rex"] .pain-keys__logo:active { translate: 0 calc(var(--key-travel) * 1.6); transition-duration: var(--key-press-in); } }
+@media (hover: hover) { [data-ui="rex"] .pain-keys__logo { transition: translate var(--key-hover) var(--ease-reveal); } [data-ui="rex"] .pain-keys__logo:hover .logo-led[data-on] .logo-led__glow { opacity: var(--led-glow-peak); } /* rê chuột = chỉ sáng lên; lún là của :active */ [data-ui="rex"] .pain-keys__key { transition: opacity var(--key-hover) var(--ease-reveal), translate var(--key-hover) var(--ease-reveal); } [data-ui="rex"] .pain-keys__key:hover { animation: none; opacity: 1; } [data-ui="rex"] .pain-keys__key:active { translate: 0 calc(var(--key-travel) * 1.6); transition-duration: var(--key-press-in); } [data-ui="rex"] .pain-keys__logo:active { translate: 0 calc(var(--key-travel) * 1.6); transition-duration: var(--key-press-in); } }
 @media (prefers-reduced-motion: reduce) { [data-ui="rex"] .pain-keys__row, [data-ui="rex"] .pain-keys__key, [data-ui="rex"] .logo-led__glow, [data-ui="rex"] .pain-keys__board::after { animation: none !important; } [data-ui="rex"] .logo-led path { transition: none; } [data-ui="rex"] .logo-led path[data-tone="blue"] { fill: var(--led-blue); } [data-ui="rex"] .logo-led path[data-tone="yellow"] { fill: var(--led-yellow); } [data-ui="rex"] .logo-led__glow { opacity: var(--led-glow-base); } }
 [data-ui="rex"] .pane-empty { min-height: var(--pane-half); }
 @media (width >= theme(--breakpoint-visual)) and (width < theme(--breakpoint-pane2)) { [data-ui="rex"] .pane-empty { aspect-ratio: 1; min-height: 0; max-height: var(--pane-fill); } }
