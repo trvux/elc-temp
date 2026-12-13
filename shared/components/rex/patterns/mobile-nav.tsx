@@ -35,7 +35,13 @@ export function MobileNav({ menu, current, cta, search }: { menu: MenuGroup[]; c
         <SheetPopup data-mobile-menu className="menu-layer fixed inset-0 z-dialog lg:hidden">
           <SheetClose data-mobile-menu-close aria-label="Đóng menu" render={<Button variant="ghost" size="icon-sm" className="absolute right-4 z-raised" />}><Burger x /></SheetClose>
           <div className="menu-slide flex h-full flex-col bg-background">
-            <div className="flex h-header shrink-0 items-center px-4"><Logo /></div>
+            {/* Hàng đầu: ngăn chính là logo, vào ngăn con thì logo mờ đi nhường chỗ cho nút Quay lại (chữ là tên ngăn) ngay trên đầu, cùng hàng với X. */}
+            <div className="relative flex h-header shrink-0 items-center px-4">
+              <div inert={sub} className={cn("transition-opacity duration-base motion-reduce:transition-none", sub && "opacity-0")}><Logo /></div>
+              <button type="button" inert={!sub} aria-label={`Quay lại, ${group?.label ?? "menu chính"}`} onClick={() => setView(null)} className={cn("absolute inset-y-0 left-4 flex items-center gap-2 text-xl text-foreground transition-opacity duration-base motion-reduce:transition-none", !sub && "pointer-events-none opacity-0")}>
+                <ChevronLeft aria-hidden className="size-5" />{group?.label ?? "Quay lại"}
+              </button>
+            </div>
             <SheetTitle className="sr-only">Menu</SheetTitle>
             <SheetDescription className="sr-only">Các mục chính của trang</SheetDescription>
             {search ? (
@@ -59,7 +65,6 @@ export function MobileNav({ menu, current, cta, search }: { menu: MenuGroup[]; c
                   ))}
                 </ul>
                 <div inert={!sub} className="grid h-full min-w-full content-start gap-4 overflow-y-auto overscroll-y-contain px-4">
-                  <button type="button" onClick={() => setView(null)} className={ROW}><span className="inline-flex items-center gap-2"><ChevronLeft aria-hidden className="size-5" />{group?.label ?? "Quay lại"}</span></button>
                   {group?.columns?.map((c) => (
                     <div key={c.heading} className="grid gap-1">
                       <Label>{c.heading}</Label>

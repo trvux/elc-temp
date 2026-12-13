@@ -15,4 +15,11 @@ describe("nút ☰ và X trùng vị trí", () => {
     expect(close).not.toMatch(/\btop-\d/);
     expect(close).toMatch(/right-4/);
   });
+  it("ngăn con: nút Quay lại nằm ở hàng đầu thay logo (cùng hàng với X), không còn trong ngăn trượt", () => {
+    const head = nav.slice(nav.indexOf("Hàng đầu:"), nav.indexOf("<SheetTitle"));
+    expect(head).toMatch(/aria-label=\{`Quay lại, /);
+    expect(head).toMatch(/<Logo \/>/);
+    const panel = nav.slice(nav.indexOf('<div inert={!sub}'));
+    expect(panel).not.toMatch(/ChevronLeft/);
+  });
 });
