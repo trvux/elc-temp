@@ -1,6 +1,6 @@
 "use client";
 
-// Ô 06: ba ô theo hệ thống (điều hòa, khí tươi, nhà hoàn thiện), mỗi ô hai dải thẻ ảnh trôi ngược chiều trên đường cong
+// Ô 06: hàng ba pane bằng nhau theo hệ thống (điều hòa, khí tươi, nhà hoàn thiện); phần hình ở trên có hai dải thẻ ảnh tách biệt, song song, trôi ngược chiều
 // (thẻ kiểu "press kit" của /rex). Rê chuột hoặc chạm thì thẻ nhảy to, thẻ có video thì chạy clip.
 // Vẽ trên canvas; ảnh chỉ tải khi sắp cuộn tới, ảnh lớn và clip chỉ tải khi rê tới.
 // Canvas không cho máy tìm kiếm thấy ảnh, nên mỗi ô có lưới "Xem ảnh" là <img> thật kèm alt, đóng sẵn và tải lười.
@@ -12,11 +12,14 @@ import { useEffect, useRef, useState } from "react";
 import { GROUPS } from "./tile-strip.data";
 
 const ATLAS = { cols: 8, w: 256, h: 192 };
-const SPEED = [[24, -20], [-22, 18], [20, -24]]; // px mỗi giây theo ô và dải, dấu = chiều
-const NOTES: { links: [string, string][]; tail?: string }[] = [
-  { links: [["Máy lạnh trung tâm VRV", "/dich-vu/dieu-hoa-trung-tam"], ["âm trần", "/san-pham/may-lanh-am-tran-da-huong-thoi"], ["giấu trần", "/san-pham/may-lanh-giau-tran-noi-ong-gio"]] },
-  { links: [["Cấp gió tươi thu hồi nhiệt", "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet"]], tail: "lọc bụi trước khi vào nhà" },
-  { links: [["Xem dự án", "/du-an"]], tail: "trần gọn, không lộ máy" },
+const SPEED = [24, -20]; // px mỗi giây theo dải (trên, dưới), dấu = chiều; cả ba pane cùng chiều để dải đọc liền qua khe
+const CURVE = 0.018; // biên độ sóng theo bề rộng pane; 0 = thẳng
+// Chữ dưới mỗi pane đọc như một mạch (giọng theo design-system/rules/voice.md, bản nháp chủ dự án sửa): ba tiêu đề là ba lợi ích khách thấy được (mát, không khí mới, trần gọn), viết bằng chữ khách dùng,
+// ba mô tả nói điều khách nhận được, mỗi câu mở một kiểu, dài ngang nhau. Từ khóa chỉ nằm trong link về trang sở hữu.
+const COPY: { title: string; parts: (string | [string, string])[] }[] = [
+  { title: "Mát đều mọi phòng.", parts: ["Một cụm ", ["máy lạnh trung tâm VRV", "/dich-vu/dieu-hoa-trung-tam"], " cho cả nhà, dàn lạnh ", ["âm trần", "/san-pham/may-lanh-am-tran-da-huong-thoi"], " hay ", ["giấu trần", "/san-pham/may-lanh-giau-tran-noi-ong-gio"], " tùy từng phòng."] },
+  { title: "Không khí trong nhà luôn mới.", parts: ["Gió ngoài trời được lọc bụi rồi mới vào nhà, nhờ ", ["cấp gió tươi thu hồi nhiệt", "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet"], " nên hơi mát không mất đi."] },
+  { title: "Trần nhà không lộ máy.", parts: ["Máy và ống nằm gọn trong trần, nhà bàn giao nhìn rất sạch. ", ["Xem dự án", "/du-an"], " ELC đã làm."] },
 ];
 const STEP = 0.86; // khoảng cách thẻ theo bề rộng thẻ, <1 là đè mép
 const PAD = 30; // chừa chỗ cho bóng đổ quanh thẻ
@@ -25,8 +28,7 @@ type Card = { x: number; y: number; turn: number; i: number };
 
 function ArcStrip({ group }: { group: number }) {
   const { title, cards: list } = GROUPS[group];
-  const { links, tail } = NOTES[group];
-  const head = useRef<HTMLDivElement>(null);
+  const copy = COPY[group];
   const canvas = useRef<HTMLCanvasElement>(null);
   const [paused, setPaused] = useState(false);
   const stop = useRef(false);
@@ -39,7 +41,7 @@ function ArcStrip({ group }: { group: number }) {
     let atlas: HTMLImageElement | null = null;
     let base: HTMLCanvasElement | null = null;
     let sprites: HTMLCanvasElement[] = [];
-    let top = 56; // chỗ cho tên nhóm ở đầu ô, đo lại theo số dòng chữ
+    const top = 0; // hình chiếm cả khung vẽ, chữ nằm dưới khung
     let W = 0, H = 0, w = 0, h = 0, dpr = 1;
     let paper = "white";
     let font = "sans-serif";
@@ -55,8 +57,7 @@ function ArcStrip({ group }: { group: number }) {
       dpr = Math.min(window.innerWidth < 640 ? 1.5 : 2, window.devicePixelRatio || 1); // điện thoại: bớt điểm ảnh cho nhẹ
       W = el.clientWidth;
       H = el.clientHeight;
-      top = head.current!.offsetTop + head.current!.offsetHeight;
-      w = window.innerWidth < 640 ? 100 : Math.max(104, Math.min(136, Math.round(H * 0.38)));
+      w = window.innerWidth < 640 ? Math.round(Math.min(100, H * 0.4)) : Math.max(104, Math.min(136, Math.round(H * 0.38)));
       h = w * 0.75;
       el.width = Math.round(W * dpr);
       el.height = Math.round(H * dpr);
@@ -122,21 +123,22 @@ function ArcStrip({ group }: { group: number }) {
       return s;
     };
 
-    // Hai dải cong: hai mép thấp hơn giữa, thẻ nghiêng theo tiếp tuyến. Thẻ chẵn đi dải trên, lẻ đi dải dưới.
+    // Hai dải tách biệt, song song, ngang bằng nhau ở cả ba pane, uốn sóng nhẹ đúng một nhịp mỗi pane: đầu và cuối pane cùng độ cao và cùng độ dốc nên dải liền qua khe giữa các pane, không chùng xuống ở mép. Thẻ nghiêng theo tiếp tuyến.
+    // Thẻ chẵn đi dải trên, lẻ đi dải dưới.
     const place = () => {
-      const sag = Math.min(30, W * 0.035);
+      const sag = W * CURVE;
       const gap = w * STEP;
       cards = [0, 1].flatMap((r) => {
         const own = list.map((_, i) => i).filter((i) => i % 2 === r);
         // đủ thẻ để phủ kín bề ngang dù nhóm ít ảnh
         const count = own.length * Math.ceil((W + w * 2) / (gap * own.length));
         const period = gap * count;
-        const cy = top + (H - top) * (r ? 0.73 : 0.27);
+        const cy = top + (H - top) * (r ? 0.72 : 0.28);
         return Array.from({ length: count }, (_, k) => {
-          const at = (((k * gap + time * SPEED[group][r]) % period) + period) % period;
+          const at = (((k * gap + time * SPEED[r]) % period) + period) % period;
           const x = at - (period - W) / 2;
-          const u = (x - W / 2) / (W / 2);
-          return { i: own[k % own.length], x, y: cy + sag * (u * u - 0.5), turn: Math.atan((2 * sag * u) / (W / 2)) };
+          const ph = (2 * Math.PI * x) / W;
+          return { i: own[k % own.length], x, y: cy + sag * Math.sin(ph), turn: Math.atan(((2 * Math.PI * sag) / W) * Math.cos(ph)) };
         }).sort((a, b) => b.x - a.x); // thẻ bên trái nằm trên
       });
     };
@@ -322,16 +324,9 @@ function ArcStrip({ group }: { group: number }) {
   const id = `tiles-title-${group}`;
   return (
     <section aria-labelledby={id} className="tiles min-w-0 rounded-[14px] bg-pane">
-      <div ref={head} className="tiles__head">
-        <h2 id={id}>{title}</h2>
-        <p>
-          {links.map(([label, href], k) => (
-            <span key={href}>{k > 0 && " · "}<NextLink href={href}>{label}</NextLink></span>
-          ))}
-          {tail && `, ${tail}`}
-        </p>
+      <div className="tiles__media">
+        <canvas ref={canvas} className="tiles__canvas" role="img" aria-label={`Ảnh công trình ELC: ${title.toLowerCase()}`} />
       </div>
-      <canvas ref={canvas} className="tiles__canvas" role="img" aria-label={`Ảnh công trình ELC: ${title.toLowerCase()}`} />
       <details className="tiles__all">
         <summary aria-label={`Xem ${list.length} ảnh ${title.toLowerCase()}`}>
           <Images aria-hidden="true" />
@@ -352,13 +347,17 @@ function ArcStrip({ group }: { group: number }) {
       <button type="button" className="tiles__pause" aria-label={paused ? "Cho chạy" : "Tạm dừng"} onClick={() => { stop.current = !paused; setPaused(!paused); }}>
         {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
       </button>
+      <div className="tiles__body">
+        <h2 id={id}>{copy.title}</h2>
+        <p>{copy.parts.map((part, k) => (typeof part === "string" ? part : <NextLink key={k} href={part[1]}>{part[0]}</NextLink>))}</p>
+      </div>
     </section>
   );
 }
 
 export function TileStrip() {
   return (
-    <div className="tiles-stack">
+    <div className="tiles-row">
       {GROUPS.map((g, i) => <ArcStrip key={g.title} group={i} />)}
     </div>
   );

@@ -247,6 +247,8 @@ html:has([data-ui="rex"]) .site-bar[data-hero]:not([data-shown]):not(:focus-with
 html:has([data-ui="rex"]) .menu-layer[data-ending-style] { visibility: hidden; transition: visibility 0s linear var(--dur-sheet); }
 html:has([data-ui="rex"]) .menu-slide { transition: transform var(--dur-sheet) var(--ease-sheet); }
 html:has([data-ui="rex"]) .menu-layer[data-starting-style] .menu-slide, html:has([data-ui="rex"]) .menu-layer[data-ending-style] .menu-slide { transform: translateX(100%); }
+/* ☰ và X phải trùng đúng vị trí: nút Đóng nằm đúng chỗ nút Mở của thanh (cùng tâm theo --header-h), nên khi lớp menu phủ lên chỉ thấy hai vạch xoay tại chỗ, không có bộ vạch thứ hai lệch vài px (đo ở Rex: một nút duy nhất, hai vạch xoay tại chỗ 310ms). */
+html:has([data-ui="rex"]) [data-mobile-menu-close] { top: calc((var(--header-h) - 2rem) / 2); }
 html:has([data-ui="rex"]) .burger line { transform-box: fill-box; transform-origin: center; transition: transform var(--dur-sheet) var(--ease-sheet); }
 html:has([data-ui="rex"]) .burger[data-x] line:first-child { transform: translateY(3.5px) rotate(45deg); }
 html:has([data-ui="rex"]) .burger[data-x] line:last-child { transform: translateY(-3.5px) rotate(-45deg); }
@@ -259,17 +261,56 @@ html:has([data-ui="rex"]) .menu-layer[data-starting-style] .burger line, html:ha
 /* Lưới pane của trang quảng bá (design-system/adr/0019). Ngưỡng và chiều cao là TOKEN; luật và trang không viết số.
    Số đo từ /rex (iframe ở 23 độ rộng, ba chiều cao cửa sổ 600/800/1000). pane2 = ngưỡng chính 56rem của design-system. */
 @theme {
-  --breakpoint-pane2: 56rem;  /* hero và hàng đôi: một cột -> hai cột */
+  --breakpoint-compact: 30rem; --breakpoint-cards: 36rem; --breakpoint-visual: 40rem; --breakpoint-pane2: 56rem;  /* hero và hàng đôi: một cột -> hai cột */
   --breakpoint-pane3: 75rem;  /* hero: hai cột -> ba pane (Rex đổi giữa 1199 và 1200) */
   --breakpoint-wide: 100rem;  /* cột phải hero đủ rộng cho lề chữ 4.0625rem của ELC (Rex không có: pane 3 của Rex là khung điện thoại) */
 }
 html:has([data-ui="rex"]) {
   --pane-rail: 24.5rem;                          /* cột trái hero: 392px (Rex), từ 1568px lên thì 25% */
   --pane-fill: calc(100svh - 12px);              /* một pane đầy màn: cao cửa sổ trừ hai lề 6px */
-  --pane-third: calc((100svh - 24px) / 3);       /* một phần ba cột đầy màn, trừ hai khe 6px nữa */
+  --pane-half: calc((100svh - 12px) / 2);        /* pane hình dưới 40rem: nửa màn (Rex: 394px khi cao 800) */
+  --pane-text: calc(1rem + 0.36vw);              /* chữ dẫn của pane lớn (ô 05, ô 07): 19.2px ở 900, 22.9px ở 1920 (Rex) */
+  --pane-pad: 4.0625rem;                         /* lề ngang và lề trên của pane chữ lớn: 65px (ô 4 và ô 6 của Rex) */
+  --pane-pad-y: min(4.5rem, 5vw);                /* lề dọc của pane chữ cao một màn: 45 / 60 / 72px ở 900 / 1200 / 1440 (Rex) */
+  --cards-pad-x: 1.5rem;                         /* hàng ba pane: lề ngang, điện thoại */
+  --cards-pad-y: 2.5rem;                         /* lề dọc, điện thoại */
+  --cards-media-h: 9.5rem;                       /* phần hình, điện thoại: đủ chỗ cho hai dải thẻ (Rex chỉ có một hình, cao 169px) */
+  --cards-btn: 1.75rem;                          /* nút góc phải dưới: 28px (Rex) */
+  --cards-btn-icon: 0.9375rem;                   /* icon trong nút: 15px */
+  --cards-btn-inset: clamp(14px, 1.6vw, 22px);   /* cách mép pane: 14 / 16 / 19 / 22px ở 900 / 1024 / 1200 / 1440 */
+  --feat-text: calc(0.84rem + 0.3vw);            /* lưới tính năng: chữ, icon, khe, lề; dưới 30rem (Rex 14,6px ở 390) */
+  --feat-icon: 2.5rem;
+  --feat-gap-x: 1rem;
+  --feat-gap-y: 2.5rem;
+  --feat-pad-x: var(--cards-pad-x);
+  --feat-pad-y: var(--cards-pad-y);
+  --feat-pad-extra: 0.5rem;                      /* lề dưới dày hơn lề trên 8px (Rex: 48 và 40 ở 390 đến 820) */
+  --key-h: clamp(2.25rem, calc(100cqh / 9.5), 4rem);   /* bàn phím keycap trong pane trống (công thức theo keycap của Raycast: phẳng, bo nhỏ, nền sáng từ đáy, bốn lớp bóng mảnh) */
+  --key-gap: calc(var(--key-h) * 0.14);
+  --key-text: max(0.75rem, calc(var(--key-h) * 0.25));   /* điện thoại: không nhỏ hơn 12px */
+  --key-pad: calc(var(--key-h) * 0.42);
+  --key-radius: calc(var(--key-h) * 0.12);
+  --key-travel: calc(var(--key-h) * 0.05);        /* phím lún khi sáng lên */
+  --led-blue: #243f95;                            /* hai màu logo ELC, dạng đèn LED */
+  --led-yellow: #f5b419;
+  --led-on-dur: var(--dur-reveal);                            /* một nét bật sáng */
+  --led-step: 40ms;                               /* nét sau bật trễ hơn nét trước: 40ms như hiệu ứng vào khung nhìn (rules/interaction-motion.md) */
+  --led-glow-blur: calc(var(--key-h) * 0.34);      /* quầng LED: bản sao logo bị làm mờ, mỏng và to hơn phím (công thức bloom của Raycast: blur + saturate + brightness + contrast, độ đục thấp) */
+  --led-glow-scale: 1.7;
+  --led-glow-bright: 1.15;
+  --led-glow-contrast: 1.2;
+  --key-fade: 0.75rem;                            /* dải mờ ở mép pane; phần còn lại giữ nguyên độ rõ để chữ đạt 4,5 : 1 */
+  --key-sway: calc(var(--key-h) * 2);             /* biên độ trôi của một hàng */
+  --key-drift: 38s;
+  --key-press: 11s;
+  --key-press-in: var(--dur-fast);                          /* phím lún xuống ngay khi nhấn chuột (không dẫn đi đâu) */
+  --key-hover: var(--dur-base);                              /* phím sáng lên khi rê chuột */
+  --key-breath: 6s;                               /* nhịp thở của ánh đèn */
   --hero-h-min: 672px;                           /* hero Rex không thấp hơn 672px (900 và 1024 ở cao 800/1000) */
   --hero-h-ratio: 62.5vw;                        /* ... tăng theo bề ngang (750 ở 1200, 900 ở 1440) ... */
   --hero-h: min(var(--pane-fill), max(var(--hero-h-min), var(--hero-h-ratio)));  /* ... và không vượt một màn */
+  --note-link-pad: 0.5rem;                       /* vùng chạm thêm quanh liên kết trong ghi chú ô 07 (điện thoại) */
+  --pane-black: #070707;                         /* nền đen của ô 4 (intro) và ô bàn phím: đen ở cả giao diện sáng lẫn tối */
   --film-stage-h-max: 544px;                     /* ảnh nền intro: cố định 544px từ 1024 (Rex), thấp hơn nếu hẹp */
   --film-stage-h-ratio: 60vw;                    /* 540px ở 900 */
   --film-reserve: clamp(7.7rem, calc(7.7rem + (100vw - 56.25rem) * 0.034), 9.9rem);  /* chỗ chữ dưới đoạn intro: Rex 123px ở 900 tới 158px ở 1920 */
@@ -312,6 +353,7 @@ html:has([data-ui="rex"]) {
 @media (min-width: 64rem) {
   [data-ui="rex"] .hero-pitch__cta { font-size: 0.62em; }
 }
+@media (width >= theme(--breakpoint-pane2)) { html:has([data-ui="rex"]) { --cards-pad-x: min(4rem, 3.5vw); --cards-pad-y: max(2.5rem, 4vw); --cards-media-h: min(16.8vw, 16.5rem); } }
 @media (width >= theme(--breakpoint-pane2)) {
   [data-ui="rex"] .hero-grid { grid-template-columns: max(var(--pane-rail), 25%) minmax(0, 1fr); grid-template-rows: minmax(var(--hero-h), auto) auto; }
   [data-ui="rex"] .hero-grid > .hero-side { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -339,13 +381,13 @@ html.dark [data-ui="rex"] .hero-stage { background: url("/images/home/wallpaper-
 @keyframes stage-grain { 0% { transform: translate(0, 0); } 33% { transform: translate(-6%, 4%); } 66% { transform: translate(5%, -7%); } }
 
 /* Ô 04 (elc-temp#115): chữ giới thiệu + film 3D. Nền ô khớp màu "thế giới" của ảnh render để ảnh hoà vào ô, mép trên mờ dần. */
-[data-ui="rex"] .intro-film { --film-bg: #070707; display: flex; flex-direction: column; overflow: hidden; background: var(--film-bg); color: oklch(0.96 0.005 100); }
+[data-ui="rex"] .intro-film { --film-bg: var(--pane-black); display: flex; flex-direction: column; overflow: hidden; background: var(--film-bg); color: oklch(0.96 0.005 100); }
 /* Số đo Rex ô 04 (iframe /rex ở 390, 820, 1792): chữ = 1rem + 0,36vw (17,4px, 19px, 22,5px), dòng cách 1,3, cột chữ tối đa 29,3em; đệm 40/24/48; cảnh KHÔNG có khe với chữ,
    tỉ lệ cảnh 378:384 (điện thoại), 808:492 (tablet), 1780:710 (máy tính). Pane cao theo nội dung, không ép theo chiều cao màn hình. */
 [data-ui="rex"] .intro-film__copy { padding: 2.5rem 1.5rem 5.5rem; } /* đáy dư = chỗ đoạn chữ thứ hai của Rex, để pane cao bằng Rex: 671 / 747 / 1048 */
 @media (min-width: 48rem) { [data-ui="rex"] .intro-film__copy { padding-bottom: 5.75rem; } }
-[data-ui="rex"] .intro-film__text { margin: 0; font-size: calc(1rem + 0.36vw); line-height: 1.3; max-width: 29.3em; }
-@media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .intro-film { min-height: var(--pane-fill); } [data-ui="rex"] .intro-film__copy { flex: 1; padding: 4rem 1.5rem var(--film-reserve) 4.0625rem; } }
+[data-ui="rex"] .intro-film__text { margin: 0; font-size: var(--pane-text); line-height: 1.3; max-width: 29.3em; }
+@media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .intro-film { min-height: var(--pane-fill); } [data-ui="rex"] .intro-film__copy { flex: 1; padding: var(--pane-pad) 1.5rem var(--film-reserve) var(--pane-pad); } }
 [data-ui="rex"] .intro-film .text-muted-foreground { color: color-mix(in oklab, currentColor 58%, transparent); }
 [data-ui="rex"] .intro-film__stage { position: relative; flex: none; aspect-ratio: 378 / 384; }
 @media (min-width: 48rem) { [data-ui="rex"] .intro-film__stage { aspect-ratio: 808 / 492; } }
@@ -418,9 +460,9 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .stage-toggle svg { width: 1.125rem; height: 1.125rem; fill: currentColor; stroke-width: 1.5; }
 
 /* Ô 07: pane chữ (đo local-card của /rex ở 390, 820, 1792: đệm 40/24 rồi 72/65; chữ tiêu đề và đoạn = chữ ô 05 (1rem + 0,36vw), dòng cách 1,3; hai điểm: icon 56px, chữ 14/20; ghi chú 13/22). */
-[data-ui="rex"] .system-story { display: flex; flex-direction: column; justify-content: space-between; gap: 2.875rem; padding: 2.5rem 1.5rem; }
-[data-ui="rex"] .system-story__body { display: flex; flex-direction: column; margin: auto 0; max-width: 42.125rem; }
-[data-ui="rex"] .system-story__title, [data-ui="rex"] .system-story__lead { margin: 0; font-size: calc(1rem + 0.36vw); line-height: 1.3; font-weight: 400; }
+[data-ui="rex"] .system-story { display: flex; flex-direction: column; justify-content: space-between; gap: 2.875rem; padding: var(--cards-pad-y) var(--cards-pad-x); }
+[data-ui="rex"] .system-story__body { display: flex; flex-direction: column; margin: auto 0; max-width: calc(var(--pane-text) * 30); }
+[data-ui="rex"] .system-story__title, [data-ui="rex"] .system-story__lead { margin: 0; font-size: var(--pane-text); line-height: 1.3; font-weight: 400; }
 [data-ui="rex"] .system-story__lead { margin-top: 1.125rem; color: var(--muted-foreground); }
 [data-ui="rex"] .system-story__items { display: grid; gap: 2.5rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
 [data-ui="rex"] .system-story__item svg { width: 3.5rem; height: 3.5rem; overflow: visible; }
@@ -449,37 +491,109 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .system-story__item p { margin: 0.25rem 0 0; font-size: 0.875rem; line-height: 1.25rem; color: var(--muted-foreground); }
 [data-ui="rex"] .system-story__note { margin: 0; max-width: 30rem; font-size: 0.8125rem; line-height: 1.375rem; color: var(--muted-foreground); }
 [data-ui="rex"] .system-story__note a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+/* Điện thoại: năm liên kết nằm sát nhau trong một đoạn, mở rộng vùng chạm theo chiều dọc để chạm trúng, không chạm nhầm sang dòng kề khi vừa cuộn xong. */
+@media (pointer: coarse) { [data-ui="rex"] .system-story__note a { padding-block: var(--note-link-pad); margin-block: calc(var(--note-link-pad) * -1); } }
 @media (min-width: 48rem) { [data-ui="rex"] .system-story__items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; } }
-@media (min-width: 64rem) { [data-ui="rex"] .system-story { padding: 4.5rem 4.0625rem; } }
-@media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .system-story { min-height: var(--pane-fill); } }
+@media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .system-story { padding: var(--pane-pad-y) var(--pane-pad); min-height: var(--pane-fill); } }
 
-/* Ô 14: lưới tính năng (đo features-card của /rex ở 390, 820, 1792: đệm 40/24/48 rồi 88/65; lưới tối đa 76rem; khe 40x16, 57x25, 104x48; icon 40/45/61px; chữ 14,6/17/20px). */
-[data-ui="rex"] .features-grid { display: grid; align-content: center; padding: 2.5rem 1.5rem 3rem; }
-[data-ui="rex"] .features-grid__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1rem; width: 100%; max-width: 76rem; margin: 0 auto; padding: 0; list-style: none; text-align: center; font-size: calc(0.815rem + 0.4vw); line-height: 1.3; }
-[data-ui="rex"] .features-grid__list svg { display: block; width: calc(2rem + 1.62vw); height: calc(2rem + 1.62vw); margin: 0 auto 0.7rem; }
+/* Ô 14: lưới tính năng. Đo /rex ở 390 đến 1920: dưới 30rem chữ 0,84rem + 0,3vw, icon 40px, khe 16x40; từ 30rem chữ 0,9rem + 0,324vw, icon max(44px, 2rem + 1,62vw), khe max(24px, 3vw) x max(56px, 7vw);
+   từ pane2 (896px) bốn cột, lề ngang 65px, lề dọc min(88px, 6vw), khe min(48px, 3vw) x min(104px, 7vw), lưới tối đa 76rem. Mọi số nằm ở token trong khối html:has ở đầu tệp. */
+@media (width >= theme(--breakpoint-compact)) { html:has([data-ui="rex"]) { --feat-text: calc(0.9rem + 0.324vw); --feat-icon: max(2.75rem, calc(2rem + 1.62vw)); --feat-gap-x: max(1.5rem, 3vw); --feat-gap-y: max(3.5rem, 7vw); } }
+@media (width >= theme(--breakpoint-pane2)) { html:has([data-ui="rex"]) { --feat-pad-x: var(--pane-pad); --feat-pad-y: min(5.5rem, 6vw); --feat-gap-x: min(3rem, 3vw); --feat-gap-y: min(6.5rem, 7vw); } }
+[data-ui="rex"] .features-grid { display: grid; align-content: center; padding: var(--feat-pad-y) var(--feat-pad-x) calc(var(--feat-pad-y) + var(--feat-pad-extra)); }
+[data-ui="rex"] .features-grid__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--feat-gap-y) var(--feat-gap-x); width: 100%; max-width: 76rem; margin: 0 auto; padding: 0; list-style: none; text-align: center; font-size: var(--feat-text); line-height: 1.3; }
+[data-ui="rex"] .features-grid__list svg { display: block; width: var(--feat-icon); height: var(--feat-icon); margin: 0 auto 0.7rem; }
 [data-ui="rex"] .features-grid__list h3 { margin: 0; font-size: inherit; font-weight: 400; }
 [data-ui="rex"] .features-grid__list p { margin: 0; color: var(--muted-foreground); text-wrap: balance; }
-@media (min-width: 48rem) { [data-ui="rex"] .features-grid__list { gap: 3.6rem 1.5rem; } }
-@media (min-width: 64rem) { [data-ui="rex"] .features-grid { padding: 5.5rem 4.0625rem; min-height: 36.4rem; } [data-ui="rex"] .features-grid__list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6.5rem 3rem; } }
+@media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .features-grid__list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* Ô 06: ba ô theo hệ thống, mỗi ô một dải ảnh trên đường cong (vẽ trên canvas). */
-[data-ui="rex"] .tiles-stack { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-[data-ui="rex"] .tiles { isolation: isolate; position: relative; overflow: hidden; flex: 1; min-height: 17rem; }
-@media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .tiles { min-height: var(--pane-third); } }
-[data-ui="rex"] .tiles__head { position: absolute; z-index: 1; left: 1.25rem; top: 1rem; pointer-events: none; }
-[data-ui="rex"] .tiles__head h2 { margin: 0; font-size: 1.125rem; line-height: 1.5rem; font-weight: 500; color: var(--foreground); }
-[data-ui="rex"] .tiles__head p { margin: 0; font-size: 0.875rem; line-height: 1.25rem; color: var(--muted-foreground); }
+[data-ui="rex"] .tiles-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
+@media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .tiles-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+[data-ui="rex"] .tiles { isolation: isolate; position: relative; display: flex; flex-direction: column; overflow: hidden; }
+[data-ui="rex"] .tiles__media { position: relative; flex: none; height: calc(var(--cards-pad-y) + var(--cards-media-h)); }
 [data-ui="rex"] .tiles__canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
-[data-ui="rex"] .tiles__pause { position: absolute; right: 0.75rem; top: 0.75rem; z-index: 1; display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; border-radius: 999px; background: var(--background); color: var(--foreground); cursor: pointer; }
-[data-ui="rex"] .tiles__pause svg { width: 0.875rem; height: 0.875rem; }
-[data-ui="rex"] .tiles__head { right: 6rem; }
-[data-ui="rex"] .tiles__head a { pointer-events: auto; color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
-[data-ui="rex"] .tiles__all summary { position: absolute; right: 3.25rem; top: 0.75rem; z-index: 3; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; background: var(--background); color: var(--foreground); cursor: pointer; list-style: none; }
+[data-ui="rex"] .tiles__body { padding: 0 var(--cards-pad-x) var(--cards-pad-y); font-size: var(--pane-text); line-height: 1.3; }
+[data-ui="rex"] .tiles__body h2 { margin: 0; font-size: inherit; line-height: inherit; font-weight: 400; color: var(--foreground); text-wrap: balance; }
+[data-ui="rex"] .tiles__body p { margin: 0.5em 0 0; color: var(--muted-foreground); }
+[data-ui="rex"] .tiles__body a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+@media (width >= theme(--breakpoint-cards)) and (width < theme(--breakpoint-pane2)) {
+  html:has([data-ui="rex"]) { --cards-row-h: clamp(12rem, 31vw, 16.75rem); }  /* Rex: pane xếp ngang cao 205 / 254 / 268 ở 600 / 820 / 895 */
+  [data-ui="rex"] .tiles { flex-direction: row; }
+  [data-ui="rex"] .tiles__media { flex: 0 0 50%; height: var(--cards-row-h); }
+  [data-ui="rex"] .tiles__body { flex: 1; min-width: 0; align-self: center; padding: var(--cards-pad-y) var(--cards-pad-x); }
+}
+/* Pane bàn phím luôn đen ở cả hai giao diện (như bản tối), nên bộ màu nằm ngay trên pane, không theo html.dark. */
+[data-ui="rex"] .pain-keys {
+  --key-board: var(--pane-black);                 /* nền pane, cùng đen với ô 4 */
+  --key-dim: 0.62;                                /* độ rõ của phím đang tắt; phím sáng là 1 */
+  --key-face-a: #1f201e;                          /* nền phím: gradient tròn, sáng ở đáy */
+  --key-face-b: #121311;
+  --key-ring: rgba(0, 0, 0, 0.4);                 /* vòng bóng ngoài, viền mảnh, bóng trong mép trên, vệt sáng mép trên */
+  --key-outline: #000;
+  --key-shade: rgba(0, 0, 0, 0.25);
+  --key-hi: rgba(255, 255, 255, 0.14);
+  --key-text-color: rgba(255, 255, 255, 0.92);
+  --key-face-lit: #e6e2d4;                        /* mặt phím logo: kem ấm, sáng nhất bàn phím để logo nổi lên (trước là xám #cfd0cc, hơi chìm) */
+  --key-face-top: #f8f6ee;
+  --key-logo-rim: rgba(255, 214, 140, 0.55);      /* viền sáng mảnh quanh phím logo (đèn viền) */
+  --key-logo-halo: rgba(255, 190, 90, 0.16);      /* quầng rất nhạt hắt ra các phím kề */
+  --key-logo-shadow: rgba(20, 24, 60, 0.3);       /* bóng dưới logo ELC để logo nổi lên khỏi mặt phím */
+  --led-off: color-mix(in oklab, #000 28%, var(--key-face-lit));   /* nét logo khi chưa bật */
+  --led-glow-sat: 1.5;                            /* độ bão hoà của quầng LED trên nền đen */
+  --led-glow-base: 0.4;                           /* quầng sáng khi mờ và khi sáng nhất (Raycast dùng 0.23, đây là một mảng nhỏ nên cao hơn chút) */
+  --led-glow-peak: 0.62;
+  --light-top-a: rgba(255, 236, 205, 0.10);       /* đèn rọi từ mép trên xuống: ấm rồi chuyển lạnh, rất nhạt */
+  --light-top-b: rgba(208, 218, 255, 0.07);
+  --light-top-c: rgba(238, 240, 255, 0.015);
+  --light-spill: rgba(255, 205, 120, 0.2);        /* ánh sáng từ LED cộng thêm lên các phím quanh nó */
+  --light-spill-size: calc(var(--key-h) * 8);
+  --pane-edge-hi: rgba(255, 255, 255, 0.14);      /* đường sáng mảnh ở mép trên pane */
+  background: var(--key-board);
+  box-shadow: inset 0 0.5px 0 var(--pane-edge-hi);
+}
+/* Pane trống thứ nhất của hàng đôi: bàn phím keycap (xem pain-keys.tsx). Số nằm ở token --key-* đầu tệp. */
+[data-ui="rex"] .pain-keys { container-type: size; position: relative; overflow: hidden; display: flex; flex-direction: column; }  /* flex: để cqh đọc được chiều cao pane (min-height / aspect-ratio) */
+[data-ui="rex"] .pain-keys__board { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--key-gap); -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--key-fade), #000 calc(100% - var(--key-fade)), transparent), linear-gradient(to bottom, transparent, #000 var(--key-fade), #000 calc(100% - var(--key-fade)), transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 var(--key-fade), #000 calc(100% - var(--key-fade)), transparent), linear-gradient(to bottom, transparent, #000 var(--key-fade), #000 calc(100% - var(--key-fade)), transparent); mask-composite: intersect; }
+[data-ui="rex"] .pain-keys__board::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(85% 50% at 51% 0%, var(--light-top-a) 0%, var(--light-top-b) 46%, var(--light-top-c) 100%); mix-blend-mode: screen; pointer-events: none; }
+[data-ui="rex"] .pain-keys__board::after { content: ""; position: absolute; left: 50%; top: 50%; z-index: 3; width: calc(var(--light-spill-size) * 2); height: calc(var(--light-spill-size) * 1.4); translate: -50% -50%; background: radial-gradient(closest-side, var(--light-spill), transparent); mix-blend-mode: screen; opacity: 0; transition: opacity 1.2s var(--ease-reveal); pointer-events: none; }
+[data-ui="rex"] .pain-keys__board:has(.logo-led[data-on])::after { opacity: 1; animation: pain-keys-spill var(--key-breath) ease-in-out 1.2s infinite alternate; }
+[data-ui="rex"] .pain-keys__row { display: flex; flex: none; gap: var(--key-gap); width: max-content; margin: 0; padding: 0; list-style: none; position: relative; left: 50%; transform: translateX(calc(-50% + var(--shift) * var(--key-h) + var(--dir) * var(--key-sway) * -0.5)); animation: pain-keys-drift var(--key-drift) ease-in-out infinite alternate; }
+[data-ui="rex"] .pain-keys__key { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; flex: none; display: grid; place-items: center; height: var(--key-h); padding: 0; border-radius: var(--key-radius); background: radial-gradient(75% 75% at 50% 92%, var(--key-face-a) 0%, var(--key-face-b) 100%); color: var(--key-text-color); font-size: var(--key-text); font-weight: 500; line-height: 1; white-space: nowrap; opacity: var(--key-dim); box-shadow: 0 calc(var(--key-h) * 0.014) calc(var(--key-h) * 0.005) calc(var(--key-h) * 0.023) var(--key-ring), 0 0 calc(var(--key-h) * 0.005) calc(var(--key-h) * 0.009) var(--key-outline), inset 0 calc(var(--key-h) * 0.018) calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) var(--key-shade), inset 0 calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) var(--key-hi); animation: pain-keys-lit var(--key-press) ease-in-out infinite; animation-delay: var(--wait); }
+@media (pointer: coarse) { [data-ui="rex"] .pain-keys { --key-h: clamp(2.75rem, calc(100cqh / 9.5), 4rem); } }   /* cảm ứng: phím cao tối thiểu 44px (rules/interaction-motion.md) */
+[data-ui="rex"] .pain-keys__link { display: grid; place-items: center; height: 100%; padding: 0 var(--key-pad); color: inherit; text-decoration: none; cursor: pointer; border-radius: inherit; }
+/* Khối chữ trợ năng (sr-only): tab vào thì hiện ra ở đáy pane, có viền focus (rules/a11y-contrast.md: focus nhìn thấy). */
+[data-ui="rex"] .pain-keys__sr:focus-within { position: absolute; inset: auto 0 0 0; z-index: 5; width: auto; height: auto; margin: 0; padding: 1rem var(--cards-pad-x); overflow: auto; clip: auto; clip-path: none; white-space: normal; max-height: 70%; background: var(--pane-black); color: var(--key-text-color); font-size: var(--key-text); line-height: 1.5; }
+[data-ui="rex"] .pain-keys__sr a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+[data-ui="rex"] .pain-keys__sr a:focus-visible { outline: 2px solid var(--led-yellow); outline-offset: 2px; }
+[data-ui="rex"] .pain-keys__row--logo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); width: 100%; left: 0; transform: none; animation: none; }
+[data-ui="rex"] .pain-keys__side { display: flex; gap: var(--key-gap); min-width: 0; margin: 0; padding: 0; list-style: none; }
+[data-ui="rex"] .pain-keys__side:first-child { justify-content: flex-end; }
+[data-ui="rex"] .pain-keys__logo { cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; position: relative; z-index: 2; isolation: isolate; display: grid; place-items: center; width: var(--key-h); height: var(--key-h); border-radius: var(--key-radius); background: radial-gradient(75% 75% at 50% 92%, var(--key-face-top) 0%, var(--key-face-lit) 100%); box-shadow: 0 calc(var(--key-h) * 0.014) calc(var(--key-h) * 0.005) calc(var(--key-h) * 0.023) var(--key-ring), 0 0 calc(var(--key-h) * 0.005) calc(var(--key-h) * 0.009) var(--key-outline), inset 0 calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) var(--key-face-top), 0 0 0 calc(var(--key-h) * 0.012) var(--key-logo-rim), 0 0 calc(var(--key-h) * 0.5) calc(var(--key-h) * 0.05) var(--key-logo-halo); }
+[data-ui="rex"] .logo-led { position: relative; display: block; width: calc(var(--key-h) * 0.58); height: calc(var(--key-h) * 0.58); }
+[data-ui="rex"] .logo-led svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+[data-ui="rex"] .logo-led__glow { z-index: -1; filter: blur(var(--led-glow-blur)) saturate(var(--led-glow-sat)) brightness(var(--led-glow-bright)) contrast(var(--led-glow-contrast)); scale: var(--led-glow-scale); opacity: 0; }
+[data-ui="rex"] .logo-led path { fill: var(--led-off); transition: fill var(--led-on-dur) var(--ease-reveal); transition-delay: calc(var(--i) * var(--led-step)); }
+[data-ui="rex"] .logo-led[data-on] path[data-tone="blue"] { fill: var(--led-blue); }
+[data-ui="rex"] .logo-led[data-on] path[data-tone="yellow"] { fill: var(--led-yellow); }
+[data-ui="rex"] .logo-led[data-on] .logo-led__glow { opacity: var(--led-glow-base); animation: logo-led-breath var(--key-breath) ease-in-out calc(var(--led-step) * 6) infinite alternate; transition: opacity var(--led-on-dur) var(--ease-reveal) calc(var(--led-step) * 2); }
+[data-ui="rex"] .logo-led__mark { filter: drop-shadow(0 calc(var(--key-h) * 0.012) calc(var(--key-h) * 0.012) var(--key-logo-shadow)); }
+@keyframes pain-keys-drift { to { transform: translateX(calc(-50% + var(--shift) * var(--key-h) + var(--dir) * var(--key-sway) * 0.5)); } }
+@keyframes pain-keys-lit { 0%, 78%, 100% { opacity: var(--key-dim); translate: 0 0; } 86%, 90% { opacity: 1; translate: 0 var(--key-travel); } }
+@keyframes pain-keys-spill { from { opacity: 0.55; } to { opacity: 1; } }
+@keyframes logo-led-breath { to { opacity: var(--led-glow-peak); } }
+@media (hover: hover) { [data-ui="rex"] .pain-keys__logo { transition: translate var(--key-hover) var(--ease-reveal); } [data-ui="rex"] .pain-keys__logo:hover .logo-led[data-on] .logo-led__glow { opacity: var(--led-glow-peak); } /* rê chuột = chỉ sáng lên; lún là của :active */ [data-ui="rex"] .pain-keys__key { transition: opacity var(--key-hover) var(--ease-reveal), translate var(--key-hover) var(--ease-reveal); } [data-ui="rex"] .pain-keys__key:hover { animation: none; opacity: 1; } [data-ui="rex"] .pain-keys__key:active { translate: 0 calc(var(--key-travel) * 1.6); transition-duration: var(--key-press-in); } [data-ui="rex"] .pain-keys__logo:active { translate: 0 calc(var(--key-travel) * 1.6); transition-duration: var(--key-press-in); } }
+@media (prefers-reduced-motion: reduce) { [data-ui="rex"] .pain-keys__row, [data-ui="rex"] .pain-keys__key, [data-ui="rex"] .logo-led__glow, [data-ui="rex"] .pain-keys__board::after { animation: none !important; } [data-ui="rex"] .logo-led path { transition: none; } [data-ui="rex"] .logo-led path[data-tone="blue"] { fill: var(--led-blue); } [data-ui="rex"] .logo-led path[data-tone="yellow"] { fill: var(--led-yellow); } [data-ui="rex"] .logo-led__glow { opacity: var(--led-glow-base); } }
+[data-ui="rex"] .pane-empty { min-height: var(--pane-half); }
+@media (width >= theme(--breakpoint-visual)) and (width < theme(--breakpoint-pane2)) { [data-ui="rex"] .pane-empty { aspect-ratio: 1; min-height: 0; max-height: var(--pane-fill); } }
+@media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .pane-empty { min-height: var(--pane-fill); } }
+[data-ui="rex"] .tiles__pause, [data-ui="rex"] .tiles__all summary { position: absolute; bottom: var(--cards-btn-inset); z-index: 3; display: grid; place-items: center; width: var(--cards-btn); height: var(--cards-btn); border: 0; border-radius: 999px; background: color-mix(in oklab, var(--foreground) 8%, transparent); color: var(--foreground); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); cursor: pointer; list-style: none; }
+[data-ui="rex"] .tiles__pause { right: var(--cards-btn-inset); }
+[data-ui="rex"] .tiles__all summary { right: calc(var(--cards-btn-inset) + var(--cards-btn) + 6px); }
+[data-ui="rex"] .tiles__pause svg, [data-ui="rex"] .tiles__all summary svg { width: var(--cards-btn-icon); height: var(--cards-btn-icon); }
 [data-ui="rex"] .tiles__all summary::-webkit-details-marker { display: none; }
-[data-ui="rex"] .tiles__all summary svg { width: 0.875rem; height: 0.875rem; }
 [data-ui="rex"] .tiles__all:not([open]) summary svg:last-child, [data-ui="rex"] .tiles__all[open] summary svg:first-child { display: none; }
-[data-ui="rex"] .tiles__all ul { position: absolute; inset: 0; z-index: 2; margin: 0; padding: 3.5rem 0.75rem 0.75rem; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); align-content: start; gap: 0.5rem; list-style: none; background: var(--pane, var(--background)); }
+[data-ui="rex"] .tiles__all ul { position: absolute; inset: 0; z-index: 2; margin: 0; padding: var(--cards-pad-y) var(--cards-pad-x) calc(var(--cards-btn-inset) * 2 + var(--cards-btn)); overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); align-content: start; gap: 0.5rem; list-style: none; background: var(--pane, var(--background)); }
 [data-ui="rex"] .tiles__all figure { margin: 0; }
 [data-ui="rex"] .tiles__all img { display: block; width: 100%; height: auto; border-radius: 10px; }
 [data-ui="rex"] .tiles__all figcaption { margin-top: 0.25rem; font-size: 0.75rem; line-height: 1rem; color: var(--muted-foreground); }
-[data-ui="rex"] .tiles__pause { z-index: 3; }

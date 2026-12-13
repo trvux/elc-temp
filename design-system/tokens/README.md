@@ -1,5 +1,5 @@
 # tokens
-> **Có ba nơi token, đừng nhầm.** FE cũ: `app/globals.css`. `v2/` (đóng băng từ 2026-12-08): `v2/app/globals.css`, mô tả ở phần dưới. **FE mới (rex): `shared/styles/rex.css`**, gắn qua `[data-ui="rex"]`, gồm cả token lưới pane (ngưỡng `--breakpoint-pane2/pane3/wide`, chiều cao `--pane-fill`, `--hero-h`, `--film-*`; ADR-0019). Việc giao diện mới đọc `rex.css`, không đọc phần `v2/` dưới đây. Phần dưới giữ nguyên làm lịch sử.
+> **Có ba nơi token, đừng nhầm.** FE cũ: `app/globals.css`. `v2/` (đóng băng từ 2026-12-08): `v2/app/globals.css`, mô tả ở phần dưới. **FE mới (rex): `shared/styles/rex.css`**, gắn qua `[data-ui="rex"]`, gồm cả token lưới pane (ngưỡng `--breakpoint-cards/visual/pane2/pane3/wide`, chiều cao `--pane-fill`, `--pane-half`, `--hero-h`, `--film-*`, hàng ba pane `--cards-*`, lưới tính năng `--feat-*`, ngưỡng `--breakpoint-compact`; ADR-0019). Việc giao diện mới đọc `rex.css`, không đọc phần `v2/` dưới đây. Phần dưới giữ nguyên làm lịch sử.
 
 Token nằm ở **`v2/app/globals.css`** (nguồn duy nhất; thư mục này không giữ bản sao). Dưới đây là cách nó hoạt động.
 

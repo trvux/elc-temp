@@ -1,3 +1,4 @@
+import { PAIN_GROUPS } from "@/shared/lib/home-content";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -28,7 +29,7 @@ describe("khung trang chủ giao diện mới", () => {
   it("đủ ô theo thứ tự của Rex: ô 01 (pane chữ) và ô 04 (giới thiệu) là thật, ô 02 là cửa sổ báo giá, các ô còn lại là khung rỗng; đúng một h1", () => {
     const el = mount();
     const secs = [...el.querySelectorAll("section")];
-    expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film", "tiles", "tiles", "tiles", "system-story"]);
+    expect(secs.filter((s) => !s.getAttribute("aria-label")).map((s) => s.className.split(" ")[0])).toEqual(["hero-pitch", "intro-film", "pane-empty", "system-story", "tiles", "tiles", "tiles", "features-grid"]);
     const labels = secs.map((s) => s.getAttribute("aria-label")?.slice(0, 2)).filter(Boolean);
     expect(labels).toEqual(["03"]); // ô 04 (liên hệ) chỉ có khi có dữ liệu liên hệ
     expect(el.querySelectorAll("h1")).toHaveLength(1);
@@ -112,7 +113,39 @@ describe("khung trang chủ giao diện mới", () => {
     expect([...story.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(["Gọn bên ngoài, thoải mái bên trong", "Đóng cửa, không khí vẫn mới"]);
     expect(story.querySelectorAll(".system-story__item svg.sys-icon")).toHaveLength(2);
     expect(story.querySelectorAll(".sys-icon__pulse, .sys-icon__flow")).toHaveLength(6);
-    expect(story.querySelector(".system-story__note a")?.getAttribute("href")).toBe("/dich-vu");
+    const hrefs = [...story.querySelectorAll(".system-story__note a")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual([
+      "/dich-vu/cung-cap-lap-dat-cac-dong-may-lanh",
+      "/dich-vu/dieu-hoa-trung-tam",
+      "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet",
+      "/dich-vu/sua-chua-cac-dong-may-lanh",
+      "/dich-vu/ve-sinh-bao-tri-cac-dong-may-lanh",
+      "/du-an",
+    ]);
+  });
+
+  it("phím logo ELC: chạm tắt LED rồi bật lại, không dẫn đi đâu và không là liên kết", () => {
+    vi.useFakeTimers();
+    try {
+      const el = mount();
+      const key = el.querySelector<HTMLElement>(".pain-keys__logo")!;
+      const led = key.querySelector(".logo-led")!;
+      expect(key.closest("a")).toBeNull();
+      act(() => { key.click(); });
+      expect(led.hasAttribute("data-on")).toBe(false);
+      act(() => { vi.advanceTimersByTime(600); });
+      expect(led.hasAttribute("data-on")).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("pane bàn phím: chữ cho bot và trình đọc màn hình gom theo chủ đề, mỗi nhóm trỏ về trang đã có (cùng nguồn PAIN_GROUPS)", () => {
+    const box = mount().querySelector(".pain-keys > div.sr-only")!;
+    expect([...box.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(PAIN_GROUPS.map((g) => g.title));
+    const hrefs = [...box.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual(PAIN_GROUPS.flatMap((g) => g.links.map((l) => l.href)));
+    expect(box.textContent).not.toMatch(/chúng tôi|quý khách|EPC|\d+ (ngày|giờ|phút)/i);
   });
 
   it("chữ trang chủ theo voice.md: ELC xưng ELC, gọi khách là bạn, không dùng EPC hay chúng tôi", () => {
@@ -120,13 +153,13 @@ describe("khung trang chủ giao diện mới", () => {
     expect(text).not.toMatch(/chúng tôi|quý khách|EPC/i);
   });
 
-  it("ô 06: ba ô theo hệ thống, mỗi ô một tên nhóm và một khung vẽ; ảnh thật nằm trong lưới đóng, tải lười", () => {
+  it("ô 06: ba pane theo hệ thống, mỗi pane một tiêu đề, một đoạn mô tả và một khung vẽ ở trên; ảnh thật nằm trong lưới đóng, tải lười", () => {
     const made = vi.fn();
     vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
     vi.stubGlobal("Image", class { constructor() { made(); } });
     try {
       const panes = [...mount().querySelectorAll(".tiles")];
-      expect(panes.map((p) => p.querySelector("h2")?.textContent)).toEqual(["Điều hòa", "Khí tươi", "Nhà hoàn thiện"]);
+      expect(panes.map((p) => p.querySelector("h2")?.textContent)).toEqual(["Mát đều mọi phòng.", "Không khí trong nhà luôn mới.", "Trần nhà không lộ máy."]);
       expect(panes.every((p) => p.querySelector("canvas")?.getAttribute("aria-label"))).toBe(true);
       expect(panes.every((p) => !p.querySelector("details")?.open)).toBe(true);
       const imgs = panes.flatMap((p) => [...p.querySelectorAll("img")]);
@@ -147,10 +180,10 @@ describe("khung trang chủ giao diện mới", () => {
 
   it("ô 06: từ khóa là link nội bộ về trang sở hữu, không nằm trong tiêu đề", () => {
     const panes = [...mount().querySelectorAll(".tiles")];
-    const links = panes.map((p) => [...p.querySelectorAll<HTMLAnchorElement>(".tiles__head a")].map((a) => [a.textContent, a.getAttribute("href")]));
+    const links = panes.map((p) => [...p.querySelectorAll<HTMLAnchorElement>(".tiles__body a")].map((a) => [a.textContent, a.getAttribute("href")]));
     expect(links).toEqual([
-      [["Máy lạnh trung tâm VRV", "/dich-vu/dieu-hoa-trung-tam"], ["âm trần", "/san-pham/may-lanh-am-tran-da-huong-thoi"], ["giấu trần", "/san-pham/may-lanh-giau-tran-noi-ong-gio"]],
-      [["Cấp gió tươi thu hồi nhiệt", "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet"]],
+      [["máy lạnh trung tâm VRV", "/dich-vu/dieu-hoa-trung-tam"], ["âm trần", "/san-pham/may-lanh-am-tran-da-huong-thoi"], ["giấu trần", "/san-pham/may-lanh-giau-tran-noi-ong-gio"]],
+      [["cấp gió tươi thu hồi nhiệt", "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet"]],
       [["Xem dự án", "/du-an"]],
     ]);
   });
@@ -160,6 +193,31 @@ describe("khung trang chủ giao diện mới", () => {
     expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["Tạm dừng", "Tạm dừng", "Tạm dừng"]);
     act(() => { buttons[1].click(); });
     expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["Tạm dừng", "Cho chạy", "Tạm dừng"]);
+  });
+
+  it("ô 06 gộp: pane bàn phím keycap (nỗi đau của khách, trang trí) nằm cạnh ô 07, và hàng ba pane nằm riêng bên dưới", () => {
+    const el = mount();
+    const empty = el.querySelector<HTMLElement>("[data-slot='pane-empty']")!;
+    expect(empty).not.toBeNull();
+    expect(empty.classList.contains("pain-keys")).toBe(true);
+    expect(empty.querySelectorAll(".pain-keys__key").length).toBeGreaterThan(30);
+    expect(empty.querySelectorAll(".pain-keys__logo")).toHaveLength(1);
+    expect(empty.querySelectorAll(".logo-led path")).toHaveLength(10); // 5 nét x (quầng + nét)
+    expect(empty.querySelector("h2")?.className).toContain("sr-only");
+    expect(empty.nextElementSibling?.className).toContain("system-story");
+    const row = el.querySelector(".tiles-row")!;
+    expect(row.children).toHaveLength(3);
+    expect(empty.parentElement?.contains(row)).toBe(false);
+  });
+
+  it("mỗi pane ba pane: hình ở trên (khung vẽ), chữ ở dưới (tiêu đề + mô tả), hai nút nằm trực tiếp trong pane (để đặt ở góc phải dưới)", () => {
+    const pane = mount().querySelector(".tiles")!;
+    const kids = [...pane.children].map((c) => c.className);
+    expect(kids).toEqual(["tiles__media", "tiles__all", "tiles__pause", "tiles__body"]);
+    expect(pane.querySelector(".tiles__media canvas")).not.toBeNull();
+    expect(pane.querySelector(".tiles__body h2")).not.toBeNull();
+    expect(pane.querySelector(".tiles__body p")?.textContent?.length).toBeGreaterThan(40);
+    expect(pane.querySelector(".tiles__body p a")).not.toBeNull();
   });
 
 });
