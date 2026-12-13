@@ -532,8 +532,10 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
   --key-shade: rgba(0, 0, 0, 0.25);
   --key-hi: rgba(255, 255, 255, 0.14);
   --key-text-color: rgba(255, 255, 255, 0.92);
-  --key-face-lit: #cfd0cc;                        /* mặt phím logo: xám sáng, sáng hơn các phím quanh nhưng không trắng */
-  --key-face-top: color-mix(in oklab, #fff 45%, var(--key-face-lit));
+  --key-face-lit: #e6e2d4;                        /* mặt phím logo: kem ấm, sáng nhất bàn phím để logo nổi lên (trước là xám #cfd0cc, hơi chìm) */
+  --key-face-top: #f8f6ee;
+  --key-logo-rim: rgba(255, 214, 140, 0.55);      /* viền sáng mảnh quanh phím logo (đèn viền) */
+  --key-logo-halo: rgba(255, 190, 90, 0.16);      /* quầng rất nhạt hắt ra các phím kề */
   --key-logo-shadow: rgba(20, 24, 60, 0.3);       /* bóng dưới logo ELC để logo nổi lên khỏi mặt phím */
   --led-off: color-mix(in oklab, #000 28%, var(--key-face-lit));   /* nét logo khi chưa bật */
   --led-glow-sat: 1.5;                            /* độ bão hoà của quầng LED trên nền đen */
@@ -560,7 +562,7 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .pain-keys__row--logo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); width: 100%; left: 0; transform: none; animation: none; }
 [data-ui="rex"] .pain-keys__side { display: flex; gap: var(--key-gap); min-width: 0; margin: 0; padding: 0; list-style: none; }
 [data-ui="rex"] .pain-keys__side:first-child { justify-content: flex-end; }
-[data-ui="rex"] .pain-keys__logo { cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; position: relative; z-index: 2; isolation: isolate; display: grid; place-items: center; width: var(--key-h); height: var(--key-h); border-radius: var(--key-radius); background: radial-gradient(75% 75% at 50% 92%, var(--key-face-top) 0%, var(--key-face-lit) 100%); box-shadow: 0 calc(var(--key-h) * 0.014) calc(var(--key-h) * 0.005) calc(var(--key-h) * 0.023) var(--key-ring), 0 0 calc(var(--key-h) * 0.005) calc(var(--key-h) * 0.009) var(--key-outline), inset 0 calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) var(--key-face-top); }
+[data-ui="rex"] .pain-keys__logo { cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; position: relative; z-index: 2; isolation: isolate; display: grid; place-items: center; width: var(--key-h); height: var(--key-h); border-radius: var(--key-radius); background: radial-gradient(75% 75% at 50% 92%, var(--key-face-top) 0%, var(--key-face-lit) 100%); box-shadow: 0 calc(var(--key-h) * 0.014) calc(var(--key-h) * 0.005) calc(var(--key-h) * 0.023) var(--key-ring), 0 0 calc(var(--key-h) * 0.005) calc(var(--key-h) * 0.009) var(--key-outline), inset 0 calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) var(--key-face-top), 0 0 0 calc(var(--key-h) * 0.012) var(--key-logo-rim), 0 0 calc(var(--key-h) * 0.5) calc(var(--key-h) * 0.05) var(--key-logo-halo); }
 [data-ui="rex"] .logo-led { position: relative; display: block; width: calc(var(--key-h) * 0.58); height: calc(var(--key-h) * 0.58); }
 [data-ui="rex"] .logo-led svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 [data-ui="rex"] .logo-led__glow { z-index: -1; filter: blur(var(--led-glow-blur)) saturate(var(--led-glow-sat)) brightness(var(--led-glow-bright)) contrast(var(--led-glow-contrast)); scale: var(--led-glow-scale); opacity: 0; }
