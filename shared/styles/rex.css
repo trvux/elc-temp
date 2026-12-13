@@ -267,6 +267,8 @@ html:has([data-ui="rex"]) {
   --pane-rail: 24.5rem;                          /* cột trái hero: 392px (Rex), từ 1568px lên thì 25% */
   --pane-fill: calc(100svh - 12px);              /* một pane đầy màn: cao cửa sổ trừ hai lề 6px */
   --pane-third: calc((100svh - 24px) / 3);       /* một phần ba cột đầy màn, trừ hai khe 6px nữa */
+  --pane-pad: 4.0625rem;                         /* lề ngang và lề trên của pane chữ lớn: 65px (ô 4 và ô 6 của Rex) */
+  --pane-pad-y: min(4.5rem, 5vw);                /* lề dọc của pane chữ cao một màn: 45 / 60 / 72px ở 900 / 1200 / 1440 (Rex) */
   --hero-h-min: 672px;                           /* hero Rex không thấp hơn 672px (900 và 1024 ở cao 800/1000) */
   --hero-h-ratio: 62.5vw;                        /* ... tăng theo bề ngang (750 ở 1200, 900 ở 1440) ... */
   --hero-h: min(var(--pane-fill), max(var(--hero-h-min), var(--hero-h-ratio)));  /* ... và không vượt một màn */
@@ -345,7 +347,7 @@ html.dark [data-ui="rex"] .hero-stage { background: url("/images/home/wallpaper-
 [data-ui="rex"] .intro-film__copy { padding: 2.5rem 1.5rem 5.5rem; } /* đáy dư = chỗ đoạn chữ thứ hai của Rex, để pane cao bằng Rex: 671 / 747 / 1048 */
 @media (min-width: 48rem) { [data-ui="rex"] .intro-film__copy { padding-bottom: 5.75rem; } }
 [data-ui="rex"] .intro-film__text { margin: 0; font-size: calc(1rem + 0.36vw); line-height: 1.3; max-width: 29.3em; }
-@media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .intro-film { min-height: var(--pane-fill); } [data-ui="rex"] .intro-film__copy { flex: 1; padding: 4rem 1.5rem var(--film-reserve) 4.0625rem; } }
+@media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .intro-film { min-height: var(--pane-fill); } [data-ui="rex"] .intro-film__copy { flex: 1; padding: var(--pane-pad) 1.5rem var(--film-reserve) var(--pane-pad); } }
 [data-ui="rex"] .intro-film .text-muted-foreground { color: color-mix(in oklab, currentColor 58%, transparent); }
 [data-ui="rex"] .intro-film__stage { position: relative; flex: none; aspect-ratio: 378 / 384; }
 @media (min-width: 48rem) { [data-ui="rex"] .intro-film__stage { aspect-ratio: 808 / 492; } }
@@ -450,8 +452,7 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .system-story__note { margin: 0; max-width: 30rem; font-size: 0.8125rem; line-height: 1.375rem; color: var(--muted-foreground); }
 [data-ui="rex"] .system-story__note a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 48rem) { [data-ui="rex"] .system-story__items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; } }
-@media (min-width: 64rem) { [data-ui="rex"] .system-story { padding: 4.5rem 4.0625rem; } }
-@media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .system-story { min-height: var(--pane-fill); } }
+@media (width >= theme(--breakpoint-pane2)) { [data-ui="rex"] .system-story { padding: var(--pane-pad-y) var(--pane-pad); min-height: var(--pane-fill); } }
 
 /* Ô 14: lưới tính năng (đo features-card của /rex ở 390, 820, 1792: đệm 40/24/48 rồi 88/65; lưới tối đa 76rem; khe 40x16, 57x25, 104x48; icon 40/45/61px; chữ 14,6/17/20px). */
 [data-ui="rex"] .features-grid { display: grid; align-content: center; padding: 2.5rem 1.5rem 3rem; }
