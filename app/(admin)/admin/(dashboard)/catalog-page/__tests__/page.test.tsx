@@ -20,7 +20,8 @@ describe("/admin/catalog-page chọn giao diện theo công tắc (#203)", () =>
     cookie.value = undefined;
   });
 
-  it("chưa bật: trang cũ", async () => {
+  it("admin_ui=old: trang cũ", async () => {
+    cookie.value = "old";
     expect((await CatalogPagePage()).type).toBe(CatalogPageManagement);
   });
 

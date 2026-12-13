@@ -21,12 +21,14 @@ function messageFor(status: number): string {
 }
 
 function parseRecipient(v: unknown): Recipient | null {
-  const r = v as { name?: unknown; detail?: unknown; reason?: unknown } | null;
+  const r = v as { name?: unknown; detail?: unknown; reason?: unknown; is_me?: unknown } | null;
   if (!r || typeof r.name !== "string") return null;
   if (r.reason !== "env" && r.reason !== "account" && r.reason !== "linked") return null;
-  return typeof r.detail === "string" && r.detail
-    ? { name: r.name, detail: r.detail, reason: r.reason }
-    : { name: r.name, reason: r.reason };
+  const out: Recipient = { name: r.name, reason: r.reason };
+  if (typeof r.detail === "string" && r.detail) out.detail = r.detail;
+  // Go omits is_me when false, so absent falls back to the email/name guess in domain isMe().
+  if (r.is_me === true) out.isMe = true;
+  return out;
 }
 
 function parseChannel(v: unknown): ChannelRecipients | null {

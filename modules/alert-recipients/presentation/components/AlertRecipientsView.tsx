@@ -38,7 +38,7 @@ function ChannelWarning({ label, channel }: { label: string; channel: ChannelRec
   );
 }
 
-function ChannelPane({ title, channel, me }: { title: string; channel: ChannelRecipients; me: Me }) {
+function ChannelPane({ title, kind, channel, me }: { title: string; kind: "email" | "zalo"; channel: ChannelRecipients; me: Me }) {
   const state = channelState(channel);
   return (
     <Pane title={title} description={state === "ok" ? `${channel.recipients.length} người` : undefined}>
@@ -56,7 +56,7 @@ function ChannelPane({ title, channel, me }: { title: string; channel: ChannelRe
               <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 break-words">
                 <span className="min-w-0 break-words">{r.name}</span>
                 {r.detail && <span className="font-mono text-xs text-muted-foreground">…{r.detail.replace(/^…+/, "")}</span>}
-                {isMe(r, me) && <Badge variant="secondary">Bạn</Badge>}
+                {isMe(r, me, kind) && <Badge variant="secondary">Bạn</Badge>}
               </span>
               <Badge variant="outline">{REASON_LABEL[r.reason]}</Badge>
             </li>
@@ -80,8 +80,8 @@ export function AlertRecipientsView({ data, me }: { data: AlertRecipients; me: M
         <ChannelWarning label="Email" channel={data.email} />
         <ChannelWarning label="Zalo" channel={data.zalo} />
         <div className="grid min-w-0 gap-1.5 lg:grid-cols-2">
-          <ChannelPane title="Email" channel={data.email} me={me} />
-          <ChannelPane title="Zalo" channel={data.zalo} me={me} />
+          <ChannelPane title="Email" kind="email" channel={data.email} me={me} />
+          <ChannelPane title="Zalo" kind="zalo" channel={data.zalo} me={me} />
         </div>
         <Pane title="Muốn thêm hoặc bớt người?">
           <ul className="flex flex-col gap-3 text-sm">

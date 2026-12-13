@@ -6,7 +6,7 @@ import {
   ProductLinesRex,
   ProductLinesRexSkeleton,
 } from "@/modules/product-line/presentation/components/ProductLinesRex";
-import { ADMIN_UI_COOKIE, ADMIN_UI_NEW } from "@/shared/lib/admin-ui";
+import { ADMIN_UI_COOKIE, isAdminUiNew } from "@/shared/lib/admin-ui";
 
 export const metadata = { title: "Dòng sản phẩm" };
 
@@ -16,7 +16,7 @@ export default async function ProductLinesPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const cookieStore = await cookies();
-  if (cookieStore.get(ADMIN_UI_COOKIE)?.value !== ADMIN_UI_NEW) return <ProductLineManagement />;
+  if (!isAdminUiNew(cookieStore.get(ADMIN_UI_COOKIE)?.value)) return <ProductLineManagement />;
   return (
     <Suspense fallback={<ProductLinesRexSkeleton />}>
       <ProductLinesRex searchParams={searchParams} />

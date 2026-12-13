@@ -1,9 +1,12 @@
 import type { ReactElement, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const cookie = vi.hoisted(() => ({ value: undefined as string | undefined }));
+const cookie = vi.hoisted(() => ({ value: undefined as string | undefined, admin: undefined as string | undefined }));
 vi.mock("next/headers", () => ({
-  cookies: async () => ({ get: (n: string) => (n === "admin_ui" && cookie.value ? { value: cookie.value } : undefined) }),
+  cookies: async () => ({ get: (n: string) => {
+      const v = n === "public_ui" ? cookie.value : n === "admin_ui" ? cookie.admin : undefined;
+      return v ? { value: v } : undefined;
+    } }),
 }));
 vi.mock("next/script", () => ({ default: () => null }));
 vi.mock("@/modules/settings", () => ({
@@ -51,6 +54,7 @@ function types(node: ReactNode, out = new Set<unknown>()): Set<unknown> {
 describe("(public) chọn khung theo công tắc (elc-temp#115)", () => {
   beforeEach(() => {
     cookie.value = undefined;
+    cookie.admin = undefined;
   });
 
   it("khách thường (không cookie): khung cũ, không có khung mới", async () => {
@@ -61,7 +65,7 @@ describe("(public) chọn khung theo công tắc (elc-temp#115)", () => {
     expect(t.has(SiteFooter)).toBe(false);
   });
 
-  it("admin_ui=rex: khung mới, không còn khung cũ", async () => {
+  it("public_ui=rex: khung mới, không còn khung cũ", async () => {
     cookie.value = "rex";
     const t = types(await PublicLayout({ children: <p>trang</p> }));
     expect(t.has(SiteHeader)).toBe(true);
@@ -75,5 +79,14 @@ describe("(public) chọn khung theo công tắc (elc-temp#115)", () => {
     const t = types(await PublicLayout({ children: <p>trang</p> }));
     expect(t.has(Header)).toBe(true);
     expect(t.has(SiteHeader)).toBe(false);
+  });
+
+  it("admin_ui=rex một mình KHÔNG đổi trang công khai (cookie tách riêng)", async () => {
+    cookie.admin = "rex";
+    const t = types(await PublicLayout({ children: <p>trang</p> }));
+    expect(t.has(Header)).toBe(true);
+    expect(t.has(Footer)).toBe(true);
+    expect(t.has(SiteHeader)).toBe(false);
+    expect(t.has(SiteFooter)).toBe(false);
   });
 });

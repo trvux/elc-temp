@@ -6,7 +6,7 @@ import {
   GroupsRex,
   GroupsRexSkeleton,
 } from "@/modules/group/presentation/components/GroupsRex";
-import { ADMIN_UI_COOKIE, ADMIN_UI_NEW } from "@/shared/lib/admin-ui";
+import { ADMIN_UI_COOKIE, isAdminUiNew } from "@/shared/lib/admin-ui";
 
 export const metadata = { title: "Nhóm danh mục" };
 
@@ -16,7 +16,7 @@ export default async function GroupsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const cookieStore = await cookies();
-  if (cookieStore.get(ADMIN_UI_COOKIE)?.value !== ADMIN_UI_NEW) return <GroupManagement />;
+  if (!isAdminUiNew(cookieStore.get(ADMIN_UI_COOKIE)?.value)) return <GroupManagement />;
   return (
     <Suspense fallback={<GroupsRexSkeleton />}>
       <GroupsRex searchParams={searchParams} />

@@ -11,7 +11,7 @@ import {
   AlertRecipientsSkeleton,
   AlertRecipientsView,
 } from "@/modules/alert-recipients/presentation/components/AlertRecipientsView";
-import { ADMIN_UI_COOKIE, ADMIN_UI_NEW } from "@/shared/lib/admin-ui";
+import { ADMIN_UI_COOKIE, isAdminUiNew } from "@/shared/lib/admin-ui";
 
 export const metadata = { title: "Ai nhận cảnh báo" };
 
@@ -27,7 +27,7 @@ async function Content() {
 // Trang chỉ có ở giao diện mới (công tắc theo người dùng); bản cũ không có trang này.
 export default async function AlertsPage() {
   const cookieStore = await cookies();
-  if (cookieStore.get(ADMIN_UI_COOKIE)?.value !== ADMIN_UI_NEW) notFound();
+  if (!isAdminUiNew(cookieStore.get(ADMIN_UI_COOKIE)?.value)) notFound();
   return (
     <Suspense fallback={<AlertRecipientsSkeleton />}>
       <Content />
