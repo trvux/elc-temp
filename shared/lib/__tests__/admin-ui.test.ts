@@ -1,16 +1,26 @@
 import { describe, expect, it } from "vitest";
 
-import { ADMIN_UI_NEW, canPreviewPublicUi, defaultThemeFor, isAdminUiNew } from "../admin-ui";
+import { ADMIN_UI_NEW, canPreviewPublicUi, defaultThemeFor, isAdminUiNew, isPublicUiNew } from "../admin-ui";
 
-describe("sáng/tối mặc định theo công tắc giao diện", () => {
-  it("giao diện mới theo máy của người xem", () => {
+describe("sáng/tối mặc định: theo máy người xem, không cần nút (13/12)", () => {
+  it("khách không có cookie nào: theo máy", () => {
+    expect(defaultThemeFor(undefined)).toBe("system");
     expect(defaultThemeFor(ADMIN_UI_NEW)).toBe("system");
+    expect(defaultThemeFor(undefined, "rex")).toBe("system");
   });
-  it("không có cookie hoặc giá trị khác: giữ sáng như trước, khách thường không đổi", () => {
-    expect(defaultThemeFor(undefined)).toBe("light");
+  it("chỉ khi cố ý chọn bản cũ (admin_ui=old hoặc public_ui=old) mới giữ sáng", () => {
     expect(defaultThemeFor("old")).toBe("light");
-    expect(defaultThemeFor("")).toBe("light");
+    expect(defaultThemeFor(undefined, "old")).toBe("light");
   });
+});
+
+describe("isPublicUiNew: trang công khai mặc định bản mới (13/12)", () => {
+  it("không cookie hoặc giá trị lạ: bản mới", () => {
+    expect(isPublicUiNew(undefined)).toBe(true);
+    expect(isPublicUiNew("rex")).toBe(true);
+    expect(isPublicUiNew("abc")).toBe(true);
+  });
+  it('chỉ "old": bản cũ', () => expect(isPublicUiNew("old")).toBe(false));
 });
 
 describe("isAdminUiNew: bản mới là mặc định (12/12)", () => {

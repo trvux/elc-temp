@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { HomeRex } from "@/shared/components/rex/home/home-rex";
-import { ADMIN_UI_COOKIE, ADMIN_UI_NEW } from "@/shared/lib/admin-ui";
+import { PUBLIC_UI_COOKIE, isPublicUiNew } from "@/shared/lib/admin-ui";
 
 import { HeroSection } from "@/shared/components/organisms/sections/hero";
 import {
@@ -78,8 +78,8 @@ export default async function Home() {
     .sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured))
     .slice(0, 6);
 
-  // Giao diện mới (elc-temp#115): chỉ khi chủ dự án bật công tắc; khách thường vẫn thấy trang cũ.
-  const useRex = (await cookies()).get(ADMIN_UI_COOKIE)?.value === ADMIN_UI_NEW;
+  // Giao diện mới (elc-temp#115): mặc định cho mọi khách; cookie public_ui=old về trang cũ (cùng công tắc với header/footer).
+  const useRex = isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value);
   if (useRex) return <HomeRex />;
 
   return (

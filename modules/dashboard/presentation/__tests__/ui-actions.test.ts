@@ -25,20 +25,19 @@ describe("công tắc giao diện: admin và public tách riêng", () => {
     expect(jar.get("admin_ui")).toBe("rex");
     expect(jar.has("public_ui")).toBe(false);
   });
-  it("bật public chỉ đặt public_ui, tắt thì xoá, không đụng admin_ui", async () => {
+  it("công tắc public: bản mới là mặc định; bấm thì đặt public_ui=old, bấm lại thì xoá, không đụng admin_ui", async () => {
     await setAdminUiAction(true);
     await togglePublicUiAction();
-    expect(jar.get("public_ui")).toBe("rex");
+    expect(jar.get("public_ui")).toBe("old");
     expect(jar.get("admin_ui")).toBe("rex");
     await togglePublicUiAction();
     expect(jar.has("public_ui")).toBe(false);
     expect(jar.get("admin_ui")).toBe("rex");
   });
-  it("về giao diện cũ của admin đặt admin_ui=old, không tắt public", async () => {
-    await togglePublicUiAction();
+  it("về giao diện cũ của admin đặt admin_ui=old, không đổi public", async () => {
     await setAdminUiAction(false);
     expect(jar.get("admin_ui")).toBe("old");
-    expect(jar.get("public_ui")).toBe("rex");
+    expect(jar.has("public_ui")).toBe(false);
   });
 
   it("tài khoản khác (hoặc chưa đăng nhập) gọi toggle public: không đặt cookie", async () => {
