@@ -291,7 +291,7 @@ html:has([data-ui="rex"]) {
   --key-travel: calc(var(--key-h) * 0.05);        /* phím lún khi sáng lên */
   --led-blue: #243f95;                            /* hai màu logo ELC, dạng đèn LED */
   --led-yellow: #f5b419;
-  --led-on-dur: 0.55s;                            /* một nét bật sáng */
+  --led-on-dur: var(--dur-reveal);                            /* một nét bật sáng */
   --led-step: 0.2s;                               /* nét sau bật trễ hơn nét trước */
   --led-glow-blur: calc(var(--key-h) * 0.34);      /* quầng LED: bản sao logo bị làm mờ, mỏng và to hơn phím (công thức bloom của Raycast: blur + saturate + brightness + contrast, độ đục thấp) */
   --led-glow-scale: 1.7;
@@ -301,8 +301,8 @@ html:has([data-ui="rex"]) {
   --key-sway: calc(var(--key-h) * 2);             /* biên độ trôi của một hàng */
   --key-drift: 38s;
   --key-press: 11s;
-  --key-press-in: 0.08s;                          /* phím lún xuống ngay khi nhấn chuột (không dẫn đi đâu) */
-  --key-hover: 0.2s;                              /* phím sáng lên khi rê chuột */
+  --key-press-in: var(--dur-fast);                          /* phím lún xuống ngay khi nhấn chuột (không dẫn đi đâu) */
+  --key-hover: var(--dur-base);                              /* phím sáng lên khi rê chuột */
   --key-breath: 6s;                               /* nhịp thở của ánh đèn */
   --hero-h-min: 672px;                           /* hero Rex không thấp hơn 672px (900 và 1024 ở cao 800/1000) */
   --hero-h-ratio: 62.5vw;                        /* ... tăng theo bề ngang (750 ở 1200, 900 ở 1440) ... */
@@ -524,7 +524,7 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 /* Pane bàn phím luôn đen ở cả hai giao diện (như bản tối), nên bộ màu nằm ngay trên pane, không theo html.dark. */
 [data-ui="rex"] .pain-keys {
   --key-board: var(--pane-black);                 /* nền pane, cùng đen với ô 4 */
-  --key-dim: 0.45;                                /* độ rõ của phím đang tắt; phím sáng là 1 */
+  --key-dim: 0.62;                                /* độ rõ của phím đang tắt; phím sáng là 1 */
   --key-face-a: #1f201e;                          /* nền phím: gradient tròn, sáng ở đáy */
   --key-face-b: #121311;
   --key-ring: rgba(0, 0, 0, 0.4);                 /* vòng bóng ngoài, viền mảnh, bóng trong mép trên, vệt sáng mép trên */
@@ -558,7 +558,12 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .pain-keys__board:has(.logo-led[data-on])::after { opacity: 1; animation: pain-keys-spill var(--key-breath) ease-in-out 1.2s infinite alternate; }
 [data-ui="rex"] .pain-keys__row { display: flex; flex: none; gap: var(--key-gap); width: max-content; margin: 0; padding: 0; list-style: none; position: relative; left: 50%; transform: translateX(calc(-50% + var(--shift) * var(--key-h) + var(--dir) * var(--key-sway) * -0.5)); animation: pain-keys-drift var(--key-drift) ease-in-out infinite alternate; }
 [data-ui="rex"] .pain-keys__key { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; flex: none; display: grid; place-items: center; height: var(--key-h); padding: 0; border-radius: var(--key-radius); background: radial-gradient(75% 75% at 50% 92%, var(--key-face-a) 0%, var(--key-face-b) 100%); color: var(--key-text-color); font-size: var(--key-text); font-weight: 500; line-height: 1; white-space: nowrap; opacity: var(--key-dim); box-shadow: 0 calc(var(--key-h) * 0.014) calc(var(--key-h) * 0.005) calc(var(--key-h) * 0.023) var(--key-ring), 0 0 calc(var(--key-h) * 0.005) calc(var(--key-h) * 0.009) var(--key-outline), inset 0 calc(var(--key-h) * 0.018) calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) var(--key-shade), inset 0 calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) calc(var(--key-h) * 0.009) var(--key-hi); animation: pain-keys-lit var(--key-press) ease-in-out infinite; animation-delay: var(--wait); }
+@media (pointer: coarse) { [data-ui="rex"] .pain-keys { --key-h: clamp(2.75rem, calc(100cqh / 9.5), 4rem); } }   /* cảm ứng: phím cao tối thiểu 44px (rules/interaction-motion.md) */
 [data-ui="rex"] .pain-keys__link { display: grid; place-items: center; height: 100%; padding: 0 var(--key-pad); color: inherit; text-decoration: none; cursor: pointer; border-radius: inherit; }
+/* Khối chữ trợ năng (sr-only): tab vào thì hiện ra ở đáy pane, có viền focus (rules/a11y-contrast.md: focus nhìn thấy). */
+[data-ui="rex"] .pain-keys__sr:focus-within { position: absolute; inset: auto 0 0 0; z-index: 5; width: auto; height: auto; margin: 0; padding: 1rem var(--cards-pad-x); overflow: auto; clip: auto; clip-path: none; white-space: normal; max-height: 70%; background: var(--pane-black); color: var(--key-text-color); font-size: var(--key-text); line-height: 1.5; }
+[data-ui="rex"] .pain-keys__sr a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+[data-ui="rex"] .pain-keys__sr a:focus-visible { outline: 2px solid var(--led-yellow); outline-offset: 2px; }
 [data-ui="rex"] .pain-keys__row--logo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); width: 100%; left: 0; transform: none; animation: none; }
 [data-ui="rex"] .pain-keys__side { display: flex; gap: var(--key-gap); min-width: 0; margin: 0; padding: 0; list-style: none; }
 [data-ui="rex"] .pain-keys__side:first-child { justify-content: flex-end; }

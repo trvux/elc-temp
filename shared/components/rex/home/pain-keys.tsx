@@ -79,7 +79,7 @@ export function PainKeys() {
       })}
       </div>
       {/* Chữ cho trình đọc màn hình, bot tìm kiếm và AI: gom nỗi đau theo chủ đề, trỏ về trang trả lời. Cùng nguồn với bản Markdown (PAIN_GROUPS). */}
-      <div className="sr-only">
+      <div className="sr-only pain-keys__sr">
         {PAIN_GROUPS.map((g) => (
           <div key={g.title}>
             <h3>{g.title}</h3>

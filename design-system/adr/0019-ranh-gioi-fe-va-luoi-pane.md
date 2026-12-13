@@ -86,5 +86,7 @@ Mỗi phím là liên kết về trang trả lời nỗi đau đó (44 phím, 7 
 
 Logo LED (`logo-led.tsx`) là SVG nội tuyến, năm nét lấy nguyên từ `public/logo/elc-mark.svg`; bật lần lượt một lần khi vào khung nhìn; giảm chuyển động thì sáng sẵn. Logo ở header không đổi.
 
+**Đối chiếu `rules/` (13/12/2026, tự kiểm vì `check-*` của v2 không quét `shared/`):** thời lượng dùng token `--dur-*` (`--key-hover` = base, `--key-press-in` = fast, `--led-on-dur` = reveal); hover trong `@media (hover: hover)`; `prefers-reduced-motion` tắt hết; tương phản chữ phím tắt tính 6,1 đến 6,4 : 1 (`--key-dim` 0,62; trước 3,7 : 1 là lỗi, đã sửa); cảm ứng phím cao tối thiểu 44px (`pointer: coarse`); khối chữ trợ năng hiện ra khi nhận focus, có viền focus. **Lệch có chủ ý, chờ chủ dự án chốt trong PR:** (1) rìa pane mờ dần bằng mặt nạ nên phím sát mép không đạt 4,5 : 1 (trang trí, vẫn có bản chữ trợ năng đầy đủ); (2) hover phím đổi hai thuộc tính (độ rõ và lún) như một việc "sáng lên", hover phím logo thêm quầng; (3) LED logo bật lần lượt so le 0,2s (quy tắc vào khung nhìn là 40ms) vì đây là hiệu ứng thương hiệu riêng, không phải vào khung nhìn; (4) chưa có `audit-hover` hay `contrast-stage` chạy trên `shared/` nên các số trên đo tay.
+
 ## Hệ quả
 Một nơi định nghĩa lưới pane; đổi theo Rex là đổi vài token. Người đọc biết ngay mình đang ở FE cũ, `v2/` hay FE mới.
