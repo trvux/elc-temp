@@ -33,7 +33,7 @@ export function MobileNav({ menu, current, cta, search }: { menu: MenuGroup[]; c
       <SheetTrigger data-mobile-menu-trigger aria-label="Mở menu" render={<Button variant="ghost" size="icon-sm" className="lg:hidden" />}><Burger /></SheetTrigger>
       <SheetPortal>
         <SheetPopup data-mobile-menu className="menu-layer fixed inset-0 z-dialog lg:hidden">
-          <SheetClose data-mobile-menu-close aria-label="Đóng menu" render={<Button variant="ghost" size="icon-sm" className="absolute top-2 right-4 z-raised" />}><Burger x /></SheetClose>
+          <SheetClose data-mobile-menu-close aria-label="Đóng menu" render={<Button variant="ghost" size="icon-sm" className="absolute right-4 z-raised" />}><Burger x /></SheetClose>
           <div className="menu-slide flex h-full flex-col bg-background">
             <div className="flex h-header shrink-0 items-center px-4"><Logo /></div>
             <SheetTitle className="sr-only">Menu</SheetTitle>

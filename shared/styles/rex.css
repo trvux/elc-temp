@@ -247,6 +247,8 @@ html:has([data-ui="rex"]) .site-bar[data-hero]:not([data-shown]):not(:focus-with
 html:has([data-ui="rex"]) .menu-layer[data-ending-style] { visibility: hidden; transition: visibility 0s linear var(--dur-sheet); }
 html:has([data-ui="rex"]) .menu-slide { transition: transform var(--dur-sheet) var(--ease-sheet); }
 html:has([data-ui="rex"]) .menu-layer[data-starting-style] .menu-slide, html:has([data-ui="rex"]) .menu-layer[data-ending-style] .menu-slide { transform: translateX(100%); }
+/* ☰ và X phải trùng đúng vị trí: nút Đóng nằm đúng chỗ nút Mở của thanh (cùng tâm theo --header-h), nên khi lớp menu phủ lên chỉ thấy hai vạch xoay tại chỗ, không có bộ vạch thứ hai lệch vài px (đo ở Rex: một nút duy nhất, hai vạch xoay tại chỗ 310ms). */
+html:has([data-ui="rex"]) [data-mobile-menu-close] { top: calc((var(--header-h) - 2rem) / 2); }
 html:has([data-ui="rex"]) .burger line { transform-box: fill-box; transform-origin: center; transition: transform var(--dur-sheet) var(--ease-sheet); }
 html:has([data-ui="rex"]) .burger[data-x] line:first-child { transform: translateY(3.5px) rotate(45deg); }
 html:has([data-ui="rex"]) .burger[data-x] line:last-child { transform: translateY(-3.5px) rotate(-45deg); }
