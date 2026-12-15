@@ -7,7 +7,7 @@ import { useFilterTransition } from "@/shared/providers/filter-transition-provid
 import { markSearchIntent } from "@/modules/event/domain/search-intent";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export function ProductSearchBox() {
   const router = useRouter();
@@ -18,9 +18,12 @@ export function ProductSearchBox() {
   const currentSearch = searchParams.get("search") ?? "";
   const [value, setValue] = useState(currentSearch);
 
-  useEffect(() => {
+  // Đồng bộ ô nhập khi URL đổi (nút Quay lại, xoá bộ lọc): đặt lại ngay trong lúc render, không qua effect.
+  const [syncedSearch, setSyncedSearch] = useState(currentSearch);
+  if (syncedSearch !== currentSearch) {
+    setSyncedSearch(currentSearch);
     setValue(currentSearch);
-  }, [currentSearch]);
+  }
 
   const push = (next: string) => {
     if (next.trim()) markSearchIntent(next);

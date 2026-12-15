@@ -1,5 +1,6 @@
 import { act, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
@@ -168,5 +169,22 @@ describe("thông tin và cơ sở (giao diện mới)", () => {
     const el = mount(<BranchDetailRex name="Kho" description={<p>x</p>} />);
     expect(el.querySelector("dl")).toBeNull();
     expect(el.querySelector("iframe")).toBeNull();
+  });
+});
+
+describe("đường dẫn (Crumbs): HTML hợp lệ để hydrate không lệch", () => {
+  const crumbs = [{ label: "Tin tức", href: "/tin-tuc" }, { label: "Bài A", href: "/tin-tuc/a" }, { label: "Chi tiết" }];
+
+  it("không có <li> lồng trong <li> (trình duyệt tự đóng li ngoài, làm HTML khác bản server)", () => {
+    const el = mount(<ArticlePage back={{ href: "/tin-tuc", label: "Tin tức" }} crumbs={crumbs} title="T" body={<p>x</p>} />);
+    expect(el.querySelectorAll("li li")).toHaveLength(0);
+  });
+
+  it("cây thẻ từ HTML server (trình duyệt phân tích) giống cây React dựng", () => {
+    const el = <ArticlePage back={{ href: "/tin-tuc", label: "Tin tức" }} crumbs={crumbs} title="T" dateISO="2026-12-01T00:00:00Z" dateLabel="1 tháng 12, 2026" body={<p>x</p>} />;
+    const parsed = document.createElement("div");
+    parsed.innerHTML = renderToStaticMarkup(el);
+    const tags = (n: Element) => [...n.querySelectorAll("*")].map((e) => e.tagName);
+    expect(tags(parsed)).toEqual(tags(mount(el)));
   });
 });

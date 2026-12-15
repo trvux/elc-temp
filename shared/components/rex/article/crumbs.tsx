@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/shared/components/rex/ui/breadcrumb";
 import type { Crumb } from "./types";
@@ -9,10 +10,13 @@ export function Crumbs({ items }: { items: Crumb[] }) {
     <Breadcrumb aria-label="Đường dẫn" className="px-6 pt-4">
       <BreadcrumbList>
         {items.map((c, i) => (
-          <BreadcrumbItem key={`${i}-${c.label}`}>
+          <Fragment key={`${i}-${c.label}`}>
+            {/* Dấu ngăn là <li> riêng, ngang hàng với mục; lồng trong <li> sẽ bị trình duyệt tách ra và làm hydration lệch. */}
             {i > 0 && <BreadcrumbSeparator />}
-            {c.href ? <BreadcrumbLink render={<Link href={c.href} prefetch={false} />}>{c.label}</BreadcrumbLink> : <BreadcrumbPage className="min-w-0 break-words">{c.label}</BreadcrumbPage>}
-          </BreadcrumbItem>
+            <BreadcrumbItem>
+              {c.href ? <BreadcrumbLink render={<Link href={c.href} prefetch={false} />}>{c.label}</BreadcrumbLink> : <BreadcrumbPage className="min-w-0 break-words">{c.label}</BreadcrumbPage>}
+            </BreadcrumbItem>
+          </Fragment>
         ))}
       </BreadcrumbList>
     </Breadcrumb>

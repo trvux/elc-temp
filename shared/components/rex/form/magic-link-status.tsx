@@ -18,7 +18,7 @@ export function MagicLinkStatusRex({ state, message }: { state: State; message?:
           <p role={state === "error" ? "alert" : undefined} className="text-sm text-muted-foreground">
             {state === "error" && message ? `${message}. ` : ""}Quay lại đăng nhập để thử lại.
           </p>
-          <Button render={<NextLink href="/login" />} size="lg">Về trang đăng nhập</Button>
+          <Button nativeButton={false} render={<NextLink href="/login" />} size="lg">Về trang đăng nhập</Button>
         </>
       )}
     </div>
