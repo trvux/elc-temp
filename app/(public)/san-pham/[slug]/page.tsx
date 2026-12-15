@@ -9,7 +9,7 @@ import { primaryImageUrl } from "@/shared/lib/image-asset";
 import { isNoindex } from "@/shared/lib/indexability";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
-import { PUBLIC_UI_COOKIE, PUBLIC_UI_NEW } from "@/shared/lib/admin-ui";
+import { PUBLIC_UI_COOKIE, PUBLIC_UI_NEW, isPublicUiNew } from "@/shared/lib/admin-ui";
 import { ProductDetailRex } from "@/modules/catalog/presentation/components/public/rex/product-detail-rex";
 
 type Props = {
@@ -159,6 +159,7 @@ export default async function FlatSlugPage({ params, searchParams }: Props) {
     return <ProductDetailModule product={product} />;
   }
 
-  // If group, category, or brand, render ProductListModule
-  return <ProductListModule entity={resolved} searchParams={sp} />;
+  // Nhóm, danh mục, thương hiệu: giao diện mới mặc định, cookie public_ui=old ra bản cũ (elc-temp#115). Dữ liệu, JSON-LD, URL như nhau.
+  const useRex = isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value);
+  return <ProductListModule entity={resolved} searchParams={sp} variant={useRex ? "rex" : "old"} />;
 }
