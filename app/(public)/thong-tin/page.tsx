@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { BranchList } from "@/modules/branch";
 import { getBranchesAction } from "@/modules/branch/presentation/actions";
 import { getPagesAction } from "@/modules/page/presentation/actions";
@@ -11,6 +12,9 @@ import Link from "next/link";
 import { ScrollToActiveBranch } from "./ScrollToActiveBranch";
 import { unwrapActionResult } from "@/shared/lib/action-result";
 import { BASE_URL } from "@/shared/lib/seo-schema";
+import { PUBLIC_UI_COOKIE, isPublicUiNew } from "@/shared/lib/admin-ui";
+import { InfoHubRex } from "@/shared/components/rex/article/info-hub-rex";
+import { primaryImageUrl } from "@/shared/lib/image-asset";
 
 export const metadata: Metadata = {
   title: "Thông tin liên hệ & chi nhánh | Điện máy ELC",
@@ -76,6 +80,29 @@ export default async function InformationHub({
 
   const { allPages, allBranches, currentYear } =
     await getCachedInformationData();
+
+  const useRex = isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value);
+  if (useRex) {
+    return (
+      <main className="p-1.5">
+        <ScrollToActiveBranch slug={slug} />
+        <InfoHubRex
+          pages={allPages.map((p) => ({ id: p.id, href: `/${p.slug}`, label: p.title }))}
+          branches={allBranches.map((b) => {
+            const image = primaryImageUrl(b.images);
+            return {
+              id: b.id,
+              slug: b.slug,
+              name: b.name,
+              address: b.address || undefined,
+              phone: b.phone || undefined,
+              image: image ? { src: image, alt: b.name } : undefined,
+            };
+          })}
+        />
+      </main>
+    );
+  }
 
   return (
     <main className="w-full bg-background min-h-screen">

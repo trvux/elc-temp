@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { getPageBySlugAction } from "@/modules/page/presentation/actions";
 import { PreviewContent } from "@/shared/components/organisms/layout/user/preview-content";
 import { ScrollToTop } from "@/shared/components/organisms/layout/user/scroll-to-top";
@@ -9,6 +10,9 @@ import { Breadcrumbs } from "@/shared/components/organisms/layout/user/breadcrum
 import { unwrapActionResult } from "@/shared/lib/action-result";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 import { cn } from "@/shared/lib/utils";
+import { PUBLIC_UI_COOKIE, isPublicUiNew } from "@/shared/lib/admin-ui";
+import { ArticlePage } from "@/shared/components/rex/article/article-page";
+import { formatArticleDate } from "@/shared/components/rex/article/format";
 
 // The old GridSection component (dashed-line + diamond dividers between
 // sections) was removed entirely (2026-09-24) — sections are now separated
@@ -54,6 +58,22 @@ export default async function StaticPage({ params }: PageProps) {
 
   const currentYear = new Date().getFullYear();
   const publishedAt = new Date(page.createdAt || "2026-06-10T00:00:00.000Z");
+
+  if (isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value)) {
+    return (
+      <main className="p-1.5">
+        <ArticlePage
+          back={{ href: "/thong-tin", label: "Thông tin" }}
+          crumbs={[{ label: "Thông tin", href: "/thong-tin" }, { label: page.title }]}
+          title={page.title}
+          titleAlign={page.titleAlign}
+          dateISO={publishedAt.toISOString()}
+          dateLabel={formatArticleDate(publishedAt.toISOString())}
+          body={<PreviewContent content={page.content} fallbackAlt={page.title} />}
+        />
+      </main>
+    );
+  }
 
   return (
     <main className="w-full bg-background min-h-screen flex flex-col">
