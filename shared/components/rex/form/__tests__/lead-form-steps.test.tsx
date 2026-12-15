@@ -29,6 +29,10 @@ describe("/form toàn màn: nguồn không còn cờ cũ", () => {
       expect(src).not.toMatch(/\[[0-9.]+(px|rem|dvh)\]/);
     });
   }
+  it("ô bẫy (honeypot) ẩn thật, không thành ô cuối mà khách phải cuộn tới", () => {
+    const src = readFileSync(join(DIR, "LeadFormScreen.tsx"), "utf8");
+    expect(src).toMatch(/className="invisible absolute" aria-hidden="true"[\s\S]{0,200}lead-form-website/);
+  });
   it("không dùng gạch ngang dài trong chữ giao diện", () => {
     for (const f of FILES) {
       const src = readFileSync(join(DIR, f), "utf8");

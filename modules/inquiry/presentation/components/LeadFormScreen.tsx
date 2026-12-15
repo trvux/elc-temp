@@ -1347,7 +1347,7 @@ export function LeadFormScreen({
 
           {/* Honeypot: hidden from real visitors, positioned off-screen
               rather than display:none. */}
-          <div className="sr-only" aria-hidden="true">
+          <div className="invisible absolute" aria-hidden="true">
             <label htmlFor="lead-form-website">Website</label>
             <Controller
               control={form.control}
