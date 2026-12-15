@@ -6,7 +6,7 @@ import { buildProductSchema, loadProductDetail } from "@/modules/catalog/present
 import { TrackView } from "@/modules/event"
 import { getServicesAction } from "@/modules/service/presentation/actions"
 import { SERVICE_LINE_ORDER } from "@/modules/service/domain/line"
-import { PreviewContent } from "@/shared/components/organisms/layout/user/preview-content"
+import { Prose } from "@/shared/components/rex/blocks/prose"
 import { BASE_URL, SEOSchema, toJsonLdHtml } from "@/shared/lib/seo-schema"
 import { ProductDetailView } from "./product-detail-view"
 
@@ -31,7 +31,7 @@ export async function ProductDetailRex({ product }: { product: ProductWithRelati
       <ProductDetailView
         product={product}
         attributeGroups={data.attributeGroups}
-        description={product.description ? <PreviewContent content={product.description} fallbackAlt={product.name} className="rich-text" size="base" /> : null}
+        description={product.description ? <Prose content={product.description} fallbackAlt={product.name} /> : null}
         related={data.relatedProducts}
         reviews={data.reviews}
         aggregate={data.aggregate}

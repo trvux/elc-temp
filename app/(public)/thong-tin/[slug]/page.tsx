@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getBranchBySlugAction } from "@/modules/branch/presentation/actions";
 import { PreviewContent } from "@/shared/components/organisms/layout/user/preview-content";
+import { Prose } from "@/shared/components/rex/blocks/prose";
 import { ScrollToTop } from "@/shared/components/organisms/layout/user/scroll-to-top";
 import {
   Accordion,
@@ -195,7 +196,7 @@ export default async function BranchDetail({ params }: Props) {
           phone={branch.phone || undefined}
           email={branch.email || undefined}
           mapSrc={embed ? getZoomedUrl(embed, "15") : undefined}
-          description={<PreviewContent content={branch.description} fallbackAlt={branch.name} />}
+          description={<Prose content={branch.description} fallbackAlt={branch.name} />}
         />
       </main>
     );

@@ -20,7 +20,7 @@ import { primaryImageUrl } from "@/shared/lib/image-asset";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { getFAQsAction } from "@/modules/faq";
-import { PreviewContent } from "@/shared/components/organisms/layout/user/preview-content";
+import { Prose } from "@/shared/components/rex/blocks/prose";
 import { ServiceDetailRex } from "@/shared/components/rex/service/service-detail-rex";
 import { PUBLIC_UI_COOKIE, isPublicUiNew } from "@/shared/lib/admin-ui";
 
@@ -93,7 +93,7 @@ export default async function ServiceSlugPage({ params }: PageProps) {
     const related = published.filter((s) => s.line === service.line && s.id !== service.id).slice(0, 3);
     return (
       <ServiceDetailRex service={service} faqs={faqs} related={related}>
-        {service.content ? <PreviewContent content={service.content} size="lg" fallbackAlt={service.title} /> : null}
+        {service.content ? <Prose content={service.content} fallbackAlt={service.title} /> : null}
       </ServiceDetailRex>
     );
   }

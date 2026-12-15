@@ -11,6 +11,8 @@ import { ScrollToTop } from "@/shared/components/organisms/layout/user/scroll-to
 import { PageHero } from "@/shared/components/organisms/sections/page-hero";
 import { ProductDescription } from "@/shared/components/organisms/layout/user/product-description";
 import { PreviewContent } from "@/shared/components/organisms/layout/user/preview-content";
+import { Prose } from "@/shared/components/rex/blocks/prose";
+import { Breadcrumbs as BreadcrumbsRex } from "@/shared/components/rex/blocks/breadcrumbs";
 import { Button } from "@/shared/components/ui/button";
 import { getQueryTokens } from "@/shared/lib/search-utils";
 import { BASE_URL, toJsonLdHtml } from "@/shared/lib/seo-schema";
@@ -361,9 +363,9 @@ export async function ProjectListModule({
           </Suspense>
         }
         content={
-          heroContent ? <PreviewContent content={heroContent} fallbackAlt={projectType?.name} size="sm" className="typeset-hero" /> : null
+          heroContent ? <Prose content={heroContent} fallbackAlt={projectType?.name} /> : null
         }
-        breadcrumbs={<Breadcrumbs items={breadcrumbItems} />}
+        breadcrumbs={<BreadcrumbsRex items={breadcrumbItems} />}
       >
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLdHtml(itemListSchema) }} />
       </ProjectListRex>

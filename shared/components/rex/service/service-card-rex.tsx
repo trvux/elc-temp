@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { mapServiceToCardData } from "@/modules/service/domain/mappers";
 import type { ServiceWithRelations } from "@/modules/service/domain/types";
-import { ServiceZaloButton } from "@/modules/service/presentation/components/ServiceZaloButton";
+import { ServiceZaloButton } from "@/shared/components/rex/blocks/service-zalo-button";
 import { Badge } from "@/shared/components/rex/ui/badge";
 
 /**

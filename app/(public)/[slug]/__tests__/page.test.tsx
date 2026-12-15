@@ -11,6 +11,7 @@ vi.mock("@/modules/page/presentation/actions", () => ({
   }),
 }));
 vi.mock("@/shared/components/organisms/layout/user/preview-content", () => ({ PreviewContent: () => <p>Nội dung giả</p> }));
+vi.mock("@/shared/components/rex/blocks/prose", () => ({ Prose: () => <p>Nội dung giả</p> }));
 
 import StaticPage from "../page";
 

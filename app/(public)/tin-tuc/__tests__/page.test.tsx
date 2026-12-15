@@ -24,6 +24,8 @@ vi.mock("@/modules/group/presentation/actions", () => ({ getGroupsAction: async 
 vi.mock("@/modules/faq", () => ({ getFAQsAction: async () => ({ data: [] }), FAQAccordion: () => null }));
 vi.mock("@/shared/components/organisms/layout/user/preview-content", () => ({ PreviewContent: () => <p>Thân bài giả</p> }));
 vi.mock("@/shared/components/organisms/layout/user/share-button", () => ({ ShareButton: () => <button type="button">Chia sẻ</button> }));
+vi.mock("@/shared/components/rex/blocks/prose", () => ({ Prose: () => <p>Thân bài giả</p> }));
+vi.mock("@/shared/components/rex/blocks/share-button", () => ({ ShareButton: () => <button type="button">Chia sẻ</button> }));
 
 import NewsHub from "../page";
 import NewsDetailPage from "../[slug]/page";
