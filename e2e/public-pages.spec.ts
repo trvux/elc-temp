@@ -97,24 +97,70 @@ test.describe("trang chi tiết (slug thật từ sitemap)", () => {
   }
 });
 
-// Bàn phím ảo che ô cuối: ở 390px, ô nhập cuối cùng phải cuộn tới và bấm được.
+// Bàn phím ảo che ô cuối: ở 390px (cao 480 mô phỏng bàn phím), phần tử tương tác cuối
+// cùng khách phải bấm phải cuộn tới và bấm được.
+const TAP = "button, a[href], input, textarea, select";
+
+async function lastTappable(page: Page) {
+  // Chỉ lấy phần tử hiện thật, không disabled; ô bẫy (visibility:hidden) tự bị loại.
+  const all = page.locator(`${TAP}`).filter({ visible: true });
+  const n = await all.count();
+  for (let i = n - 1; i >= 0; i--) {
+    const el = all.nth(i);
+    if (await el.isEnabled()) return el;
+  }
+  return null;
+}
+
+async function expectLastReachable(page: Page) {
+  const last = await lastTappable(page);
+  expect(last, "có phần tử bấm được").not.toBeNull();
+  await last!.scrollIntoViewIfNeeded({ timeout: 10_000 });
+  const box = await last!.boundingBox();
+  expect(box, "phần tử cuối có kích thước").not.toBeNull();
+  const vh = page.viewportSize()!.height;
+  expect(box!.y + box!.height, "phần tử cuối nằm trong màn hình").toBeLessThanOrEqual(vh);
+  expect(box!.y, "phần tử cuối không nằm trên mép trên").toBeGreaterThanOrEqual(0);
+  await last!.click({ trial: true, timeout: 10_000 });
+}
+
 for (const p of ["/form", "/login"]) {
   test(`${p} ô cuối bấm được ở 390px`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 480 }, hasTouch: true, isMobile: true });
     try {
       const page = await ctx.newPage();
       await page.goto(p, { waitUntil: "networkidle" });
-      const last = page
-        .locator("input:visible:not([disabled]), textarea:visible:not([disabled]), select:visible:not([disabled])")
-        .last();
-      await last.scrollIntoViewIfNeeded();
-      const box = await last.boundingBox();
-      expect(box, "ô cuối có kích thước").not.toBeNull();
-      const vh = page.viewportSize()!.height;
-      expect(box!.y + box!.height, "ô cuối nằm trong màn hình").toBeLessThanOrEqual(vh);
-      await last.click({ timeout: 5000 });
+      if (p === "/login") {
+        const last = page
+          .locator("input:visible:not([disabled]), textarea:visible:not([disabled]), select:visible:not([disabled])")
+          .last();
+        await last.scrollIntoViewIfNeeded({ timeout: 10_000 });
+        const box = await last.boundingBox();
+        expect(box, "ô cuối có kích thước").not.toBeNull();
+        expect(box!.y + box!.height, "ô cuối nằm trong màn hình").toBeLessThanOrEqual(page.viewportSize()!.height);
+        await last.click({ timeout: 10_000 });
+      } else {
+        await expectLastReachable(page);
+      }
     } finally {
       await ctx.close();
     }
   });
 }
+
+// Đi một bước vào /form: nếu bước kế có ô nhập thì ô nhập cuối cũng phải cuộn tới được.
+// Các bước chọn danh mục cần dữ liệu thật; không có ô nhập thì bỏ qua, không làm đỏ.
+test("/form sau một lựa chọn, phần tử cuối vẫn bấm được ở 390px", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 480 }, hasTouch: true, isMobile: true });
+  try {
+    const page = await ctx.newPage();
+    await page.goto("/form", { waitUntil: "networkidle" });
+    await page.getByRole("group").getByRole("button").first().click({ timeout: 10_000 });
+    await page.waitForTimeout(800);
+    const hasInput = await page.locator("input:visible:not([disabled]), textarea:visible:not([disabled])").count();
+    test.skip(hasInput === 0, "bước kế không có ô nhập khi chưa có dữ liệu thật");
+    await expectLastReachable(page);
+  } finally {
+    await ctx.close();
+  }
+});

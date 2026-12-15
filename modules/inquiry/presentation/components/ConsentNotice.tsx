@@ -5,10 +5,10 @@ import { PRIVACY_POLICY_PATH } from "../../domain/consent";
 // FORM_CONSENT_VERSION (modules/inquiry/domain/consent.ts).
 export function ConsentNotice() {
   return (
-    <p className="type-legal mt-6 max-w-lg text-white/80 drop-shadow-sm">
+    <p className="type-legal mt-6 max-w-lg text-muted-foreground">
       Bằng việc bấm &ldquo;Gửi yêu cầu&rdquo;, bạn đồng ý để Điện máy ELC dùng họ tên, số điện thoại và thông tin bạn cung cấp để
       liên hệ tư vấn, báo giá. Xem{" "}
-      <a href={PRIVACY_POLICY_PATH} target="_blank" rel="noopener noreferrer" className="text-white underline underline-offset-2">
+      <a href={PRIVACY_POLICY_PATH} target="_blank" rel="noopener noreferrer" className="text-foreground underline underline-offset-2">
         Chính sách thu thập và xử lý dữ liệu cá nhân
       </a>
       .

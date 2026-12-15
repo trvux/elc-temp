@@ -1,25 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
-// Static import (not a "/images/..." string src) so Next generates a
-// blurDataURL at build time — gives an instant blurred preview instead of
-// empty space while the full photo streams in, which is what was showing
-// as a black/gray flash on slow production connections (user-reported,
-// 2026-09-07). The bg-[#3c70b0] fallback on each wrapping div (this
-// photo's own average color, sampled via PIL) covers the sliver of time
-// before even the blur preview paints — that div also needs its own `z-0`
-// (see the two return blocks below): a `relative` element with no z-index
-// of its own doesn't form a stacking context, so a negative-z-index child
-// (the Image, at -z-20) escapes to an ancestor's stacking context instead
-// and paints *behind* this div's own bg-color, hiding the photo
-// completely — hit this for real the moment the fallback color was added.
-import typeformBg from "@/public/images/typeform-bg.jpg";
 import { useRouter } from "next/navigation";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useMutation } from "@tanstack/react-query";
 import { AnimatePresence, m } from "motion/react";
-import { ArrowLeft, ArrowRight, Check, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import type { Resolver } from "react-hook-form";
 import { toast } from "sonner";
@@ -752,7 +738,7 @@ export function LeadFormScreen({
         id: "scale",
         kind: "choice",
         question: "Quy mô ước tính?",
-        description: "Mức tham khảo — đội ngũ tư vấn sẽ khảo sát chính xác khi liên hệ.",
+        description: "Mức tham khảo, đội ngũ tư vấn sẽ khảo sát chính xác khi liên hệ.",
         options: projectScaleOptions,
       });
       list.push({
@@ -1053,21 +1039,18 @@ export function LeadFormScreen({
 
   if (submitted) {
     return (
-      <main className="relative z-0 flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[#3c70b0]">
-        <Image src={typeformBg} alt="" fill priority placeholder="blur" sizes="100vw" className="object-cover -z-20" />
-        <div className="absolute inset-0 -z-10 bg-blue-950/25" />
-
-        <div className="flex flex-col items-center gap-6 px-6 text-center">
+      <main className="flex h-dvh w-full min-w-0 flex-col items-center justify-center overflow-hidden bg-background text-foreground">
+        <div className="flex min-w-0 flex-col items-center gap-6 px-6 text-center">
           <m.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           >
-            <Check aria-hidden="true" size={56} weight="bold" className="text-white drop-shadow-md" />
+            <Check aria-hidden="true" size={56} className="text-foreground" />
           </m.div>
           <div role="status" className="space-y-2 max-w-md">
-            <h1 className="type-headline text-white drop-shadow-sm">Đã gửi yêu cầu tư vấn!</h1>
-            <p className="type-body text-white/80 drop-shadow-sm">
+            <h1 className="type-headline text-foreground">Đã gửi yêu cầu tư vấn!</h1>
+            <p className="type-body text-muted-foreground">
               Điện máy ELC sẽ liên hệ với bạn trong thời gian sớm nhất.
             </p>
           </div>
@@ -1075,11 +1058,7 @@ export function LeadFormScreen({
             <Button
               size="lg"
               variant={branch === "service" && pickedService ? "ghost" : "outline"}
-              className={
-                branch === "service" && pickedService
-                  ? "w-full sm:w-auto sm:min-w-48 text-white hover:bg-white/15 hover:text-white"
-                  : "w-full sm:w-auto sm:min-w-48"
-              }
+              className="w-full sm:w-auto sm:min-w-48"
               onClick={() => router.push(exitHref)}
             >
               Xong
@@ -1123,27 +1102,7 @@ export function LeadFormScreen({
     currentStep.kind === "project-category-picker";
 
   return (
-    <main className="relative z-0 h-[100dvh] flex flex-col overflow-hidden bg-[#3c70b0]">
-      {/* User-supplied background (2026-09-07). Text/buttons throughout this
-          form are now explicitly light (text-white etc., matching
-          HeroSection's own approach) so a darkening overlay only helps
-          contrast here — unlike the earlier white scrim attempt, which
-          fought the light text and got reverted. A flat deep-blue tint
-          (not a directional gradient like hero's) since the ask was
-          simply "make the photo read as a deeper blue," not to fade any
-          one edge. */}
-      <Image src={typeformBg} alt="" fill priority placeholder="blur" sizes="100vw" className="object-cover -z-20" />
-      <div className="absolute inset-0 -z-10 bg-blue-950/25" />
-
-      {/* Step 2 (2026-09-07): every "bare" text/border element (no opaque
-          fill behind it) gets an explicit light color here, same approach
-          as HeroSection's own text-white/text-white/70/80 — not a `.dark`
-          class wrap (tried and reverted: plain elements with no explicit
-          color class inherit body's already-resolved light-mode color
-          instead of re-reading a nested .dark scope's --foreground). Solid
-          controls (the outline-variant back button, the dark avatar
-          circle) already read fine as opaque shapes on the photo and are
-          intentionally left alone. */}
+    <main className="flex h-dvh min-w-0 flex-col overflow-hidden bg-background text-foreground">
       <div
         role="progressbar"
         aria-label="Tiến độ điền form"
@@ -1151,27 +1110,27 @@ export function LeadFormScreen({
         aria-valuemax={steps.length}
         aria-valuenow={stepIndex + 1}
         aria-valuetext={`Bước ${stepIndex + 1} trên ${steps.length}`}
-        className="h-1 w-full shrink-0 bg-white/30"
+        className="h-1 w-full shrink-0 bg-muted"
       >
         <div
-          className="h-full bg-white transition-[width] duration-300 ease-out"
+          className="h-full bg-primary transition-[width] duration-300 ease-out"
           style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }}
         />
       </div>
 
-      <div className="flex shrink-0 items-center justify-between px-6 py-4">
+      <header className="flex shrink-0 items-center justify-between px-4 py-2 sm:px-6">
         <button
           type="button"
           onClick={() => router.push(exitHref)}
-          className="text-white/70 drop-shadow-sm hover:text-white transition-colors"
+          className="flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
           aria-label="Đóng"
         >
           <X aria-hidden="true" size={22} />
         </button>
-        <span aria-live="polite" className="type-body-sm text-white/70 drop-shadow-sm">
+        <span aria-live="polite" className="type-body-sm text-muted-foreground">
           {stepIndex + 1} / {steps.length}
         </span>
-      </div>
+      </header>
 
       {/* Single scroll region for the whole step — steps that outgrow the
           viewport (e.g. a 12+ item category grid) scroll here as one unit,
@@ -1275,10 +1234,10 @@ export function LeadFormScreen({
 
               {currentStep.kind === "free-text" && (
                 <div>
-                  <h1 id="step-question" className="type-headline text-white drop-shadow-sm">
+                  <h1 id="step-question" className="type-headline text-foreground">
                     {currentStep.question}
                   </h1>
-                  {currentStep.description && <p id="step-description" className="type-body mt-3 text-white/80 drop-shadow-sm">{currentStep.description}</p>}
+                  {currentStep.description && <p id="step-description" className="type-body mt-3 text-muted-foreground">{currentStep.description}</p>}
                   <div className="mt-8">
                     <Input
                       autoFocus
@@ -1288,7 +1247,7 @@ export function LeadFormScreen({
                       onChange={(e) => setQualify((q) => ({ ...q, [currentStep.id]: e.target.value }))}
                       onKeyDown={handleKeyDown}
                       placeholder={currentStep.placeholder}
-                      className="!type-subhead h-auto border-0 border-b-2 border-white/40 rounded-none px-0 py-2 shadow-none text-white placeholder:text-white/50 focus-visible:ring-0 focus-visible:border-white bg-transparent"
+                      className="!type-subhead h-auto border-0 border-b-2 border-border rounded-none px-0 py-2 shadow-none text-foreground placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:border-foreground bg-transparent"
                     />
                   </div>
                 </div>
@@ -1326,10 +1285,10 @@ export function LeadFormScreen({
 
               {(currentStep.kind === "rhf-text" || currentStep.kind === "rhf-textarea") && (
                 <div>
-                  <h1 id="step-question" className="type-headline text-white drop-shadow-sm">
+                  <h1 id="step-question" className="type-headline text-foreground">
                     {currentStep.question}
                   </h1>
-                  {currentStep.description && <p id="step-description" className="type-body mt-3 text-white/80 drop-shadow-sm">{currentStep.description}</p>}
+                  {currentStep.description && <p id="step-description" className="type-body mt-3 text-muted-foreground">{currentStep.description}</p>}
                   <div className="mt-8">
                     <Controller
                       control={form.control}
@@ -1348,7 +1307,7 @@ export function LeadFormScreen({
                             onKeyDown={handleKeyDown}
                             rows={3}
                             placeholder={currentStep.placeholder}
-                            className="!type-subhead border-0 border-b-2 border-white/40 rounded-none px-0 shadow-none text-white placeholder:text-white/50 focus-visible:ring-0 focus-visible:border-white bg-transparent resize-none"
+                            className="!type-subhead border-0 border-b-2 border-border rounded-none px-0 shadow-none text-foreground placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:border-foreground bg-transparent resize-none"
                           />
                         ) : (
                           <Input
@@ -1369,15 +1328,14 @@ export function LeadFormScreen({
                                 : field.onChange
                             }
                             placeholder={currentStep.placeholder}
-                            className="!type-subhead h-auto border-0 border-b-2 border-white/40 rounded-none px-0 py-2 shadow-none text-white placeholder:text-white/50 focus-visible:ring-0 focus-visible:border-white bg-transparent"
+                            className="!type-subhead h-auto border-0 border-b-2 border-border rounded-none px-0 py-2 shadow-none text-foreground placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:border-foreground bg-transparent"
                           />
                         )
                       }
                     />
-                    {/* On this blue screen the default red error text is nearly invisible; white, with the red field border, reads clearly. */}
                     <FieldError
                       errors={[form.formState.errors[currentStep.id]]}
-                      className="type-body-sm mt-3 text-white drop-shadow-sm"
+                      className="type-body-sm mt-3 text-destructive"
                     />
                     {isLastStep && <ConsentNotice />}
                   </div>
@@ -1389,7 +1347,7 @@ export function LeadFormScreen({
 
           {/* Honeypot: hidden from real visitors, positioned off-screen
               rather than display:none. */}
-          <div className="absolute -left-[9999px]" aria-hidden="true">
+          <div className="invisible absolute" aria-hidden="true">
             <label htmlFor="lead-form-website">Website</label>
             <Controller
               control={form.control}
@@ -1411,13 +1369,12 @@ export function LeadFormScreen({
           multi-step form's persistent nav bar. */}
       <div className="flex shrink-0 items-center justify-between gap-4 px-6 sm:px-12 pb-6 pt-2">
         {/* The branch menu is the entry point, so nothing to go back to there (the X leaves the form).
-            Back is a true outline (clear fill, white edge) so "Tiếp tục", the solid one, is the obvious next move. */}
+            Back is an outline so "Tiếp tục", the solid one, is the obvious next move. */}
         {currentStep.kind !== "branch-select" && (
           <Button
             type="button"
             variant="outline"
             onClick={goPrev}
-            className="border-white/70 bg-transparent text-white shadow-none hover:bg-white/15 hover:text-white dark:border-white/70 dark:bg-transparent dark:hover:bg-white/15"
           >
             <ArrowLeft aria-hidden="true" size={18} />
             Quay lại
@@ -1426,8 +1383,8 @@ export function LeadFormScreen({
 
         {showOkButton && (
           <div className="ml-auto flex items-center gap-4">
-            <span aria-hidden="true" className="hidden sm:inline type-body-sm text-white/70 drop-shadow-sm">nhấn Enter ↵</span>
-            <Button type="button" size="lg" variant="outline" onClick={goNext} disabled={submitMutation.isLoading}>
+            <span aria-hidden="true" className="hidden sm:inline type-body-sm text-muted-foreground">nhấn Enter ↵</span>
+            <Button type="button" size="lg" onClick={goNext} disabled={submitMutation.isLoading}>
               {isLastStep ? (
                 submitMutation.isLoading ? "Đang gửi..." : "Gửi yêu cầu"
               ) : (

@@ -52,10 +52,10 @@ interface BranchSelectStepProps {
 export function BranchSelectStep({ onSelect }: BranchSelectStepProps) {
   return (
     <div>
-      <h1 id="step-question" className="type-headline text-white drop-shadow-sm">
+      <h1 id="step-question" className="type-headline text-foreground">
         Bạn đang cần gì hôm nay?
       </h1>
-      <p id="step-description" className="type-body mt-3 text-white/80 drop-shadow-sm">Chọn một mục để bắt đầu.</p>
+      <p id="step-description" className="type-body mt-3 text-muted-foreground">Chọn một mục để bắt đầu.</p>
 
       <div role="group" aria-labelledby="step-question" aria-describedby="step-description" className="mt-8 flex flex-col gap-3">
         {BRANCH_OPTIONS.map((option) => (
@@ -65,11 +65,11 @@ export function BranchSelectStep({ onSelect }: BranchSelectStepProps) {
             onClick={() => onSelect(option.choice)}
             className={cn(
               "w-full rounded-lg border-2 px-5 py-4 text-left transition-colors",
-              "border-white/40 hover:border-white",
+              "border-border hover:border-foreground",
             )}
           >
-            <span className="block type-body-strong text-white drop-shadow-sm">{option.label}</span>
-            <span className="mt-0.5 block type-body-sm text-white/70 drop-shadow-sm">{option.description}</span>
+            <span className="block type-body-strong text-foreground">{option.label}</span>
+            <span className="mt-0.5 block type-body-sm text-muted-foreground">{option.description}</span>
           </button>
         ))}
       </div>
