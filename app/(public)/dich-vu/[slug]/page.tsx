@@ -18,6 +18,11 @@ import { ServiceDetailModule } from "@/modules/service/presentation/components/p
 import { BASE_URL } from "@/shared/lib/seo-schema";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
+import { getFAQsAction } from "@/modules/faq";
+import { PreviewContent } from "@/shared/components/organisms/layout/user/preview-content";
+import { ServiceDetailRex } from "@/shared/components/rex/service/service-detail-rex";
+import { PUBLIC_UI_COOKIE, isPublicUiNew } from "@/shared/lib/admin-ui";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -77,6 +82,21 @@ export default async function ServiceSlugPage({ params }: PageProps) {
 
   const service = await getCachedService(slug);
   if (!service || !service.isPublished) notFound();
+
+  // Giao diện mới (elc-temp#115): mặc định cho mọi khách; cookie public_ui=old về trang cũ.
+  if (isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value)) {
+    const [{ data: faqs }, { data: published }] = await Promise.all([
+      getFAQsAction("service", service.id),
+      getServicesAction({ isPublished: true }),
+    ]);
+    // Liên quan = các dịch vụ khác cùng mảng, tối đa 3 (như RelatedServices cũ).
+    const related = published.filter((s) => s.line === service.line && s.id !== service.id).slice(0, 3);
+    return (
+      <ServiceDetailRex service={service} faqs={faqs} related={related}>
+        {service.content ? <PreviewContent content={service.content} size="lg" fallbackAlt={service.title} /> : null}
+      </ServiceDetailRex>
+    );
+  }
 
   return <ServiceDetailModule service={service} />;
 }
