@@ -623,3 +623,33 @@ html.dark:has([data-ui="rex"] [data-surface="product"]) { --paper: #10120f; --pa
 @media (prefers-reduced-motion: no-preference) {
   html:has([data-ui="rex"] [data-surface="product"]) { scroll-behavior: smooth; }
 }
+
+/* Thân bài rich-text (blocks/prose.tsx): bảng, ảnh, iframe, code không được phá khung (design-system/rules/ui-stability.md). Chỉ dùng biến token. */
+.rex-prose { min-width: 0; max-width: 48rem; font-size: 1rem; line-height: 1.7; overflow-wrap: anywhere; }
+.rex-prose > * + * { margin-top: 1rem; }
+.rex-prose h2 { margin-top: 2.5rem; font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
+.rex-prose h3 { margin-top: 2rem; font-size: 1.125rem; line-height: 1.35; font-weight: 500; text-wrap: balance; }
+.rex-prose ul, .rex-prose ol { padding-left: 1.5rem; }
+.rex-prose ul { list-style: disc; }
+.rex-prose ol { list-style: decimal; }
+.rex-prose li + li { margin-top: 0.5rem; }
+.rex-prose li > p { margin: 0; }
+.rex-prose a { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; transition: text-decoration-color var(--dur-fast) ease; }
+.rex-prose a:hover { text-decoration-color: currentColor; }
+.rex-prose blockquote { border-left: 2px solid var(--border); padding-left: 1rem; color: var(--muted-foreground); }
+.rex-prose hr { border: 0; border-top: 1px solid var(--border); margin-block: 1.5rem; }
+/* Bảng cuộn ngang trong khung riêng (section.table-wrapper do enhanceTiptapHtml dựng), không kéo cả trang. */
+.rex-prose .table-wrapper { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; border-radius: var(--radius-md); }
+.rex-prose .table-wrapper:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rex-prose table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.rex-prose caption { margin-bottom: 0.5rem; text-align: left; color: var(--muted-foreground); }
+.rex-prose caption.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rex-prose th, .rex-prose td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.rex-prose th { color: var(--muted-foreground); font-weight: 400; white-space: nowrap; }
+.rex-prose img, .rex-prose video { max-width: 100%; height: auto; border-radius: var(--radius-md); }
+.rex-prose iframe { width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: var(--radius-md); }
+.rex-prose figure { margin-block: 1rem; }
+.rex-prose figcaption { margin-top: 0.5rem; font-size: 0.875rem; color: var(--muted-foreground); }
+.rex-prose code { font-family: var(--font-mono); font-size: 0.875em; background: var(--muted); padding: 0.1em 0.35em; border-radius: var(--radius-sm); }
+.rex-prose pre { overflow-x: auto; overscroll-behavior-x: contain; padding: 1rem; background: var(--muted); border-radius: var(--radius-md); }
+.rex-prose pre code { background: none; padding: 0; }

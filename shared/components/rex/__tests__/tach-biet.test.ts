@@ -25,7 +25,7 @@ describe("giao diện mới tách khỏi bản cũ", () => {
     const selectors = [...css.matchAll(/([^{}]+)\{/g)].flatMap((m) =>
       m[1].split(/,(?![^()]*\))/).map((s) => s.trim()),
     );
-    const own = /^(\.dark )?\.(mesh|grain|dither-fade|search-pill|rich-text)\b/;
+    const own = /^(\.dark )?\.(mesh|grain|dither-fade|search-pill|rich-text|rex-prose)\b/;
     expect(selectors.length).toBeGreaterThan(10);
     expect(selectors.filter((s) => !s.includes('[data-ui="rex"]') && !own.test(s))).toEqual([]);
   });

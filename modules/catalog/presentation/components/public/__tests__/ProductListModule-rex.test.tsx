@@ -13,6 +13,7 @@ vi.mock("@/modules/faq", () => ({ FAQAccordion: () => <i data-old="faq" />, getF
 vi.mock("@/shared/lib/content-variables-actions", () => ({ resolveContentVariablesAction: async () => ({}) }));
 vi.mock("@/shared/lib/content-variables", () => ({ resolveContentVariablesInDoc: async (c: unknown) => c }));
 vi.mock("@/shared/components/organisms/layout/user/preview-content", () => ({ PreviewContent: () => <p data-prose="mo-ta-dai" /> }));
+vi.mock("@/shared/components/rex/blocks/prose", () => ({ Prose: () => <p data-prose="mo-ta-dai" /> }));
 vi.mock("next/image", () => ({ default: (p: { alt: string; src: string }) => <span data-img={p.src} data-alt={p.alt} /> }));
 vi.mock("@/modules/catalog/presentation/components/public/ProductFilterDialogButton", () => ({ ProductFilterDialogButton: () => <button data-control="filter">Lọc</button> }));
 vi.mock("@/modules/catalog/presentation/components/public/ProductSearchBox", () => ({ ProductSearchBox: () => <form data-control="search" /> }));

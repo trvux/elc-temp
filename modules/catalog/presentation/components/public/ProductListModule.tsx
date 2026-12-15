@@ -21,6 +21,7 @@ import { FAQAccordion } from "@/modules/faq";
 import { Breadcrumbs } from "@/shared/components/organisms/layout/user/breadcrumbs";
 import { ProductDescription } from "@/shared/components/organisms/layout/user/product-description";
 import { PreviewContent } from "@/shared/components/organisms/layout/user/preview-content";
+import { Prose } from "@/shared/components/rex/blocks/prose";
 import { RecentlyViewedSection } from "@/shared/components/organisms/layout/user/recently-viewed-section";
 import { ScrollToTop } from "@/shared/components/organisms/layout/user/scroll-to-top";
 import { ProductListView } from "@/shared/components/rex/product-list/product-list-view";
@@ -147,7 +148,7 @@ export async function ProductListModule({
             ? `Không có sản phẩm khớp “${entity.data.term}”. Thử mã model hoặc từ ngắn hơn.`
             : "Không tìm thấy sản phẩm nào."
         }
-        description={heroContent ? <PreviewContent content={heroContent} fallbackAlt={pageTitle} size="sm" className="typeset-hero" /> : null}
+        description={heroContent ? <Prose content={heroContent} fallbackAlt={pageTitle} /> : null}
         faqs={faqs}
         extra={
           <>

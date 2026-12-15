@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getProductsAction } from "@/modules/catalog/presentation/actions";
-import { PRODUCT_STATUS } from "@/modules/catalog/domain";
+import { PRODUCT_STATUS, resolveProductDisplayPrice } from "@/modules/catalog/domain";
 import { ProductCard } from "@/modules/catalog/presentation/components/ProductCard";
+import { Prose } from "@/shared/components/rex/blocks/prose";
+import { ShareButton as ShareButtonRex } from "@/shared/components/rex/blocks/share-button";
+import { ProductCardRex } from "@/shared/components/rex/product-list/product-card-rex";
+import { BuyNowButton } from "@/shared/components/organisms/layout/user/buy-now-button";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import { getGroupsAction } from "@/modules/group/presentation/actions";
 import { getNewsAction, getNewsBySlugAction } from "@/modules/news/presentation/actions";
@@ -259,8 +263,8 @@ export default async function NewsDetailPage({ params }: PageProps) {
           titleAlign={newsItem.titleAlign}
           dateISO={createdAt}
           dateLabel={formattedDate}
-          share={<ShareButton url={`${BASE_URL}/tin-tuc/${slug}`} title={title} />}
-          body={<PreviewContent content={newsItem.content} fallbackAlt={title} />}
+          share={<ShareButtonRex url={`${BASE_URL}/tin-tuc/${slug}`} title={title} />}
+          body={<Prose content={newsItem.content} fallbackAlt={title} />}
           extras={
             <>
               <FaqPane faqs={faqs} />
@@ -283,7 +287,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
                   <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
                     {relatedProducts.map((p) => (
                       <li key={p.id} className="min-w-0">
-                        <ProductCard product={p} />
+                        <ProductCardRex product={p} action={<BuyNowButton productId={p.id} productName={p.name} productSlug={p.slug} salePrice={resolveProductDisplayPrice(p)} className="w-full" />} />
                       </li>
                     ))}
                   </ul>

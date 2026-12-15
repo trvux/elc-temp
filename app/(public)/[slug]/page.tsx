@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getPageBySlugAction } from "@/modules/page/presentation/actions";
 import { PreviewContent } from "@/shared/components/organisms/layout/user/preview-content";
+import { Prose } from "@/shared/components/rex/blocks/prose";
 import { ScrollToTop } from "@/shared/components/organisms/layout/user/scroll-to-top";
 import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
@@ -69,7 +70,7 @@ export default async function StaticPage({ params }: PageProps) {
           titleAlign={page.titleAlign}
           dateISO={publishedAt.toISOString()}
           dateLabel={formatArticleDate(publishedAt.toISOString())}
-          body={<PreviewContent content={page.content} fallbackAlt={page.title} />}
+          body={<Prose content={page.content} fallbackAlt={page.title} />}
         />
       </main>
     );

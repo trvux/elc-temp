@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { act, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -51,9 +52,12 @@ describe("Prose", () => {
   });
   it("bảng cuộn trong khối, ảnh và iframe không vượt khung", () => {
     const html = renderToStaticMarkup(<Prose content="<table><tbody><tr><th>A</th></tr></tbody></table>" />);
-    expect(html).toContain("[&amp;_.table-wrapper]:overflow-x-auto");
-    expect(html).toContain("[&amp;_img]:max-w-full");
-    expect(html).toContain("[&amp;_iframe]:aspect-video");
+    expect(html).toContain('class="rex-prose');
+    expect(html).not.toContain("[&amp;");
+    const css = readFileSync("shared/styles/rex.css", "utf8");
+    expect(css).toMatch(/\.rex-prose \.table-wrapper \{[^}]*overflow-x: auto/);
+    expect(css).toMatch(/\.rex-prose img[^{]*\{[^}]*max-width: 100%/);
+    expect(css).toMatch(/\.rex-prose iframe \{[^}]*aspect-ratio: 16 \/ 9/);
   });
   it("bảng có caption và scope", () => {
     const html = renderToStaticMarkup(<Prose content="<h2>Bảng giá</h2><table><tbody><tr><th>A</th></tr><tr><td>1</td></tr></tbody></table>" />);
