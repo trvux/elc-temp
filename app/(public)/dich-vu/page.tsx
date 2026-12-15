@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 // Imported by direct path, NOT from "@/modules/service" — see the same
 // note in dich-vu/[slug]/page.tsx for why (that barrel's `export *` also
 // re-exports the admin ServiceManagement/TiptapEditor chain).
@@ -12,6 +13,8 @@ import { PageHero } from "@/shared/components/organisms/sections/page-hero";
 import { BASE_URL, toJsonLdHtml } from "@/shared/lib/seo-schema";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
 import { cn } from "@/shared/lib/utils";
+import { ServiceHubRex } from "@/shared/components/rex/service/service-hub-rex";
+import { PUBLIC_UI_COOKIE, isPublicUiNew } from "@/shared/lib/admin-ui";
 
 const HUB_TITLE = "Thi công điều hòa VRV, cấp gió tươi, dịch vụ máy lạnh | ELC";
 const HUB_DESCRIPTION =
@@ -44,6 +47,10 @@ export default async function ServicesHub() {
   const sections = await getPublishedServicesByLineAction();
   const currentYear = new Date().getFullYear();
   const services = sections.flatMap((section) => section.services);
+  // Giao diện mới (elc-temp#115): mặc định cho mọi khách; cookie public_ui=old về trang cũ.
+  const useRex = isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value);
+
+  if (useRex && services.length === 0) return <ServiceHubRex sections={[]} />;
 
   if (services.length === 0) {
     return (
@@ -78,12 +85,25 @@ export default async function ServicesHub() {
     })),
   };
 
+  const itemListScript = (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: toJsonLdHtml(itemListSchema) }}
+    />
+  );
+
+  if (useRex) {
+    return (
+      <>
+        {itemListScript}
+        <ServiceHubRex sections={sections} />
+      </>
+    );
+  }
+
   return (
     <main className={STYLES.main}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: toJsonLdHtml(itemListSchema) }}
-      />
+      {itemListScript}
       <div id="services-header" className="w-full relative">
         <div className={cn(STYLES.sectionContainer, "py-6 md:py-8 lg:py-10")}>
           <PageHero
