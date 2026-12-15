@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { getProductsAction } from "@/modules/catalog/presentation/actions";
 import { PRODUCT_STATUS } from "@/modules/catalog/domain";
 import { ProductCard } from "@/modules/catalog/presentation/components/ProductCard";
@@ -23,6 +24,13 @@ import { ArrowLeft, ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cn } from "@/shared/lib/utils";
+import { ArrowRight } from "lucide-react";
+import { PUBLIC_UI_COOKIE, isPublicUiNew } from "@/shared/lib/admin-ui";
+import { Pane } from "@/shared/components/rex/patterns/pane";
+import { ArticlePage } from "@/shared/components/rex/article/article-page";
+import { FaqPane } from "@/shared/components/rex/article/faq-pane";
+import { formatArticleDate } from "@/shared/components/rex/article/format";
+import { RelatedNews } from "@/shared/components/rex/article/related-news";
 
 // Design System / Style Constants
 const STYLES = {
@@ -229,6 +237,77 @@ export default async function NewsDetailPage({ params }: PageProps) {
     datePublished: newsItem.createdAt,
     dateModified: newsItem.updatedAt,
   });
+
+  const useRex = isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value);
+  if (useRex) {
+    return (
+      <main className="p-1.5">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: toJsonLdHtml({ "@context": "https://schema.org", ...articleSchema }) }}
+        />
+        {faqSchema && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: toJsonLdHtml({ "@context": "https://schema.org", ...faqSchema }) }}
+          />
+        )}
+        <ArticlePage
+          back={{ href: "/tin-tuc", label: "Tất cả tin tức" }}
+          crumbs={[{ label: "Tin tức", href: "/tin-tuc" }, { label: title }]}
+          title={title}
+          titleAlign={newsItem.titleAlign}
+          dateISO={createdAt}
+          dateLabel={formattedDate}
+          share={<ShareButton url={`${BASE_URL}/tin-tuc/${slug}`} title={title} />}
+          body={<PreviewContent content={newsItem.content} fallbackAlt={title} />}
+          extras={
+            <>
+              <FaqPane faqs={faqs} />
+              {relatedProducts.length > 0 && (
+                <Pane
+                  title="Sản phẩm liên quan"
+                  action={
+                    relatedProductsEntity && relatedProductsTotal > relatedProducts.length ? (
+                      <Link
+                        href={`/san-pham/${relatedProductsEntity.slug}`}
+                        prefetch={false}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                      >
+                        Xem tất cả {relatedProductsTotal} sản phẩm
+                        <ArrowRight className="size-4" aria-hidden="true" />
+                      </Link>
+                    ) : undefined
+                  }
+                >
+                  <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+                    {relatedProducts.map((p) => (
+                      <li key={p.id} className="min-w-0">
+                        <ProductCard product={p} />
+                      </li>
+                    ))}
+                  </ul>
+                </Pane>
+              )}
+              <RelatedNews
+                items={relatedNews.map((n) => {
+                  const image = primaryImageUrl(n.images);
+                  return {
+                    id: n.id,
+                    href: `/tin-tuc/${n.slug}`,
+                    title: n.title,
+                    dateISO: n.createdAt,
+                    dateLabel: formatArticleDate(n.createdAt),
+                    image: image ? { src: image, alt: n.title } : undefined,
+                  };
+                })}
+              />
+            </>
+          }
+        />
+      </main>
+    );
+  }
 
   return (
     <main className={STYLES.main}>

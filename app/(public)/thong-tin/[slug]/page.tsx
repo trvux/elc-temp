@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { getBranchBySlugAction } from "@/modules/branch/presentation/actions";
 import { PreviewContent } from "@/shared/components/organisms/layout/user/preview-content";
 import { ScrollToTop } from "@/shared/components/organisms/layout/user/scroll-to-top";
@@ -21,6 +22,8 @@ import { primaryImageUrl } from "@/shared/lib/image-asset";
 import { excerptFromRichText } from "@/shared/lib/rich-text";
 import { unwrapActionResult } from "@/shared/lib/action-result";
 import { BASE_URL, SEOSchema, toJsonLdHtml } from "@/shared/lib/seo-schema";
+import { PUBLIC_UI_COOKIE, isPublicUiNew } from "@/shared/lib/admin-ui";
+import { BranchDetailRex } from "@/shared/components/rex/article/branch-detail-rex";
 
 // Helper to control Google Maps zoom level
 const getZoomedUrl = (url: string, zoomLevel = "15") => {
@@ -173,6 +176,30 @@ export default async function BranchDetail({ params }: Props) {
     images: branch.images,
     mapsUrl: branch.mapsUrl,
   });
+
+  const useRex = isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value);
+  if (useRex) {
+    const embed = branch.mapsEmbed ? branch.mapsEmbed.match(/src="([^"]+)"/)?.[1] || branch.mapsEmbed : undefined;
+    const image = primaryImageUrl(branch.images);
+    return (
+      <main className="p-1.5">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: toJsonLdHtml({ "@context": "https://schema.org", ...localBusinessSchema }) }}
+        />
+        <BranchDetailRex
+          name={branch.name}
+          nameAlign={branch.nameAlign}
+          image={image ? { src: image, alt: branch.images[0]?.alt || branch.name } : undefined}
+          address={branch.address || undefined}
+          phone={branch.phone || undefined}
+          email={branch.email || undefined}
+          mapSrc={embed ? getZoomedUrl(embed, "15") : undefined}
+          description={<PreviewContent content={branch.description} fallbackAlt={branch.name} />}
+        />
+      </main>
+    );
+  }
 
   return (
     <main className="w-full bg-background min-h-screen flex flex-col">
