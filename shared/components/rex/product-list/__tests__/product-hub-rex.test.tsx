@@ -29,13 +29,11 @@ const product = (id: string, name: string, price: number | null) =>
 const sections: ProductHubSection[] = [
   {
     categoryId: "c1", categoryName: "Máy lạnh treo tường", categorySlug: "may-lanh-treo-tuong",
-    groupId: "g1", groupName: "Máy lạnh", groupSlug: "may-lanh",
     initialProducts: [product("p1", "Daikin FTKB25", 9500000), product("p2", "LG V10", null)],
     totalCount: 59,
   },
   {
     categoryId: "c2", categoryName: "Máy lọc nước UF", categorySlug: "may-loc-nuoc-uf",
-    groupId: "g2", groupName: "Máy lọc nước", groupSlug: "may-loc-nuoc",
     initialProducts: [product("p3", "UF 5 lõi", 4000000)],
     totalCount: 1,
   },
