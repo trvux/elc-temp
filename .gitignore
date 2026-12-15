@@ -59,3 +59,6 @@ tmp/
 # Python bytecode
 __pycache__/
 *.pyc
+
+# e2e screenshots
+/e2e/__screens__/

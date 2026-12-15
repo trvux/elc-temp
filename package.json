@@ -15,6 +15,7 @@
     "start": "NODE_OPTIONS='--no-deprecation' next start",
     "lint": "eslint",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "test:standalone": "vitest run -c vitest.standalone.config.ts",
     "graph:circular": "madge --circular --extensions ts,tsx --exclude '^v2/' .",
     "graph:orphans": "madge --orphans --extensions ts,tsx --exclude '^v2/' .",
