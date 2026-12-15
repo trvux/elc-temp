@@ -22,6 +22,10 @@ import {cn} from "@/shared/lib/utils";
 import {Sparkle} from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
 import {notFound} from "next/navigation";
+import {cookies} from "next/headers";
+import {PUBLIC_UI_COOKIE, isPublicUiNew} from "@/shared/lib/admin-ui";
+import {ProjectDetailRex} from "@/shared/components/rex/project/project-detail-rex";
+import {buildFactRows, hasTypedFacts} from "@/modules/project/domain/facts-display";
 
 // Generate static parameters for high performance static pre-rendering
 
@@ -109,6 +113,8 @@ export default async function ProjectDetailPage({
   searchParams,
 }: ProjectDetailPageProps) {
   const { slug } = await params;
+  // Giao diện mới (elc-temp#115): mặc định cho mọi khách; cookie public_ui=old về trang cũ.
+  const rex = isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value);
 
   // Resolve the slug via the database slug registry
   const entity = await resolveProjectPathFromDb(slug);
@@ -124,12 +130,13 @@ export default async function ProjectDetailPage({
       <ProjectListModule
         projectType={entity.data}
         searchParams={resolvedSearchParams}
+        rex={rex}
       />
     );
   }
 
   if (entity.type === "project") {
-    return <ProjectDetailView project={entity.data} />;
+    return <ProjectDetailView project={entity.data} rex={rex} />;
   }
 
   notFound();
@@ -138,8 +145,10 @@ export default async function ProjectDetailPage({
 // Sub-component to render the Project Detail page view
 async function ProjectDetailView({
   project,
+  rex,
 }: {
   project: ProjectWithCategory;
+  rex: boolean;
 }) {
   const images = project.images || [];
   const displayCategory =
@@ -177,6 +186,32 @@ async function ProjectDetailView({
       : []),
     { label: project.title, active: true },
   ];
+
+  if (rex) {
+    const facts = hasTypedFacts(project.facts) ? buildFactRows(project) : [];
+    return (
+      <ProjectDetailRex
+        title={project.title}
+        titleAlign={project.titleAlign}
+        categoryLabel={displayCategory}
+        images={images}
+        facts={facts}
+        body={<PreviewContent content={project.description} fallbackAlt={project.title} />}
+        prev={prev ? { title: prev.title, href: `/du-an/${prev.slug}` } : null}
+        next={next ? { title: next.title, href: `/du-an/${next.slug}` } : null}
+        share={<ShareButton url={`${BASE_URL}/du-an/${project.slug}`} title={project.title} />}
+        related={<RelatedProjects projectTypeId={project.projectTypeId} currentProjectId={project.id} rex />}
+        breadcrumbs={<Breadcrumbs items={breadcrumbItems} />}
+      >
+        <TrackView entityType="project" entityId={project.id} entityName={project.title} />
+        <ProjectLeadFloatingBar projectId={project.id} entityName={project.title} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: toJsonLdHtml({ "@context": "https://schema.org", "@graph": [projectSchema, webPageSchema] }) }}
+        />
+      </ProjectDetailRex>
+    );
+  }
 
   return (
     <main className="w-full bg-background min-h-screen flex flex-col">

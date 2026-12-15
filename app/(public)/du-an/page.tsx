@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { ProjectListModule } from "@/modules/project/presentation/components/public/ProjectListModule";
+import { PUBLIC_UI_COOKIE, isPublicUiNew } from "@/shared/lib/admin-ui";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 
 export const metadata: Metadata = {
@@ -17,5 +19,7 @@ export default async function ProjectsPage({
   searchParams,
 }: ProjectsPageProps) {
   const params = await searchParams;
-  return <ProjectListModule projectType={null} searchParams={params} />;
+  // Giao diện mới (elc-temp#115): mặc định cho mọi khách; cookie public_ui=old về trang cũ.
+  const rex = isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value);
+  return <ProjectListModule projectType={null} searchParams={params} rex={rex} />;
 }
