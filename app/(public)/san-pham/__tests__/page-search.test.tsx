@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 
 // elc-temp#63: /san-pham?search=… hiện sản phẩm khớp (dùng lại ProductListModule), noindex.
 // Không có ?search= thì vẫn là lưới danh mục như cũ.
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "old" }) }) }));
 const listModule = vi.fn((_: unknown) => null);
 vi.mock("@/modules/catalog/presentation/components/public/ProductListModule", () => ({ ProductListModule: (p: unknown) => listModule(p) }));
 vi.mock("@/modules/catalog/presentation/actions", () => ({

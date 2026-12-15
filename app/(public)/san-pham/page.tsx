@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { getCatalogPageAction, getProductsAction } from "@/modules/catalog/presentation/actions";
 import { PRODUCT_STATUS } from "@/modules/catalog/domain";
 import { slimProductForCard } from "@/modules/catalog/presentation/lib/slim-product-card";
@@ -18,6 +19,9 @@ import { unwrapActionResult } from "@/shared/lib/action-result";
 import { excerptFromRichText } from "@/shared/lib/rich-text";
 import { BASE_URL, toJsonLdHtml } from "@/shared/lib/seo-schema";
 import { cn } from "@/shared/lib/utils";
+import { Pane } from "@/shared/components/rex/patterns/pane";
+import { ProductHubRex } from "@/shared/components/rex/product-list/product-hub-rex";
+import { PUBLIC_UI_COOKIE, isPublicUiNew } from "@/shared/lib/admin-ui";
 
 const PAGE_URL = `${BASE_URL}/san-pham`;
 // Fallback copy for when admin hasn't filled in catalog-page SEO fields yet
@@ -163,6 +167,47 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     getCatalogPageAction(),
   ]);
 
+  // JSON-LD CollectionPage: hub chỉ xem trước vài sản phẩm mỗi danh mục nên ItemList trỏ tới trang
+  // đầy đủ của từng danh mục (dạng "tập hợp của các tập hợp", như sơ đồ trang).
+  const collectionPageSchema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Tất cả sản phẩm",
+    url: PAGE_URL,
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: sections.length,
+      itemListElement: sections.map((s, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        url: `${BASE_URL}/san-pham/${s.categorySlug}`,
+        name: s.categoryName,
+      })),
+    },
+  };
+  const collectionPageScript = (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: toJsonLdHtml(collectionPageSchema) }}
+    />
+  );
+
+  // Giao diện mới (elc-temp#115): mặc định cho mọi khách; cookie public_ui=old về trang cũ.
+  if (isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value)) {
+    return (
+      <>
+        {collectionPageScript}
+        <ProductHubRex sections={sections}>
+          {catalogPage?.content ? (
+            <Pane title="Tìm hiểu thêm về sản phẩm ELC">
+              <PreviewContent content={catalogPage.content} fallbackAlt="Tất cả sản phẩm" size="sm" />
+            </Pane>
+          ) : null}
+        </ProductHubRex>
+      </>
+    );
+  }
+
   return (
     <main className={STYLES.main}>
       <div className="flex flex-col gap-6 p-4 md:p-6 lg:p-8 w-full max-w-350 mx-auto">
@@ -200,38 +245,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         </div>
       </div>
 
-      {/* BreadcrumbList JSON-LD is emitted by <Breadcrumbs> above. This hub
-          only previews each category (INITIAL_PER_SECTION items) rather
-          than listing every product, so the ItemList here links to each
-          category's own full listing page instead of individual products —
-          same "collection of collections" shape as a sitemap. */}
-      {(() => {
-        const collectionPageSchema = {
-          "@context": "https://schema.org",
-          "@type": "CollectionPage",
-          name: "Tất cả sản phẩm",
-          url: PAGE_URL,
-          mainEntity: {
-            "@type": "ItemList",
-            numberOfItems: sections.length,
-            itemListElement: sections.map((s, idx) => ({
-              "@type": "ListItem",
-              position: idx + 1,
-              url: `${BASE_URL}/san-pham/${s.categorySlug}`,
-              name: s.categoryName,
-            })),
-          },
-        };
-
-        return (
-          <>
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={{ __html: toJsonLdHtml(collectionPageSchema) }}
-            />
-          </>
-        );
-      })()}
+      {collectionPageScript}
     </main>
   );
 }
