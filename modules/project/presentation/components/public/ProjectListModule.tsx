@@ -22,10 +22,13 @@ import { ProjectFilterMobile } from "./ProjectFilterMobile";
 import { ProjectFilters } from "./ProjectFilters";
 import { AspectRatio } from "@/shared/components/ui/aspect-ratio";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
+import { ProjectListRex } from "@/shared/components/rex/project/project-list-rex";
 
 interface ProjectListModuleProps {
   projectType?: ProjectTypeWithCategories | null;
   searchParams: { [key: string]: string | string[] | undefined };
+  /** Giao diện mới (elc-temp#115): trang đọc cookie public_ui rồi truyền xuống. Không có = giao diện cũ. */
+  rex?: boolean;
 }
 
 const STYLES = {
@@ -219,6 +222,7 @@ async function getCachedProjectListData(
 export async function ProjectListModule({
   projectType = null,
   searchParams,
+  rex = false,
 }: ProjectListModuleProps) {
   const categoryParam = searchParams.category;
   const categorySlugs =
@@ -310,6 +314,61 @@ export async function ProjectListModule({
     : "Tổng hợp các công trình tiêu biểu do đội ngũ ELC trực tiếp tư vấn, thiết kế và thi công lắp đặt cho khách hàng toàn quốc.";
 
   const heroContent = projectType?.content;
+
+  // JSON-LD dùng chung cho hai giao diện (SEO giữ nguyên).
+  const itemListSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: pageTitle,
+    description: pageSubtitle,
+    url: projectType ? `${BASE_URL}/du-an/${projectType.slug}` : `${BASE_URL}/du-an`,
+    numberOfItems: sortedProjects.length,
+    itemListElement: sortedProjects.map((p, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      url: `${BASE_URL}/du-an/${p.slug}`,
+      name: p.title,
+      image: primaryImageUrl(p.images),
+    })),
+  };
+
+  const filterProps = {
+    projectTypes: projectTypeItems,
+    currentProjectTypeSlug: projectType?.slug || "",
+    categories: filterCategories,
+    currentCategorySlugs: categorySlugs,
+    services: serviceItems,
+    currentServiceSlugs: serviceSlugs,
+    currentCondition: conditionVal,
+  };
+
+  if (rex) {
+    return (
+      <ProjectListRex
+        title={pageTitle}
+        subtitle={pageSubtitle}
+        projects={sortedProjects}
+        clearHref={projectType ? `/du-an/${projectType.slug}` : "/du-an"}
+        image={projectType?.image ? { src: projectType.image, alt: projectType.name } : null}
+        filters={
+          <Suspense fallback={null}>
+            <ProjectFilters {...filterProps} showTitle={false} />
+          </Suspense>
+        }
+        mobileFilters={
+          <Suspense fallback={null}>
+            <ProjectFilterMobile {...filterProps} />
+          </Suspense>
+        }
+        content={
+          heroContent ? <PreviewContent content={heroContent} fallbackAlt={projectType?.name} size="sm" className="typeset-hero" /> : null
+        }
+        breadcrumbs={<Breadcrumbs items={breadcrumbItems} />}
+      >
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLdHtml(itemListSchema) }} />
+      </ProjectListRex>
+    );
+  }
 
   return (
     <main className={STYLES.main}>
@@ -444,32 +503,7 @@ export async function ProjectListModule({
       </div>
 
       {/* JSON-LD Schema markup for Google Rich Snippets */}
-      {(() => {
-        const baseUrl = BASE_URL;
-        const schema = {
-          "@context": "https://schema.org",
-          "@type": "ItemList",
-          name: pageTitle,
-          description: pageSubtitle,
-          url: projectType
-            ? `${baseUrl}/du-an/${projectType.slug}`
-            : `${baseUrl}/du-an`,
-          numberOfItems: sortedProjects.length,
-          itemListElement: sortedProjects.map((p, idx) => ({
-            "@type": "ListItem",
-            position: idx + 1,
-            url: `${baseUrl}/du-an/${p.slug}`,
-            name: p.title,
-            image: primaryImageUrl(p.images),
-          })),
-        };
-        return (
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: toJsonLdHtml(schema) }}
-          />
-        );
-      })()}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLdHtml(itemListSchema) }} />
     </main>
   );
 }
