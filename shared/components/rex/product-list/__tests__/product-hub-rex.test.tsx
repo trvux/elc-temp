@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
 
-import type { CategorySectionData } from "@/shared/components/organisms/layout/user/category-sections-grid";
+import type { ProductHubSection } from "@/shared/components/rex/product-list/types";
 import { ProductHubRex } from "../product-hub-rex";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -26,7 +26,7 @@ afterEach(() => {
 const product = (id: string, name: string, price: number | null) =>
   ({ id, name, slug: `${id}-slug`, images: [{ url: `/${id}.jpg`, alt: `Ảnh ${name}` }], displayPrice: price }) as never;
 
-const sections: CategorySectionData[] = [
+const sections: ProductHubSection[] = [
   {
     categoryId: "c1", categoryName: "Máy lạnh treo tường", categorySlug: "may-lanh-treo-tuong",
     groupId: "g1", groupName: "Máy lạnh", groupSlug: "may-lanh",

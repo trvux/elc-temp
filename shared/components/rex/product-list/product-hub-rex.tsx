@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import type { CategorySectionData } from "@/shared/components/organisms/layout/user/category-sections-grid";
+import type { ProductHubSection } from "@/shared/components/rex/product-list/types";
 import { Pane } from "@/shared/components/rex/patterns/pane";
 import { ProductCardRex } from "@/shared/components/rex/product-list/product-card-rex";
 import { ServiceHead } from "@/shared/components/rex/service/service-head";
@@ -11,7 +11,7 @@ import { ServiceHead } from "@/shared/components/rex/service/service-head";
  * Hub chỉ xem trước vài sản phẩm mỗi danh mục; liên kết "Xem tất cả" là đường vào danh sách đầy đủ.
  * GAP: dùng tạm ServiceHead (đầu trang có h1 và đường dẫn) vì patterns/ chưa có pane đầu trang.
  */
-export function ProductHubRex({ sections, children }: { sections: CategorySectionData[]; children?: React.ReactNode }) {
+export function ProductHubRex({ sections, children }: { sections: ProductHubSection[]; children?: React.ReactNode }) {
   const empty = sections.length === 0;
   return (
     <main data-surface="marketing" className="flex flex-col gap-1.5 p-1.5">
