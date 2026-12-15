@@ -4,6 +4,7 @@
 import { Search } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
+import { markSearchIntent } from "@/modules/event/domain/search-intent"
 import { publicSearchAction } from "@/modules/catalog/presentation/public-search-actions"
 import { GROUP_CLASS, ResultItem, useSearchMorph } from "@/shared/components/rex/patterns/admin-search"
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/shared/components/rex/ui/command"
@@ -107,7 +108,7 @@ export function PublicSearch() {
                 <p role="status" className="flex items-center gap-2 px-3 py-2.5 text-sm text-muted-foreground"><Spinner className="size-3" />Đang tìm…</p>
               )}
               <CommandGroup className="p-0 pt-2">
-                <CommandItem value="all" onSelect={() => go(searchAllHref(q))} className="gap-3 rounded-md! px-3 py-2.5 data-selected:bg-accent-orange/10">
+                <CommandItem value="all" onSelect={() => { markSearchIntent(q); go(searchAllHref(q)) }} className="gap-3 rounded-md! px-3 py-2.5 data-selected:bg-accent-orange/10">
                   <span className="min-w-0 flex-1 truncate text-base">Xem tất cả kết quả cho “{q}”</span>
                   <span aria-hidden className="invisible shrink-0 text-xs text-faint group-data-selected/command-item:visible">↵</span>
                 </CommandItem>

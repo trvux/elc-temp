@@ -4,6 +4,7 @@ import { Button } from "@/shared/components/ui/button";
 import { ButtonGroup } from "@/shared/components/ui/button-group";
 import { Input } from "@/shared/components/ui/input";
 import { useFilterTransition } from "@/shared/providers/filter-transition-provider";
+import { markSearchIntent } from "@/modules/event/domain/search-intent";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -22,6 +23,7 @@ export function ProductSearchBox() {
   }, [currentSearch]);
 
   const push = (next: string) => {
+    if (next.trim()) markSearchIntent(next);
     const sParams = new URLSearchParams(searchParams.toString());
     sParams.delete("page");
     if (next) sParams.set("search", next);
