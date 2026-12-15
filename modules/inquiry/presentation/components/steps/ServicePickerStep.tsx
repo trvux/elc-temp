@@ -30,7 +30,7 @@ export function ServicePickerStep({ services, line: lineFilter, selectedId, onSe
       <div className="flex flex-col gap-6">
         {sections.map(({ line: sectionLine, services: inLine }) => (
           <div key={sectionLine} role="group" aria-label={SERVICE_LINES[sectionLine].label}>
-            {!lineFilter && <p className="type-label mb-3 text-white/80 drop-shadow-sm">{SERVICE_LINES[sectionLine].label}</p>}
+            {!lineFilter && <p className="type-label mb-3 text-muted-foreground">{SERVICE_LINES[sectionLine].label}</p>}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {inLine.map((service) => (
                 <EntityPickerCard

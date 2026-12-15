@@ -20,10 +20,10 @@ interface ChoiceStepProps {
 export function ChoiceStep({ question, description, options, value, onSelect }: ChoiceStepProps) {
   return (
     <div>
-      <h1 id="step-question" className="type-headline text-white drop-shadow-sm">
+      <h1 id="step-question" className="type-headline text-foreground">
         {question}
       </h1>
-      {description && <p id="step-description" className="type-body mt-3 text-white/80 drop-shadow-sm">{description}</p>}
+      {description && <p id="step-description" className="type-body mt-3 text-muted-foreground">{description}</p>}
 
       <div role="group" aria-labelledby="step-question" aria-describedby={description ? "step-description" : undefined} className="mt-8 flex flex-wrap gap-3">
         {options.map((option) => (
@@ -33,10 +33,10 @@ export function ChoiceStep({ question, description, options, value, onSelect }: 
             aria-pressed={value === option.value}
             onClick={() => onSelect(option.value)}
             className={cn(
-              "rounded-lg border-2 px-5 py-2.5 type-caption sm:type-body transition-colors drop-shadow-sm",
+              "rounded-lg border-2 px-5 py-2.5 type-caption sm:type-body transition-colors",
               value === option.value
                 ? "border-primary bg-primary text-primary-foreground"
-                : "border-white/40 text-white hover:border-white",
+                : "border-border text-foreground hover:border-foreground",
             )}
           >
             {option.label}

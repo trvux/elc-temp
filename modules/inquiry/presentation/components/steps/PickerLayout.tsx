@@ -28,10 +28,10 @@ export function PickerLayout({
 }: PickerLayoutProps) {
   return (
     <div>
-      <h1 id="step-question" className="type-headline text-white drop-shadow-sm">
+      <h1 id="step-question" className="type-headline text-foreground">
         {question}
       </h1>
-      {description && <p id="step-description" className="type-body mt-3 text-white/80 drop-shadow-sm">{description}</p>}
+      {description && <p id="step-description" className="type-body mt-3 text-muted-foreground">{description}</p>}
 
       {filters && <div className="mt-6">{filters}</div>}
 
@@ -39,7 +39,7 @@ export function PickerLayout({
         {loading ? (
           <div className="grid grid-cols-2 gap-3">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-12 w-full rounded-lg bg-white/20" />
+              <Skeleton key={i} className="h-12 w-full rounded-lg" />
             ))}
           </div>
         ) : (
@@ -50,7 +50,7 @@ export function PickerLayout({
       <button
         type="button"
         onClick={onSkip}
-        className="mt-6 type-body-sm text-white/70 underline underline-offset-4 drop-shadow-sm hover:text-white"
+        className="mt-6 type-body-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
       >
         {skipLabel}
       </button>

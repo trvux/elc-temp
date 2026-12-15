@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, File as FileIcon, FileImage, FilePdf, Paperclip, Ruler, X } from "@phosphor-icons/react";
+import { Camera, File as FileIcon, FileImage, FileText, Paperclip, Ruler, X } from "lucide-react";
 
 import { convertToWebP } from "@/shared/lib/image";
 
@@ -38,7 +38,7 @@ interface AttachmentStepProps {
   zaloHref?: string;
 }
 
-const KIND_ICON: Record<FileKind, typeof FileIcon> = { image: FileImage, pdf: FilePdf, cad: Ruler, other: FileIcon };
+const KIND_ICON: Record<FileKind, typeof FileIcon> = { image: FileImage, pdf: FileText, cad: Ruler, other: FileIcon };
 
 // Drawings and photos go up the moment they are chosen, before the lead exists, straight
 // into a private bucket (nothing here is a public URL). A visitor who abandons the form
@@ -156,10 +156,10 @@ export function AttachmentStep({ question, files, onChange, onBusyChange, zaloHr
 
   return (
     <div>
-      <h1 id="step-question" className="type-headline text-white drop-shadow-sm">
+      <h1 id="step-question" className="type-headline text-foreground">
         {question}
       </h1>
-      <p id="step-description" className="type-body mt-3 text-white/80 drop-shadow-sm">
+      <p id="step-description" className="type-body mt-3 text-muted-foreground">
         Không bắt buộc. PDF, DWG, DXF hoặc ảnh, tối đa {MAX_FILES} tệp, mỗi tệp 15 MB.
       </p>
 
@@ -167,27 +167,27 @@ export function AttachmentStep({ question, files, onChange, onBusyChange, zaloHr
         {items.map((item) => {
           const Icon = KIND_ICON[item.kind];
           return (
-            <li key={item.localId} className="flex items-center gap-3 rounded-lg border border-white/40 px-3 py-2">
+            <li key={item.localId} className="flex items-center gap-3 rounded-lg border border-border px-3 py-2">
               {item.previewUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- blob: preview of a file still being uploaded
                 <img src={item.previewUrl} alt="" className="size-10 shrink-0 rounded object-cover" />
               ) : (
-                <Icon aria-hidden="true" size={28} className="shrink-0 text-white/90" />
+                <Icon aria-hidden="true" size={28} className="shrink-0 text-muted-foreground" />
               )}
               <div className="min-w-0 flex-1">
-                <p className="type-body-sm truncate text-white drop-shadow-sm">{item.name}</p>
+                <p className="type-body-sm truncate text-foreground">{item.name}</p>
                 {item.status === "uploading" ? (
-                  <div role="progressbar" aria-label={`Đang tải ${item.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.progress} className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/25">
-                    <div className="h-full bg-white transition-[width]" style={{ width: `${item.progress}%` }} />
+                  <div role="progressbar" aria-label={`Đang tải ${item.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.progress} className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div className="h-full bg-primary transition-[width]" style={{ width: `${item.progress}%` }} />
                   </div>
                 ) : (
-                  <p className="type-legal text-white/80">{formatFileSize(item.size)}</p>
+                  <p className="type-legal text-muted-foreground">{formatFileSize(item.size)}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => remove(item.localId)}
-                className="flex size-7 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/15"
+                className="flex size-7 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-muted"
                 aria-label={`Xóa ${item.name}`}
               >
                 <X aria-hidden="true" size={14} />
@@ -202,7 +202,7 @@ export function AttachmentStep({ question, files, onChange, onBusyChange, zaloHr
           <button
             type="button"
             onClick={() => fileInput.current?.click()}
-            className="flex items-center gap-2 rounded-lg border-2 border-dashed border-white/40 px-4 py-2.5 type-caption text-white/90 drop-shadow-sm hover:border-white sm:type-body"
+            className="flex items-center gap-2 rounded-lg border-2 border-dashed border-border px-4 py-2.5 type-caption text-muted-foreground hover:border-foreground sm:type-body"
           >
             <Paperclip aria-hidden="true" size={18} />
             Thêm tệp
@@ -210,7 +210,7 @@ export function AttachmentStep({ question, files, onChange, onBusyChange, zaloHr
           <button
             type="button"
             onClick={() => photoInput.current?.click()}
-            className="flex items-center gap-2 rounded-lg border-2 border-dashed border-white/40 px-4 py-2.5 type-caption text-white/90 drop-shadow-sm hover:border-white sm:type-body"
+            className="flex items-center gap-2 rounded-lg border-2 border-dashed border-border px-4 py-2.5 type-caption text-muted-foreground hover:border-foreground sm:type-body"
           >
             <Camera aria-hidden="true" size={18} />
             Chụp ảnh
@@ -221,12 +221,12 @@ export function AttachmentStep({ question, files, onChange, onBusyChange, zaloHr
       {notice && (
         <div role="alert" className="mt-5 max-w-md space-y-1">
           {notice.messages.map((m) => (
-            <p key={m} className="type-body-sm text-white drop-shadow-sm">
+            <p key={m} className="type-body-sm text-destructive">
               {m}
             </p>
           ))}
           {notice.suggestZalo && zaloHref && (
-            <a href={zaloHref} target="_blank" rel="noopener noreferrer" className="type-body-sm inline-block text-white underline underline-offset-4">
+            <a href={zaloHref} target="_blank" rel="noopener noreferrer" className="type-body-sm inline-block text-foreground underline underline-offset-4">
               Mở Zalo để gửi tệp
             </a>
           )}

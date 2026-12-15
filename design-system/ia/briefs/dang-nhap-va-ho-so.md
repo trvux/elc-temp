@@ -17,7 +17,8 @@ Trạng thái: **bản nháp [đề xuất], chờ chủ dự án duyệt** · 2
 - Đăng nhập: logo về trang chủ; một h1; một Pane "Đăng nhập" gồm nút Google, dải "hoặc", ô email, nút gửi; lỗi ngay dưới nút, `role="alert"`.
 - Nhập mã: h1 "Kiểm tra email của bạn", Pane có ô 6 số, nút xác thực, "Gửi lại mã", "Dùng email khác".
 - `/magic-link`: một h1 theo trạng thái (đang vào, không hợp lệ, thất bại); lỗi có nút về `/login`.
-- `/form`: [đề xuất] giữ một câu hỏi mỗi màn, nền và chữ theo token (bỏ ảnh nền xanh và chữ trắng cố định), thanh tiến độ, nút Quay lại / Tiếp tục.
+- `/form`: giữ một câu hỏi mỗi màn **[app cũ]**; nền `bg-background`, chữ `text-foreground` / `text-muted-foreground`, viền `border-border` **[đề xuất]**. Thanh tiến độ ở đầu (`role="progressbar"`), `header` có nút Đóng (vùng bấm 44px) và "bước / tổng", chân có Quay lại (outline) và Tiếp tục (nút chính). Chip chọn: viền token, được chọn thì `bg-primary`. Lỗi dùng `text-destructive`. Icon Lucide.
 
-## 5. Chưa làm ở lát này
-- `/form` còn giao diện cũ: nền ảnh và `text-white` rải ở ~80 chỗ (LeadFormScreen và steps), cần đổi đồng loạt cùng lúc, không làm nửa vời.
+## 5. Đã làm ở lát này
+- `/form` bỏ ảnh nền xanh, `text-white`, `drop-shadow`, màu thẳng, icon Phosphor ở LeadFormScreen và các bước (steps/). Không còn nhánh cũ: giao diện này thay hẳn bản cũ, không theo cookie `public_ui` (khung toàn màn không có vỏ site).
+- Chưa kiểm bằng ảnh chụp 390/820/1280 (không chạy được trình duyệt trong lane này).

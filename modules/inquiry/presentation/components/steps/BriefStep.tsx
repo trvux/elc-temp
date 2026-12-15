@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Check } from "@phosphor-icons/react";
+import { Check } from "lucide-react";
 
 import { Input } from "@/shared/components/ui/input";
 import { cn } from "@/shared/lib/utils";
@@ -22,7 +22,7 @@ interface BriefStepProps {
 }
 
 const UNDERLINE_INPUT =
-  "h-auto border-0 border-b-2 border-white/40 rounded-none bg-transparent px-0 py-2 text-white shadow-none placeholder:text-white/50 focus-visible:border-white focus-visible:ring-0 disabled:opacity-40";
+  "h-auto border-0 border-b-2 border-border rounded-none bg-transparent px-0 py-2 text-foreground shadow-none placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:ring-0 disabled:opacity-40";
 
 function Chip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -31,8 +31,8 @@ function Chip({ selected, onClick, children }: { selected: boolean; onClick: () 
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "rounded-lg border-2 px-3.5 py-1.5 type-caption transition-colors drop-shadow-sm",
-        selected ? "border-primary bg-primary text-primary-foreground" : "border-white/40 text-white hover:border-white",
+        "rounded-lg border-2 px-3.5 py-1.5 type-caption transition-colors",
+        selected ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground hover:border-foreground",
       )}
     >
       {children}
@@ -93,7 +93,7 @@ function FieldControl({
           placeholder={unknown ? "Chưa biết" : ""}
           className={UNDERLINE_INPUT}
         />
-        {field.kind === "number" && field.unit && <span className="type-body-sm pb-2 text-white/80">{field.unit}</span>}
+        {field.kind === "number" && field.unit && <span className="type-body-sm pb-2 text-muted-foreground">{field.unit}</span>}
       </div>
       <div className="pb-1.5">{unknownChip}</div>
     </div>
@@ -122,19 +122,19 @@ export function BriefStep({ fields, answers, onChange, onUnknownAll, onKeyDown, 
 
   return (
     <div>
-      <h1 id="step-question" className="type-headline text-white drop-shadow-sm">
+      <h1 id="step-question" className="type-headline text-foreground">
         Thông tin giúp báo giá nhanh hơn
       </h1>
-      <p id="step-description" className="type-body mt-3 text-white/80 drop-shadow-sm">
+      <p id="step-description" className="type-body mt-3 text-muted-foreground">
         Điền hoặc chọn &ldquo;Chưa biết&rdquo; ở từng mục, nhân viên sẽ hỏi lại phần chưa rõ.
       </p>
 
       {missingLabels.length > 0 ? (
-        <p role="alert" className="type-body-sm mt-4 rounded-lg border-2 border-white bg-white/15 px-4 py-3 text-white drop-shadow-sm">
+        <p role="alert" className="type-body-sm mt-4 rounded-lg border-2 border-destructive bg-muted px-4 py-3 text-foreground">
           Còn {missingLabels.length} mục chưa trả lời: {missingLabels.join(", ")}. Điền hoặc bấm &ldquo;Chưa biết&rdquo; ở mỗi mục.
         </p>
       ) : (
-        <p aria-live="polite" className="type-body-sm mt-4 text-white/80 drop-shadow-sm">
+        <p aria-live="polite" className="type-body-sm mt-4 text-muted-foreground">
           Đã xong {done}/{fields.length} mục
         </p>
       )}
@@ -153,17 +153,17 @@ export function BriefStep({ fields, answers, onChange, onUnknownAll, onKeyDown, 
               aria-labelledby={`brief-${field.key}`}
               className={cn(
                 "flex flex-col gap-3 rounded-xl border-2 p-4 transition-colors sm:p-5",
-                missing ? "border-white bg-white/15" : settled ? "border-white/40 bg-white/5" : "border-white/20 bg-white/5",
+                missing ? "border-destructive bg-muted" : settled ? "border-border bg-muted" : "border-border bg-muted",
               )}
             >
               <div className="flex items-center justify-between gap-3">
-                <h2 id={`brief-${field.key}`} className="type-body-strong text-white drop-shadow-sm">
+                <h2 id={`brief-${field.key}`} className="type-body-strong text-foreground">
                   {field.label}
                 </h2>
-                {settled && <Check aria-label="Đã trả lời" weight="bold" size={18} className="shrink-0 text-white" />}
+                {settled && <Check aria-label="Đã trả lời" size={18} className="shrink-0 text-foreground" />}
               </div>
               <FieldControl field={field} value={answers[field.key] ?? ""} onChange={(v) => onChange(field.key, v)} onKeyDown={onKeyDown} />
-              {missing && <p className="type-legal text-white drop-shadow-sm">Mục này chưa trả lời: điền hoặc chọn &ldquo;Chưa biết&rdquo;.</p>}
+              {missing && <p className="type-legal text-foreground">Mục này chưa trả lời: điền hoặc chọn &ldquo;Chưa biết&rdquo;.</p>}
             </section>
           );
         })}
@@ -172,7 +172,7 @@ export function BriefStep({ fields, answers, onChange, onUnknownAll, onKeyDown, 
       <button
         type="button"
         onClick={onUnknownAll}
-        className="type-body-sm mt-6 text-white/90 underline underline-offset-4 hover:text-white"
+        className="type-body-sm mt-6 text-muted-foreground underline underline-offset-4 hover:text-foreground"
       >
         Chưa biết hết, để nhân viên hỏi lại
       </button>

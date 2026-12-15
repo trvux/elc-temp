@@ -24,7 +24,7 @@ interface AreaStepProps {
 }
 
 const UNDERLINE_INPUT =
-  "h-auto border-0 border-b-2 border-white/40 rounded-none bg-transparent px-0 py-2 text-white shadow-none placeholder:text-white/50 focus-visible:border-white focus-visible:ring-0";
+  "h-auto border-0 border-b-2 border-border rounded-none bg-transparent px-0 py-2 text-foreground shadow-none placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:ring-0";
 
 function Chip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -33,8 +33,8 @@ function Chip({ selected, onClick, children }: { selected: boolean; onClick: () 
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "rounded-lg border-2 px-3.5 py-1.5 type-caption transition-colors drop-shadow-sm",
-        selected ? "border-primary bg-primary text-primary-foreground" : "border-white/40 text-white hover:border-white",
+        "rounded-lg border-2 px-3.5 py-1.5 type-caption transition-colors",
+        selected ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground hover:border-foreground",
       )}
     >
       {children}
@@ -48,11 +48,11 @@ function Chip({ selected, onClick, children }: { selected: boolean; onClick: () 
 export function AreaStep({ question, description, value, onChange, onKeyDown, error }: AreaStepProps) {
   return (
     <div>
-      <h1 id="step-question" className="type-headline text-white drop-shadow-sm">
+      <h1 id="step-question" className="type-headline text-foreground">
         {question}
       </h1>
       {description && (
-        <p id="step-description" className="type-body mt-3 text-white/80 drop-shadow-sm">
+        <p id="step-description" className="type-body mt-3 text-muted-foreground">
           {description}
         </p>
       )}
@@ -86,8 +86,8 @@ export function AreaStep({ question, description, value, onChange, onKeyDown, er
       )}
 
       <div className="mt-8">
-        <label htmlFor="area-step-address" className="type-body-sm text-white/90 drop-shadow-sm">
-          Địa chỉ cụ thể <span className="text-white/70">(không bắt buộc)</span>
+        <label htmlFor="area-step-address" className="type-body-sm text-muted-foreground">
+          Địa chỉ cụ thể <span className="text-muted-foreground">(không bắt buộc)</span>
         </label>
         <Input
           id="area-step-address"
@@ -101,7 +101,7 @@ export function AreaStep({ question, description, value, onChange, onKeyDown, er
       </div>
 
       {error && (
-        <p role="alert" className="type-body-sm mt-5 text-white drop-shadow-sm">
+        <p role="alert" className="type-body-sm mt-5 text-destructive">
           {error}
         </p>
       )}
