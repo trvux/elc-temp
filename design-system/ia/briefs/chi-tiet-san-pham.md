@@ -87,3 +87,15 @@ Thứ tự khối đi theo nhiệm vụ 1 và 3 (xác nhận đúng model rồi 
 4. **Chưa có giá** hiện chữ "Liên hệ báo giá" ngay dòng giá, chữ Geist 16px (không dùng Geist Mono), không làm lệch bố cục. Có giá thì Geist Mono 24px; số 8 chữ số vẫn vừa 320px.
 5. **Ít thuộc tính** (1 dòng): khối "Thông số chính" và "Bảng thông số đầy đủ" vẫn hiện được, không để khoảng trống lớn; khối nào không có dữ liệu thì ẩn (không hiện "—").
 Cách kiểm tự động khi dựng thật: thêm ba sản phẩm này vào mẫu đại diện của AC3, chạy các chốt chặn trong `v2/scripts/` (`audit.mjs`, `audit-ux.mjs`, `audit-env.mjs`, `audit-layout.mjs` đang ở PR #140, `contrast-stage.mjs`) ở 320, 390, 820, 1440.
+
+## IA theo mức ưu tiên (chủ dự án duyệt 2026-12-12, áp cho giao diện mới)
+Thay thứ tự khối ở mục 5 nếu khác nhau.
+
+| Mức | Nội dung | Trình bày |
+|---|---|---|
+| 1. Thấy ngay | ảnh, tên, mã model, công suất và diện tích phòng, giá ("thiết bị + VAT"), chọn công suất, Zalo, gửi bản vẽ | chữ to; điện thoại có hai nút dính đáy |
+| 2. Trước khi nhắn | công lắp chưa gồm, giao hàng, bảo hành, đổi trả, dịch vụ lắp | mỗi ý một dòng ngắn |
+| 3. Kiểm chứng | bảng thông số, thiết bị đi kèm, đánh giá, công trình đã làm (chưa có dữ liệu nối) | bảng |
+| 4. Đọc thêm | mô tả, câu hỏi, máy tương tự, chia sẻ, đã xem | gập lại |
+
+Chính sách (chủ dự án, 2026-12-12): giá niêm yết chỉ gồm thiết bị và VAT; bảo hành và đổi trả theo điều kiện của từng hãng (ELC tiếp nhận, hãng quyết); giao hàng miễn phí khu gần ELC trong TP.HCM, nơi xa tính phí theo khu vực.

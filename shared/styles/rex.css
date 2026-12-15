@@ -602,3 +602,24 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .tiles__all figure { margin: 0; }
 [data-ui="rex"] .tiles__all img { display: block; width: 100%; height: auto; border-radius: 10px; }
 [data-ui="rex"] .tiles__all figcaption { margin-top: 0.25rem; font-size: 0.75rem; line-height: 1rem; color: var(--muted-foreground); }
+
+/* Public mới dùng Geist, kể cả Sheet/Drawer render ra body (elc-temp#115). */
+html:has([data-ui="rex"][data-font="geist"]) { --font-sans: var(--font-geist); }
+
+/* Trang chi tiết sản phẩm: nền ngoài xám, pane trắng (chủ dự án chốt 12/12, elc-temp#115). */
+html:has([data-ui="rex"] [data-surface="product"]) { --paper: #f2f2f1; --pane: #ffffff; --secondary-foreground: var(--ink); }
+html.dark:has([data-ui="rex"] [data-surface="product"]) { --paper: #10120f; --pane: #191b18; }
+
+/* Thử nhịp chữ và khoảng đệm theo Rex (chủ dự án xem thử 12/12, elc-temp#115). Gỡ: revert commit này. */
+[data-ui="rex"] [data-surface="product"] { --text-sm: 1rem; --text-sm--line-height: 1.45; --text-base: 1.25rem; --text-base--line-height: 1.4; }
+@media (min-width: 1024px) { [data-ui="rex"] [data-surface="product"] .bg-card { padding: 2.5rem; } }
+
+/* Vi tương tác trang chi tiết sản phẩm (interaction-motion.md mục 5 và 10, elc-temp#115). */
+[data-ui="rex"] [data-surface="product"] :is(button, summary):not(:disabled) { cursor: pointer; }
+@media (pointer: coarse) {
+  [data-ui="rex"] [data-surface="product"] :is([data-slot="button"], [class*="group/button"], [data-slot="accordion-trigger"], [data-slot="breadcrumb-link"]) { min-height: 2.75rem; min-width: 2.75rem; }
+  [data-ui="rex"] [data-surface="product"] :is(a.inline-flex, h3 a) { display: inline-flex; align-items: center; min-height: 2.75rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-ui="rex"] [data-surface="product"]) { scroll-behavior: smooth; }
+}
