@@ -8,6 +8,9 @@ import { excerptFromRichText } from "@/shared/lib/rich-text";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
 import { isNoindex } from "@/shared/lib/indexability";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
+import { ProductDetailRex } from "@/shared/components/rex/product-detail/product-detail-rex";
+import { PUBLIC_UI_COOKIE, isPublicUiNew } from "@/shared/lib/admin-ui";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -148,6 +151,10 @@ export default async function FlatSlugPage({ params, searchParams }: Props) {
     // 404 stays at this exact URL.
     if (product.status === PRODUCT_STATUS.ARCHIVED) {
       notFound();
+    }
+    // Giao diện mới (elc-temp#115): mặc định cho mọi khách; cookie public_ui=old về trang cũ.
+    if (isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value)) {
+      return <ProductDetailRex product={product} />;
     }
     return <ProductDetailModule product={product} />;
   }
