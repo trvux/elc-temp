@@ -8,7 +8,7 @@ import { QueryProvider } from "@/shared/providers/query-provider";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
-import { Geist_Mono, Inter } from "next/font/google";
+import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 
 // Same font setup as elc-v2 (the type-scale source): Inter via next/font/google
@@ -21,6 +21,9 @@ const fontSans = Inter({
   axes: ["opsz"],
   variable: "--font-sans",
 });
+
+// Giao diện mới của public dùng Geist (design-system/DESIGN.md mục 4); không preload để trang cũ không tải thêm.
+const fontGeist = Geist({ subsets: ["latin", "vietnamese"], variable: "--font-geist", preload: false });
 
 const fontMono = Geist_Mono({
   subsets: ["latin", "latin-ext"],
@@ -99,7 +102,7 @@ export default async function RootLayout({
     <html
       lang="vi"
       suppressHydrationWarning
-      className={cn("h-full antialiased font-sans", fontSans.variable, fontMono.variable)}
+      className={cn("h-full antialiased font-sans", fontSans.variable, fontMono.variable, fontGeist.variable)}
     >
       <head>
         <link
