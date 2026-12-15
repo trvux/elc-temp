@@ -25,6 +25,9 @@ import {notFound} from "next/navigation";
 import {cookies} from "next/headers";
 import {PUBLIC_UI_COOKIE, isPublicUiNew} from "@/shared/lib/admin-ui";
 import {ProjectDetailRex} from "@/shared/components/rex/project/project-detail-rex";
+import {Breadcrumbs as BreadcrumbsRex} from "@/shared/components/rex/blocks/breadcrumbs";
+import {Prose} from "@/shared/components/rex/blocks/prose";
+import {ShareButton as ShareButtonRex} from "@/shared/components/rex/blocks/share-button";
 import {buildFactRows, hasTypedFacts} from "@/modules/project/domain/facts-display";
 
 // Generate static parameters for high performance static pre-rendering
@@ -196,12 +199,12 @@ async function ProjectDetailView({
         categoryLabel={displayCategory}
         images={images}
         facts={facts}
-        body={<PreviewContent content={project.description} fallbackAlt={project.title} />}
+        body={<Prose content={project.description} fallbackAlt={project.title} />}
         prev={prev ? { title: prev.title, href: `/du-an/${prev.slug}` } : null}
         next={next ? { title: next.title, href: `/du-an/${next.slug}` } : null}
-        share={<ShareButton url={`${BASE_URL}/du-an/${project.slug}`} title={project.title} />}
+        share={<ShareButtonRex url={`${BASE_URL}/du-an/${project.slug}`} title={project.title} />}
         related={<RelatedProjects projectTypeId={project.projectTypeId} currentProjectId={project.id} rex />}
-        breadcrumbs={<Breadcrumbs items={breadcrumbItems} />}
+        breadcrumbs={<BreadcrumbsRex items={breadcrumbItems} />}
       >
         <TrackView entityType="project" entityId={project.id} entityName={project.title} />
         <ProjectLeadFloatingBar projectId={project.id} entityName={project.title} />

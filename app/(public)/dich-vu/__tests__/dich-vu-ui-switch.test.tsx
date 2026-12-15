@@ -22,6 +22,7 @@ vi.mock("@/modules/service/presentation/actions", () => ({
   getServiceBySlugAction: async () => svc,
 }));
 vi.mock("@/shared/components/organisms/layout/user/preview-content", () => ({ PreviewContent: () => <p>Nội dung bài</p> }));
+vi.mock("@/shared/components/rex/blocks/prose", () => ({ Prose: () => <p>Nội dung bài</p> }));
 vi.mock("@/shared/components/organisms/layout/user/related-services", () => ({ default: () => null }));
 vi.mock("@/shared/components/organisms/layout/user/scroll-to-top", () => ({ ScrollToTop: () => null }));
 
