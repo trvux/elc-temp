@@ -31,3 +31,12 @@ describe("nỗi đau khách hay gặp", () => {
     }
   });
 });
+
+describe("llms.txt thuật ngữ", () => {
+  it("nối máy lạnh trung tâm với VRV/VRF và khí tươi với ERV/HRV, nêu TPHCM", () => {
+    const t = buildLlmsIntro();
+    expect(t).toMatch(/máy lạnh trung tâm.*VRV \/ VRF/);
+    expect(t).toMatch(/khí tươi.*ERV \/ HRV/);
+    expect(t).toMatch(/TPHCM/);
+  });
+});
