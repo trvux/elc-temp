@@ -9,6 +9,15 @@ export const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://dienmayelc.c
 export const ORGANIZATION_DESCRIPTION =
   "Điện máy ELC (Công ty cổ phần giải pháp công nghệ TMDV ELC) là nhà thầu EPC chuyên hệ thống điều hòa không khí (máy lạnh) và thông gió cơ khí (MV&AC) tại TP.HCM và toàn quốc: làm mát, khử ẩm, lọc không khí, trao đổi khí tươi. Thiết kế, cung ứng, thi công.";
 
+// Cách khách gọi và tên kỹ thuật của cùng một thứ. Một nguồn cho llms.txt và
+// JSON-LD Organization (knowsAbout) để AI nối "máy lạnh trung tâm" với VRV/VRF.
+export const HVAC_TERM_GROUPS = [
+  { names: ["Điều hòa trung tâm VRV/VRF", "Máy lạnh trung tâm", "Điều hòa trung tâm", "VRV", "VRF"] },
+  { names: ["Hệ thống cấp khí tươi thu hồi nhiệt ERV/HRV", "Thông gió thu hồi nhiệt", "Khí tươi", "ERV", "HRV"] },
+] as const;
+
+export const HVAC_KNOWS_ABOUT: string[] = HVAC_TERM_GROUPS.flatMap((g) => [...g.names]);
+
 // sameAs is pure entity disambiguation ("this Brand named X is the same
 // entity as the one described at this URL") — NOT an authorized-dealer or
 // distributor claim, schema.org has no property for that. Each URL is the
@@ -191,8 +200,9 @@ export const SEOSchema = {
       "@type": "Organization",
       "@id": `${BASE_URL}/#organization`,
       "name": "Công ty cổ phần giải pháp công nghệ TMDV ELC",
-      "alternateName": "Điện máy ELC",
+      "alternateName": ["Điện máy ELC", "ELC"],
       "description": ORGANIZATION_DESCRIPTION,
+      "knowsAbout": HVAC_KNOWS_ABOUT,
       "url": BASE_URL,
       "logo": {
         "@type": "ImageObject",
