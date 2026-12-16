@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { toSitemapLastmod } from "@/shared/lib/sitemap-lastmod";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 
+// Trang cố định của sitemap "pages". llms.txt nằm đây để bot thấy được nó qua sitemap.
+export const PAGES_FIXED_ROUTES = ["", "/san-pham", "/dich-vu", "/du-an", "/tin-tuc", "/thong-tin", "/llms.txt", "/llms-full.txt"];
+
 export type SitemapGroup = "pages" | "products" | "categories" | "posts";
 
 interface Entry {
