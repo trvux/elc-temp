@@ -13,7 +13,11 @@ export function SiteFooter() {
           <Logo twoTone />
           <hr aria-hidden="true" className="hidden h-px min-w-6 flex-1 sm:block border-0 bg-border" />
         </div>
-        <p className="min-w-0 font-mono text-sm leading-relaxed text-muted-foreground text-balance xl:w-4xl xl:flex-none">{FOOTER_ABOUT}</p>
+        <div className="flex min-w-0 flex-col gap-2 xl:w-4xl xl:flex-none">
+          <p className="font-mono text-sm leading-relaxed text-muted-foreground text-balance">{FOOTER_ABOUT}</p>
+          {/* Trỏ bot AI tới llms.txt; thẻ <a> thường vì đây là tệp văn bản, không phải trang của app. */}
+          <a href="/llms.txt" className="nav-link -mx-2 inline-flex min-h-8 w-fit items-center rounded-md px-2 font-mono text-sm text-muted-foreground hover:text-foreground">Dành cho AI (llms.txt)</a>
+        </div>
       </div>
     </footer>
   )
