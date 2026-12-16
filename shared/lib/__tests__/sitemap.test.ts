@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sitemapResponse } from "@/shared/lib/sitemap";
+import { PAGES_FIXED_ROUTES, sitemapResponse } from "@/shared/lib/sitemap";
 
 const items = [
   { path: "/tin-tuc/a", group: "posts", last_mod: "2026-01-02T03:04:05.123456+07:00" },
@@ -42,5 +42,12 @@ describe("sitemapResponse", () => {
   it("throws when the API returns nothing", async () => {
     api({ items: [] });
     await expect(sitemapResponse("pages", [""])).rejects.toThrow();
+  });
+
+  it("lists llms.txt and llms-full.txt in the pages sitemap", async () => {
+    api({ items });
+    const xml = await (await sitemapResponse("pages", PAGES_FIXED_ROUTES)).text();
+    expect(xml).toContain("/llms.txt</loc>");
+    expect(xml).toContain("/llms-full.txt</loc>");
   });
 });

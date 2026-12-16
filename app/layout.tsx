@@ -113,6 +113,8 @@ export default async function RootLayout({
           rel="dns-prefetch"
           href="https://media.dienmayelc.com.vn"
         />
+        {/* Đặt ở đây, không qua metadata.alternates: trang con tự đặt canonical sẽ ghi đè cả khối alternates. */}
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
       </head>
       <body
         suppressHydrationWarning
