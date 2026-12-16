@@ -69,6 +69,14 @@ describe("khung public mới: header và chân trang (elc-temp#115)", () => {
     expect(mount(<SkipLink />).querySelector("a")?.getAttribute("href")).toBe("#main");
   });
 
+  it("chân trang có link Dành cho AI tới /llms.txt, nằm trong cột chữ, không phải menu", () => {
+    const el = mount(<SiteFooter />);
+    const a = el.querySelector('footer a[href="/llms.txt"]') as HTMLAnchorElement;
+    expect(a).toBeTruthy();
+    expect(a.textContent).toBe("Dành cho AI (llms.txt)");
+    expect(a.closest("footer nav")).toBeNull();
+  });
+
   it("chân trang như Rex: logo, đường kẻ, một câu nói ELC làm gì (VRV, thông gió, toàn quốc) và không ghi bản quyền; không lặp menu header", () => {
     const el = mount(<SiteFooter />);
     const about = el.querySelector("footer p")!.textContent!;
