@@ -94,7 +94,7 @@ Mỗi mục một issue con, chốt xong thì thành token hoặc ADR:
 Tầng 1–3 cần mắt chủ dự án. Tầng 4–6 làm theo TDD, CI chặn.
 
 ### 5.5 Bảng User Story Map
-- GitHub Project "ELC redesign" (owner trvux). Cần `gh auth refresh -s project`.
+- GitHub Project "ELC redesign" (owner u-huey). Cần `gh auth refresh -s project`.
 - Hàng ngang trên cùng (backbone) là hoạt động của người dùng:
   - Khách: vào trang chủ, xem sản phẩm (`/san-pham`), xem dịch vụ (`/dich-vu`), xem dự án (`/du-an`), đọc tin (`/tin-tuc`, `/thong-tin`), trang lẻ (`/[slug]`), gửi yêu cầu/liên hệ, đăng nhập magic link.
   - Admin: dashboard, sản phẩm/danh mục/thương hiệu/thuộc tính, dự án, dịch vụ, tin tức, trang, FAQ, đánh giá, yêu cầu khách, redirect, người dùng, cài đặt.
