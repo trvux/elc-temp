@@ -76,7 +76,7 @@ Bảng nhận được lưu ở `~/.elc-routing/table.json` của user deploy (e
 
 Nếu router gây lỗi:
 
-- **Tắt, bật, đổi chế độ (cách chính, không cần PR):** `gh variable set ROUTING --body off -R trvux/elc-temp` (hoặc `on`, `enforce`), rồi chạy lại deploy: Actions, Deploy to VPS, Run workflow trên `main`. Chạy lại là build, `rsync` và reload (khoảng 1 giây 502). Kiểm: `ss -tnp state established '( dport = :8090 )' | grep next-server` không còn dòng nào khi `off` và server rảnh.
+- **Tắt, bật, đổi chế độ (cách chính, không cần PR):** `gh variable set ROUTING --body off -R u-huey/elc-temp` (hoặc `on`, `enforce`), rồi chạy lại deploy: Actions, Deploy to VPS, Run workflow trên `main`. Chạy lại là build, `rsync` và reload (khoảng 1 giây 502). Kiểm: `ss -tnp state established '( dport = :8090 )' | grep next-server` không còn dòng nào khi `off` và server rảnh.
 - **Tắt ngay trên server, không đợi build:** `cd /var/www/elc-tem`, sửa `"ROUTING"` trong `env` của `ecosystem.config.js` (file chứa secret, đừng in ra), rồi `pm2 reload ecosystem.config.js --update-env && pm2 save` (`save` để reboot không mất; file dump chứa secret, giữ quyền `600`). **Lần deploy kế tiếp ghi đè** bằng giá trị của biến Actions: đặt biến cho khớp, không thì router đổi chế độ lúc deploy.
 - **Quay lại hẳn:** revert PR của router. Matcher của Proxy vẫn chạy khi tắt, nên lỗi do matcher chỉ hết khi revert.
 

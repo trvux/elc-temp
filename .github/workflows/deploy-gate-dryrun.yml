@@ -4,7 +4,7 @@ name: Deploy gate dry run
 # trước của main, đọc bảng định tuyến qua SSH (chỉ đọc). KHÔNG rsync, KHÔNG reload, KHÔNG đụng pm2 hay nginx.
 # Thử: branch cố ý xoá một trang tĩnh, kỳ vọng bước "Gate" đỏ và nêu tên trang.
 # Workflow phải có trên main thì mới chạy tay được; branch thử cũng phải có file này.
-#   gh workflow run deploy-gate-dryrun.yml -R trvux/elc-temp --ref <branch>
+#   gh workflow run deploy-gate-dryrun.yml -R u-huey/elc-temp --ref <branch>
 on:
   workflow_dispatch:
 

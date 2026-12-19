@@ -39,7 +39,7 @@ Cập nhật 2026-12-07 (lần 2). Mỗi dòng nói rõ cần chủ dự án là
 
 ## C. Quyết về quy trình
 11. **IA theo loại trang, vừa đúng lúc, thí điểm bằng "chi tiết sản phẩm":** đồng ý hay đổi? (Bốn câu của brief đã trả lời 2026-12-07, xem cuối `ia/briefs/chi-tiet-san-pham.md`.)
-12. ~~Issue mẹ và GitHub Project~~ **ĐÃ TẠO 2026-12-07:** epic trvux/elc-temp#111, sub-issue #112–#121, Project https://github.com/users/trvux/projects/6 (trường: Lát, Tầng, Loại, Hoạt động).
+12. ~~Issue mẹ và GitHub Project~~ **ĐÃ TẠO 2026-12-07:** epic u-huey/elc-temp#111, sub-issue #112–#121, Project https://github.com/users/u-huey/projects/6 (trường: Lát, Tầng, Loại, Hoạt động).
 
 ## Việc kỹ thuật còn lại (Claude làm, không cần quyết)
 Các thứ trong `GAPS.md` mục "Tạo ngay"; "trang sau" 354ms ở CPU chậm 6x; chuyển chốt chặn thành job CI trong repo thật; gỡ ba bộ icon cũ khi đổi app; favicon đơn giản hóa.

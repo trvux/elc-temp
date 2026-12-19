@@ -33,7 +33,7 @@ Việc giao diện mới: đọc cột "FE mới". Các mục dưới đây nh�
 Issue → branch ngắn → PR nhỏ (`Closes #N`, `Part of #<epic>`) → agent review đạt → chủ dự án bảo mới squash merge. Việc phát sinh là sub-issue của task đang làm.
 
 ## Theo dõi công việc
-Epic **trvux/elc-temp#111** (sub-issue #112–#121) và GitHub Project **https://github.com/users/trvux/projects/6** là nơi duy nhất quản lý tiến độ; không tạo bảng khác. Mỗi PR ghi `Part of #111`.
+Epic **u-huey/elc-temp#111** (sub-issue #112–#121) và GitHub Project **https://github.com/users/u-huey/projects/6** là nơi duy nhất quản lý tiến độ; không tạo bảng khác. Mỗi PR ghi `Part of #111`.
 
 ## Trạng thái
 Nền móng đã khóa v1 (token, luật, chốt chặn). **Bố cục từng trang chưa khóa**: phải rút từ IA, xem `ia/README.md`.
